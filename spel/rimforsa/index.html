@@ -201,7 +201,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./west-world.js?v=1"></script>
-<script src="./monsters.js?v=16"></script>
+<script src="./monsters.js?v=17"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -668,8 +668,8 @@ hypnosis.innerHTML='<div style="background:#294b43;border:3px solid #e4c78b;bord
 document.body.appendChild(hypnosis);
 const hypMarker=document.getElementById('hypMarker'),hypStatus=document.getElementById('hypStatus');
 function closeHypnosis(){monsters.close();hypnosis.hidden=true;hypnosis.style.display='none';stop();state.nearKey=null;updateMessage();if(isBoatOpen())boatMonsterHud();}
-function startHypnosis(id){if(id==='troll'){if(region!=='rimforsa'||!nearTroll()||state.inHeli||!worldIsPlaying()||monsters.troll.mode!=='wild')return;monsters.syncNpc('troll',{ready:true,x:state.x,y:state.y,dir:'down',phase:0});}if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
-function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;if(result==='won'){closeHypnosis();if(isBoatOpen()){boatTip.textContent='Slobido följer båten! Välj Tillbaka för att ta med monstret till Rimforsa.';return;}message.textContent=monsters.activeName+' följer dig! '+(region==='south'?'Öppna kartan och välj Gå tillbaka till Rimforsa, sedan Gå till Monsterhagen.':'Öppna kartan och välj Gå till Monsterhagen.');coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
+function startHypnosis(id){if(id==='troll'){if(region!=='rimforsa'||!nearTroll()||state.inCar||state.inHeli||!worldIsPlaying()||monsters.troll.mode!=='wild')return;monsters.syncNpc('troll',{ready:true,x:state.x,y:state.y,dir:'down',phase:0});}else if(isBoatOpen()){if(id!=='slobido'||boatState.done||!monsters.canHypnotize(id,'boat',boatState.x,boatState.y))return;}else if(!worldIsPlaying()||state.inCar||state.inHeli||!monsters.canHypnotize(id,region,state.x,state.y))return;if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
+function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;if(result==='won'){closeHypnosis();if(isBoatOpen()){boatTip.textContent='Slobido följer båten! Välj Tillbaka för att ta med monstret till Rimforsa.';return;}message.textContent=monsters.activeName+' följer dig! '+(region!=='rimforsa'?'Öppna kartan och välj Gå tillbaka till Rimforsa, sedan Gå till Monsterhagen.':'Öppna kartan och välj Gå till Monsterhagen.');coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
 document.getElementById('hypTroll').addEventListener('click',()=>startHypnosis('troll'));
 document.getElementById('hypHit').addEventListener('click',hitHypnosis);document.getElementById('hypCancel').addEventListener('click',closeHypnosis);
 let humpvindGrassPixels=null,humpvindReachable=null;
@@ -1656,7 +1656,7 @@ function resolveMapInteraction(){
  if(nearCar())return {key:'car-enter'};
  if(region==='rimforsa')syncWildNpcs();const nearbyMonster=monsters.nearby(region,state.x,state.y);if(nearbyMonster)return {key:nearbyMonster.id};
  if(region!=='rimforsa')return {key:region};
- if(nearTroll())return {key:'troll'};
+ if(nearTroll())return {key:'troll-game'};
  const near=nearestSite();
  if(near)return {key:near.name,near};
  const npc=npcSystem.near(state.x,state.y);
@@ -1670,7 +1670,7 @@ function updateMessage(){
  if(action.key==='heli'){interact.hidden=false;interact.textContent='Flyg helikopter 🚁';title.textContent='Helikopter';message.textContent='Tank: '+heliFuel.snapshot().percent+'%. Tanka för 7 spelmynt på macken.';state.nearKey='heli';return;}
  const {key,near=null,npc:npcHere=null}=action;
  const carAction=key==='car-exit'?'exit':key==='car-enter'?'enter':null;
- const trollHere=key==='troll';
+ const trollHere=key==='troll-game';
  if(monsters.all.some(m=>m.id===key)){const name=monsters[key].name;state.nearKey=key;interact.hidden=false;interact.textContent='Hypnotisera '+name;title.textContent=name;message.textContent='Pricka mittlinjen tre gånger så följer '+name+' med dig!';return;}
  if(key===state.nearKey)return;
  state.near=(trollHere||npcHere)?null:near;state.nearKey=key;interact.hidden=!(carAction||trollHere||npcHere||near);state.messageLocked=false;
@@ -1708,7 +1708,7 @@ interact.addEventListener('click',()=>{
  if(action.key==='heli'){enterHeli();return;}
  if(action.key==='car-exit'){exitCar();return;}
  if(action.key==='car-enter'){enterCar();return;}
- if(action.key==='troll'){visitTroll();return;}
+ if(action.key==='troll-game'){visitTroll();return;}
  if(monsters.all.some(m=>m.id===action.key)){startHypnosis(action.key);return;}
  const npcHere=action.npc;
  if(npcHere){
