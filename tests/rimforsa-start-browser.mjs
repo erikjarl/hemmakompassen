@@ -42,6 +42,7 @@ try {
    return {poses:poses.map(p=>[...p]),moved};
   });
   console.log('MONSTER ANIMATIONS',animation);assert(animation.moved.every(Boolean));assert(animation.poses[0].includes('spray'));for(const pose of ['crouch','hop','land'])assert(animation.poses[1].includes(pose),pose);
+  const paddock=await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});const p=t.monsters.pen;return {area:p.w*p.h,gate:t.canStand(p.x,p.y+p.h/2),fence:!t.canStand(p.x-p.w/2,p.y),center:t.canStand(p.x,p.y),slots:[-42,42].every(dx=>t.canStand(p.x+dx,p.y)),route:t.pathTo(p.x,p.y).length};});console.log('PADDOCK',paddock);assert(paddock.area>=16000&&paddock.gate&&paddock.fence&&paddock.center&&paddock.slots&&paddock.route>0);
   // Hypnosis UI, real sprite, follow across portal and collection persistence.
   await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);const d=t.monsters.dudda;t.moveTo(d.x-25,d.y);});
   await southPage.locator('#interact').click();

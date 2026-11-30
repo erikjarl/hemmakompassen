@@ -1,13 +1,14 @@
 (function(root){'use strict';
-function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],straight=(ax,ay,bx,by)=>canStand(bx,by),spec={id:'dudda',name:'Dudda',x:315,y:754,penOffset:-18}){
- const pen={x:805,y:125,w:100,h:64},home={x:spec.x*1448/1408,y:spec.y*1448/1408};
+const PEN=Object.freeze({x:756,y:130,w:160,h:104,gate:48});
+function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],straight=(ax,ay,bx,by)=>canStand(bx,by),spec={id:'dudda',name:'Dudda',x:315,y:754,penOffset:-42}){
+ const pen=PEN,home={x:spec.x*1448/1408,y:spec.y*1448/1408};
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-robot-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
  const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':'south',x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y:home.y,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
  let trail=[],last=null,wasRiding=false,detour=[],retry=0;
- let wildGoal=null,wildWait=1.5,powerCooldown=3.5;
+ let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2;
  function pose(value){if(dudda.pose!==value){dudda.pose=value;dudda.poseTime=0;}}
- function resetWild(){wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
+ function resetWild(){penGoal=null;penWait=2;wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
  const game={active:false,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99};
  function open(){if(dudda.mode!=='wild')return false;Object.assign(game,{active:true,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99});return true;}
  function advance(dt){if(!game.active)return;game.elapsed+=Math.max(0,Math.min(.1,dt));game.position=1-Math.abs((game.elapsed*.83)%2-1);}
@@ -15,7 +16,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  function close(){game.active=false;}
  function near(region,x,y){return dudda.mode==='wild'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65;}
  function inPen(x,y){return Math.abs(x-pen.x)<pen.w/2&&Math.abs(y-pen.y)<pen.h/2;}
- function placeInPen(){dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x+spec.penOffset;dudda.y=pen.y;trail=[];last=null;detour=[];retry=0;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
+ function placeInPen(){resetWild();dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x+spec.penOffset;dudda.y=pen.y;trail=[];last=null;detour=[];retry=0;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
  function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;}
  function reset(){close();resetWild();trail=[];last=null;detour=[];retry=0;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:'south',mode:'wild',x:home.x,y:home.y});}
  function moveTowards(t,dt){const dx=t.x-dudda.x,dy=t.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1)return true;const d=Math.min(len,dt*180),nx=dudda.x+dx/len*d,ny=dudda.y+dy/len*d;const n=Math.max(1,Math.ceil(d/1.5));for(let i=1;i<=n;i++)if(!canStand(dudda.x+(nx-dudda.x)*i/n,dudda.y+(ny-dudda.y)*i/n))return false;dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*(spec.id==='robot'?7:9);dudda.moving=true;return d>=len-.1;}
@@ -59,7 +60,11 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  function update(dt,region,x,y,riding=false){
   if(dudda.region!==region)return false;dt=Math.max(0,Math.min(.1,Number(dt)||0));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
   if(dudda.mode==='wild'){updateWild(dt,x,y,riding);return false;}
-  if(dudda.mode==='collected'){pose('idle');return false;}
+  if(dudda.mode==='collected'){
+   if(penGoal){pose('walk');if(wildStep(penGoal,dt,spec.id==='robot'?17:23)){penGoal=null;penWait=1.4+random()*2;pose('idle');}}
+   else{pose('idle');penWait-=dt;if(penWait<=0){const cx=pen.x+spec.penOffset;for(let i=0;i<8;i++){const candidate={x:cx+(random()-.5)*34,y:pen.y+(random()-.5)*58};if(safeSegment(dudda.x,dudda.y,candidate.x,candidate.y)){penGoal=candidate;break;}}penWait=2;}}
+   return false;
+  }
   pose('follow');
   if(riding){wasRiding=true;dudda.x=x;dudda.y=y;trail=[];last=null;detour=[];retry=0;return false;}
   if(wasRiding){wasRiding=false;dudda.x=x;dudda.y=y;}
@@ -77,7 +82,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset};
 }
 function makeCollection(storage,canStand,random,findRoute,straight){
- const a=makeMonsters(storage,canStand,random,findRoute,straight), b=makeMonsters(storage,canStand,random,findRoute,straight,{id:'robot',name:'Robbot',x:1114,y:580,penOffset:18});
+ const a=makeMonsters(storage,canStand,random,findRoute,straight), b=makeMonsters(storage,canStand,random,findRoute,straight,{id:'robot',name:'Robbot',x:1114,y:580,penOffset:42});
  const systems=[a,b];let current=a,lastCollected='';
  const byId=id=>systems.find(s=>s.dudda.id===id);
  return {dudda:a.dudda,robot:b.dudda,all:systems.map(s=>s.dudda),pen:a.pen,
@@ -134,12 +139,27 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
 
  ctx.restore();
 }
-function drawPen(ctx,system,camX,camY,w,h){
- const p=system.pen,x=p.x-camX+w/2,y=p.y-camY+h/2;if(x<-90||x>w+90||y<-80||y>h+80)return;
- ctx.save();ctx.fillStyle='#ad8651';ctx.strokeStyle='#574628';ctx.lineWidth=5;
- // Temporary open paddock boundary, with a central south gate.
- ctx.beginPath();ctx.moveTo(x-12,y+p.h/2);ctx.lineTo(x-p.w/2,y+p.h/2);ctx.lineTo(x-p.w/2,y-p.h/2);ctx.lineTo(x+p.w/2,y-p.h/2);ctx.lineTo(x+p.w/2,y+p.h/2);ctx.lineTo(x+12,y+p.h/2);ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#d2af72';ctx.stroke();
- ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#243628';ctx.strokeText('Monsterhagen '+((system.all||[system.dudda]).filter(d=>d.mode==='collected').length),x,y-p.h/2-8);ctx.fillStyle='#fff0c3';ctx.fillText('Monsterhagen '+((system.all||[system.dudda]).filter(d=>d.mode==='collected').length),x,y-p.h/2-8);ctx.restore();
+// Reuse the illustrated wooden fence from the original Rimforsa map rather
+// than drawing a new geometric fence. Coordinates are normalized to the 1408×1056 reference.
+function drawPen(ctx,system,camX,camY,w,h,mapArt){
+ const p=system.pen,x=Math.round(p.x-camX+w/2),y=Math.round(p.y-camY+h/2),l=x-p.w/2,r=x+p.w/2,t=y-p.h/2,b=y+p.h/2;
+ if(r<-24||l>w+24||b<-30||t>h+30)return;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ const artReady=mapArt?.complete&&mapArt.naturalWidth>0;
+ const source=(sx,sy,sw,sh,dx,dy,dw,dh)=>ctx.drawImage(mapArt,sx*mapArt.naturalWidth/1408,sy*mapArt.naturalHeight/1056,sw*mapArt.naturalWidth/1408,sh*mapArt.naturalHeight/1056,dx,dy,dw,dh);
+ function rail(a,z,y){
+  if(artReady){for(let q=a;q<z;q+=18){const width=Math.min(18,z-q);source(287,272,18*width/18,17,q,y-13,width,17);}}
+  else{ctx.strokeStyle='#795035';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(a,y);ctx.lineTo(z,y);ctx.stroke();}
+ }
+ function side(x,a,z){
+  if(artReady){for(let q=a;q<z;q+=11){const height=Math.min(11,z-q);source(287,272,10,17*height/11,x-4,q-9,8,height+5);}}
+  else{ctx.strokeStyle='#795035';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,a);ctx.lineTo(x,z);ctx.stroke();}
+ }
+ rail(l,r,t);side(l,t,b);side(r,t,b);rail(l,x-p.gate/2,b);rail(x+p.gate/2,r,b);
+ ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#243628';ctx.fillStyle='#fff0c3';
+ const count=(system.all||[system.dudda]).filter(d=>d.mode==='collected').length,label='Monsterhagen '+count;
+ ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);
+ ctx.strokeText('↓ Ingång',x,b+13);ctx.fillText('↓ Ingång',x,b+13);ctx.restore();
 }
-root.RimforsaMonsters={create:makeCollection,draw,drawPen};
+root.RimforsaMonsters={create:makeCollection,draw,drawPen,pen:PEN};
 })(window);

@@ -1039,3 +1039,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-11-30 – MONSTER-01 rörelse
 
 2026-11-30 – MONSTER-01: Dudda och Robbot har nu avgränsad egen vandring, vilorörelser, tydligare gång med bildbaserad sprite och kroppsrörelse. Dudda sprutar animerade vattenbågar; Robbot varnar, hukar, hoppar mot Lage och landar med dammeffekt (ännu ingen skada). Båda använder kartans kollisionskontroller och håller sig nära hemområdet. 800 simulerade uppdateringar mot riktig sydgeometri och syntax godkända; ny Chromium-kontroll tillagd. Föregående CI 46430742975 grönt inklusive WebKit. Nya testresultat/publicering inväntas; fler unika bildrutor för Robbot, full stenförklädnad och visuell mobilkontroll kvarstår. Nästa MONSTER-02.
+
+
+## 2026-11-30 – MONSTER-02 större hage
+
+2026-11-30 – MONSTER-02: monsterhagen på norra fältet flyttad till x756/y130, 160×104 kartpixlar (2,6× tidigare yta), 48 px södergrind, kollisionsstängsel i originalmasken, kartöversikt med yta. Bildbaserade stängseldelar återanvänder illustrerad trästaketgrafik från huvudkartans hemhus; ingen ny genererad hagebild ännu. Insamlade Dudda/Robbot behåller sparning och vandrar i separata zoner. Originalmask avkodad: 4290/4293 provpunkter i rektangeln fria före stängsel, grind och båda monsterplatser fria. 400 simulerade insamlade uppdateringar och syntax godkända. Nytt Chromium-test för grind, stängsel, nåbarhet och full hemfärd; senaste föregående CI 46433763635 grönt inklusive WebKit. Nya CI/Pages och visuell kontroll kvarstår. Nästa MONSTER-03.
