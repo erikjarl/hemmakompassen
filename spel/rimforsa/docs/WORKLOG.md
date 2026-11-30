@@ -1029,3 +1029,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-11-30 – Nya monsterbeställningar
 
 2026-11-30 – Ny uttrycklig beställning: MONSTER-02 (större monsterhage med bildbaserad SNES-grafik) och MONSTER-03 (flytta Slobido till båtspelet, hypnos, följe över båt-/landövergång och sparad insamling i hagen). MONSTER-01 omfattar även tydligare animationer och rörelsemönster för Dudda och Robbot. Alla kvarstår som öppna; ingen spelkod ändrad i denna dokumentationsbeställning.
+
+
+## 2026-11-30 – Gemensam hypnos och skogsplacering
+
+2026-11-30 – Ytterligare uttryckliga monsterkrav: MONSTER-04 (alla monster ska kunna hypnotiseras, följa med till hagen och sparas individuellt) och MONSTER-05 (Humpvind och Dudda placeras i skogen på Helvetets portar-kartan, med gångbarhet och bevarad insamling). Aktiva arbetskön omfattar fem uppgifter; rotation enligt ROADMAP.md. Ingen spelkod ändrad i denna dokumentationsbeställning.

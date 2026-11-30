@@ -78,3 +78,8 @@ När användaren skriver `jobb lage` (skiftlägesokänsligt) gäller det fristå
 
 2026-11-30 – Ny uttrycklig beställning: MONSTER-02 (större monsterhage med bildbaserad SNES-grafik) och MONSTER-03 (flytta Slobido till båtspelet, hypnos, följe över båt-/landövergång och sparad insamling i hagen). MONSTER-01 omfattar även tydligare animationer och rörelsemönster för Dudda och Robbot. Alla kvarstår som öppna; ingen spelkod ändrad i denna dokumentationsbeställning.
 Aktiv arbetsordning och acceptanskrav finns i `spel/rimforsa/ROADMAP.md`; inga äldre återkallade uppgifter återinförs.
+
+
+### Gemensam hypnos och skogsplacering (30 november 2026)
+
+2026-11-30 – Ytterligare uttryckliga monsterkrav: MONSTER-04 (alla monster ska kunna hypnotiseras, följa med till hagen och sparas individuellt) och MONSTER-05 (Humpvind och Dudda placeras i skogen på Helvetets portar-kartan, med gångbarhet och bevarad insamling). Aktiva arbetskön omfattar fem uppgifter; rotation enligt ROADMAP.md. Ingen spelkod ändrad i denna dokumentationsbeställning.

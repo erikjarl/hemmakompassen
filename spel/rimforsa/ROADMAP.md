@@ -25,15 +25,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **NÄSTA ROTATIONSPOSITION: MONSTER-01.**
 
-Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
+Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
 **Senaste avslutningsnotis:** 2026-11-30 – KARTA-SYD-01: föregående oberoende Chromium/WebKit-jobb 46425691101 godkänt, riktig kartbild, gång/bil/helikopter tur och retur, sjö/klippa blockerad, väg fri, ljudtest grönt. Ny kartknapp för gångrutt mellan världarna. MONSTER-01: Dudda återplanerar hinderfri rutt om följespåret blockeras, går i kollisionskontrollerade delsteg, samling kräver fri kontakt; hypnosdialog stoppar tangentstyrning. Isolerad hinderomväg och syntax godkända. Nytt fullständigt test går via kartknappar från dammen till hagen utan teleportering efter hypnosen; resultat inväntas.
 
-## Kvar att göra – aktiv arbetskö (3)
+## Kvar att göra – aktiv arbetskö (5)
 
 - [ ] **MONSTER-01 – Dudda, hypnos, monsterhage.** Första fungerande kodversion på main. Återstår nytt faktiskt gångtest från dammen hela vägen till hagen (utan teleport), fysisk mobilanpassning, bildbaserad stängselgrafik och stöd för övriga monster i samma hage/samling. Kontrollera sparning, omstart, vatteneffekter och ljud. Robot integrerad; verifiera båda monster samtidigt i webbläsaren. Robot har ännu inte stenform/hoppattack. Dudda och Robbot ska båda få tydligare riktnings-, gång-, viloläges- och förmågeanimationer samt mer karaktäristiska rörelsemönster (användarönskemål 30 november).
 - [ ] **MONSTER-02 – Större och vackrare monsterhage.** Utöka hagen på ett stort nåbart fält i Rimforsa så att flera monster får plats. Skapa detaljrik bildbaserad stängsel-, grind- och miljögrafik i samma 16-bitars SNES-stil som huvudkartan. Bevara gångväg, kartmarkör, insamlingsfunktion och sparade monster; verifiera att hagen inte blockerar andra aktiviteter.
 - [ ] **MONSTER-03 – Slobido i båtspelet.** Flytta Slobido från Åsundabadets landkarta till båtspelet (ingen dubblett på huvudkartan). Behåll karaktärens originalgrafik, hopp och laserögon. Lägg till möjlighet att närma sig och hypnotisera Slobido med samma tajmningsminispel som Dudda. Efter lyckad hypnos ska Slobido kunna följa med båten, tillbaka till huvudkartan och vidare till monsterhagen, där insamlingen sparas. Verifiera båtkollisioner, retur, sparning och att övriga monster inte påverkas.
+- [ ] **MONSTER-04 – Alla monster ska kunna hypnotiseras.** Utöka den gemensamma hypnosmekaniken till samtliga monster i spelet, inklusive redan befintliga och kommande monster. Varje monster ska kunna närmas, hypnotiseras via tajmningsminispelet, följa Lage till monsterhagen över relevanta världsövergångar och sparas där individuellt utan dubbletter. Bevara respektive monsters särskilda rörelse, grafik och förmågor. Samordna Slobidos båtövergång med MONSTER-03; verifiera samling, omstart och flera monster samtidigt.
+- [ ] **MONSTER-05 – Humpvind och Dudda i skogen vid Helvetets portar.** Placera båda i skogsmiljön på den södra kartan, på nåbar mark mellan träden. Dudda kan bo i skog nära sjön men ska inte stå i vattnet eller enbart vid dammkanten; Humpvind ska flyttas från Rimforsas huvudkarta till en egen skogsglänta. Undvik klippblock, vatten, portaler och andra monsters aktiveringszoner; bevara sparade/infångade individers plats i hagen och undvik dubbletter. Testa gångbarhet, rörelsemönster, hypnos och återfärd till hagen.
 
 
 
