@@ -142,7 +142,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <p>Rita ett eget monster, fotografera teckningen och skicka in din idé till spelet.</p>
  <form id="lageMonsterForm">
   <label for="lageMonsterName">Vad heter monstret?</label><input id="lageMonsterName" required maxlength="100" placeholder="Monstrets namn">
-  <label for="lageMonsterImage">Bifoga en teckning eller bild (valfritt)</label><input id="lageMonsterImage" type="file" accept="image/jpeg,image/png,image/webp">
+  <label for="lageMonsterImage">Bifoga en teckning eller bild (valfritt)</label><input id="lageMonsterImage" type="file" accept="image/jpeg,image/png,image/webp"><img id="lageMonsterPreview" alt="Förhandsvisning av monsterbilden" hidden style="max-width:100%;max-height:220px;object-fit:contain;margin:10px auto;border-radius:6px"><button type="button" class="smallBtn" id="lageMonsterRemove" hidden>Ta bort bild</button>
   <label for="lageMonsterBody">Beskriv ditt monster</label><textarea id="lageMonsterBody" required maxlength="1000" placeholder="Vilka färger har det? Hur ser kroppen ut och hur stort är det? Vilka krafter har det? Hur rör det sig och attackerar det? Var bor det?"></textarea>
   <p>Berätta om färger, storlek, utseende, egenskaper, superkrafter, attacker och var monstret ska bo. Om det är snällt kan du också berätta det!</p>
   <p class="task-note">Ingen inloggning behövs. Skicka endast egna monsterteckningar eller bilder du får använda, inte foton av personer eller privata uppgifter. Bilden görs om till en mindre JPEG. Högst 12 MB originalbild. Förslaget granskas innan det blir ett monster i spelet.</p>
@@ -1888,7 +1888,12 @@ document.getElementById('lageTaskForm').addEventListener('submit',async event=>{
 // Monster ideas share the same write-only queue; raw references never go to GitHub.
 const monsterDialog=document.getElementById('lageMonsterDialog');
 const monsterName=document.getElementById('lageMonsterName'),monsterBody=document.getElementById('lageMonsterBody'),monsterImage=document.getElementById('lageMonsterImage'),monsterStatus=document.getElementById('lageMonsterStatus'),monsterSubmit=document.getElementById('lageMonsterSubmit'),monsterClose=document.getElementById('lageMonsterClose');
-let monsterSending=false;
+const monsterPreview=document.getElementById('lageMonsterPreview'),monsterRemove=document.getElementById('lageMonsterRemove');
+let monsterSending=false,monsterImageVersion=0,monsterImageReady=null,monsterRequestId=null;
+function clearMonsterPreview(){monsterPreview.hidden=true;monsterPreview.removeAttribute('src');monsterRemove.hidden=true;}
+for(const el of [monsterName,monsterBody])el.addEventListener('input',()=>{monsterRequestId=null;});
+monsterImage.addEventListener('change',()=>{monsterRequestId=null;const version=++monsterImageVersion;clearMonsterPreview();const file=monsterImage.files?.[0];monsterImageReady=file?prepareMonsterImage(file).then(data=>({data}),error=>({error})):null;if(monsterImageReady){monsterRemove.hidden=false;monsterStatus.textContent='Förbereder bilden…';monsterImageReady.then(result=>{if(version!==monsterImageVersion)return;if(result.error){monsterStatus.textContent=result.error.message;return;}monsterPreview.src='data:image/jpeg;base64,'+result.data;monsterPreview.hidden=false;monsterStatus.textContent='Bilden är klar att skickas.';});}else monsterStatus.textContent='';});
+monsterRemove.addEventListener('click',()=>{if(monsterSending)return;monsterImageVersion++;monsterImage.value='';monsterImageReady=null;monsterRequestId=null;clearMonsterPreview();monsterStatus.textContent='Bilden är borttagen.';});
 async function prepareMonsterImage(file){
  if(!file)return null;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024||file.size<1)throw Error('Välj en JPEG-, PNG- eller WebP-bild på högst 12 MB.');
@@ -1917,14 +1922,15 @@ document.getElementById('lageMonsterForm').addEventListener('submit',async e=>{
  e.preventDefault();if(monsterSending)return;
  const request=prepareLageRequest(monsterName.value,monsterBody.value);
  if(!request||!request.description){monsterStatus.textContent='Skriv monstrets namn och en beskrivning.';return;}
- const file=monsterImage.files?.[0];monsterSending=true;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=true;monsterStatus.textContent='Förbereder monstret…';
+ const file=monsterImage.files?.[0];monsterSending=true;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=monsterRemove.disabled=true;monsterStatus.textContent='Förbereder monstret…';
  try{
-  const reference_image=await prepareMonsterImage(file);monsterStatus.textContent='Sparar monsterförslaget…';
-  const response=await fetch(taskEndpoint,{method:'POST',headers:{apikey:taskPublicKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({...request,request_kind:'monster',reference_image})});
+  const prepared=monsterImageReady?await monsterImageReady:{data:await prepareMonsterImage(file)};if(prepared.error)throw prepared.error;const reference_image=prepared.data;monsterRequestId=monsterRequestId||crypto.randomUUID();monsterStatus.textContent='Sparar monsterförslaget…';
+  const response=await fetch(taskEndpoint,{method:'POST',headers:{apikey:taskPublicKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({...request,id:monsterRequestId,request_kind:'monster',reference_image})});
+  if(response.status===409){const detail=await response.json().catch(()=>null);if(detail?.code==='23505'){monsterStatus.textContent='Det här förslaget har troligen redan sparats vid ett tidigare försök. Inget nytt ärende skapades.';return;}}
   if(!response.ok)throw Error('Kunde inte bekräfta sparningen. Försök igen senare.');
-  monsterName.value='';monsterBody.value='';monsterImage.value='';monsterStatus.textContent='Sparat! Ditt monster finns i utvecklingsinkorgen.';
+  monsterName.value='';monsterBody.value='';monsterImage.value='';monsterRequestId=null;monsterImageReady=null;monsterImageVersion++;clearMonsterPreview();monsterStatus.textContent='Sparat! Ditt monster finns i utvecklingsinkorgen.';
  }catch(error){monsterStatus.textContent=(error instanceof Error?error.message:'Kunde inte spara monstret.')+' Ditt formulär finns kvar.';}
- finally{monsterSending=false;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=false;}
+ finally{monsterSending=false;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=monsterRemove.disabled=false;}
 });
 function stop(){clearPath();for(const k of Object.keys(keys))keys[k]=false;for(const k of Object.keys(boatKeys))boatKeys[k]=false;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('held'));document.querySelectorAll('[data-bdir]').forEach(b=>b.classList.remove('held'))}
 for(const zone of [document.querySelector('.game-frame'),document.querySelector('.controls')]){
