@@ -25,13 +25,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: BRÄNSLE-03 – reservdunkar och tanknivåer.**
+**SENAST BEARBETAD HUVUDUPPGIFT: NPC-05 – separata samtalszoner.**
 
-**NÄSTA ROTATIONSPOSITION: KARTA-VÄST-01.**
+**NÄSTA ROTATIONSPOSITION: MONSTER-01.**
 
 Rotation: MONSTER-01 → MONSTER-02 → MONSTER-04 → SPARKONTO-01 → KARTA-VÄST-01 → MONSTER-INKORG-01 → NPC-05. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-11-30 – BRÄNSLE-03: Tydlig reservdunkshjälp vid tom tank för bil/helikopter; mackdialog visar alla tre tankar och dunkantal, exakt fullnivå styr knappar; stängd mack avvisar köade tankköp och tankning fångar spelprogress direkt. Kodcommit 041b55fd, Pages 46529740655 godkänd. Nytt isolerat test av samtliga tre tankar och reservdunkar genom kontosparfil med separat gästdata godkänt i CI 46529964817 (testcommit 9c043ad2), fortsatt 26 underkända äldre spelkontrakt. Tidigare mängd-, tank- och omladdningstest godkända. Ny touchkörning 46529743087 godkänd inklusive WebKit/start; verkliga köp, tankning och stopp utan bogsering godkända. BRÄNSLE-03 flyttad till färdigarkivet efter isolerad verifiering av funktionskraven; faktisk molnserver/två konton kvar under SPARKONTO-01, fysisk iOS ej testad. Inga väntande inkorgsärenden. Nästa KARTA-VÄST-01.
+**Senaste avslutningsnotis:** 2026-12-01 – NPC-05: Aktuella potatisfält, trollradie och monsterhage ingår i NPC-säkerhetsavstånd; mänskliga NPC får nåbara startpunkter från hemområdet, separata samtalszoner och undviker vilda monster vid vandring. Befintliga bilder/dialoger bevarade. Nytt verklig-karta-test i start-CI; resultat och Pages ännu ej verifierade. Inga väntande inkorgsärenden. Ulrika-bilden kunde inte överföras från lokal miljö (GitHub DNS blockerad); KARTA-VÄST-01 fortsatt öppen. Nästa MONSTER-01.
 
 ## Kvar att göra – aktiv arbetskö (7)
 
@@ -41,7 +41,7 @@ Rotation: MONSTER-01 → MONSTER-02 → MONSTER-04 → SPARKONTO-01 → KARTA-V�
 - [ ] **SPARKONTO-01 – Spelkonto och molnsparning.** Kvar: verklig tvåkontotestning (Tobbe och Fannyförälder, bekräfta om Fannyalexander avser annan användare), återladdning av faktiska speldata och revisionkonflikt på två enheter, återställning efter stängd flik vid oklar skrivbekräftelse, fysisk mobil. Direktinloggning, låst kontovy, ägar-RLS och begränsad sparnyckellista bevarade; förlorad skrivbekräftelse och nätavbrott i samma flik samt konflikt mocktestade i CI 46524692542. Inga Hemmakompassen-data får kopieras in i spelprofilen.
 - [ ] **KARTA-VÄST-01 – Ulrika.** Första kodritade testkartan och västportal på main; tur/retur för fot/bil/helikopter och hinder godkända isolerat. Kvar: originalillustrerad SNES-bakgrund, exakt kollisionsgeometri mot bild, verklig gångväg från Rimforsa och retur, mobil/ljud/start. Inkorg: 700e04fd-6c42-4bea-9f13-cb06763f93bf.
 - [ ] **MONSTER-INKORG-01 – Skapa monster-formulär.** Första versionen, privat bildfält, förhandsvisning och återförsök med samma ID implementerade, SQL- och mocktestade. Kvar: verklig bildinskickning, säker visuell granskning av referens och prov på fullständig integration av ett inskickat monster samt mobil/ljud/start.
-- [ ] **NPC-05 – Separera mänskliga karaktärer från aktivitetsytor.** Granska placering och rörelseområde för mänskliga NPC, flytta vid behov till nåbara platser med tillräckligt avstånd från minispel, butiker, monster och andra interaktionstriggers. Bevara befintlig grafik, dialog och gångbarhet. Inkorg: b3581986-2e06-4c4d-ab85-33cb28117487.
+- [ ] **NPC-05 – Separera mänskliga karaktärer från aktivitetsytor.** Nåbara startpunkter, korrigerade aktivitetskoordinater, avstånd till monsterhage, vilda monster och andra människors samtalszoner implementerade. Kvar: verifiera alla tre på verkliga kartan och kontrollera att vandringszoner och dialog fungerar (nytt starttest). Inkorg: b3581986-2e06-4c4d-ab85-33cb28117487.
 
 
 

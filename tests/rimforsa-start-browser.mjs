@@ -2,6 +2,23 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 try {
+ // Real map: all three walking friends must be reachable and keep conversations separate.
+ const npcPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try {
+  await npcPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  await npcPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  const result=await npcPage.evaluate(()=>{
+   const t=window.__rimforsaTest,n=t.npcSystem,p=n.people;
+   const sites=[...t.sites.map(s=>[s.x,s.y,140]),[464,454,150],[756,130,165]];
+   const valid=()=>p.every(q=>q.ready&&t.canStand(q.x,q.y)&&sites.every(([x,y,r])=>Math.hypot(q.x-x,q.y-y)>=r-.001)&&p.every(other=>other===q||Math.hypot(q.x-other.x,q.y-other.y)>=116-.001));
+   const initial=valid(),routes=p.map(q=>t.pathTo(q.x,q.y).length),names=p.map(q=>n.talk(q.id)?.name);
+   for(let j=0;j<600;j++){n.update(.05,-500,-500);if(!valid())return {initial,routes,names,wander:false};}
+   return {initial,routes,names,wander:true};
+  });
+  assert(result.initial&&result.wander&&result.routes.every(n=>n>0),JSON.stringify(result));
+  assert.deepEqual(result.names,['Maja','Oliver','Saga']);
+  console.log('NPC REACHABLE AND SEPARATED',result);
+ } finally {await npcPage.close();}
  // Isolated touch-device food journey: actual shop controls and guest storage.
  const foodPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {

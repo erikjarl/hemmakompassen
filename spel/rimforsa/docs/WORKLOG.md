@@ -1,3 +1,7 @@
+## 2026-12-01 – NPC-05
+
+2026-12-01 – NPC-05: Aktuella potatisfält, trollradie och monsterhage ingår i NPC-säkerhetsavstånd; mänskliga NPC får nåbara startpunkter från hemområdet, separata samtalszoner och undviker vilda monster vid vandring. Befintliga bilder/dialoger bevarade. Nytt verklig-karta-test i start-CI; resultat och Pages ännu ej verifierade. Inga väntande inkorgsärenden. Ulrika-bilden kunde inte överföras från lokal miljö (GitHub DNS blockerad); KARTA-VÄST-01 fortsatt öppen. Nästa MONSTER-01.
+
 ## 2026-11-30 – BRÄNSLE-03
 
 2026-11-30 – BRÄNSLE-03: Tydlig reservdunkshjälp vid tom tank för bil/helikopter; mackdialog visar alla tre tankar och dunkantal, exakt fullnivå styr knappar; stängd mack avvisar köade tankköp och tankning fångar spelprogress direkt. Kodcommit 041b55fd, Pages 46529740655 godkänd. Nytt isolerat test av samtliga tre tankar och reservdunkar genom kontosparfil med separat gästdata godkänt i CI 46529964817 (testcommit 9c043ad2), fortsatt 26 underkända äldre spelkontrakt. Tidigare mängd-, tank- och omladdningstest godkända. Ny touchkörning 46529743087 godkänd inklusive WebKit/start; verkliga köp, tankning och stopp utan bogsering godkända. BRÄNSLE-03 flyttad till färdigarkivet efter isolerad verifiering av funktionskraven; faktisk molnserver/två konton kvar under SPARKONTO-01, fysisk iOS ej testad. Inga väntande inkorgsärenden. Nästa KARTA-VÄST-01.

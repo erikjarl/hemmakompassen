@@ -208,7 +208,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./boat-direction-art.js?v=12"></script>
 <script src="./fuel.js?v=4"></script>
 <script src="./friend-sprites.js?v=2"></script>
-<script src="./npc.js?v=22"></script>
+<script src="./npc.js?v=23"></script>
 <script src="./farm.js?v=7"></script>
 <script src="./dragon.js?v=32"></script>
 <script src="./helicopter.js?v=5"></script>
@@ -702,7 +702,7 @@ function bobaReachable(x,y){
  }
  return false;
 }
-const npcSystem=window.RimforsaNPC.createSystem(canStand,Math.random,humpvindGrass,bobaReachable,{slobidoInBoat:true,humpvindInSouth:true,isWild:id=>monsters[id]?.mode==='wild'});
+const npcSystem=window.RimforsaNPC.createSystem(canStand,Math.random,humpvindGrass,bobaReachable,{slobidoInBoat:true,humpvindInSouth:true,isWild:id=>monsters[id]?.mode==='wild',humanObstacles:()=>monsters.all.filter(m=>m.id!=='boba'&&m.ready&&m.mode==='wild'&&m.region==='rimforsa')});
 function syncWildNpcs(){for(const id of ['boba'])monsters.syncNpc(id,npcSystem[id].p);const d=dragon.snapshot();monsters.syncNpc('dragon',{...d,ready:!d.away,dir:'right',phase:0});}
 function drawCapturedNpcs(g,w,h){for(const m of monsters.all){if(!m.external||m.mode==='wild'&&!m.nativeWild||m.region!==region||m.mode==='follow'&&(state.inCar||state.inHeli))continue;if(m.id==='dragon'){window.RimforsaDragon.drawTamed(g,m,state.camX,state.camY,w,h);continue;}if(m.id==='troll'){if(trollSprite.complete&&trollSprite.naturalWidth){const x=Math.round(m.x-state.camX+w/2),y=Math.round(m.y-state.camY+h/2),lift=m.moving?Math.round(4*Math.abs(Math.sin(m.phase*Math.PI))):0;g.save();g.imageSmoothingEnabled=false;g.drawImage(trollSprite,x-21,y-69-lift,42,69);g.restore();}continue;}npcSystem.drawCaptured(g,m,state.camX,state.camY,w,h);}}
 const dragon=window.RimforsaDragon.createDragon((x,y,margin)=>carDrive.roadAt(x,y,margin),()=>monsters.dragon.mode!=='wild');

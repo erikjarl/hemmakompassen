@@ -22,11 +22,12 @@ const busySites=[
  [921,813], // Bella Donna
  [1220,740], // badet
  [1100,116], // båtklubben
- [1148,242], [1198,248], [1248,256], // tre potatisland öster om båtklubben
- [464,454] // trollspektaklet
+ [710,237], [770,237], [830,237], // aktuella potatisland och deras triggerytor
+ [464,454,150], // trollminispelet har 84 px interaktionsradie
+ [756,130,165] // monsterhagen inklusive grind och hörn
 ];
 // 75 px entré + 54 px samtalsradie + 11 px säkerhetsmarginal.
-const npcMayStand=(x,y,canStand)=>canStand(x,y)&&busySites.every(([sx,sy])=>Math.hypot(x-sx,y-sy)>=140);
+const npcMayStand=(x,y,canStand)=>canStand(x,y)&&busySites.every(([sx,sy,r=140])=>Math.hypot(x-sx,y-sy)>=r);
 // Original 16-bit-inspired 44x44 world sprites, not recoloured Lage frames.
 function drawFriend(ctx,p,x,y){
  const px=(dx,dy,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x+dx),Math.round(y+dy),w,h)};
@@ -266,12 +267,20 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
  const isWild=id=>!options.isWild||options.isWild(id);
  const people=definitions.map(p=>({...p,homeX:p.x,homeY:p.y,ready:false,dir:'down',frame:0,phase:0,turnTime:0,wait:.3,angle:0,speechIndex:0}));
  const humpvind=makeHumpvind(canStand,random,grassAt,()=>[...people,boba.p,slobido.p],!!options.isWild);
- function locate(x,y){
-   if(npcMayStand(x,y,canStand))return {x,y};
+ // A person's conversation radius must not overlap another person's, or a wild monster's.
+ function humanMayStand(p,x,y){
+   if(!npcMayStand(x,y,canStand))return false;
+   if(people.some(q=>q!==p&&q.ready&&Math.hypot(x-q.x,y-q.y)<116))return false;
+   const obstacles=[...(isWild('boba')&&boba.p.ready?[boba.p]:[]),...(options.humanObstacles?.()||[])];
+   return obstacles.every(q=>!q.ready||Math.hypot(x-q.x,y-q.y)>=140);
+ }
+ function locate(p,x,y){
+   const allowed=(px,py)=>humanMayStand(p,px,py)&&bobaReachable(px,py);
+   if(allowed(x,y))return {x,y};
    for(const r of [12,24,36,48,64,88,110,140,180,220,260,320]){
      for(let i=0;i<24;i++){
        const a=i*Math.PI/12,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;
-       if(npcMayStand(px,py,canStand))return{x:px,y:py};
+       if(allowed(px,py))return{x:px,y:py};
      }
    }
    // Fallback: search the entire map on a fine grid if local rings miss narrow paths.
@@ -279,15 +288,18 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
    for(let py=8;py<1086-8;py+=4){
      for(let px=8;px<1448-8;px+=4){
        const d=(px-x)**2+(py-y)**2;
-       if(d<bestDistance&&npcMayStand(px,py,canStand)){best={x:px,y:py};bestDistance=d;}
+       if(d<bestDistance&&allowed(px,py)){best={x:px,y:py};bestDistance=d;}
      }
    }
    return best;
  }
  function reset(){
    if(!options.slobidoInBoat)optionalNpc(slobido,'reset');optionalNpc(boba,'reset');
+   // Recompute from the original anchors after the real mask is ready; old positions must not block respawns.
+   for(const p of people)p.ready=false;
    for(const p of people){
-     const pos=locate(p.homeX,p.homeY);
+     const anchor=definitions.find(q=>q.id===p.id);
+     const pos=locate(p,anchor.x,anchor.y);
      if(!pos){p.ready=false;continue;}
      p.x=pos.x;p.y=pos.y;p.homeX=pos.x;p.homeY=pos.y;
      p.ready=true;p.dir='down';p.phase=0;p.turnTime=0;p.wait=.5;p.speechIndex=0;
@@ -321,7 +333,7 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
      p.turnTime-=dt;
      const dx=Math.cos(p.angle),dy=Math.sin(p.angle),speed=19;
      const nx=p.x+dx*speed*dt,ny=p.y+dy*speed*dt;
-     if(Math.hypot(nx-p.homeX,ny-p.homeY)>82||!npcMayStand(nx,ny,canStand)){
+     if(Math.hypot(nx-p.homeX,ny-p.homeY)>82||!humanMayStand(p,nx,ny)){
        p.turnTime=0;p.wait=.15+random()*.35;p.phase=0;continue;
      }
      p.x=nx;p.y=ny;
