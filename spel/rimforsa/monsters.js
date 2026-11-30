@@ -7,19 +7,54 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
  const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y+(spec.penY||0):home.y,external:!!spec.external,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
- let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null;
+ let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
  function spawnBoat(x,y){if(wildRegion!=='boat'||dudda.mode!=='wild')return false;Object.assign(home,{x,y});Object.assign(dudda,{x,y,region:'boat',pose:'idle',poseTime:0});boatSpawned=true;return true;}
+ function boatSegment(ax,ay,bx,by,water){
+  const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/2));
+  for(let i=1;i<=n;i++)if(!water(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;
+  return true;
+ }
+ function boatDetour(x,y,water){
+  const step=8,limit=28,ox=dudda.x,oy=dudda.y;
+  const nodes=[{gx:0,gy:0,x:ox,y:oy,parent:-1}],seen=new Set(['0,0']);
+  for(let head=0;head<nodes.length;head++){
+   const p=nodes[head];
+   if(Math.hypot(p.x-x,p.y-y)<=step*2&&boatSegment(p.x,p.y,x,y,water)){
+    const route=[{x,y}];for(let j=head;j>0;j=nodes[j].parent)route.push({x:nodes[j].x,y:nodes[j].y});
+    return route.reverse();
+   }
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const gx=p.gx+dx,gy=p.gy+dy,key=gx+','+gy;
+    if(Math.abs(gx)>limit||Math.abs(gy)>limit||seen.has(key))continue;
+    const nx=ox+gx*step,ny=oy+gy*step;
+    if(!boatSegment(p.x,p.y,nx,ny,water))continue;
+    seen.add(key);nodes.push({gx,gy,x:nx,y:ny,parent:head});
+   }
+  }return [];
+ }
  function updateBoat(dt,x,y,water){if(wildRegion!=='boat'||dudda.region!=='boat'||!boatSpawned)return;dt=Math.max(0,Math.min(.1,dt));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
   if(dudda.mode==='wild'){const t=dudda.clock%14;pose(t<8?'idle':t<8.9?'hop':t<10?'idle':t<11.7?'laser':'idle');return;}
   if(dudda.mode!=='follow')return;pose('follow');
-  if(boatLast&&Math.hypot(x-boatLast.x,y-boatLast.y)>50){boatTrail=[];boatLast=null;}if(!boatLast||Math.hypot(x-boatLast.x,y-boatLast.y)>=6){boatLast={x,y};boatTrail.push(boatLast);}
+  // A crash, restart or tow relocates the boat. Keep its follower with it.
+  if(boatLast&&Math.hypot(x-boatLast.x,y-boatLast.y)>50&&water(x,y)){
+   Object.assign(dudda,{x,y});boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;
+  }
+  if(!boatLast||Math.hypot(x-boatLast.x,y-boatLast.y)>=6){boatLast={x,y};boatTrail.push(boatLast);}
   while(boatTrail.length>1&&Math.hypot(dudda.x-boatTrail[0].x,dudda.y-boatTrail[0].y)<4)boatTrail.shift();
-  if(Math.hypot(x-dudda.x,y-dudda.y)<48||!boatTrail.length)return;
-  const goal=boatTrail[0],dx=goal.x-dudda.x,dy=goal.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1){boatTrail.shift();return;}const distance=Math.min(len,dt*180),nx=dudda.x+dx/len*distance,ny=dudda.y+dy/len*distance;
-  const n=Math.max(1,Math.ceil(distance/2));for(let i=1;i<=n;i++)if(!water(dudda.x+(nx-dudda.x)*i/n,dudda.y+(ny-dudda.y)*i/n))return;
-  dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*6;dudda.moving=true;if(distance>=len-.1)boatTrail.shift();
+  boatRetry=Math.max(0,boatRetry-dt);
+  if(Math.hypot(x-dudda.x,y-dudda.y)<48&&boatSegment(dudda.x,dudda.y,x,y,water)){boatRoute=[];boatTrail=[{x,y}];return;}
+  if(!boatTrail.length)return;
+  if(!boatRoute.length&&!boatSegment(dudda.x,dudda.y,boatTrail[0].x,boatTrail[0].y,water)){
+   if(boatRetry>0)return;
+   boatRoute=boatDetour(boatTrail[0].x,boatTrail[0].y,water);
+   if(!boatRoute.length){boatRoute=boatDetour(x,y,water);if(boatRoute.length)boatTrail=[{x,y}];else if(boatTrail.length>1)boatTrail.shift();}
+   boatRetry=.5;if(!boatRoute.length)return;
+  }
+  const route=boatRoute.length?boatRoute:boatTrail,goal=route[0],dx=goal.x-dudda.x,dy=goal.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1){route.shift();return;}const distance=Math.min(len,dt*180),nx=dudda.x+dx/len*distance,ny=dudda.y+dy/len*distance;
+  if(!boatSegment(dudda.x,dudda.y,nx,ny,water)){boatRoute=[];boatRetry=0;return;}
+  dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*6;dudda.moving=true;if(distance>=len-.1)route.shift();
  }
- function leaveBoat(region,x,y){if(wildRegion==='boat'&&dudda.region==='boat'&&dudda.mode==='follow'){cross(region,x,y);boatTrail=[];boatLast=null;return true;}return false;}
+ function leaveBoat(region,x,y){if(wildRegion==='boat'&&dudda.region==='boat'&&dudda.mode==='follow'){cross(region,x,y);boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;return true;}return false;}
  function pose(value){if(dudda.pose!==value){dudda.pose=value;dudda.poseTime=0;}}
  function resetWild(){penGoal=null;penWait=2;wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
  const game={active:false,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99};
@@ -32,7 +67,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  function inPen(x,y){return Math.abs(x-pen.x)<pen.w/2&&Math.abs(y-pen.y)<pen.h/2;}
  function placeInPen(){resetWild();dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x+spec.penOffset;dudda.y=pen.y+(spec.penY||0);dudda.ready=true;trail=[];last=null;detour=[];retry=0;penApproach=false;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
  function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;penApproach=false;}
- function reset(){close();resetWild();boatSpawned=false;boatTrail=[];boatLast=null;trail=[];last=null;detour=[];retry=0;penApproach=false;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external||!!spec.nativeWild});}
+ function reset(){close();resetWild();boatSpawned=false;boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;trail=[];last=null;detour=[];retry=0;penApproach=false;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external||!!spec.nativeWild});}
  function moveTowards(t,dt){const dx=t.x-dudda.x,dy=t.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1)return true;const d=Math.min(len,dt*180),nx=dudda.x+dx/len*d,ny=dudda.y+dy/len*d;const n=Math.max(1,Math.ceil(d/1.5));for(let i=1;i<=n;i++)if(!canStand(dudda.x+(nx-dudda.x)*i/n,dudda.y+(ny-dudda.y)*i/n))return false;dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*(spec.id==='robot'?7:9);dudda.moving=true;return d>=len-.1;}
  function safeSegment(ax,ay,bx,by){
   const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/1.5));for(let i=1;i<=n;i++)if(!canStand(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true;
