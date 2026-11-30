@@ -1,11 +1,11 @@
 (function(root){'use strict';
 const PEN=Object.freeze({x:756,y:130,w:160,h:104,gate:48});
-function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],straight=(ax,ay,bx,by)=>canStand(bx,by),spec={id:'dudda',name:'Dudda',x:315,y:754,penOffset:-42}){
+function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],straight=(ax,ay,bx,by)=>canStand(bx,by),spec={id:'dudda',name:'Dudda',x:376,y:664,penOffset:-42}){
  const pen=PEN,home={x:spec.x*1448/1408,y:spec.y*1448/1408};
  const wildRegion=spec.region||'south';
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
- const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y+(spec.penY||0):home.y,external:!!spec.external,ready:!spec.external||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
+ const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y+(spec.penY||0):home.y,external:!!spec.external,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
  let trail=[],last=null,wasRiding=false,detour=[],retry=0;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null;
  function spawnBoat(x,y){if(wildRegion!=='boat'||dudda.mode!=='wild')return false;Object.assign(home,{x,y});Object.assign(dudda,{x,y,region:'boat',pose:'idle',poseTime:0});boatSpawned=true;return true;}
@@ -27,12 +27,12 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  function advance(dt){if(!game.active)return;game.elapsed+=Math.max(0,Math.min(.1,dt));game.position=1-Math.abs((game.elapsed*.83)%2-1);}
  function strike(){if(!game.active||game.elapsed-game.lastAttempt<.48)return 'locked';game.lastAttempt=game.elapsed;if(Math.abs(game.position-.5)>.105)return 'miss';game.hits++;if(game.hits<3)return 'hit';game.active=false;dudda.mode='follow';resetWild();trail=[];last=null;detour=[];retry=0;return 'won';}
  function close(){game.active=false;}
- function syncNpc(p){if(!spec.external||dudda.mode!=='wild')return;dudda.ready=!!p?.ready;if(dudda.ready)Object.assign(dudda,{x:p.x,y:p.y,dir:p.dir,phase:p.phase,region:wildRegion});}
+ function syncNpc(p){if(!spec.external||spec.nativeWild||dudda.mode!=='wild')return;dudda.ready=!!p?.ready;if(dudda.ready)Object.assign(dudda,{x:p.x,y:p.y,dir:p.dir,phase:p.phase,region:wildRegion});}
  function near(region,x,y){return dudda.ready&&(region!=='boat'||boatSpawned)&&dudda.mode==='wild'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65;}
  function inPen(x,y){return Math.abs(x-pen.x)<pen.w/2&&Math.abs(y-pen.y)<pen.h/2;}
  function placeInPen(){resetWild();dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x+spec.penOffset;dudda.y=pen.y+(spec.penY||0);dudda.ready=true;trail=[];last=null;detour=[];retry=0;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
  function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;}
- function reset(){close();resetWild();boatSpawned=false;boatTrail=[];boatLast=null;trail=[];last=null;detour=[];retry=0;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external});}
+ function reset(){close();resetWild();boatSpawned=false;boatTrail=[];boatLast=null;trail=[];last=null;detour=[];retry=0;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external||!!spec.nativeWild});}
  function moveTowards(t,dt){const dx=t.x-dudda.x,dy=t.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1)return true;const d=Math.min(len,dt*180),nx=dudda.x+dx/len*d,ny=dudda.y+dy/len*d;const n=Math.max(1,Math.ceil(d/1.5));for(let i=1;i<=n;i++)if(!canStand(dudda.x+(nx-dudda.x)*i/n,dudda.y+(ny-dudda.y)*i/n))return false;dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*(spec.id==='robot'?7:9);dudda.moving=true;return d>=len-.1;}
  function safeSegment(ax,ay,bx,by){
   const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/1.5));for(let i=1;i<=n;i++)if(!canStand(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true;
@@ -66,6 +66,11 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    wildGoal=Math.hypot(target.x-home.x,target.y-home.y)<=38&&safeSegment(dudda.x,dudda.y,target.x,target.y)?target:null;
    dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');pose('crouch');return;
   }
+  if(spec.id==='humpvind'&&!riding&&distance>=55&&distance<135){
+   wildGoal=null;let best=null,score=distance;const base=Math.atan2(dudda.y-y,dudda.x-x);
+   for(const off of [0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4]){const angle=base+off,nx=dudda.x+Math.cos(angle)*90*dt,ny=dudda.y+Math.sin(angle)*90*dt,dist=Math.hypot(nx-x,ny-y);if(Math.hypot(nx-home.x,ny-home.y)<=42&&dist>score&&safeSegment(dudda.x,dudda.y,nx,ny)){best={x:nx,y:ny};score=dist;}}
+   pose(best?'flee':'idle');if(best)wildStep(best,dt,90);return;
+  }
   // Keep the monster close to its map marker and available for hypnosis.
   if(distance<95){wildGoal=null;pose('idle');return;}
   if(wildGoal){pose('walk');if(wildStep(wildGoal,dt,spec.id==='robot'?19:25)){wildGoal=null;wildWait=1.2+random()*2;pose('idle');}return;}
@@ -73,7 +78,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  }
  function update(dt,region,x,y,riding=false){
   if(dudda.region!==region)return false;dt=Math.max(0,Math.min(.1,Number(dt)||0));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
-  if(dudda.mode==='wild'){if(!spec.external)updateWild(dt,x,y,riding);return false;}
+  if(dudda.mode==='wild'){if(!spec.external||spec.nativeWild)updateWild(dt,x,y,riding);return false;}
   if(dudda.mode==='collected'){
    if(penGoal){pose('walk');if(wildStep(penGoal,dt,spec.id==='robot'?17:23)){penGoal=null;penWait=1.4+random()*2;pose('idle');}}
    else{pose('idle');penWait-=dt;if(penWait<=0){const cx=pen.x+spec.penOffset;for(let i=0;i<8;i++){const candidate={x:cx+(random()-.5)*34,y:pen.y+(spec.penY||0)+(random()-.5)*(spec.penY?18:40)};if(safeSegment(dudda.x,dudda.y,candidate.x,candidate.y)){penGoal=candidate;break;}}penWait=2;}}
@@ -99,7 +104,7 @@ function makeCollection(storage,canStand,random,findRoute,straight){
  const a=makeMonsters(storage,canStand,random,findRoute,straight), b=makeMonsters(storage,canStand,random,findRoute,straight,{id:'robot',name:'Robbot',x:1114,y:580,penOffset:42});
  const c=makeMonsters(storage,canStand,random,findRoute,straight,{id:'slobido',name:'Slobido',x:0,y:0,region:'boat',penOffset:0});
  const d=makeMonsters(storage,canStand,random,findRoute,straight,{id:'boba',name:'Boba',x:0,y:0,region:'rimforsa',external:true,penOffset:-42,penY:30});
- const e=makeMonsters(storage,canStand,random,findRoute,straight,{id:'humpvind',name:'Humpvind',x:0,y:0,region:'rimforsa',external:true,penOffset:42,penY:30});
+ const e=makeMonsters(storage,canStand,random,findRoute,straight,{id:'humpvind',name:'Humpvind',x:1342,y:235,region:'south',external:true,nativeWild:true,penOffset:42,penY:30});
  const systems=[a,b,c,d,e];let current=a,lastCollected='';
  const byId=id=>systems.find(s=>s.dudda.id===id);
  return {dudda:a.dudda,robot:b.dudda,slobido:c.dudda,boba:d.dudda,humpvind:e.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,

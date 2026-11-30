@@ -36,13 +36,14 @@ try {
   const collisions=await southPage.evaluate(()=>{const s=window.RimforsaSouthWorld,k=1448/1408;return {lake:!s.canStand(440*k,765*k),rock:!s.canStand(970*k,550*k),road:s.canStand(s.roadX(570),570)};});assert.deepEqual(collisions,{lake:true,rock:true,road:true});assert.deepEqual(southErrors,[]);console.log('SOUTH ART','actual map',collisions);
   const animation=await southPage.evaluate(()=>{
    const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);
-   const m=t.monsters,land=m.all.filter(d=>d.region==='south'),starts=land.map(d=>({x:d.x,y:d.y})),poses=land.map(()=>new Set()),moved=land.map(()=>false);
+   const m=t.monsters,land=m.all.filter(d=>d.id==='dudda'||d.id==='robot'),starts=land.map(d=>({x:d.x,y:d.y})),poses=land.map(()=>new Set()),moved=land.map(()=>false);
    for(let i=0;i<260;i++){m.update(.05,'south',1265,54,false);land.forEach((d,k)=>{poses[k].add(d.pose);moved[k]||=Math.hypot(d.x-starts[k].x,d.y-starts[k].y)>3;if(!t.canStand(d.x,d.y))throw Error('monster collision '+d.id);});}
    const robot=m.robot;for(let i=0;i<220;i++){m.update(.05,'south',robot.x-65,robot.y,false);poses[1].add(robot.pose);if(!t.canStand(robot.x,robot.y))throw Error('robot collision');}
    return {poses:poses.map(p=>[...p]),moved};
   });
   console.log('MONSTER ANIMATIONS',animation);assert(animation.moved.every(Boolean));assert(animation.poses[0].includes('spray'));for(const pose of ['crouch','hop','land'])assert(animation.poses[1].includes(pose),pose);
   const paddock=await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});const p=t.monsters.pen;return {area:p.w*p.h,gate:t.canStand(p.x,p.y+p.h/2),fence:!t.canStand(p.x-p.w/2,p.y),center:t.canStand(p.x,p.y),slots:[-42,42].every(dx=>t.canStand(p.x+dx,p.y)),route:t.pathTo(p.x,p.y).length};});console.log('PADDOCK',paddock);assert(paddock.area>=16000&&paddock.gate&&paddock.fence&&paddock.center&&paddock.slots&&paddock.route>0);
+  const forest=await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);const h=t.monsters.humpvind,d=t.monsters.dudda;const origin={x:h.x,y:h.y};const routes=[h,d].map(m=>t.pathTo(m.x,m.y).length);t.monsters.update(.05,'south',h.x-80,h.y,false);return {hRegion:h.region,dRegion:d.region,landDuplicate:t.npcSystem.humpvind.p.ready,walkable:t.canStand(h.x,h.y)&&t.canStand(d.x,d.y),routes,separation:Math.hypot(d.x-h.x,d.y-h.y),flee:h.pose,moved:Math.hypot(h.x-origin.x,h.y-origin.y)};});console.log('FOREST MONSTERS',forest);assert.equal(forest.hRegion,'south');assert.equal(forest.dRegion,'south');assert.equal(forest.landDuplicate,false);assert(forest.walkable&&forest.routes.every(n=>n>0)&&forest.separation>400&&forest.flee==='flee'&&forest.moved>1);
   // Hypnosis UI, real sprite, follow across portal and collection persistence.
   await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);const d=t.monsters.dudda;t.moveTo(d.x-25,d.y);});
   await southPage.locator('#interact').click();
@@ -87,19 +88,6 @@ try {
  console.log('BOBA REACHED',await page.evaluate(()=>{const t=window.__rimforsaTest,p=t.npcSystem.boba.p;return Math.hypot(t.state.x-p.x,t.state.y-p.y);}));
  await page.locator('#interact').click();await page.locator('#hypHit').waitFor({state:'visible'});for(let i=0;i<3;i++){await page.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await page.locator('#hypHit').click();}assert.equal(await page.evaluate(()=>window.__rimforsaTest.monsters.boba.mode),'follow');
  await page.locator('#showMap').click();await page.locator('#goMonster').click();await page.waitForFunction(()=>window.__rimforsaTest.monsters.boba.mode==='collected',{},{timeout:35000});console.log('BOBA COLLECTED');
- const humpvind=await page.evaluate(()=>{
-  const t=window.__rimforsaTest,h=t.npcSystem.humpvind;
-  h.reset();const p=h.p;if(!p.ready)return {ready:false};
-  const origin={x:p.x,y:p.y};
-  const separation=Math.min(...t.sites.map(s=>Math.hypot(s.x-p.x,s.y-p.y)),...t.npcSystem.people.filter(s=>s.ready).map(s=>Math.hypot(s.x-p.x,s.y-p.y)));
-  const walkable=t.canStand(p.x,p.y),route=t.pathTo(p.x,p.y).length;
-  h.update(.05,p.x-80,p.y);
-  return {ready:true,origin,walkable,separation,route,mode:p.mode,moved:Math.hypot(p.x-origin.x,p.y-origin.y),hasDialogue:!!t.npcSystem.talk('humpvind')};
- });
- console.log('HUMPVIND',humpvind);
- assert(humpvind.ready,'Humpvind needs a reachable grassy spawn');
- assert(humpvind.walkable&&humpvind.separation>=150);
- assert(humpvind.route>0,'Humpvind needs a route from Lage');
- assert.equal(humpvind.mode,'flee');assert(humpvind.moved>1);assert.equal(humpvind.hasDialogue,false);
+ assert.equal(await page.evaluate(()=>window.__rimforsaTest.npcSystem.humpvind.p.ready),false,'No Humpvind on main map');
  assert.deepEqual(warnings,[]);assert.deepEqual(errors,[]);console.log('BOBA DRAW COUNT',await page.evaluate(()=>window.__bobaDraws));await page.screenshot({path:'rimforsa-start.png'});
 }finally{await browser.close();}

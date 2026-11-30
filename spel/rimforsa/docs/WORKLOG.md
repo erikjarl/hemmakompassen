@@ -1056,3 +1056,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-11-30 – MONSTER-04
 
 2026-11-30 – MONSTER-04: Boba och Humpvind anslutna till samma hypnos/samlingsregister som Dudda, Robbot och Slobido. Behåller original-NPC-rörelser/krafter i vilt läge, originalrendering även som följeslagare, inga vilda dubbletter efter hypnos, egna sparnycklar och hageplatser. Humpvind flyr men stannar kort inom hypnotiseringsradien. Kartknapp för Humpvind. Slobidos föregående CI 46439458155 godkände WebKit, sydövergång, Dudda och Slobidos vatten-spawn/hypnos men timeout vid hemfärd; landgång korrigerad till nåbar maskcell och ruttlogg tillagd. Isolerad dubbelinsamling/omladdning godkänd, syntax godkänd. Ny CI körs; särskilda bossar (draken/trollet) ännu ej anslutna; fysisk mobil och Humpvinds hela väg kvarstår. Nästa MONSTER-05.
+
+
+## 2026-11-30 – MONSTER-05
+
+2026-11-30 – MONSTER-05: Dudda flyttad till skogsstig norr om sjön (376,664 i bildreferens), Humpvind till blomsteräng öster om väg 23 (1342,235). Placering vald efter kontroll av godkänd kartbild. Humpvind använder originalbild, egen avgränsad flyktrörelse, stopp inom hypnosradien, sydkartans kollisionskontroll, hypnos/följe/sparning; tidigare land-NPC avstängd, kartknapp flyttad. 600 simulerade uppdateringar mot riktig sydgeometri, separat insamling/omladdning och syntax godkända. Ny Chromium-kontroll av spawn, nåbarhet, flykt och dubblett; hela hemfärden och fysisk mobil kvarstår. Förra Pages grönt, oberoende spel-CI 46442095406 avbrutet; Slobidos korrigerade hemfärd ännu ej verifierad. Nästa MONSTER-01.

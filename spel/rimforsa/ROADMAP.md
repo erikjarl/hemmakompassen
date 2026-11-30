@@ -21,13 +21,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-04 – gemensamt hypnosregister.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-05 – skogsplacering.**
 
-**NÄSTA ROTATIONSPOSITION: MONSTER-05.**
+**NÄSTA ROTATIONSPOSITION: MONSTER-01.**
 
 Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-11-30 – MONSTER-04: Boba och Humpvind anslutna till samma hypnos/samlingsregister som Dudda, Robbot och Slobido. Behåller original-NPC-rörelser/krafter i vilt läge, originalrendering även som följeslagare, inga vilda dubbletter efter hypnos, egna sparnycklar och hageplatser. Humpvind flyr men stannar kort inom hypnotiseringsradien. Kartknapp för Humpvind. Slobidos föregående CI 46439458155 godkände WebKit, sydövergång, Dudda och Slobidos vatten-spawn/hypnos men timeout vid hemfärd; landgång korrigerad till nåbar maskcell och ruttlogg tillagd. Isolerad dubbelinsamling/omladdning godkänd, syntax godkänd. Ny CI körs; särskilda bossar (draken/trollet) ännu ej anslutna; fysisk mobil och Humpvinds hela väg kvarstår. Nästa MONSTER-05.
+**Senaste avslutningsnotis:** 2026-11-30 – MONSTER-05: Dudda flyttad till skogsstig norr om sjön (376,664 i bildreferens), Humpvind till blomsteräng öster om väg 23 (1342,235). Placering vald efter kontroll av godkänd kartbild. Humpvind använder originalbild, egen avgränsad flyktrörelse, stopp inom hypnosradien, sydkartans kollisionskontroll, hypnos/följe/sparning; tidigare land-NPC avstängd, kartknapp flyttad. 600 simulerade uppdateringar mot riktig sydgeometri, separat insamling/omladdning och syntax godkända. Ny Chromium-kontroll av spawn, nåbarhet, flykt och dubblett; hela hemfärden och fysisk mobil kvarstår. Förra Pages grönt, oberoende spel-CI 46442095406 avbrutet; Slobidos korrigerade hemfärd ännu ej verifierad. Nästa MONSTER-01.
 
 ## Kvar att göra – aktiv arbetskö (5)
 
@@ -35,7 +35,7 @@ Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05
 - [ ] **MONSTER-02 – Större och vackrare monsterhage.** Hagen utökad 2,6× på norra fältet, öppning i söder, originalkartans illustrerade stängsel återanvänt, separata vandringszoner för insamlade monster. Återstår ny detaljrik specialritad hagegrafik, visuell kontroll och fler monsterplatser (hage/grind/rutt verifierade i CI 46436663530). Bevara gångväg, kartmarkör, insamlingsfunktion och sparade monster; verifiera att hagen inte blockerar andra aktiviteter.
 - [ ] **MONSTER-03 – Slobido i båtspelet.** Kodleverans: originalgrafik och krafter i båtspelet, ingen landdubblett, gemensam hypnos, följe över landövergång, separat samlingsplats och sparning. Kvarstår: verklig båtväg och hemfärd efter korrigerad landgång; spawn/hypnos godkända i tidigare Chromium men hemfärd timeout, samt visuell mobilkontroll.
 - [ ] **MONSTER-04 – Alla monster ska kunna hypnotiseras.** Fem monster (Dudda, Robbot, Slobido, Boba, Humpvind) anslutna till gemensam hypnos, följning, originalgrafik och individuell sparning; dubbelinsamling och omladdning testade isolerat. Kvarstår: verkliga webbläsartester för Boba/Humpvind och flera samtidigt, särskilda bossar draken/trollet, bevara bossmekanik och stöd för framtida monster.
-- [ ] **MONSTER-05 – Humpvind och Dudda i skogen vid Helvetets portar.** Placera båda i skogsmiljön på den södra kartan, på nåbar mark mellan träden. Dudda kan bo i skog nära sjön men ska inte stå i vattnet eller enbart vid dammkanten; Humpvind ska flyttas från Rimforsas huvudkarta till en egen skogsglänta. Undvik klippblock, vatten, portaler och andra monsters aktiveringszoner; bevara sparade/infångade individers plats i hagen och undvik dubbletter. Testa gångbarhet, rörelsemönster, hypnos och återfärd till hagen.
+- [ ] **MONSTER-05 – Humpvind och Dudda i skogen vid Helvetets portar.** Placering, originalgrafik, avgränsad flykt för Humpvind, kartknapp och ingen landdubblett implementerade. 600 kollisionsuppdateringar och sparning testade isolerat. Kvarstår verklig nåbarhet, hypnos/hemfärd för Humpvind och mobilkontroll.
 
 
 

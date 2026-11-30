@@ -292,7 +292,7 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
      p.x=pos.x;p.y=pos.y;p.homeX=pos.x;p.homeY=pos.y;
      p.ready=true;p.dir='down';p.phase=0;p.turnTime=0;p.wait=.5;p.speechIndex=0;
    }
-   humpvind.reset();
+   if(!options.humpvindInSouth)humpvind.reset();
  }
  function near(x,y,maxDistance=54){
    let best=null,dist=maxDistance;
@@ -328,11 +328,11 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
      p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
      p.phase+=dt*7;
    }
-   if(isWild('humpvind'))humpvind.update(dt,playerX,playerY);
+   if(!options.humpvindInSouth&&isWild('humpvind'))humpvind.update(dt,playerX,playerY);
  }
  function draw(ctx,camX,camY,width,height,sprite){
    if(!options.slobidoInBoat)optionalNpc(slobido,'draw',ctx,camX,camY,width,height);if(isWild('boba'))optionalNpc(boba,'draw',ctx,camX,camY,width,height);
-   if(isWild('humpvind'))humpvind.draw(ctx,camX,camY,width,height);
+   if(!options.humpvindInSouth&&isWild('humpvind'))humpvind.draw(ctx,camX,camY,width,height);
    const hasSprite=!!(sprite&&sprite.complete&&sprite.naturalWidth);
    for(const p of people){
      if(!p.ready)continue;
@@ -383,7 +383,7 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
      ctx.restore();
    }
  }
- function drawCaptured(ctx,d,camX,camY,w,h){const npc=d.id==='boba'?boba:d.id==='humpvind'?humpvind:null;if(!npc)return;const before={...npc.p};try{Object.assign(npc.p,{x:d.x,y:d.y,ready:true,dir:d.dir,phase:d.moving?d.phase:0,mode:d.id==='boba'?'walk':'wander',elapsed:0,shots:[]});npc.draw(ctx,camX,camY,w,h);}finally{Object.assign(npc.p,before);}}
+ function drawCaptured(ctx,d,camX,camY,w,h){const npc=d.id==='boba'?boba:d.id==='humpvind'?humpvind:null;if(!npc)return;const before={...npc.p};try{Object.assign(npc.p,{x:d.x,y:d.y,ready:true,dir:d.dir,phase:d.moving?d.phase:0,mode:d.id==='boba'?'walk':d.pose==='flee'?'flee':'wander',elapsed:0,shots:[]});npc.draw(ctx,camX,camY,w,h);}finally{Object.assign(npc.p,before);}}
  reset();
  return {people,near,talk,update,draw,drawCaptured,reset,slobido,boba,humpvind};
 }
