@@ -61,6 +61,17 @@ try {
   await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.dudda.mode==='collected',{},{timeout:35000});
   assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-v1')).dudda),true);
   await southPage.waitForFunction(()=>window.__penDraws>0,{},{timeout:10000});console.log('PADDOCK ART DRAWS',await southPage.evaluate(()=>window.__penDraws));console.log('DUDDA COLLECTED');
+  await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(490,1054);t.crossSouthPortal(1);});
+  await southPage.locator('#showMap').click();await southPage.locator('#goHumpvind').click();
+  await southPage.waitForFunction(()=>{const t=window.__rimforsaTest;return t.monsters.canHypnotize('humpvind','south',t.state.x,t.state.y)&&!t.state.path.length;},{},{timeout:25000});
+  await southPage.locator('#interact').click();await southPage.locator('#hypHit').waitFor({state:'visible'});
+  for(let i=0;i<3;i++){await southPage.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await southPage.locator('#hypHit').click();}
+  assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.humpvind.mode),'follow');
+  await southPage.locator('#showMap').click();await southPage.locator('#goPenHome').click();
+  await southPage.waitForFunction(()=>window.__rimforsaTest.region()==='rimforsa',{},{timeout:35000});
+  await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.humpvind.mode==='collected',{},{timeout:35000});
+  assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-humpvind-v1')).humpvind),true);
+  console.log('HUMPVIND ONE-CLICK HOME COLLECTED');
   await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(1100,116);window.RimforsaFuel.boat.fill();t.openBoatGame();});
   await southPage.waitForFunction(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;return t.boatReady()&&s.region==='boat'&&t.boatPixelWater(s.x,s.y);});
   const boatSpawn=await southPage.evaluate(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;return {x:s.x,y:s.y,distance:Math.hypot(s.x-374,s.y-283),water:t.boatPixelWater(s.x,s.y)};});assert(boatSpawn.water&&boatSpawn.distance>150);console.log('SLOBIDO BOAT SPAWN',boatSpawn);
