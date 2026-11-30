@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **54 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 30 november 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **55 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 30 november 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (54)
+## Avslutade uppgifter (55)
+
+- [x] **MONSTER-05 – Humpvind och Dudda i skogen vid Helvetets portar.** Placering, flykt, nåbarhet och rörlig målrutt; verklig hypnos, världskorsning, insamling och sparning av båda, inklusive ny direkt hemknapp för Humpvind, verifierat i [CI 46522082159](https://github.com/erikjarl/hemmakompassen/actions/runs/46522082159). WebKit-ljud godkänt. Fysisk mobilgrafik separat kvalitetssäkring.
 
 - [x] **MONSTER-03 – Slobido i båtspelet.** Flyttad från land, nåbar vattenplacering, hypnos, kollisionssäker vattenföljning och återförening vid bryggan efter grundstötning/bogsering, landövergång och individuell insamling/sparning. Isolerade vatten- och återställningstester godkända i tidigare pass; [CI 46519778494](https://github.com/erikjarl/hemmakompassen/actions/runs/46519778494) godkänd med riktig båtspelsplacering, hypnos och hemgång via kartväg till hagen, sparning och WebKit-ljud. Fysisk mobilgrafik och faktisk styrning längs hela vattenvägen ej separat verifierade; kvalitetskontroll, inte saknad funktion.
 
