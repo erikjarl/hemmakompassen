@@ -1422,8 +1422,17 @@ function boatPixelWater(x,y){
 function boatHitsHazard(x,y){for(const h of boatHazards){const dx=x-h.x,dy=y-h.y;const rx=h.r+7,ry=h.r*.9+7;if(dx*dx/(rx*rx)+dy*dy/(ry*ry)<1)return h}return null}
 function reachableBoatPoints(avoidHazards=false){
  const step=12,nx=Math.floor(boatW/step),ny=Math.floor(boatH/step);
- const startX=Math.floor(374/step),startY=Math.floor(283/step),queue=[[startX,startY]],seen=new Uint8Array(nx*ny);
- seen[startY*nx+startX]=1;
+ const startX=Math.floor(374/step),startY=Math.floor(283/step),queue=[],seen=new Uint8Array(nx*ny);
+ const safe=(x,y)=>boatPixelWater(x,y)&&(!avoidHazards||!boatHitsHazard(x,y));
+ // Sample the entire edge, not just its end. A thin strip of shore or
+ // a grounding zone between two grid centres must not connect them.
+ const edge=(ax,ay,bx,by)=>{const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/2));for(let i=0;i<=n;i++)if(!safe(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true;};
+ if(startX<1||startY<1||startX>=nx-1||startY>=ny-1)return [];
+ for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+  const cx=startX+ox,cy=startY+oy;
+  if(cx<1||cy<1||cx>=nx-1||cy>=ny-1||!edge(374,283,(cx+.5)*step,(cy+.5)*step))continue;
+  seen[cy*nx+cx]=1;queue.push([cx,cy]);
+ }
  const positions=[];
  for(let head=0;head<queue.length;head++){
    const [cx,cy]=queue[head],x=(cx+.5)*step,y=(cy+.5)*step;
@@ -1432,7 +1441,7 @@ function reachableBoatPoints(avoidHazards=false){
      const xx=cx+dx,yy=cy+dy,id=yy*nx+xx;
      if(xx<1||yy<1||xx>=nx-1||yy>=ny-1||seen[id])continue;
      const px=(xx+.5)*step,py=(yy+.5)*step;
-     if(!boatPixelWater(px,py)||avoidHazards&&boatHitsHazard(px,py))continue;
+     if(!edge(x,y,px,py))continue;
      seen[id]=1;queue.push([xx,yy]);
    }
  }
