@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – MONSTER-02
+
+2026-11-30 – MONSTER-02: Insamling i monsterhagen kräver nu att varje följande monster själv har passerat staketet till en inre zon. När Lage stannar precis innanför grinden får monstret ett säkert mål längre in och fortsätter gå dit i stället för att stanna utanför. Ändrade mål kan omplaneras, befintliga staketkollisioner och grafik bevarade. Isolerat JS-test med syntetisk staketmask och Dudda/Robbot: ingen förtida insamling utanför, båda når inre zon trots att Lage stannar vid grinden, två separata sparnycklar och omladdning godkända. Commits 9df151d0 och 1af4ff21, monsters.js cacheversion 15. Inga nya väntande utvecklingsönskemål. Verklig karta, mobil, WebKit/starttest och Pages ej verifierade: GitHub DNS misslyckades, Playwright saknas lokalt. Nästa MONSTER-03.
+
+
 ## 2026-11-30 – MAT-01
 
 2026-11-30 – MAT-01 (direktbeställning): Pizza ger två hjärtan, päron- och vaniljglass ett vardera. Max tre hjärtan; ätknappar blockeras vid full hälsa, mat förbrukas en åt gången. Upprepade köp till ordinarie priser (3/4/5 mynt), upp till 99 per sort; väskan visar antal och läkning. Unika fynd förblir unika, befintliga sparfiler kompatibla, matantal ingår i samma lokala/molnlagrade inventarienyckel. Isolerad test av verklig inventory/gameplay och extraherat väskgränssnitt med simulerad DOM: upprepade köp och myntsaldo, fullhälsoskydd, glass/pizzaläkning, sparning/omladdning godkända. Commits 54d35bd3, 27fd1ed6, 67b2ba01, acd06efc, 4bf5529d. WebKit/starttest och Pages ej verifierade (GitHub DNS, Playwright saknas). Ordinarie rotation kvar på MONSTER-02.
