@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – MONSTER-04
+
+2026-11-30 – MONSTER-04: Trollet kan hypnotiseras via separat knapp vid stenen och följa med till monsterhagen som sjätte monster. Befintligt trollminispel kvar som egen aktivitet, med textmarkör efter infångning. Återanvänder befintlig trollsprite, egen sparnyckel inkluderad i kontots tillåtna sparfält. Isolerad test av verklig monstermodul: tre träffar, följe, insamling, separat sparning och omladdning godkända; även kontots sparslot och gästisolering godkända. HTML:s knappar, minispelskoppling och inline-JS kontrollerade. Commits 3c2aa86f, 70337b1b, 67a734ce. Draken återstår, liksom verklig kart-/mobiltestning; WebKit/starttest och Pages ej verifierade (GitHub DNS och Playwright saknas). Inga väntande utvecklingsönskemål. Nästa MONSTER-05.
+
+
 ## 2026-11-30 – MONSTER-03
 
 2026-11-30 – MONSTER-03: Slobidos placering i båtspelet kontrollerar nu hela vattenvägen från den faktiska bryggpositionen, med kollisionsprov varannan pixel längs varje rutnätskant. Tunna landremsor och grunda riskzoner mellan rutnätscentra kan inte längre skapa falsk nåbarhet. Även myntens vattenväg kontrolleras; befintlig skillnad mellan grundfria monsterplaceringar och mynt bevarad. Isolerat test av verklig reachableBoatPoints med syntetisk öppen sjö, smal landremsa och grundremsa godkänt; inline-JS syntax godkänd. Commit 7a9bb772. Inga väntande utvecklingsönskemål. Direktinloggningen finns på main sedan 2061eb5c/87f41e30; verklig kontoinloggning ej verifierad. WebKit/starttest och Pages ej verifierade: GitHub DNS misslyckades, Playwright saknas. Nästa MONSTER-04.
