@@ -23,13 +23,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-04 – gemensam följelinje och samlingsräknare.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-05 – följande kartväg till Humpvind.**
 
-**NÄSTA ROTATIONSPOSITION: MONSTER-05.**
+**NÄSTA ROTATIONSPOSITION: MONSTER-01.**
 
 Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-11-30 – MONSTER-04: Flera hypnotiserade landmonster går nu i en följelinje med individuellt avstånd (28 + 30 px per position); hinder och hagens infångning har företräde framför avståndet. Kartknappen visar insamlade monster av totalt antal. Isolerat JS-test av alla fem hypnoser, gemensam landövergång, följelinje med fem olika avstånd, samtidig insamling och separat sparning/omladdning godkänt. Commits ff6b2222 och 2bb67a6c på main, monsters.js cacheversion 13. Draken/trollet är inte ändrade; verklig karta, WebKit/starttest och Pages ej verifierade. Direkt git-kloning misslyckades (DNS); GitHub-status och PR-körningar tomma. Nästa MONSTER-05.
+**Senaste avslutningsnotis:** 2026-11-30 – MONSTER-05: Kartknappen för Humpvind följer nu monstrets nya position under flykt och stannar på 50 px avstånd med fri gånglinje (inom 65 px hypnosradie). Återanvänder Boba-ruttens omplanering med regionrätt sökning och 800 ms intervall; manuell styrning avbryter. Inline-JS syntaxkontroll samt isolerat test av förändrad position, omplanering, intervall, ankomst och bibehållen Boba-rutt godkända. Commit 92dae777 på main. Inga öppna ägarärenden från att-göra-formuläret hittades. Verklig hemfärd på kartan, WebKit/starttest och Pages ej verifierade; CI-status/PR-körningar tomma. Nästa MONSTER-01.
 
 ## Kvar att göra – aktiv arbetskö (5)
 
@@ -37,7 +37,7 @@ Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05
 - [ ] **MONSTER-02 – Större och vackrare monsterhage.** Hagen utökad 2,6× på norra fältet, öppning i söder, originalkartans illustrerade stängsel återanvänt, separata vandringszoner för insamlade monster. Ny bildgenererad transparent staketgrafik med blommor integrerad, fem individuella sparplatser finns. Hage/grind/rutt verifierade i tidigare CI; ny bildritning och verklig följarrutt behöver omtest. Bevara gångväg, kartmarkör, insamlingsfunktion och sparade monster; verifiera att hagen inte blockerar andra aktiviteter.
 - [ ] **MONSTER-03 – Slobido i båtspelet.** Kvar: verifiera verklig båtväg och hemfärd till monsterhagen på den riktiga kartan efter rättning av land- och vattenföljarrutterna; kontrollera mobilgrafik. Hypnos, vattenomväg utan grundträff, omlokalisering och landövergång godkända isolerat; hagens tidigare isolerade insamling och sparning godkända.
 - [ ] **MONSTER-04 – Alla monster ska kunna hypnotiseras.** Kvar: verkliga kart-/webbläsartester för Boba/Humpvind och flera samtidigt, särskilda bossar draken/trollet med bevarad bossmekanik och stöd för framtida monster. Gemensam hypnos, följelinje, samtidig insamling och individuell sparning/omladdning av fem monster godkända isolerat.
-- [ ] **MONSTER-05 – Humpvind och Dudda i skogen vid Helvetets portar.** Placering, originalgrafik, avgränsad flykt för Humpvind, kartknapp och ingen landdubblett implementerade. 600 kollisionsuppdateringar och sparning testade isolerat. Kvarstår hypnos/hemfärd för Humpvind och mobilkontroll; båda placeringarna, nåbarhet och Humpvinds flykt godkända i CI 46445027812.
+- [ ] **MONSTER-05 – Humpvind och Dudda i skogen vid Helvetets portar.** Kvar: verifiera verklig hypnos/hemfärd för Humpvind efter ny dynamisk kartväg och kontrollera mobilgrafik. Placering, nåbarhet och flykt tidigare godkända i CI 46445027812; omplanering till rörligt mål och stopp inom hypnosradie godkända isolerat.
 
 
 
