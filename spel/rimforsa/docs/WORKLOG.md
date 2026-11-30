@@ -1066,3 +1066,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-11-30 – MONSTER-01 Robbot-atlas
 
 2026-11-30 – MONSTER-01: 12 bildrutor från godkänt Robbot-karaktärsblad (fyra riktningar, fyra gångrutor, sten, huk, hopp, landning) integrerade som 288×24 PNG-atlas. Vild Robbot växlar mellan vandring och stenförklädnad utan namnskylt, avslöjar sig nära Lage, hoppar längre med kontrollerad kollisionsrörelse; hypnos tillgänglig efter avslöjande. 600 simulerade uppdateringar mot sydmask och syntax godkända. Hoppen fortsatt ofarliga, visuell kontroll kvarstår. Föregående CI 46445027812: WebKit, sydportal, båda skogsplaceringar, Dudda-hemfärd och Slobido-spawn/hypnos godkända; Slobido hemfärd fortfarande timeout trots hittad rutt. Diagnostik tillagd. Nästa MONSTER-02.
+
+
+## 2026-11-30 – MONSTER-02 bildgenererad hage
+
+2026-11-30 – MONSTER-02: Ny bildgenererad transparent SNES-stängselgrafik med blommor och grönska, integrerad som 96×62 PNG. Framstaketets två bilddelar anpassade till den befintliga 48 px-grinden; kollisionsmask, hagens yta och fem sparplatser oförändrade. Äldre grafik reserv vid bildfel. MONSTER-03: föregående CI 46448005960 godkände WebKit, Robbot-animationer, skogsplaceringar och Dudda-hemfärd; Slobido fastnade öster om stängslet trots att Lage kom in. Följeslagare väljer nu ny rutt via grinden när Lage kommit in i hagen, rensar blockerade delrutter och försöker aktuell spelposition. Isolerad reproduktion vid östra staketet, kollisionsrörelse, insamling och sparning godkända; ny bildritningskontroll och fullständigt omtest i Chromium tillagda. Ny CI/Pages ännu ej verifierad. Nästa MONSTER-03.

@@ -7,7 +7,7 @@ try {
  try {
   // Actual production image must load at its correct dimensions.
   const southErrors=[];southPage.on('pageerror',e=>southErrors.push(String(e)));
-  await southPage.addInitScript(()=>{window.__southErrors=[];});
+  await southPage.addInitScript(()=>{window.__southErrors=[];window.__penDraws=0;const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){const result=original.call(this,image,...args);if(image instanceof HTMLImageElement&&image.src.includes('monsterhage.png'))window.__penDraws++;return result;};});
   await southPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await southPage.waitForFunction(()=>{const t=window.__rimforsaTest;return t?.isReady()&&t.southArtReady()&&t.carDrive.ready()&&t.frames()>10;},{},{timeout:25000});
   for(const mode of ['walk','car','heli']){
@@ -60,7 +60,7 @@ try {
   await southPage.locator('#showMap').click();await southPage.locator('#goMonster').click();
   await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.dudda.mode==='collected',{},{timeout:35000});
   assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-v1')).dudda),true);
-  console.log('DUDDA COLLECTED');
+  await southPage.waitForFunction(()=>window.__penDraws>0,{},{timeout:10000});console.log('PADDOCK ART DRAWS',await southPage.evaluate(()=>window.__penDraws));console.log('DUDDA COLLECTED');
   await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(1100,116);window.RimforsaFuel.boat.fill();t.openBoatGame();});
   await southPage.waitForFunction(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;return t.boatReady()&&s.region==='boat'&&t.boatPixelWater(s.x,s.y);});
   const boatSpawn=await southPage.evaluate(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;return {x:s.x,y:s.y,distance:Math.hypot(s.x-374,s.y-283),water:t.boatPixelWater(s.x,s.y)};});assert(boatSpawn.water&&boatSpawn.distance>150);console.log('SLOBIDO BOAT SPAWN',boatSpawn);

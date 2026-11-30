@@ -6,7 +6,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
  const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y+(spec.penY||0):home.y,external:!!spec.external,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
- let trail=[],last=null,wasRiding=false,detour=[],retry=0;
+ let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null;
  function spawnBoat(x,y){if(wildRegion!=='boat'||dudda.mode!=='wild')return false;Object.assign(home,{x,y});Object.assign(dudda,{x,y,region:'boat',pose:'idle',poseTime:0});boatSpawned=true;return true;}
  function updateBoat(dt,x,y,water){if(wildRegion!=='boat'||dudda.region!=='boat'||!boatSpawned)return;dt=Math.max(0,Math.min(.1,dt));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
@@ -25,14 +25,14 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const game={active:false,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99};
  function open(){if(dudda.mode!=='wild')return false;Object.assign(game,{active:true,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99});return true;}
  function advance(dt){if(!game.active)return;game.elapsed+=Math.max(0,Math.min(.1,dt));game.position=1-Math.abs((game.elapsed*.83)%2-1);}
- function strike(){if(!game.active||game.elapsed-game.lastAttempt<.48)return 'locked';game.lastAttempt=game.elapsed;if(Math.abs(game.position-.5)>.105)return 'miss';game.hits++;if(game.hits<3)return 'hit';game.active=false;dudda.mode='follow';resetWild();trail=[];last=null;detour=[];retry=0;return 'won';}
+ function strike(){if(!game.active||game.elapsed-game.lastAttempt<.48)return 'locked';game.lastAttempt=game.elapsed;if(Math.abs(game.position-.5)>.105)return 'miss';game.hits++;if(game.hits<3)return 'hit';game.active=false;dudda.mode='follow';resetWild();trail=[];last=null;detour=[];retry=0;penApproach=false;return 'won';}
  function close(){game.active=false;}
  function syncNpc(p){if(!spec.external||spec.nativeWild||dudda.mode!=='wild')return;dudda.ready=!!p?.ready;if(dudda.ready)Object.assign(dudda,{x:p.x,y:p.y,dir:p.dir,phase:p.phase,region:wildRegion});}
  function near(region,x,y){return dudda.ready&&(region!=='boat'||boatSpawned)&&dudda.mode==='wild'&&dudda.pose!=='stone'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65;}
  function inPen(x,y){return Math.abs(x-pen.x)<pen.w/2&&Math.abs(y-pen.y)<pen.h/2;}
- function placeInPen(){resetWild();dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x+spec.penOffset;dudda.y=pen.y+(spec.penY||0);dudda.ready=true;trail=[];last=null;detour=[];retry=0;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
- function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;}
- function reset(){close();resetWild();boatSpawned=false;boatTrail=[];boatLast=null;trail=[];last=null;detour=[];retry=0;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external||!!spec.nativeWild});}
+ function placeInPen(){resetWild();dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x+spec.penOffset;dudda.y=pen.y+(spec.penY||0);dudda.ready=true;trail=[];last=null;detour=[];retry=0;penApproach=false;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
+ function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;penApproach=false;}
+ function reset(){close();resetWild();boatSpawned=false;boatTrail=[];boatLast=null;trail=[];last=null;detour=[];retry=0;penApproach=false;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external||!!spec.nativeWild});}
  function moveTowards(t,dt){const dx=t.x-dudda.x,dy=t.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1)return true;const d=Math.min(len,dt*180),nx=dudda.x+dx/len*d,ny=dudda.y+dy/len*d;const n=Math.max(1,Math.ceil(d/1.5));for(let i=1;i<=n;i++)if(!canStand(dudda.x+(nx-dudda.x)*i/n,dudda.y+(ny-dudda.y)*i/n))return false;dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*(spec.id==='robot'?7:9);dudda.moving=true;return d>=len-.1;}
  function safeSegment(ax,ay,bx,by){
   const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/1.5));for(let i=1;i<=n;i++)if(!canStand(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true;
@@ -92,16 +92,37 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    return false;
   }
   pose('follow');
-  if(riding){wasRiding=true;dudda.x=x;dudda.y=y;trail=[];last=null;detour=[];retry=0;return false;}
+  if(riding){wasRiding=true;dudda.x=x;dudda.y=y;trail=[];last=null;detour=[];retry=0;penApproach=false;return false;}
   if(wasRiding){wasRiding=false;dudda.x=x;dudda.y=y;}
   if(!last||Math.hypot(last.x-x,last.y-y)>=6){last={x,y};trail.push(last);}
   while(trail.length>1&&Math.hypot(dudda.x-trail[0].x,dudda.y-trail[0].y)<4)trail.shift();
   retry=Math.max(0,retry-dt);
   const distance=Math.hypot(dudda.x-x,dudda.y-y);
-  if(distance>28&&trail.length){
-   if(detour.length){if(moveTowards(detour[0],dt))detour.shift();}
-   else if(straight(dudda.x,dudda.y,trail[0].x,trail[0].y)){if(moveTowards(trail[0],dt))trail.shift();}
-   else if(!retry){detour=findRoute({x:dudda.x,y:dudda.y},trail[0])||[];retry=.65;if(!detour.length&&trail.length>1&&straight(dudda.x,dudda.y,trail[1].x,trail[1].y))trail.shift();}
+  const headingHome=region==='rimforsa'&&inPen(x,y);
+  if(headingHome&&!penApproach){penApproach=true;trail=[{x,y}];detour=[];retry=0;}
+  if(!headingHome&&penApproach){penApproach=false;detour=[];retry=0;}
+  function stepRoute(points){
+   if(!points.length)return;
+   const ox=dudda.x,oy=dudda.y;
+   if(moveTowards(points[0],dt))points.shift();
+   else if(Math.hypot(dudda.x-ox,dudda.y-oy)<.0001){points.length=0;retry=0;}
+  }
+  if(headingHome){
+   // A breadcrumb near the outside corner may be inaccessible from a follower's
+   // exact foot position. Once Lage is inside, plan a new path via the real gate.
+   if(distance>28||!straight(dudda.x,dudda.y,x,y)){
+    if(detour.length)stepRoute(detour);
+    else if(straight(dudda.x,dudda.y,x,y))moveTowards({x,y},dt);
+    else if(!retry){detour=findRoute({x:dudda.x,y:dudda.y},{x,y})||[];retry=.45;}
+   }
+  }else if(distance>28&&trail.length){
+   if(detour.length)stepRoute(detour);
+   else if(straight(dudda.x,dudda.y,trail[0].x,trail[0].y)){
+    const ox=dudda.x,oy=dudda.y;if(moveTowards(trail[0],dt))trail.shift();else if(Math.hypot(dudda.x-ox,dudda.y-oy)<.0001)trail.shift();
+   }else if(!retry){
+    detour=findRoute({x:dudda.x,y:dudda.y},trail[0])||[];retry=.65;
+    if(!detour.length){const fresh=findRoute({x:dudda.x,y:dudda.y},{x,y})||[];if(fresh.length){detour=fresh;trail=[{x,y}];}else if(trail.length>1)trail.shift();}
+   }
   }
   if(region==='rimforsa'&&inPen(x,y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){placeInPen();return true;}return false;
  }
@@ -221,6 +242,7 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
 }
 // Reuse the illustrated wooden fence from the original Rimforsa map rather
 // than drawing a new geometric fence. Coordinates are normalized to the 1408×1056 reference.
+const penArt=new Image();penArt.src='./monsterhage.png?v=1';
 function drawPen(ctx,system,camX,camY,w,h,mapArt){
  const p=system.pen,x=Math.round(p.x-camX+w/2),y=Math.round(p.y-camY+h/2),l=x-p.w/2,r=x+p.w/2,t=y-p.h/2,b=y+p.h/2;
  if(r<-24||l>w+24||b<-30||t>h+30)return;
@@ -235,7 +257,13 @@ function drawPen(ctx,system,camX,camY,w,h,mapArt){
   if(artReady){for(let q=a;q<z;q+=11){const height=Math.min(11,z-q);source(287,272,10,17*height/11,x-4,q-9,8,height+5);}}
   else{ctx.strokeStyle='#795035';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,a);ctx.lineTo(x,z);ctx.stroke();}
  }
- rail(l,r,t);side(l,t,b);side(r,t,b);rail(l,x-p.gate/2,b);rail(x+p.gate/2,r,b);
+ if(penArt.complete&&penArt.naturalWidth===96&&penArt.naturalHeight===62){
+  // The upper section is a single transparent image. Stretch the two front
+  // rails independently so the illustrated gap matches the collision gate.
+  ctx.drawImage(penArt,0,0,96,52,l-5,t-14,p.w+10,p.h+2);
+  ctx.drawImage(penArt,0,52,40,10,l-5,b-12,p.w/2+5-p.gate/2,17);
+  ctx.drawImage(penArt,56,52,40,10,x+p.gate/2,b-12,p.w/2+5-p.gate/2,17);
+ }else{rail(l,r,t);side(l,t,b);side(r,t,b);rail(l,x-p.gate/2,b);rail(x+p.gate/2,r,b);}
  ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#243628';ctx.fillStyle='#fff0c3';
  const count=(system.all||[system.dudda]).filter(d=>d.mode==='collected').length,label='Monsterhagen '+count;
  ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);
