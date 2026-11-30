@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – MONSTER-03
+
+2026-11-30 – MONSTER-03: Slobido följer omedelbart med när båten återställs till bryggan efter grundstötning, omstart eller bogsering. Ny relocateBoat kontrollerar att monstret är hypnotiserat, i båtvärlden och målet är säkert vatten; gamla följarrutter nollställs. Vanlig följning och vilda monster oförändrade. Isolerad test av verklig monstermodul för hypnos, kort/lång förflyttning, avvisat grund, landövergång och sparning i hage samt bryggfunktion och inline-JS syntax godkänd. Commits ff5394db och 4e17c95a. Inga nya väntande ärenden. GitHub DNS misslyckades vid git ls-remote, Playwright saknas; verklig karta, mobil, WebKit/starttest och Pages ej verifierade. Nästa MONSTER-04.
+
+
 ## 2026-11-30 – MONSTER-02
 
 2026-11-30 – MONSTER-02: Sex insamlade monster får separata inre vandringszoner, två rader med 44 px mellan centrum, små individuella rörelser och fri sydlig grindzon. Samma startplacering efter insamling och omladdning; befintlig bildgrafik och staketgeometri bevarade. Isolerad deterministisk 200-sekunders simulering av sex sparade monster godkänd (minsta avstånd mellan fotpunkter 26,2 px, alla innanför, ingen vid grinden); inline-JS syntax godkänd. Spriteöverlapp för stora monster och verklig mask/visuell kontroll återstår. Commits 61004dd5 och 79844827. Ett nytt godtagbart önskemål om separering av mänskliga NPC från events införs som NPC-05. Mobil, WebKit/starttest och Pages ej verifierade. Nästa MONSTER-03.
