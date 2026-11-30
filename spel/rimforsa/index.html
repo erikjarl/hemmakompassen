@@ -74,7 +74,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 .pizza-panel .pizza-buy{display:block;width:100%;min-height:52px;margin:12px 0;background:#f4d58b;color:#282d22;border:3px solid #916839;border-radius:10px;font:900 17px system-ui;cursor:pointer}.pizza-panel .pizza-buy:disabled{opacity:.55;cursor:default}
 .pizza-panel button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
-#lageTaskDialog{width:min(490px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:18px;box-shadow:0 12px 36px #0009}#lageTaskDialog::backdrop{background:#071b15e8}#lageTaskDialog h2{margin:0 0 8px}#lageTaskDialog p{font-size:13px;line-height:1.5}#lageTaskDialog label{display:block;font-weight:700;margin:14px 0 5px}#lageTaskDialog input,#lageTaskDialog textarea{width:100%;border:1px solid #9db298;background:#102b25;color:#fff1ce;border-radius:6px;padding:10px;font:16px system-ui;user-select:text;-webkit-user-select:text;touch-action:auto}#lageTaskDialog textarea{min-height:110px;resize:vertical}#lageTaskDialog .task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#lageTaskDialog .task-actions button{white-space:normal;min-height:44px}#lageTaskDialog a{color:#ffe5a7}#lageTaskDialog .task-note{color:#d0dfc7}#lageTaskStatus{min-height:1.4em}#lageTaskOpen{font-size:12px;margin:6px auto 10px;display:block}
+:is(#lageTaskDialog,#lageMonsterDialog){width:min(490px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:18px;box-shadow:0 12px 36px #0009}:is(#lageTaskDialog,#lageMonsterDialog)::backdrop{background:#071b15e8}:is(#lageTaskDialog,#lageMonsterDialog) h2{margin:0 0 8px}:is(#lageTaskDialog,#lageMonsterDialog) p{font-size:13px;line-height:1.5}:is(#lageTaskDialog,#lageMonsterDialog) label{display:block;font-weight:700;margin:14px 0 5px}:is(#lageTaskDialog,#lageMonsterDialog) input,:is(#lageTaskDialog,#lageMonsterDialog) textarea{width:100%;border:1px solid #9db298;background:#102b25;color:#fff1ce;border-radius:6px;padding:10px;font:16px system-ui;user-select:text;-webkit-user-select:text;touch-action:auto}:is(#lageTaskDialog,#lageMonsterDialog) textarea{min-height:110px;resize:vertical}:is(#lageTaskDialog,#lageMonsterDialog) .task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}:is(#lageTaskDialog,#lageMonsterDialog) .task-actions button{white-space:normal;min-height:44px}:is(#lageTaskDialog,#lageMonsterDialog) a{color:#ffe5a7}:is(#lageTaskDialog,#lageMonsterDialog) .task-note{color:#d0dfc7}:is(#lageTaskStatus,#lageMonsterStatus){min-height:1.4em}:is(#lageTaskOpen,#lageMonsterOpen){font-size:12px;margin:6px auto 10px;display:block}
 </style>
 <style>
 #lageAccountGate{display:none;position:fixed;inset:0;z-index:2147483647;background:#173c32;color:#fff1c9;padding:24px;align-items:center;justify-content:center;text-align:center;overflow:auto}html.lage-account-locked #lageAccountGate{display:flex}html.lage-account-locked body > :not(#lageAccountGate),html.lage-account-locked body > :not(#lageAccountGate) *{visibility:hidden!important;pointer-events:none!important}#lageAccountGate a{color:#ffe5a7}
@@ -134,6 +134,20 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
   <p class="task-note">Ingen inloggning behövs. Skriv inte personuppgifter eller hemligheter. Önskemålen granskas innan de genomförs.</p>
   <div class="task-actions"><button type="submit" class="smallBtn" id="lageTaskSubmit">Spara önskemål</button><button type="button" class="smallBtn" id="lageTaskClose">Stäng</button><button type="button" id="lageTaskClear" class="reset">Rensa utkast</button></div>
   <p id="lageTaskStatus" role="status" aria-live="polite"></p>
+ </form>
+</dialog>
+<button type="button" class="smallBtn" id="lageMonsterOpen">👾 Skapa monster</button>
+<dialog id="lageMonsterDialog" aria-labelledby="lageMonsterHeading">
+ <h2 id="lageMonsterHeading">👾 Skapa monster</h2>
+ <p>Rita ett eget monster, fotografera teckningen och skicka in din idé till spelet.</p>
+ <form id="lageMonsterForm">
+  <label for="lageMonsterName">Vad heter monstret?</label><input id="lageMonsterName" required maxlength="100" placeholder="Monstrets namn">
+  <label for="lageMonsterImage">Bifoga en teckning eller bild (valfritt)</label><input id="lageMonsterImage" type="file" accept="image/jpeg,image/png,image/webp">
+  <label for="lageMonsterBody">Beskriv ditt monster</label><textarea id="lageMonsterBody" required maxlength="1000" placeholder="Vilka färger har det? Hur ser kroppen ut och hur stort är det? Vilka krafter har det? Hur rör det sig och attackerar det? Var bor det?"></textarea>
+  <p>Berätta om färger, storlek, utseende, egenskaper, superkrafter, attacker och var monstret ska bo. Om det är snällt kan du också berätta det!</p>
+  <p class="task-note">Ingen inloggning behövs. Skicka endast egna monsterteckningar eller bilder du får använda, inte foton av personer eller privata uppgifter. Bilden görs om till en mindre JPEG. Högst 12 MB originalbild. Förslaget granskas innan det blir ett monster i spelet.</p>
+  <div class="task-actions"><button type="submit" class="smallBtn" id="lageMonsterSubmit">Skicka monster</button><button type="button" class="smallBtn" id="lageMonsterClose">Stäng</button></div>
+  <p id="lageMonsterStatus" role="status" aria-live="polite"></p>
  </form>
 </dialog>
  <section aria-label="Spelkonto" style="border:1px solid #6b8c76;border-radius:9px;padding:12px;margin:12px 0;background:#203e35">
@@ -774,7 +788,7 @@ let coinCandidates=[],coins=[],coinCount=0,coinNoticeUntil=0;
 let poops=[],hurtUntil=0;
 const JUMP_DURATION=.46,JUMP_HEIGHT=24;
 let jumpTime=0,jumpCooldown=0;
-function worldIsPlaying(){return !document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen();}
+function worldIsPlaying(){return !document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen();}
 function jumpHeight(){return jumpTime>0?Math.round(JUMP_HEIGHT*Math.sin(Math.PI*(1-jumpTime/JUMP_DURATION))):0;}
 function startJump(){
  if(!worldIsPlaying()||state.inCar||state.inHeli||jumpTime>0||jumpCooldown>0)return false;
@@ -1866,6 +1880,47 @@ document.getElementById('lageTaskForm').addEventListener('submit',async event=>{
  }catch{taskStatus.textContent='Kunde inte bekräfta sparningen. Utkastet finns kvar – försök igen senare.';}
  finally{taskSending=false;taskSubmit.disabled=taskClear.disabled=taskTitle.disabled=taskBody.disabled=false;}
 });
+// Monster ideas share the same write-only queue; raw references never go to GitHub.
+const monsterDialog=document.getElementById('lageMonsterDialog');
+const monsterName=document.getElementById('lageMonsterName'),monsterBody=document.getElementById('lageMonsterBody'),monsterImage=document.getElementById('lageMonsterImage'),monsterStatus=document.getElementById('lageMonsterStatus'),monsterSubmit=document.getElementById('lageMonsterSubmit'),monsterClose=document.getElementById('lageMonsterClose');
+let monsterSending=false;
+async function prepareMonsterImage(file){
+ if(!file)return null;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024||file.size<1)throw Error('Välj en JPEG-, PNG- eller WebP-bild på högst 12 MB.');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Bilden kunde inte öppnas.'));img.src=url;});
+  if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>50000000)throw Error('Bilden är för stor. Välj en mindre bild.');
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');if(!ctx)throw Error('Bilden kunde inte bearbetas.');
+  for(const max of [1024,768,512]){
+   const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   for(const quality of [.85,.7,.5]){
+    const data=canvas.toDataURL('image/jpeg',quality);
+    if(data.startsWith('data:image/jpeg;base64,')){const encoded=data.slice(23);if(encoded.length<=300000&&encoded.startsWith('/9j/'))return encoded;}
+   }
+  }
+  throw Error('Bilden kunde inte göras tillräckligt liten.');
+ }finally{URL.revokeObjectURL(url);}
+}
+document.getElementById('lageMonsterOpen').addEventListener('click',()=>{if(monsterDialog.open||taskDialog.open)return;stop();monsterDialog.showModal();monsterName.focus();});
+monsterClose.addEventListener('click',()=>{if(!monsterSending)monsterDialog.close();});
+monsterDialog.addEventListener('cancel',e=>{if(monsterSending)e.preventDefault();});
+monsterDialog.addEventListener('close',()=>document.getElementById('lageMonsterOpen').focus());
+document.getElementById('lageMonsterForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(monsterSending)return;
+ const request=prepareLageRequest(monsterName.value,monsterBody.value);
+ if(!request||!request.description){monsterStatus.textContent='Skriv monstrets namn och en beskrivning.';return;}
+ const file=monsterImage.files?.[0];monsterSending=true;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=true;monsterStatus.textContent='Förbereder monstret…';
+ try{
+  const reference_image=await prepareMonsterImage(file);monsterStatus.textContent='Sparar monsterförslaget…';
+  const response=await fetch(taskEndpoint,{method:'POST',headers:{apikey:taskPublicKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({...request,request_kind:'monster',reference_image})});
+  if(!response.ok)throw Error('Kunde inte bekräfta sparningen. Försök igen senare.');
+  monsterName.value='';monsterBody.value='';monsterImage.value='';monsterStatus.textContent='Sparat! Ditt monster finns i utvecklingsinkorgen.';
+ }catch(error){monsterStatus.textContent=(error instanceof Error?error.message:'Kunde inte spara monstret.')+' Ditt formulär finns kvar.';}
+ finally{monsterSending=false;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=false;}
+});
 function stop(){clearPath();for(const k of Object.keys(keys))keys[k]=false;for(const k of Object.keys(boatKeys))boatKeys[k]=false;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('held'));document.querySelectorAll('[data-bdir]').forEach(b=>b.classList.remove('held'))}
 for(const zone of [document.querySelector('.game-frame'),document.querySelector('.controls')]){
  for(const type of ['contextmenu','selectstart','dragstart'])zone.addEventListener(type,event=>event.preventDefault());
@@ -1886,7 +1941,7 @@ const iceBtn=document.getElementById('iceBtn');iceBtn.addEventListener('click',s
  jumpBtn.addEventListener("click",ev=>{if(ev.detail===0)startJump();});
  window.addEventListener("keydown",ev=>{if(ev.code!=="Space"||ev.repeat||!worldIsPlaying()||state.inCar||state.inHeli)return;if(["INPUT","TEXTAREA","SELECT","BUTTON"].includes(ev.target?.tagName))return;ev.preventDefault();startJump();});
 const inputMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};
-window.addEventListener('keydown',ev=>{if(taskDialog.open||['INPUT','TEXTAREA','SELECT'].includes(ev.target?.tagName)||ev.target?.isContentEditable)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
+window.addEventListener('keydown',ev=>{if(taskDialog.open||monsterDialog.open||['INPUT','TEXTAREA','SELECT'].includes(ev.target?.tagName)||ev.target?.isContentEditable)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
 window.addEventListener('keyup',ev=>{let dir=inputMap[ev.key];if(!dir)return;if(isBoatOpen())boatKeys[dir]=false;else keys[dir]=false});
 function resize(){const r=canvas.getBoundingClientRect(),ratio=Math.min(1,450/Math.max(1,r.width));canvas.width=Math.round(Math.max(265,r.width*ratio));canvas.height=Math.round(Math.max(240,r.height*ratio));ctx.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);
 // A* makes tapping anywhere on a street route around buildings instead of trying to walk through them.
