@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **56 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 30 november 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **57 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 30 november 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (56)
+## Avslutade uppgifter (57)
+
+- [x] **BRÄNSLE-03 – Reservdunkar.** Köp upp till 99 dunkar à 7 spelmynt, fyll bil/båt/helikopter från väskan, båtens reservknapp och ingen bogsering vid tom tank om reserv finns. Tidigare isolerade mängd-, tank- och omladdningstester godkända; [CI 46529964817](https://github.com/erikjarl/hemmakompassen/actions/runs/46529964817) bekräftar alla tre tankar och dunkar i isolerad kontosparfil utan gästblandning. Touchtest godkänt. Molnserver/fysisk iOS separat kvalitetssäkring. Inkorg: fa900166-bf94-4cb1-a707-afc806c534f6.
 
 - [x] **MAT-01 – Flera pizzor/glassar och läkning.** Upprepade köp, max 99 per sort, pizza +2 och glass +1 hjärta, förbrukning en i taget, fullhälsospärr och antal i väskan. [CI 46527324760](https://github.com/erikjarl/hemmakompassen/actions/runs/46527324760): fem köp via touch, tre förbrukade, rätt hjärtan och två kvar efter gästomladdning; WebKit-ljud/start godkänt. Molnkonto kontrolleras separat under SPARKONTO-01; fysisk iOS ej testad.
 
