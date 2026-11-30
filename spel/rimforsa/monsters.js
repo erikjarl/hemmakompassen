@@ -34,8 +34,8 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  }
  return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset};
 }
-function makeCollection(...args){
- const a=makeMonsters(...args), b=makeMonsters(...args,{id:'robot',name:'Robot',x:1114,y:580,penOffset:18});
+function makeCollection(storage,canStand,random,findRoute,straight){
+ const a=makeMonsters(storage,canStand,random,findRoute,straight), b=makeMonsters(storage,canStand,random,findRoute,straight,{id:'robot',name:'Robot',x:1114,y:580,penOffset:18});
  const systems=[a,b];let current=a,lastCollected='';
  const byId=id=>systems.find(s=>s.dudda.id===id);
  return {dudda:a.dudda,robot:b.dudda,all:systems.map(s=>s.dudda),pen:a.pen,
