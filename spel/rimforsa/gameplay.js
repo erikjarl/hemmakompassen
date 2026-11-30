@@ -34,6 +34,11 @@ function createSession(target=20){
    spent-=value;
    return {...snapshot(),refunded:true};
   },
+  heal(amount=1){
+   if(!Number.isSafeInteger(amount)||amount<=0||hearts===0)return {...snapshot(),healed:0};
+   const before=hearts;hearts=Math.min(3,hearts+amount);
+   return {...snapshot(),healed:hearts-before};
+  },
   touchHazard(id){
    if(id===null||id===undefined){lastHazard=null;return {...snapshot(),damaged:false,gameOver:false};}
    if(id===lastHazard||hearts===0)return {...snapshot(),damaged:false,gameOver:hearts===0};
