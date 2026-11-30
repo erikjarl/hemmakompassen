@@ -23,13 +23,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: MAT-01 – skydd för fördröjda köp och lokal sparning.**
+**SENAST BEARBETAD HUVUDUPPGIFT: BRÄNSLE-03 – köp och användning av reservdunkar.**
 
-**NÄSTA ROTATIONSPOSITION: BRÄNSLE-03.**
+**NÄSTA ROTATIONSPOSITION: KARTA-VÄST-01.**
 
 Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05 → SPARKONTO-01 → MAT-01 → BRÄNSLE-03 → KARTA-VÄST-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-11-30 – MAT-01: Fördröjda butiksköp avbryts om butiken stängts eller kontovyn låsts. Spelkontots lokala myntstatus sparas omedelbart efter matköp; väskans antal uppdateras vid återgång till fliken. Isolerad test av köad plånboksfunktion, kontolås och gammal omgång samt inline-JS syntax godkänd. Commit db7ff1d1. Två avgränsade spelidéer från utvecklingsinkorgen införda i ROADMAP (reservdunk och västra kartan). Verkliga butiksköp på mobil, molnomladdning, WebKit/starttest och Pages ej verifierade. Nästa BRÄNSLE-03.
+**Senaste avslutningsnotis:** 2026-11-30 – BRÄNSLE-03: Reservdunkar kan köpas upprepade gånger vid macken för 7 spelmynt per dunk (universell tankning även av helikoptern), max 99 i befintlig väsksparfil. En dunk fyller valfritt fordon till 100 %, ingen förbrukning vid redan full tank. Båtens egen reservdunksknapp möjliggör tankning på sjön; bogsering kvar om dunk saknas. Befintlig bränslemekanik och mat bevarade. Isolerad test av verklig inventarie- och tankmodul samt useReserve: mängdgräns, ingen gratis upphämtning, tre fordon, full tank, förbrukning och omladdning godkända; inline-JS syntax godkänd. Commits 5819e1e0, 3368a841, 7c9c66b7. Inga nya väntande önskemål; reservdunksärendet kvar accepted tills verklig leverans verifierats. Mobil, WebKit/starttest och Pages ej verifierade: GitHub DNS misslyckades och Playwright saknas. Nästa KARTA-VÄST-01.
 
 ## Kvar att göra – aktiv arbetskö (7)
 
@@ -40,7 +40,7 @@ Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05
 - [ ] **MONSTER-05 – Humpvind och Dudda i skogen vid Helvetets portar.** Kvar: verifiera verklig hypnos/hemfärd för Humpvind efter ny dynamisk kartväg och kontrollera mobilgrafik. Placering, nåbarhet och flykt tidigare godkända i CI 46445027812; omplanering till rörligt mål och stopp inom hypnosradie för Humpvind, Dudda och Robbot godkända isolerat.
 - [ ] **SPARKONTO-01 – Spelkonto och molnsparning.** Första versionen, direktinloggning och låst kontovy vid identitetskontroll/kontobyte implementerade och mocktestade; kvar: verklig tvåkontotestning (Tobbe och Fannyförälder, bekräfta om Fannyalexander avser annan användare), mobil/webbläsare, återladdning av faktiska speldata och revisionkonflikt på två enheter, verifiera ljud/start. Säkerställ att gästdata aldrig överförs automatiskt. Behåll ägar-RLS och begränsad sparnyckellista; inga Hemmakompassen-data får kopieras in i spelprofilen.
 - [ ] **MAT-01 – Flera pizzor/glassar och läkning.** Kod, isolerade tester och skydd för köade köp godkända; kvar: verkliga butiks- och väskköp/ätning på mobil, verifiera moln-/gästomladdning och ljud/start utan regression.
-- [ ] **BRÄNSLE-03 – Reservdunkar.** Möjliggör upprepade köp av fulla reservdunkar vid macken och användning ur väskan för att fylla valfritt fordon på annan plats. Behåll betalning, tankgräns och sparisolering; förbruka en dunk vid lyckad tankning. Inkorg: fa900166-bf94-4cb1-a707-afc806c534f6.
+- [ ] **BRÄNSLE-03 – Reservdunkar.** Första versionen på main: upprepade köp för 7 spelmynt, max 99, universell tankning från väskan, båtknapp och ingen bogsering vid tom tank om dunk finns. Isolerade mängd-, tank- och omladdningstester godkända. Kvar: faktisk butik/fordon/väska på mobil, kontosparning och WebKit/starttest. Inkorg: fa900166-bf94-4cb1-a707-afc806c534f6.
 - [ ] **KARTA-VÄST-01 – Ulrika.** Lägg till västlig portal vid Ulrikavägens slut och ny karta med sammanhängande världsåtergång, gångbarhet och fordonsövergång. Originalillustrerad bakgrund i befintlig SNES-stil enligt grafikstandarden. Inkorg: 700e04fd-6c42-4bea-9f13-cb06763f93bf.
 
 
