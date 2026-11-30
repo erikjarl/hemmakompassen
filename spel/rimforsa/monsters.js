@@ -2,11 +2,24 @@
 const PEN=Object.freeze({x:756,y:130,w:160,h:104,gate:48});
 function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],straight=(ax,ay,bx,by)=>canStand(bx,by),spec={id:'dudda',name:'Dudda',x:315,y:754,penOffset:-42}){
  const pen=PEN,home={x:spec.x*1448/1408,y:spec.y*1448/1408};
- const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-robot-v1';
+ const wildRegion=spec.region||'south';
+ const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
- const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':'south',x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y:home.y,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
+ const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y:home.y,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
  let trail=[],last=null,wasRiding=false,detour=[],retry=0;
- let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2;
+ let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatPower=0;
+ function spawnBoat(x,y){if(wildRegion!=='boat'||dudda.mode!=='wild')return false;Object.assign(home,{x,y});Object.assign(dudda,{x,y,region:'boat',pose:'idle',poseTime:0});boatSpawned=true;boatPower=0;return true;}
+ function updateBoat(dt,x,y,water){if(wildRegion!=='boat'||dudda.region!=='boat'||!boatSpawned)return;dt=Math.max(0,Math.min(.1,dt));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
+  if(dudda.mode==='wild'){const t=dudda.clock%14;pose(t<8?'idle':t<8.9?'hop':t<10?'idle':t<11.7?'laser':'idle');return;}
+  if(dudda.mode!=='follow')return;pose('follow');
+  if(!boatLast||Math.hypot(x-boatLast.x,y-boatLast.y)>=6){boatLast={x,y};boatTrail.push(boatLast);}
+  while(boatTrail.length>1&&Math.hypot(dudda.x-boatTrail[0].x,dudda.y-boatTrail[0].y)<4)boatTrail.shift();
+  if(Math.hypot(x-dudda.x,y-dudda.y)<48||!boatTrail.length)return;
+  const goal=boatTrail[0],dx=goal.x-dudda.x,dy=goal.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1){boatTrail.shift();return;}const distance=Math.min(len,dt*180),nx=dudda.x+dx/len*distance,ny=dudda.y+dy/len*distance;
+  const n=Math.max(1,Math.ceil(distance/2));for(let i=1;i<=n;i++)if(!water(dudda.x+(nx-dudda.x)*i/n,dudda.y+(ny-dudda.y)*i/n))return;
+  dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*6;dudda.moving=true;if(distance>=len-.1)boatTrail.shift();
+ }
+ function leaveBoat(region,x,y){if(wildRegion==='boat'&&dudda.region==='boat'&&dudda.mode==='follow'){cross(region,x,y);boatTrail=[];boatLast=null;return true;}return false;}
  function pose(value){if(dudda.pose!==value){dudda.pose=value;dudda.poseTime=0;}}
  function resetWild(){penGoal=null;penWait=2;wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
  const game={active:false,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99};
@@ -14,11 +27,11 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  function advance(dt){if(!game.active)return;game.elapsed+=Math.max(0,Math.min(.1,dt));game.position=1-Math.abs((game.elapsed*.83)%2-1);}
  function strike(){if(!game.active||game.elapsed-game.lastAttempt<.48)return 'locked';game.lastAttempt=game.elapsed;if(Math.abs(game.position-.5)>.105)return 'miss';game.hits++;if(game.hits<3)return 'hit';game.active=false;dudda.mode='follow';resetWild();trail=[];last=null;detour=[];retry=0;return 'won';}
  function close(){game.active=false;}
- function near(region,x,y){return dudda.mode==='wild'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65;}
+ function near(region,x,y){return (region!=='boat'||boatSpawned)&&dudda.mode==='wild'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65;}
  function inPen(x,y){return Math.abs(x-pen.x)<pen.w/2&&Math.abs(y-pen.y)<pen.h/2;}
  function placeInPen(){resetWild();dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x+spec.penOffset;dudda.y=pen.y;trail=[];last=null;detour=[];retry=0;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
  function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;}
- function reset(){close();resetWild();trail=[];last=null;detour=[];retry=0;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:'south',mode:'wild',x:home.x,y:home.y});}
+ function reset(){close();resetWild();boatSpawned=false;boatTrail=[];boatLast=null;trail=[];last=null;detour=[];retry=0;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y});}
  function moveTowards(t,dt){const dx=t.x-dudda.x,dy=t.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1)return true;const d=Math.min(len,dt*180),nx=dudda.x+dx/len*d,ny=dudda.y+dy/len*d;const n=Math.max(1,Math.ceil(d/1.5));for(let i=1;i<=n;i++)if(!canStand(dudda.x+(nx-dudda.x)*i/n,dudda.y+(ny-dudda.y)*i/n))return false;dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*(spec.id==='robot'?7:9);dudda.moving=true;return d>=len-.1;}
  function safeSegment(ax,ay,bx,by){
   const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/1.5));for(let i=1;i<=n;i++)if(!canStand(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true;
@@ -79,30 +92,66 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   }
   if(region==='rimforsa'&&inPen(x,y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){placeInPen();return true;}return false;
  }
- return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset};
+ return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,spawnBoat,updateBoat,leaveBoat};
 }
 function makeCollection(storage,canStand,random,findRoute,straight){
  const a=makeMonsters(storage,canStand,random,findRoute,straight), b=makeMonsters(storage,canStand,random,findRoute,straight,{id:'robot',name:'Robbot',x:1114,y:580,penOffset:42});
- const systems=[a,b];let current=a,lastCollected='';
+ const c=makeMonsters(storage,canStand,random,findRoute,straight,{id:'slobido',name:'Slobido',x:0,y:0,region:'boat',penOffset:0});
+ const systems=[a,b,c];let current=a,lastCollected='';
  const byId=id=>systems.find(s=>s.dudda.id===id);
- return {dudda:a.dudda,robot:b.dudda,all:systems.map(s=>s.dudda),pen:a.pen,
+ return {dudda:a.dudda,robot:b.dudda,slobido:c.dudda,spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
  get game(){return current.game;},get activeName(){return current.dudda.name;},get lastCollected(){return lastCollected;},
  near:(...args)=>systems.some(s=>s.near(...args)),
  nearby:(...args)=>systems.filter(s=>s.near(...args)).sort((a,b)=>Math.hypot(a.dudda.x-args[1],a.dudda.y-args[2])-Math.hypot(b.dudda.x-args[1],b.dudda.y-args[2]))[0]?.dudda,
  open(id='dudda'){if(current.game.active)return false;current=byId(id)||a;return current.open();},
  advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,
- cross:(...args)=>systems.forEach(s=>s.cross(...args)),
+ cross:(...args)=>systems.filter(s=>s.dudda.region!=='boat').forEach(s=>s.cross(...args)),
  reset:()=>{systems.forEach(s=>s.reset());current=a;},
  update(...args){const found=systems.filter(s=>s.update(...args));lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
  };
 }
 const robotArt=new Image();robotArt.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAAgCAMAAACvkzHFAAAAYFBMVEUCAgIYGiBdXl6tno7JspwsNkb68dLezauakXE5RVT//veEenQZFxt1dnIQEBH69LL79NlNUTD03rdBPTlWUlPNy3b88s1/fx+erDCTjm+tnplCOjWzrXycj4T//3/13bX13jLjAAAAIHRSTlMC+/39/v77/f79Cf6sC2QHXP6V/qr7lwP7XgyTCaYCal66meEAAAH9SURBVHjabZOJltowDEW1eJGTkI1AYRjg//+yTzZM2tJ3OMSOb7RZImrq2t+4Da5t7ehDB6L5emNelkXkSMwyfkLdJryIGZ1SypfLwjJ8MMyWs+ZsJwsZv5CMR/r1F2KnbPCgGiAV5j7TMv6LCAjmAAgPUJJPdt0tMXwYKyJhAcScUlI4twu9ocGyBvGDJJWx1HBnGjTivYaeM06aHcEKZA4mtSwdcfIgYMiNgVb12BEPVqJXh4Y+h6oeeSFgp9hLURNUpS8ErJ4rLOX8gptMRXo1O3hSwQw7QU3EtGrB+igqBa7Vi8TIRRTODSccIZxLraXhTJjoyrHUUHelHDxelcg4Os40Gxd8Km8/TXANC/i6cJ6Jzii7f1GkyST6MoKIBRGlbxQoHwEwt2CAllIiN8F+Wr2G5yT8qYbhDp9gumlO+s6oPv2v2Qoprd2jXurkpor4aSNj9dfnlJ+vNp3QzMo1k7cjz8AdrfDTqO+pkxdzp9uNhlg3PZhp2ueiIgDnum0bdMtKP0w3+s3g9TITykFFvI5wtna7nUESxgLpdfRAOfy60BWczrsd8oRqcQ/eUrRFia2C+7yO3nG4eL9k78679t5fPYdzm3K8w6wcc+8T46++aA4cAteInns4aDBkFV9Td9h8G4Ut/DnKTXsSvhu2O4w+6L86eKP/6DfhfhNK+fZDpwAAAABJRU5ErkJggg==';
 const art=new Image();art.src='./dudda-sprites.png?v=1';
+const slobidoArt=new Image();slobidoArt.src='./slobido-sprites.png?v=1';
+ function drawSlobido(ctx,d,camX,camY,w,h){
+ const art=slobidoArt,p={...d,ready:true,mode:d.pose==='hop'?'hop':d.pose==='laser'?'laser':'walk',elapsed:d.poseTime,phase:d.moving?d.phase:0};
+  if(!p.ready||!art.complete||art.naturalWidth!==350||art.naturalHeight!==25)return;
+  const x=Math.round(p.x-camX+w/2),y=Math.round(p.y-camY+h/2);if(x<-200||x>w+200||y<-160||y>h+160)return;
+  const jumping=p.mode==='hop',power=p.mode==='laser',hop=jumping?Math.round(32*Math.sin(Math.PI*Math.min(1,p.elapsed/.9))):0;
+  const side=p.dir==='right'||p.dir==='left',moving=p.phase>0&&p.mode==='walk';
+  const frame=power||jumping&&side?0:p.dir==='down'?5:p.dir==='up'?6:moving?1+Math.floor(p.phase)%4:0;
+  const bob=!side&&moving?Math.round(2*Math.abs(Math.sin(p.phase*Math.PI/2))):0;
+  ctx.save();ctx.fillStyle='#132c2466';ctx.beginPath();ctx.ellipse(x,y-2,24,7,0,0,Math.PI*2);ctx.fill();
+  ctx.translate(x,y-hop-bob);if(p.dir==='left')ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;
+  // Atlas cells have the same 25 px height; 88 world px vs Lage's 44 px.
+  ctx.drawImage(art,frame*50,0,50,25,-88,-88,176,88);
+  if(power){
+   // Erase both original low eyes with the surrounding green, then move them to two spots on the back.
+   const scale=176/50;
+   const rect=(a,b,c,d,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(-88+a*scale),Math.round(-88+b*scale),Math.ceil(c*scale),Math.ceil(d*scale));};
+   const t=Math.min(1,p.elapsed/.48),back=p.elapsed>1.35?Math.min(1,(1.7-p.elapsed)/.35):t;
+   rect(37,19,5,3,'#91b355');
+   const eyes=[[38+(19-38)*back,19+(6-19)*back],[40+(29-40)*back,20+(8-20)*back]];
+   for(const [ex,ey] of eyes)rect(ex,ey,1.6,1.6,'#121910');
+   if(p.elapsed>.48&&p.elapsed<1.35){
+    const fire=p.elapsed>.78&&p.elapsed<1.28;
+    for(const [ex,ey] of eyes){
+     const sx=-88+(ex+.8)*scale,sy=-88+(ey+.8)*scale;
+     ctx.fillStyle='#ffb3da';ctx.fillRect(sx-4,sy-4,8,8);ctx.fillStyle='#fff7eb';ctx.fillRect(sx-2,sy-2,4,4);
+     if(fire){const len=60+30*Math.sin(Math.PI*(p.elapsed-.78)/.5);
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+len,sy-22);ctx.strokeStyle='#ed388e';ctx.lineWidth=6;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+len,sy-22);ctx.strokeStyle='#ffe5f5';ctx.lineWidth=2;ctx.stroke();}
+    }
+   }
+  }
+  ctx.restore();ctx.save();ctx.font='bold 11px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#13342a';ctx.strokeText('Slobido',x,y-92-hop-bob);ctx.fillStyle='#f9cf51';ctx.fillText('Slobido',x,y-92-hop-bob);ctx.restore();
+ }
 function draw(ctx,system,region,camX,camY,w,h,riding){
  for(const d of system.all||[system.dudda])drawOne(ctx,d,region,camX,camY,w,h,riding);
 }
 function drawOne(ctx,d,region,camX,camY,w,h,riding){
  if(d.region!==region||riding&&d.mode==='follow')return;
+ if(d.id==='slobido'){drawSlobido(ctx,d,camX,camY,w,h);return;}
  const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-60||x>w+60||y<-60||y>h+60)return;
  const t=d.poseTime||0,step=d.phase||0;
  const robot=d.id==='robot';

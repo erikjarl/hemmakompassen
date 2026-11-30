@@ -87,7 +87,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 
   <div id="boatOverlay" class="boat-overlay" role="dialog" aria-modal="true" aria-label="Båtspel vid Kinda båtklubb" aria-hidden="true">
     <div class="boat-panel">
-      <div class="boat-head"><div><div class="boat-title">🛥️ Kinda båtklubb – båtäventyr</div><div class="boat-tip" id="boatTip" aria-live="polite">Styr den vita motorbåten, samla mynt och undvik grunden.</div></div><div class="boat-head-actions"><button type="button" class="smallBtn sound-toggle" data-sound-toggle aria-label="Slå på spelljud" aria-pressed="false">🔈 Ljud på</button><button class="smallBtn" id="boatRestart">Spela om ↺</button><button class="smallBtn" id="closeBoat">Tillbaka ✕</button></div></div>
+      <div class="boat-head"><div><div class="boat-title">🛥️ Kinda båtklubb – båtäventyr</div><div class="boat-tip" id="boatTip" aria-live="polite">Styr den vita motorbåten, samla mynt och undvik grunden.</div></div><div class="boat-head-actions"><button type="button" class="smallBtn sound-toggle" data-sound-toggle aria-label="Slå på spelljud" aria-pressed="false">🔈 Ljud på</button><button class="smallBtn" id="boatHypnosis" hidden>Hypnotisera Slobido</button><button class="smallBtn" id="boatRestart">Spela om ↺</button><button class="smallBtn" id="closeBoat">Tillbaka ✕</button></div></div>
       <div class="boat-stats"><span>Hjärtan <strong id="boatHearts">♥♥♥</strong></span><span>Mynt <strong id="boatCoins">0 / 8</strong></span><span>⛽ Båt: <strong id="boatFuel">0%</strong></span><span>Åsunden / Skedevi</span></div>
       <canvas id="boatGame" width="640" height="500" aria-label="Båtäventyr på sjön"></canvas>
       <div class="boat-controls"><div class="boat-guide">Styr med pilar/WASD eller knapparna. Samla mynt på sjön och undvik grunden.</div><div class="boat-pad" aria-label="Styr båten"><button type="button" data-bdir="up" aria-label="Kör uppåt"></button><button type="button" data-bdir="left" aria-label="Kör åt vänster"></button><button type="button" data-bdir="down" aria-label="Kör nedåt"></button><button type="button" data-bdir="right" aria-label="Kör åt höger"></button></div></div>
@@ -150,14 +150,14 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=2"></script>
 <script src="./south-world.js?v=5"></script>
-<script src="./monsters.js?v=5"></script>
+<script src="./monsters.js?v=6"></script>
 <script src="./inventory.js?v=3"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
 <script src="./boat-direction-art.js?v=12"></script>
 <script src="./fuel.js?v=3"></script>
 <script src="./friend-sprites.js?v=2"></script>
-<script src="./npc.js?v=19"></script>
+<script src="./npc.js?v=20"></script>
 <script src="./farm.js?v=6"></script>
 <script src="./dragon.js?v=30"></script>
 <script src="./helicopter.js?v=5"></script>
@@ -587,9 +587,9 @@ const hypnosis=document.createElement('div');hypnosis.hidden=true;hypnosis.setAt
 hypnosis.innerHTML='<div style="background:#294b43;border:3px solid #e4c78b;border-radius:12px;padding:20px;width:min(92vw,400px);color:white;text-align:center"><h2 id="hypTitle">Hypnotisera Dudda</h2><p>Tryck när strecket är mitt i den gyllene zonen!</p><div id="hypTrack" style="height:44px;background:#172d36;border:2px solid #a7d6e7;position:relative;margin:20px 0"><div style="position:absolute;left:39.5%;width:21%;height:100%;background:#c9a65388"></div><div style="position:absolute;left:50%;width:2px;height:100%;background:#ffe5a0"></div><div id="hypMarker" style="position:absolute;left:0%;width:5px;height:100%;background:#eaffff;transform:translateX(-50%)"></div></div><p id="hypStatus" role="status">Träffar: 0/3</p><button id="hypHit" class="smallBtn" style="padding:16px 30px;font-size:20px;touch-action:manipulation">Pricka!</button> <button id="hypCancel" class="smallBtn">Avbryt</button></div>';
 document.body.appendChild(hypnosis);
 const hypMarker=document.getElementById('hypMarker'),hypStatus=document.getElementById('hypStatus');
-function closeHypnosis(){monsters.close();hypnosis.hidden=true;hypnosis.style.display='none';stop();state.nearKey=null;updateMessage();}
-function startHypnosis(id){if(!monsters.open(id))return;const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
-function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;if(result==='won'){closeHypnosis();message.textContent=monsters.activeName+' följer dig! Öppna kartan och välj Gå tillbaka till Rimforsa, sedan Gå till Monsterhagen.';coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
+function closeHypnosis(){monsters.close();hypnosis.hidden=true;hypnosis.style.display='none';stop();state.nearKey=null;updateMessage();if(isBoatOpen())boatMonsterHud();}
+function startHypnosis(id){if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
+function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;if(result==='won'){closeHypnosis();if(isBoatOpen()){boatTip.textContent='Slobido följer båten! Välj Tillbaka för att ta med monstret till Rimforsa.';return;}message.textContent=monsters.activeName+' följer dig! Öppna kartan och välj Gå tillbaka till Rimforsa, sedan Gå till Monsterhagen.';coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
 document.getElementById('hypHit').addEventListener('click',hitHypnosis);document.getElementById('hypCancel').addEventListener('click',closeHypnosis);
 let humpvindGrassPixels=null,humpvindReachable=null;
 function humpvindGrass(x,y){
@@ -617,7 +617,7 @@ function bobaReachable(x,y){
  }
  return false;
 }
-const npcSystem=window.RimforsaNPC.createSystem(canStand,Math.random,humpvindGrass,bobaReachable);
+const npcSystem=window.RimforsaNPC.createSystem(canStand,Math.random,humpvindGrass,bobaReachable,{slobidoInBoat:true});
 const dragon=window.RimforsaDragon.createDragon((x,y,margin)=>carDrive.roadAt(x,y,margin));
 const helicopter=window.RimforsaHelicopter.createHelicopter();
 const iceShots=[];let iceCooldown=0,heliCrashTime=0;
@@ -791,7 +791,7 @@ boatChart.addEventListener('load',()=>{
  const g=off.getContext('2d',{willReadFrequently:true});
  g.drawImage(boatChart,0,0);
  boatWaterData=g.getImageData(0,0,boatW,boatH).data;
- boatChartLoaded=true;spawnBoatCoins();updateBoatHud();
+ boatChartLoaded=true;spawnBoatCoins();if(boatState.active)spawnBoatMonster();updateBoatHud();
 });
 boatChart.addEventListener('error',()=>{boatTip.textContent='Kunde inte ladda båtkartan. Ladda om sidan.';});
 for(const [image,label] of [[tiles,'kartan'],[maskImage,'gångbarhetskartan']])image.addEventListener('error',()=>{message.textContent='Kunde inte ladda '+label+'. Försök uppdatera sidan.'});
@@ -1379,12 +1379,15 @@ function spawnBoatCoins(){
  }
  updateBoatHud();
 }
-function resetBoatGame(){audio.setBoatSpeed(0);boatState.x=374;boatState.y=283;boatState.vx=0;boatState.vy=0;boatState.angle=0;boatState.hearts=3;boatState.flash=0;boatState.invul=0;boatState.done=false;boatState.message='';for(const k in boatKeys)boatKeys[k]=false;spawnBoatCoins();updateBoatHud();boatTip.textContent=boatFuel.snapshot().level>0?'Styr båten, samla mynt och undvik grunden.':'Båttanken är tom! Gå till Bensinmacken på huvudkartan och tanka båten.';}
+function spawnBoatMonster(){if(monsters.slobido.mode!=='wild'||!boatWaterData)return;const candidates=reachableBoatPoints().filter(p=>Math.hypot(p.x-374,p.y-283)>150).sort((a,b)=>Math.abs(Math.hypot(a.x-374,a.y-283)-210)-Math.abs(Math.hypot(b.x-374,b.y-283)-210));if(candidates.length)monsters.spawnBoat(candidates[0].x,candidates[0].y);}
+function boatMonsterHud(){const button=document.getElementById('boatHypnosis');button.hidden=!boatState.active||monsters.game.active||!monsters.near('boat',boatState.x,boatState.y);}
+document.getElementById('boatHypnosis').addEventListener('click',()=>{if(boatState.active&&monsters.near('boat',boatState.x,boatState.y))startHypnosis('slobido');});
+function resetBoatGame(){audio.setBoatSpeed(0);boatState.x=374;boatState.y=283;boatState.vx=0;boatState.vy=0;boatState.angle=0;boatState.hearts=3;boatState.flash=0;boatState.invul=0;boatState.done=false;boatState.message='';for(const k in boatKeys)boatKeys[k]=false;spawnBoatCoins();spawnBoatMonster();updateBoatHud();boatMonsterHud();boatTip.textContent=boatFuel.snapshot().level>0?'Styr båten, samla mynt och undvik grunden.':'Båttanken är tom! Gå till Bensinmacken på huvudkartan och tanka båten.';}
 function openBoatGame(){if(!boatChartLoaded){boatTip.textContent='Laddar sjökartan…';}resetBoatGame();stop();audio.setScene('boat');if(boatFuel.snapshot().level<=0){if(audio.fuelEmpty)audio.fuelEmpty();}else if(audio.boatLaunch)audio.boatLaunch();boatState.active=true;boatOverlay.classList.add('show');boatOverlay.setAttribute('aria-hidden','false');boatTip.textContent=boatFuel.snapshot().level>0?'Kör ut från Kinda båtklubb och samla mynten utan att köra på grunden. Kartan är en fri 16-bitars-tolkning av Åsunden.':'Båten har tom tank! Gå till Bensinmacken på kartan och köp båtbensin. Välj Tillbaka för att gå dit.';}
-function closeBoatGame(){const returning=boatState.active&&!boatState.done;boatState.active=false;audio.setBoatSpeed(0);audio.setScene('land');if(returning&&audio.boatReturn)audio.boatReturn();boatOverlay.classList.remove('show');boatOverlay.setAttribute('aria-hidden','true');for(const k in boatKeys)boatKeys[k]=false;
+function closeBoatGame(){const brought=boatState.active&&monsters.leaveBoat('rimforsa',state.x,state.y);if(monsters.game.active)closeHypnosis();const returning=boatState.active&&!boatState.done;boatState.active=false;audio.setBoatSpeed(0);audio.setScene('land');if(returning&&audio.boatReturn)audio.boatReturn();boatOverlay.classList.remove('show');boatOverlay.setAttribute('aria-hidden','true');for(const k in boatKeys)boatKeys[k]=false;
  // Återvänd till kartan med det faktiskt sparade gemensamma saldot,
  // även om båtspelet avslutades innan samtliga mynt hittades.
- updateCoinScore();}
+ updateCoinScore();boatMonsterHud();if(brought){state.nearKey=null;message.textContent='Slobido följer dig på land! Öppna kartan och välj Monsterhagen.';coinNoticeUntil=performance.now()+4000;}}
 function boatCrash(){
  if(boatState.invul>0||boatState.done)return;
  (audio.boatGrounding||audio.hit)();
@@ -1405,6 +1408,8 @@ function boatCrash(){
 }
 function updateBoat(dt){
  if(!boatState.active||!boatChartLoaded)return;
+ if(monsters.game.active){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);return;}
+ monsters.updateBoat(dt,boatState.x,boatState.y,(x,y)=>boatPixelWater(x,y)&&!boatHitsHazard(x,y));boatMonsterHud();
  if(boatState.flash>0)boatState.flash=Math.max(0,boatState.flash-dt);
  if(boatState.invul>0)boatState.invul=Math.max(0,boatState.invul-dt);
  if(boatState.done){audio.setBoatSpeed(0);return;}
@@ -1487,6 +1492,7 @@ function drawBoatGame(){
  for(const hz of boatHazards){const sx=Math.round(hz.x-camX+w/2), sy=Math.round(hz.y-camY+h/2); if(sx<-30||sy<-30||sx>w+30||sy>h+30)continue; boatCtx.save(); boatCtx.globalAlpha=.9; boatCtx.strokeStyle='#ff5848'; boatCtx.lineWidth=3; boatCtx.fillStyle='rgba(255,240,80,.18)'; boatCtx.beginPath(); boatCtx.ellipse(sx,sy,hz.r,hz.r*.9,0,0,Math.PI*2); boatCtx.fill(); boatCtx.stroke(); boatCtx.beginPath(); boatCtx.moveTo(sx-hz.r*.7,sy-hz.r*.7); boatCtx.lineTo(sx+hz.r*.7,sy+hz.r*.7); boatCtx.moveTo(sx+hz.r*.7,sy-hz.r*.7); boatCtx.lineTo(sx-hz.r*.7,sy+hz.r*.7); boatCtx.stroke(); boatCtx.restore(); }
  // coins
  for(const coin of boatState.coins){ if(coin.taken) continue; const sx=coin.x-camX+w/2, sy=coin.y-camY+h/2; if(sx<-20||sy<-20||sx>w+20||sy>h+20)continue; coin.spin+=0.08; boatCtx.save(); boatCtx.translate(sx,sy); boatCtx.fillStyle='#f7d75e'; boatCtx.strokeStyle='#8b5a11'; boatCtx.lineWidth=2; const r=8+Math.sin(coin.spin)*1.2; boatCtx.beginPath(); boatCtx.arc(0,0,r,0,Math.PI*2); boatCtx.fill(); boatCtx.stroke(); boatCtx.fillStyle='rgba(255,255,255,.55)'; boatCtx.fillRect(-2,-5,4,10); boatCtx.restore(); }
+ window.RimforsaMonsters.draw(boatCtx,monsters,'boat',camX,camY,w,h,false);
  // dock/start marker
  const dx=374-camX+w/2, dy=283-camY+h/2; boatCtx.fillStyle='rgba(255,255,255,.85)'; boatCtx.fillRect(dx-12,dy-2,24,4); boatCtx.fillStyle='#7b4a1f'; boatCtx.fillRect(dx-14,dy+2,28,5);
  // En egen pixelyta för var och en av båtens åtta färdriktningar.

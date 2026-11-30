@@ -1044,3 +1044,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-11-30 – MONSTER-02 större hage
 
 2026-11-30 – MONSTER-02: monsterhagen på norra fältet flyttad till x756/y130, 160×104 kartpixlar (2,6× tidigare yta), 48 px södergrind, kollisionsstängsel i originalmasken, kartöversikt med yta. Bildbaserade stängseldelar återanvänder illustrerad trästaketgrafik från huvudkartans hemhus; ingen ny genererad hagebild ännu. Insamlade Dudda/Robbot behåller sparning och vandrar i separata zoner. Originalmask avkodad: 4290/4293 provpunkter i rektangeln fria före stängsel, grind och båda monsterplatser fria. 400 simulerade insamlade uppdateringar och syntax godkända. Nytt Chromium-test för grind, stängsel, nåbarhet och full hemfärd; senaste föregående CI 46433763635 grönt inklusive WebKit. Nya CI/Pages och visuell kontroll kvarstår. Nästa MONSTER-03.
+
+
+## 2026-11-30 – MONSTER-03 Slobido i båtspelet
+
+2026-11-30 – MONSTER-03: Slobido flyttad från huvudkartans NPC-spawn till båtspelet med ursprungligt bildark, hopp och laserögon. Vattenbaserad spawn nära bryggan, hypnosknapp inom räckvidd, båtpaus under hypnos, följe med vattenkontroller, landövergång och separat sparplats i hagen. Övriga landmonster behåller sin placering; tre träffar, simulerat båtfölje, landövergång och sparning/omladdning godkända. Nytt webbläsartest tillagt, tidigare hage-/WebKit-test 46436663530 grönt. Aktuell båtrutt/visuell kontroll, faktisk vattenmask och CI/Pages återstår; nästa MONSTER-04.

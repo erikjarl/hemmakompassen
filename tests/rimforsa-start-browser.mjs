@@ -60,6 +60,14 @@ try {
   await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.dudda.mode==='collected',{},{timeout:35000});
   assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-v1')).dudda),true);
   console.log('DUDDA COLLECTED');
+  await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(1100,116);window.RimforsaFuel.boat.fill();t.openBoatGame();});
+  await southPage.waitForFunction(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;return t.boatReady()&&s.region==='boat'&&t.boatPixelWater(s.x,s.y);});
+  const boatSpawn=await southPage.evaluate(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;return {x:s.x,y:s.y,distance:Math.hypot(s.x-374,s.y-283),water:t.boatPixelWater(s.x,s.y)};});assert(boatSpawn.water&&boatSpawn.distance>150);console.log('SLOBIDO BOAT SPAWN',boatSpawn);
+  await southPage.evaluate(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;t.boatState.x=s.x;t.boatState.y=s.y;});
+  await southPage.locator('#boatHypnosis').click();await southPage.locator('#hypHit').waitFor({state:'visible'});
+  for(let i=0;i<3;i++){await southPage.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await southPage.locator('#hypHit').click();}
+  assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.slobido.mode),'follow');await southPage.locator('#closeBoat').click();assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.slobido.region),'rimforsa');
+  await southPage.locator('#showMap').click();await southPage.locator('#goMonster').click();await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.slobido.mode==='collected',{},{timeout:35000});assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-slobido-v1')).slobido),true);console.log('SLOBIDO COLLECTED');
  }finally{await southPage.close();}
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const warnings=[];const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.error('PAGEERROR',e.stack);});
@@ -68,7 +76,7 @@ try {
  await page.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
  await page.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
  const initial=await page.evaluate(()=>({frames:window.__rimforsaTest.frames(),x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y,boba:window.__rimforsaTest.npcSystem.boba?.p.ready,slobido:window.__rimforsaTest.npcSystem.slobido?.p.ready,sprite:window.__rimforsaTest.hasSprite()}));
- console.log('INITIAL',initial);assert(initial.sprite);assert(initial.boba);assert(initial.slobido);
+ console.log('INITIAL',initial);assert(initial.sprite);assert(initial.boba);assert.equal(initial.slobido,false,'Slobido must not spawn on land');
  await page.keyboard.down('ArrowDown');await page.waitForTimeout(500);await page.keyboard.up('ArrowDown');
  const after=await page.evaluate(()=>({frames:window.__rimforsaTest.frames(),x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y}));
  console.log('AFTER',after);assert(after.frames>initial.frames);assert(Math.hypot(after.x-initial.x,after.y-initial.y)>1,'Lage did not move');

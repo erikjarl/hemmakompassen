@@ -250,7 +250,7 @@ function makeHumpvind(canStand,random,grassAt,others){
  return {p,reset,update,draw,allowed};
 }
 
-function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()=>true){
+function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()=>true,options={}){
  if(typeof canStand!=='function')throw Error('NPCs need a walkable terrain callback');
  const slobidoArt=typeof Image==='function'?new Image():{complete:false};
  if(typeof Image==='function')slobidoArt.src='./slobido-sprites.png?v=1';
@@ -283,7 +283,7 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
    return best;
  }
  function reset(){
-   optionalNpc(slobido,'reset');optionalNpc(boba,'reset');
+   if(!options.slobidoInBoat)optionalNpc(slobido,'reset');optionalNpc(boba,'reset');
    for(const p of people){
      const pos=locate(p.homeX,p.homeY);
      if(!pos){p.ready=false;continue;}
@@ -310,7 +310,7 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
  }
  function update(dt,playerX,playerY){
    dt=Math.max(0,Math.min(.05,Number(dt)||0));
-   optionalNpc(slobido,'update',dt,playerX,playerY);optionalNpc(boba,'update',dt,playerX,playerY);
+   if(!options.slobidoInBoat)optionalNpc(slobido,'update',dt,playerX,playerY);optionalNpc(boba,'update',dt,playerX,playerY);
    for(const p of people){
      if(!p.ready)continue;
      if(Math.hypot(p.x-playerX,p.y-playerY)<42){p.wait=Math.max(p.wait,.22);p.phase=0;continue;}
@@ -329,7 +329,7 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
    humpvind.update(dt,playerX,playerY);
  }
  function draw(ctx,camX,camY,width,height,sprite){
-   optionalNpc(slobido,'draw',ctx,camX,camY,width,height);optionalNpc(boba,'draw',ctx,camX,camY,width,height);
+   if(!options.slobidoInBoat)optionalNpc(slobido,'draw',ctx,camX,camY,width,height);optionalNpc(boba,'draw',ctx,camX,camY,width,height);
    humpvind.draw(ctx,camX,camY,width,height);
    const hasSprite=!!(sprite&&sprite.complete&&sprite.naturalWidth);
    for(const p of people){
