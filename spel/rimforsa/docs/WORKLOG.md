@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – MONSTER-05
+
+2026-11-30 – MONSTER-05: Kartknappen för Humpvind följer nu monstrets nya position under flykt och stannar på 50 px avstånd med fri gånglinje (inom 65 px hypnosradie). Återanvänder Boba-ruttens omplanering med regionrätt sökning och 800 ms intervall; manuell styrning avbryter. Inline-JS syntaxkontroll samt isolerat test av förändrad position, omplanering, intervall, ankomst och bibehållen Boba-rutt godkända. Commit 92dae777 på main. Inga öppna ägarärenden från att-göra-formuläret hittades. Verklig hemfärd på kartan, WebKit/starttest och Pages ej verifierade; CI-status/PR-körningar tomma. Nästa MONSTER-01.
+
+
 ## 2026-11-30 – Inskick av utvecklingsönskemål
 
 Direktbeställning: ny knapp och modal med rubrik, beskrivning, lokalt utkast, pauserad spelvärld och förifyllt GitHub-ärende. Användaren bekräftar i GitHub; inga skrivnycklar i klienten. Ägarärenden läses vid Jobb lage. Inline-script syntaxkontrollerade och formulärvalidering testad isolerat; verklig webbläsare, ärendeinlämning och Pages ej verifierade. Commit 8fb1c232. Rotation och aktiv uppgiftsstatus oförändrade.
