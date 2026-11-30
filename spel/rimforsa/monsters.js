@@ -1,30 +1,36 @@
 (function(root){'use strict';
-function makeMonsters(storage,canStand,random=Math.random){
+function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],straight=(ax,ay,bx,by)=>canStand(bx,by)){
  const pen={x:805,y:125,w:100,h:64},home={x:315*1448/1408,y:754*1448/1408};
  const key='rimforsa-monsters-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}').dudda===true;}catch{}
  const dudda={id:'dudda',name:'Dudda',region:saved?'rimforsa':'south',x:saved?pen.x:home.x,y:saved?pen.y:home.y,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0};
- let trail=[],last=null,wasRiding=false;
+ let trail=[],last=null,wasRiding=false,detour=[],retry=0;
  const game={active:false,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99};
  function open(){if(dudda.mode!=='wild')return false;Object.assign(game,{active:true,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99});return true;}
  function advance(dt){if(!game.active)return;game.elapsed+=Math.max(0,Math.min(.1,dt));game.position=1-Math.abs((game.elapsed*.83)%2-1);}
- function strike(){if(!game.active||game.elapsed-game.lastAttempt<.48)return 'locked';game.lastAttempt=game.elapsed;if(Math.abs(game.position-.5)>.105)return 'miss';game.hits++;if(game.hits<3)return 'hit';game.active=false;dudda.mode='follow';trail=[];last=null;return 'won';}
+ function strike(){if(!game.active||game.elapsed-game.lastAttempt<.48)return 'locked';game.lastAttempt=game.elapsed;if(Math.abs(game.position-.5)>.105)return 'miss';game.hits++;if(game.hits<3)return 'hit';game.active=false;dudda.mode='follow';trail=[];last=null;detour=[];retry=0;return 'won';}
  function close(){game.active=false;}
  function near(region,x,y){return dudda.mode==='wild'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65;}
  function inPen(x,y){return Math.abs(x-pen.x)<pen.w/2&&Math.abs(y-pen.y)<pen.h/2;}
- function placeInPen(){dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x;dudda.y=pen.y;trail=[];last=null;try{storage.setItem(key,JSON.stringify({dudda:true}));}catch{}}
- function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;}
- function reset(){close();trail=[];last=null;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:'south',mode:'wild',x:home.x,y:home.y});}
- function moveTowards(t,dt){const dx=t.x-dudda.x,dy=t.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1)return true;const d=Math.min(len,dt*165),nx=dudda.x+dx/len*d,ny=dudda.y+dy/len*d;if(!canStand(nx,ny))return false;dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*6;return d>=len-.1;}
+ function placeInPen(){dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x;dudda.y=pen.y;trail=[];last=null;detour=[];retry=0;try{storage.setItem(key,JSON.stringify({dudda:true}));}catch{}}
+ function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;}
+ function reset(){close();trail=[];last=null;detour=[];retry=0;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:'south',mode:'wild',x:home.x,y:home.y});}
+ function moveTowards(t,dt){const dx=t.x-dudda.x,dy=t.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1)return true;const d=Math.min(len,dt*180),nx=dudda.x+dx/len*d,ny=dudda.y+dy/len*d;const n=Math.max(1,Math.ceil(d/1.5));for(let i=1;i<=n;i++)if(!canStand(dudda.x+(nx-dudda.x)*i/n,dudda.y+(ny-dudda.y)*i/n))return false;dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*6;return d>=len-.1;}
  function update(dt,region,x,y,riding=false){
   if(dudda.region!==region)return false;dudda.clock+=dt;
   if(dudda.mode==='wild'||dudda.mode==='collected')return false;
-  if(riding){wasRiding=true;dudda.x=x;dudda.y=y;trail=[];last=null;return false;}
+  if(riding){wasRiding=true;dudda.x=x;dudda.y=y;trail=[];last=null;detour=[];retry=0;return false;}
   if(wasRiding){wasRiding=false;dudda.x=x;dudda.y=y;}
   if(!last||Math.hypot(last.x-x,last.y-y)>=6){last={x,y};trail.push(last);}
   while(trail.length>1&&Math.hypot(dudda.x-trail[0].x,dudda.y-trail[0].y)<4)trail.shift();
-  if(Math.hypot(dudda.x-x,dudda.y-y)>28&&trail.length){if(moveTowards(trail[0],dt))trail.shift();}
-  if(region==='rimforsa'&&inPen(x,y)&&Math.hypot(dudda.x-x,dudda.y-y)<65){placeInPen();return true;}return false;
+  retry=Math.max(0,retry-dt);
+  const distance=Math.hypot(dudda.x-x,dudda.y-y);
+  if(distance>28&&trail.length){
+   if(detour.length){if(moveTowards(detour[0],dt))detour.shift();}
+   else if(straight(dudda.x,dudda.y,trail[0].x,trail[0].y)){if(moveTowards(trail[0],dt))trail.shift();}
+   else if(!retry){detour=findRoute({x:dudda.x,y:dudda.y},trail[0])||[];retry=.65;if(!detour.length&&trail.length>1&&straight(dudda.x,dudda.y,trail[1].x,trail[1].y))trail.shift();}
+  }
+  if(region==='rimforsa'&&inPen(x,y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){placeInPen();return true;}return false;
  }
  return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset};
 }

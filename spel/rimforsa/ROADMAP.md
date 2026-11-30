@@ -21,18 +21,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: NPC-BOBA-FIX – reservhabitat vid blockerad spawn.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KARTA-SYD-01 / MONSTER-01 – hemfärd och hinderomväg.**
 
-**NÄSTA ROTATIONSPOSITION: KARTA-SYD-01.**
+**NÄSTA ROTATIONSPOSITION: MONSTER-01.**
 
-Rotation: KARTA-SYD-01 → MONSTER-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
+Rotation: MONSTER-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-11-30 – KARTA-SYD-01: uppladdad kartbild med sjö verifierad via identisk Git-hash 217a5e25aecf2c07a263a2a470da47000622c359; kollisionspolygoner korrigerade och testade. MONSTER-01: Dudda-sprite från godkänt karaktärsblad, vid dammens västra stig, ofarlig vatteneffekt, hypnos med tre tajmingträffar, följeslagare mellan världar, provisorisk monsterhage på norra fältet, kartknapp och sparad Dudda. Isolerade tester godkända; faktisk webbläsare, gångväg till hagen och mobil ännu ej verifierade. Ljudkod oförändrad. Förra övergångstestet stannade före bilkörning eftersom testets tank började tom. Testet tankar nu före varje körning; verklig hypnosknapp, tre tajmingträffar, portalfölje, nåbarhet till hagen och sparning testas separat i samma webbläsarkörning.
+**Senaste avslutningsnotis:** 2026-11-30 – KARTA-SYD-01: föregående oberoende Chromium/WebKit-jobb 46425691101 godkänt, riktig kartbild, gång/bil/helikopter tur och retur, sjö/klippa blockerad, väg fri, ljudtest grönt. Ny kartknapp för gångrutt mellan världarna. MONSTER-01: Dudda återplanerar hinderfri rutt om följespåret blockeras, går i kollisionskontrollerade delsteg, samling kräver fri kontakt; hypnosdialog stoppar tangentstyrning. Isolerad hinderomväg och syntax godkända. Nytt fullständigt test går via kartknappar från dammen till hagen utan teleportering efter hypnosen; resultat inväntas.
 
-## Kvar att göra – aktiv arbetskö (2)
+## Kvar att göra – aktiv arbetskö (1)
 
-- [ ] **KARTA-SYD-01 – Helvetets portar.** Bilden uppladdad och rätt hash; sjö/klippkollisioner införda. Återstår verkligt webbläsartest och eventuell finjustering.
-- [ ] **MONSTER-01 – Dudda, hypnos, monsterhage.** Första fungerande kodversion på main. Återstår verkligt test från dammen hela vägen till hagen, mobilanpassning, finjustera följerörelse, bildbaserad stängselgrafik och stöd för övriga monster i samma hage/samling. Kontrollera sparning, omstart, vatteneffekter och ljud.
+- [ ] **MONSTER-01 – Dudda, hypnos, monsterhage.** Första fungerande kodversion på main. Återstår nytt faktiskt gångtest från dammen hela vägen till hagen (utan teleport), fysisk mobilanpassning, bildbaserad stängselgrafik och stöd för övriga monster i samma hage/samling. Kontrollera sparning, omstart, vatteneffekter och ljud.
 
 
 
@@ -40,7 +39,7 @@ Rotation: KARTA-SYD-01 → MONSTER-01. Om endast en uppgift återstår får den 
 
 ## Status
 
-52 tidigare verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+53 tidigare verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 ### Humpvind (ny direktbeställning 2026-11-27)

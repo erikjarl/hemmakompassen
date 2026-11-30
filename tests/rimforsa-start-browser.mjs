@@ -43,12 +43,12 @@ try {
     await southPage.locator('#hypHit').click();
   }
   assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.dudda.mode),'follow');
-  await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(1290,25);t.crossSouthPortal(-1);});
+  await southPage.locator('#showMap').click();await southPage.locator('#goPortal').click();
+  await southPage.waitForFunction(()=>window.__rimforsaTest.region()==='rimforsa',{},{timeout:35000});
   const route=await southPage.evaluate(()=>{const t=window.__rimforsaTest,p=t.monsters.pen;return {region:t.region(),follow:t.monsters.dudda.region,walkable:t.canStand(p.x,p.y),route:t.pathTo(p.x,p.y).length};});
   console.log('DUDDA PEN ROUTE',route);assert.equal(route.region,'rimforsa');assert.equal(route.follow,'rimforsa');assert(route.walkable&&route.route>0);
-  // Move both through the actual collection condition, then verify persistent state.
-  await southPage.evaluate(()=>{const t=window.__rimforsaTest,p=t.monsters.pen;t.moveTo(p.x,p.y);t.monsters.cross('rimforsa',p.x,p.y);});
-  await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.dudda.mode==='collected');
+  await southPage.locator('#showMap').click();await southPage.locator('#goMonster').click();
+  await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.dudda.mode==='collected',{},{timeout:35000});
   assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-v1')).dudda),true);
   console.log('DUDDA COLLECTED');
  }finally{await southPage.close();}

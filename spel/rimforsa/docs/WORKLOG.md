@@ -1019,3 +1019,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 2026-11-30 – KARTA-SYD-01: uppladdad kartbild med sjö verifierad via identisk Git-hash 217a5e25aecf2c07a263a2a470da47000622c359; kollisionspolygoner korrigerade och testade. MONSTER-01: Dudda-sprite från godkänt karaktärsblad, vid dammens västra stig, ofarlig vatteneffekt, hypnos med tre tajmingträffar, följeslagare mellan världar, provisorisk monsterhage på norra fältet, kartknapp och sparad Dudda. Isolerade tester godkända; faktisk webbläsare, gångväg till hagen och mobil ännu ej verifierade. Ljudkod oförändrad.
 
  Förra övergångstestet stannade före bilkörning eftersom testets tank började tom. Testet tankar nu före varje körning; verklig hypnosknapp, tre tajmingträffar, portalfölje, nåbarhet till hagen och sparning testas separat i samma webbläsarkörning.
+
+
+## 2026-11-30 – KARTA-SYD-01 / MONSTER-01
+
+2026-11-30 – KARTA-SYD-01: föregående oberoende Chromium/WebKit-jobb 46425691101 godkänt, riktig kartbild, gång/bil/helikopter tur och retur, sjö/klippa blockerad, väg fri, ljudtest grönt. Ny kartknapp för gångrutt mellan världarna. MONSTER-01: Dudda återplanerar hinderfri rutt om följespåret blockeras, går i kollisionskontrollerade delsteg, samling kräver fri kontakt; hypnosdialog stoppar tangentstyrning. Isolerad hinderomväg och syntax godkända. Nytt fullständigt test går via kartknappar från dammen till hagen utan teleportering efter hypnosen; resultat inväntas.
