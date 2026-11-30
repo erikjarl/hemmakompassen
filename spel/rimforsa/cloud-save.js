@@ -4,7 +4,10 @@ const client=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth
 const slot=window.RimforsaCloudSlot;
 const status=document.getElementById('lageCloudStatus'),activate=document.getElementById('lageCloudActivate'),save=document.getElementById('lageCloudSave'),guest=document.getElementById('lageCloudGuest'),reload=document.getElementById('lageCloudReload');
 const loginForm=document.getElementById('lageCloudLogin'),emailField=document.getElementById('lageCloudEmail'),passwordField=document.getElementById('lageCloudPassword'),loginButton=document.getElementById('lageCloudLoginButton');
-let busy=false,blocked=false,verified=false,baseline=null;
+const gateStatus=document.getElementById('lageAccountGateStatus'),gateRetry=document.getElementById('lageAccountRetry');
+let busy=false,blocked=false,verified=false,baseline=null,authEpoch=0;
+function lockAccount(message){if(!slot.active)return;document.documentElement.classList.add('lage-account-locked');gateStatus.textContent=message;verified=false;}
+function unlockAccount(){document.documentElement.classList.remove('lage-account-locked');}
 const say=s=>{status.textContent=s;};
 const toggle=()=>{activate.hidden=!!slot.active;save.hidden=guest.hidden=reload.hidden=!slot.active;activate.disabled=guest.disabled=reload.disabled=busy;save.disabled=busy||!verified||blocked;if(loginForm){loginForm.hidden=!!slot.active;emailField.disabled=passwordField.disabled=loginButton.disabled=busy;}};
 async function user(){const {data,error}=await client.auth.getUser();if(error||!data?.user)return null;return data.user;}
@@ -25,22 +28,26 @@ async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
  }catch{say('Kunde inte ladda sparfilen. Dina lokala uppgifter är inte avsiktligt ändrade.');}
  finally{busy=false;toggle();}
 }
-async function check(){if(!slot.active){say('Gästläge – logga in här eller använd ett redan inloggat konto.');toggle();return;}
- try{const u=await user();if(!u||u.id!==slot.active.id){blocked=true;say('Kontot är inte inloggat. Molnsparning stoppad.');return;}
- const row=await getRow(u.id);if(!row||row.revision!==slot.marker()?.revision){blocked=true;say('En annan enhet har ändrat sparfilen. Ladda från molnet för att fortsätta därifrån.');return;}
- baseline=JSON.stringify(row.progress);verified=true;say('Kontot är aktivt. Framstegen sparas automatiskt.');
- }catch{say('Kunde inte kontrollera kontot. Lokal sparning i denna flik fortsätter.');}
- finally{toggle();}
+async function check(){if(busy)return;if(!slot.active){say('Gästläge – logga in här eller använd ett redan inloggat konto.');toggle();return;}
+ busy=true;toggle();const epoch=authEpoch;
+ try{const u=await user();if(epoch!==authEpoch)return;if(!u||u.id!==slot.active.id){lockAccount('Logga in på samma konto igen, eller välj gästläge. Den tidigare sparfilen visas inte.');return;}
+ const row=await getRow(u.id);if(epoch!==authEpoch)return;
+ blocked=!row||row.revision!==slot.marker()?.revision;
+ if(!blocked)baseline=JSON.stringify(row.progress);verified=true;unlockAccount();
+ say(blocked?'En annan enhet har ändrat sparfilen. Ladda från molnet för att fortsätta därifrån.':'Kontot är aktivt. Framstegen sparas automatiskt.');
+ }catch{if(epoch===authEpoch)lockAccount('Kunde inte kontrollera kontot. Försök igen när anslutningen fungerar.');}
+ finally{busy=false;toggle();}
 }
 async function persist(manual=false){
  if(!slot.active||busy||blocked||!verified||!window.RimforsaCaptureProgress)return false;
- busy=true;toggle();
- try{const u=await user();if(!u||u.id!==slot.active.id){blocked=true;say('Kontot har ändrats. Molnsparning stoppad.');return false;}
+ busy=true;toggle();const epoch=authEpoch;
+ try{const u=await user();if(epoch!==authEpoch)return false;if(!u||u.id!==slot.active.id){lockAccount('Kontot har ändrats. Logga in på samma konto igen eller välj gästläge.');return false;}
  if(!window.RimforsaCaptureProgress()){if(manual)say('Vänta tills kartan har laddats.');return false;}
  const progress=slot.snapshot(),serialized=JSON.stringify(progress);
  if(serialized===baseline){if(manual)say('Sparfilen är redan aktuell.');return true;}
  const rev=slot.marker()?.revision;if(!Number.isSafeInteger(rev))throw Error('Missing revision');
  const {data,error}=await client.from('lage_game_saves').update({progress,revision:rev+1,updated_at:new Date().toISOString()}).eq('user_id',u.id).eq('revision',rev).select('revision').maybeSingle();
+ if(epoch!==authEpoch)return false;
  if(error)throw error;
  if(!data){blocked=true;say('Sparfilen har ändrats på en annan enhet. Din lokala omgång är kvar; ladda från molnet för att byta.');return false;}
  slot.advance(data.revision);baseline=serialized;say('Sparat i molnet '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));return true;
@@ -58,7 +65,10 @@ if(loginForm)loginForm.addEventListener('submit',event=>{
 reload.addEventListener('click',()=>{if(confirm('Ladda molnets senaste sparfil? Osparade framsteg i denna flik ersätts.'))loadAccount();});
 save.addEventListener('click',()=>persist(true));
 guest.addEventListener('click',async()=>{if(busy)return;const ok=await persist();if(!ok&&!confirm('Molnsparning kunde inte bekräftas. Vill du ändå lämna kontots spelomgång?'))return;slot.deactivate();window.location.reload();});
-setInterval(()=>{if(slot.active){try{window.RimforsaCaptureProgress?.();}catch{}if(!verified&&!blocked&&!busy)check();else persist();}},10000);
+setInterval(()=>{if(slot.active){try{window.RimforsaCaptureProgress?.();}catch{}if(!verified&&!busy)check();else persist();}},10000);
 window.addEventListener('pagehide',()=>{try{window.RimforsaCaptureProgress?.();}catch{}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.active){try{window.RimforsaCaptureProgress?.();}catch{}persist();}});
+gateRetry.addEventListener('click',()=>check());
+client.auth.onAuthStateChange((event,session)=>{if(!slot.active)return;if(event==='SIGNED_OUT'||session?.user?.id!==slot.active.id){authEpoch++;lockAccount('Kontot är inte aktivt. Logga in på samma konto igen eller välj gästläge.');toggle();}});
+window.addEventListener('focus',()=>{if(slot.active&&!busy)check();});
 toggle();check();
