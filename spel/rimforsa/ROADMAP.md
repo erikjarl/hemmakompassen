@@ -31,7 +31,7 @@ Rotation: MONSTER-01. Om endast en uppgift återstår får den väljas igen. Str
 
 ## Kvar att göra – aktiv arbetskö (1)
 
-- [ ] **MONSTER-01 – Dudda, hypnos, monsterhage.** Första fungerande kodversion på main. Återstår nytt faktiskt gångtest från dammen hela vägen till hagen (utan teleport), fysisk mobilanpassning, bildbaserad stängselgrafik och stöd för övriga monster i samma hage/samling. Kontrollera sparning, omstart, vatteneffekter och ljud.
+- [ ] **MONSTER-01 – Dudda, hypnos, monsterhage.** Första fungerande kodversion på main. Återstår nytt faktiskt gångtest från dammen hela vägen till hagen (utan teleport), fysisk mobilanpassning, bildbaserad stängselgrafik och stöd för övriga monster i samma hage/samling. Kontrollera sparning, omstart, vatteneffekter och ljud. Robot integrerad; verifiera båda monster samtidigt i webbläsaren. Robot har ännu inte stenform/hoppattack.
 
 
 
@@ -55,3 +55,6 @@ Rotation: MONSTER-01. Om endast en uppgift återstår får den väljas igen. Str
 **Obligatoriskt arbetsflöde – direktintegration först (27 november 2026):** Generera relevant originalbild när en aktuell uppgift kräver ny grafik och försök integrera den direkt i spelets GitHub-mapp under samma arbetspass, utan obligatorisk mellanlagring i filbiblioteket eller separat mappstruktur. Använd den metod som faktiskt fungerar med tillgängliga verktyg; undersök tidigare lyckade bildcommits och återanvänd deras metod där möjligt. Tillfälliga filer och filbiblioteket får användas som frivillig reserv eller säkerhetskopia men får aldrig vara ett förkrav eller ersätta direktintegration. Verifiera att rätt bildfil finns på main, att dimensioner, visuellt innehåll och kollisionskoordinater stämmer och att spelet laddar den. Dokumentera avsedd GitHub-sökväg, mått och återstående arbete vid hinder. Om direktintegration misslyckas, pröva en konkret alternativ överföringsväg; upprepa inte redan konstaterat blockerade metoder utan ny förutsättning. Bevara godkänd grafik när möjligt; nygenerering av likartad bild är tillåten när användaren godkänt det. Markera inte integrationen som färdig förrän den verifierats.
 
 **Leveranskrav:** En genererad bild, oavsett var den sparats, räknas inte som genomförd spelintegration. Bilden måste integreras och verifieras. Om användaren uttryckligen beställer enbart bildgenerering eller dokumentationsändring är det en separat leverans, inte ett slutfört utvecklingspass.
+
+
+**Robot (2026-11-30):** Robot är inlagd på Helvetets portar vid högra stenpartiet (1114,580 i kartans preview-koordinater). Egen bildsprite från användarens karaktärsblad, kartknapp, samma hypnos/följning/världsövergång som Dudda, separat sparning och plats i hagen. Isolerat JS-test av hypnos, gångbar spawn, övergång och samling/omstart godkänt. Webbläsar-/mobiltest återstår; kamouflage och hoppattack inte implementerade i denna leverans.
