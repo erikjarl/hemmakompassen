@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – BRÄNSLE-03
+
+2026-11-30 – BRÄNSLE-03: Reservdunkar kan köpas upprepade gånger vid macken för 7 spelmynt per dunk (universell tankning även av helikoptern), max 99 i befintlig väsksparfil. En dunk fyller valfritt fordon till 100 %, ingen förbrukning vid redan full tank. Båtens egen reservdunksknapp möjliggör tankning på sjön; bogsering kvar om dunk saknas. Befintlig bränslemekanik och mat bevarade. Isolerad test av verklig inventarie- och tankmodul samt useReserve: mängdgräns, ingen gratis upphämtning, tre fordon, full tank, förbrukning och omladdning godkända; inline-JS syntax godkänd. Commits 5819e1e0, 3368a841, 7c9c66b7. Inga nya väntande önskemål; reservdunksärendet kvar accepted tills verklig leverans verifierats. Mobil, WebKit/starttest och Pages ej verifierade: GitHub DNS misslyckades och Playwright saknas. Nästa KARTA-VÄST-01.
+
+
 ## 2026-11-30 – MAT-01
 
 2026-11-30 – MAT-01: Fördröjda butiksköp avbryts om butiken stängts eller kontovyn låsts. Spelkontots lokala myntstatus sparas omedelbart efter matköp; väskans antal uppdateras vid återgång till fliken. Isolerad test av köad plånboksfunktion, kontolås och gammal omgång samt inline-JS syntax godkänd. Commit db7ff1d1. Två avgränsade spelidéer från utvecklingsinkorgen införda i ROADMAP (reservdunk och västra kartan). Verkliga butiksköp på mobil, molnomladdning, WebKit/starttest och Pages ej verifierade. Nästa BRÄNSLE-03.
