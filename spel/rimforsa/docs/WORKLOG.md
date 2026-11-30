@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – MONSTER-02
+
+2026-11-30 – MONSTER-02: Sex insamlade monster får separata inre vandringszoner, två rader med 44 px mellan centrum, små individuella rörelser och fri sydlig grindzon. Samma startplacering efter insamling och omladdning; befintlig bildgrafik och staketgeometri bevarade. Isolerad deterministisk 200-sekunders simulering av sex sparade monster godkänd (minsta avstånd mellan fotpunkter 26,2 px, alla innanför, ingen vid grinden); inline-JS syntax godkänd. Spriteöverlapp för stora monster och verklig mask/visuell kontroll återstår. Commits 61004dd5 och 79844827. Ett nytt godtagbart önskemål om separering av mänskliga NPC från events införs som NPC-05. Mobil, WebKit/starttest och Pages ej verifierade. Nästa MONSTER-03.
+
+
 ## 2026-11-30 – MONSTER-01
 
 2026-11-30 – MONSTER-01: Hypnos på land kräver nu fri kollisionslinje och avstånd under 65 px, korrekt värld samt ny kontroll vid klick; ingen hypnos från bil/helikopter eller pausad karta. Slobidos båtinteraktion bevarad separat, inte efter avslutat båtspelet. Trollets ursprungliga minispel använder separat troll-game-nyckel så att den inte förväxlas med samlingsmonstret; separat hypnosknapp kvar. Hemvägshjälp gäller även Ulrika. Isolerad test av verklig monstermodul för fri väg/hinder, avstånd, värld och båt samt separat trollnyckel och inline-JS syntax godkänd. Commits f269fcf1 och 375c511b. Inga nya väntande ärenden. GitHub DNS misslyckades, Playwright saknas; fysisk mobil, WebKit/starttest och Pages ej verifierade. Nästa MONSTER-02.
