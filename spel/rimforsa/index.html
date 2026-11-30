@@ -121,7 +121,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <p id="pizzaStatus" class="pizza-status" role="status" aria-live="polite">En nybakad pizzaslice väntar!</p>
  <button type="button" id="closePizza" class="smallBtn">Tillbaka till Rimforsa ✕</button></div>
  </div>
- <div id="bagOverlay" class="bag-dialog" role="dialog" aria-modal="true" aria-label="Lages väska" hidden><div class="bag-panel"><h2>🎒 Lages väska</h2><p>Hitta saker och spara mat till när du behöver fler hjärtan.</p><ul class="bag-list" id="bagList"></ul><p id="bagDetail" class="bag-detail" role="status" aria-live="polite">Välj ett föremål i väskan för att titta närmare.</p><p class="bag-note" id="bagStatus"></p><div class="bag-actions"><button class="smallBtn" type="button" id="closeBag">Tillbaka till spelet</button><button class="smallBtn" type="button" id="clearBag">Töm väskan</button></div></div></div>
+ <div id="bagOverlay" class="bag-dialog" role="dialog" aria-modal="true" aria-label="Lages väska" hidden><div class="bag-panel"><h2>🎒 Lages väska</h2><p>Hitta saker och spara mat till när du behöver fler hjärtan.</p><p id="bagHealth" role="status" aria-live="polite" style="padding:8px 10px;background:#173c31;border:1px solid #6c8a66;border-radius:6px;margin:8px 0;font-weight:700"></p><ul class="bag-list" id="bagList"></ul><p id="bagDetail" class="bag-detail" role="status" aria-live="polite">Välj ett föremål i väskan för att titta närmare.</p><p class="bag-note" id="bagStatus"></p><div class="bag-actions"><button class="smallBtn" type="button" id="closeBag">Tillbaka till spelet</button><button class="smallBtn" type="button" id="clearBag">Töm väskan</button></div></div></div>
  <div class="tip" aria-live="polite"><span id="message"><strong>Nu börjar äventyret!</strong> Använd pilarna för att upptäcka Rimforsa.</span><button id="interact" class="action" hidden>Utforska ✨</button><button type="button" class="action" id="hypTroll" hidden>Hypnotisera trollet</button></div>
  <div class="controls"><div class="guide">Samla guldmynt! Vid hemmet står en vit bil – hoppa in med Kör bilen. Styr med pilar/WASD. Hoppa med mellanslag.</div><div class="dpad" aria-label="Styr Lage"><button type="button" data-dir="up" aria-label="Gå uppåt"></button><button type="button" data-dir="left" aria-label="Gå åt vänster"></button><button type="button" data-dir="down" aria-label="Gå nedåt"></button><button type="button" data-dir="right" aria-label="Gå åt höger"></button><button id="jumpBtn" type="button" aria-label="Hoppa över hinder">HOPP ↑</button></div><button class="smallBtn" id="heliBoard" type="button" hidden>Flyg 🚁</button><button class="smallBtn" id="iceBtn" type="button" hidden>Isboll ❄</button><button class="reset" id="reset">Börja om ↺</button></div>
 <button type="button" class="smallBtn" id="lageTaskOpen">📝 Att göra – utvecklingsönskemål</button>
@@ -618,6 +618,8 @@ let homeTreasureBalance=0;
  function renderBag(){
   bagList.replaceChildren();
   const items=bag.items();bagCount.textContent=String(bag.size());
+  const hearts=game.snapshot().hearts;
+  document.getElementById('bagHealth').textContent='Hälsa: '+ '♥'.repeat(hearts)+'♡'.repeat(3-hearts)+' ('+hearts+'/3) – '+(hearts===3?'Full hälsa!':hearts===0?'Börja en ny omgång.':'Ät glass eller pizza för att få tillbaka hjärtan.');
   const detail=document.getElementById('bagDetail');
   detail.textContent=items.length?'Välj ett föremål för att titta närmare. Ät mat när du saknar hjärtan.':'Väskan är tom. Utforska Rimforsa!';
   for(const item of items){
@@ -634,12 +636,14 @@ let homeTreasureBalance=0;
     }
    }
    if(item.hearts){
-    const eat=document.createElement('button');eat.type='button';eat.className='smallBtn bag-eat';eat.textContent='Ät '+item.name.toLowerCase()+' (+'+item.hearts+' ♥)';
+    const eat=document.createElement('button');eat.type='button';eat.className='smallBtn bag-eat';eat.textContent='Ät '+item.name.toLowerCase()+' (+'+item.hearts+' ♥)';eat.dataset.eatFood=item.id;
     eat.disabled=game.snapshot().hearts>=3||game.snapshot().hearts===0;
-    if(eat.disabled)eat.title='Lage har full hälsa';
+    if(eat.disabled)eat.title=hearts===0?'Börja en ny omgång':'Lage har full hälsa – spara maten till senare';
     eat.addEventListener('click',walletAction(()=>{if(bagOverlay.hidden||game.snapshot().hearts>=3||game.snapshot().hearts===0)return;
      const used=bag.consume(item.id);if(!used.used){renderBag();return;}
      const healed=game.heal(used.hearts);updateLandHearts();captureLandProgress();renderBag();
+     // Preserve keyboard focus after replacing the inventory rows.
+     if(document.activeElement===document.body){const next=bagList.querySelector('[data-eat-food="'+item.id+'"]');(next&&!next.disabled?next:document.getElementById('closeBag')).focus({preventScroll:true});}
      detail.textContent='Mums! Lage fick '+healed.healed+' hjärta'+(healed.healed===1?'':'n')+' tillbaka. '+healed.hearts+'/3 ♥.'+(used.saved?'':' Maten kunde inte sparas till nästa besök.');
      (audio.itemFound||audio.coin)();
     }));li.append(eat);

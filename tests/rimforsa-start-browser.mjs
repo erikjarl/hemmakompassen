@@ -2,6 +2,42 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 try {
+ // Isolated touch-device food journey: actual shop controls and guest storage.
+ const foodPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try {
+  await foodPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  await foodPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  await foodPage.evaluate(()=>{const t=window.__rimforsaTest;t.game.collect(20);t.openPizza();});
+  const qty=async(id,n)=>foodPage.waitForFunction(([id,n])=>window.__rimforsaTest.bag.count(id)===n,[id,n],{timeout:5000});
+  for(let n=1;n<=2;n++){await foodPage.locator('#buyPizza').tap();await qty('ananaspizza',n);}
+  await foodPage.locator('#closePizza').tap();
+  await foodPage.evaluate(()=>window.__rimforsaTest.openIca());
+  for(let n=1;n<=2;n++){await foodPage.locator('[data-buy-ice="paronglass"]').tap();await qty('paronglass',n);}
+  await foodPage.locator('[data-buy-ice="vaniljglass"]').tap();await qty('vaniljglass',1);
+  assert.equal(await foodPage.evaluate(()=>window.__rimforsaTest.game.snapshot().balance),0);
+  await foodPage.locator('#closeIca').tap();
+  await foodPage.locator('#showBag').tap();
+  assert.equal(await foodPage.locator('[data-eat-food="ananaspizza"]').isDisabled(),true);
+  assert.match(await foodPage.locator('#bagHealth').textContent(),/3\/3/);
+  await foodPage.locator('#closeBag').tap();
+  await foodPage.evaluate(()=>{const g=window.__rimforsaTest.game;g.touchHazard('food-fixture-1');g.touchHazard('food-fixture-2');});
+  await foodPage.locator('#showBag').tap();
+  assert.match(await foodPage.locator('#bagHealth').textContent(),/1\/3/);
+  await foodPage.locator('[data-eat-food="ananaspizza"]').tap();await qty('ananaspizza',1);
+  assert.match(await foodPage.locator('#bagHealth').textContent(),/3\/3/);
+  assert.equal(await foodPage.locator('[data-eat-food="paronglass"]').isDisabled(),true);
+  await foodPage.locator('#closeBag').tap();
+  await foodPage.evaluate(()=>{const g=window.__rimforsaTest.game;g.touchHazard('food-fixture-3');g.touchHazard('food-fixture-4');});
+  await foodPage.locator('#showBag').tap();
+  await foodPage.locator('[data-eat-food="paronglass"]').tap();await qty('paronglass',1);
+  assert.match(await foodPage.locator('#bagHealth').textContent(),/2\/3/);
+  await foodPage.locator('[data-eat-food="vaniljglass"]').tap();await qty('vaniljglass',0);
+  assert.match(await foodPage.locator('#bagHealth').textContent(),/3\/3/);
+  await foodPage.reload({waitUntil:'load'});
+  await foodPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10);
+  await qty('ananaspizza',1);await qty('paronglass',1);await qty('vaniljglass',0);
+  console.log('FOOD TOUCH PURCHASE HEAL AND GUEST RELOAD OK');
+ } finally {await foodPage.close();}
  // Test the actual uploaded map and its collisions.
  const southPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
@@ -72,7 +108,7 @@ try {
   await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.humpvind.mode==='collected',{},{timeout:35000});
   assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-humpvind-v1')).humpvind),true);
   console.log('HUMPVIND ONE-CLICK HOME COLLECTED');
-  await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(1100,116);window.RimforsaFuel.boat.fill();t.openBoatGame();});
+  await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.game.heal(3);t.moveTo(1100,116);window.RimforsaFuel.boat.fill();t.openBoatGame();});
   await southPage.waitForFunction(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;return t.boatReady()&&s.region==='boat'&&t.boatPixelWater(s.x,s.y);});
   const boatSpawn=await southPage.evaluate(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;return {x:s.x,y:s.y,distance:Math.hypot(s.x-374,s.y-283),water:t.boatPixelWater(s.x,s.y)};});assert(boatSpawn.water&&boatSpawn.distance>150);console.log('SLOBIDO BOAT SPAWN',boatSpawn);
   await southPage.evaluate(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;t.boatState.x=s.x;t.boatState.y=s.y;});
