@@ -66,6 +66,11 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  function syncNpc(p){if(!spec.external||spec.nativeWild||dudda.mode!=='wild')return;dudda.ready=!!p?.ready;if(dudda.ready)Object.assign(dudda,{x:p.x,y:p.y,dir:p.dir,phase:p.phase,region:wildRegion});}
  function near(region,x,y){return dudda.ready&&(region!=='boat'||boatSpawned)&&dudda.mode==='wild'&&dudda.pose!=='stone'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65;}
  function inPen(x,y){return Math.abs(x-pen.x)<pen.w/2&&Math.abs(y-pen.y)<pen.h/2;}
+ function insideFence(x,y){return Math.abs(x-pen.x)<pen.w/2-8&&Math.abs(y-pen.y)<pen.h/2-8;}
+ function penDestination(x,y){
+  const inset=16,candidate={x:Math.max(pen.x-pen.w/2+inset,Math.min(pen.x+pen.w/2-inset,x)),y:Math.max(pen.y-pen.h/2+inset,Math.min(pen.y+pen.h/2-inset,y))};
+  return canStand(candidate.x,candidate.y)?candidate:canStand(pen.x,pen.y)?{x:pen.x,y:pen.y}:{x,y};
+ }
  function placeInPen(){resetWild();dudda.region='rimforsa';dudda.mode='collected';dudda.x=pen.x+spec.penOffset;dudda.y=pen.y+(spec.penY||0);dudda.ready=true;trail=[];last=null;detour=[];retry=0;penApproach=false;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
  function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;penApproach=false;}
  function reset(){close();resetWild();boatSpawned=false;boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;trail=[];last=null;detour=[];retry=0;penApproach=false;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external||!!spec.nativeWild});}
@@ -151,10 +156,12 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(headingHome){
    // A breadcrumb near the outside corner may be inaccessible from a follower's
    // exact foot position. Once Lage is inside, plan a new path via the real gate.
-   if(distance>28||!straight(dudda.x,dudda.y,x,y)){
+   const target=penDestination(x,y);
+   if(!insideFence(dudda.x,dudda.y)||distance>28||!straight(dudda.x,dudda.y,x,y)){
+    if(detour.length&&Math.hypot(detour[detour.length-1].x-target.x,detour[detour.length-1].y-target.y)>20){detour=[];retry=0;}
     if(detour.length)stepRoute(detour);
-    else if(straight(dudda.x,dudda.y,x,y))moveTowards({x,y},dt);
-    else if(!retry){detour=findRoute({x:dudda.x,y:dudda.y},{x,y})||[];retry=.45;}
+    else if(straight(dudda.x,dudda.y,target.x,target.y))moveTowards(target,dt);
+    else if(!retry){detour=findRoute({x:dudda.x,y:dudda.y},target)||[];retry=.45;}
    }
   }else if((distance>followGap||!straight(dudda.x,dudda.y,x,y))&&trail.length){
    if(detour.length)stepRoute(detour);
@@ -165,7 +172,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
     if(!detour.length){const fresh=findRoute({x:dudda.x,y:dudda.y},{x,y})||[];if(fresh.length){detour=fresh;trail=[{x,y}];}else if(trail.length>1)trail.shift();}
    }
   }
-  if(region==='rimforsa'&&inPen(x,y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){placeInPen();return true;}return false;
+  if(region==='rimforsa'&&inPen(x,y)&&insideFence(dudda.x,dudda.y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){placeInPen();return true;}return false;
  }
  return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,spawnBoat,updateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
 }
