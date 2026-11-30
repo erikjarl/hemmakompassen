@@ -10,6 +10,10 @@ function createSession(target=20){
    hearts=3;coins=0;spent=0;goal=Math.max(0,Math.floor(nextGoal));lastHazard=null;finished=false;
    return snapshot();
   },
+  restore(data){
+   if(!data||![data.hearts,data.coins,data.spent,data.goal].every(Number.isSafeInteger)||data.hearts<1||data.hearts>3||data.goal<0||data.goal>target||data.coins<0||data.coins>data.goal||data.spent<0||data.spent>data.coins)return false;
+   hearts=data.hearts;coins=data.coins;spent=data.spent;goal=data.goal;finished=goal>0&&coins===goal;lastHazard=null;return true;
+  },
   collect(amount=1){
    if(finished||hearts===0)return {...snapshot(),added:0,justWon:false};
    const before=coins,add=Math.max(0,Math.floor(Number(amount)||0));
