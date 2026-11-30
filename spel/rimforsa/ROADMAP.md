@@ -25,13 +25,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KARTA-VÄST-01 – första spelbara västportalen.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-INKORG-01 – förhandsvisning och återförsök.**
 
-**NÄSTA ROTATIONSPOSITION: MONSTER-INKORG-01.**
+**NÄSTA ROTATIONSPOSITION: MONSTER-01.**
 
 Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05 → SPARKONTO-01 → MAT-01 → BRÄNSLE-03 → KARTA-VÄST-01 → MONSTER-INKORG-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-11-30 – KARTA-VÄST-01: Första spelbara Ulrika-testkartan integrerad, 1448×1086, portal vid Ulrikavägens västra kant och retur österut, karta/knapp, separat väg- och hindergeometri, bil/helikopter/fot samt medföljande monster via befintlig världsväxling. Kollisioner för hus och damm. Enkel kodritad testkarta uttryckligen märkt som provisorisk enligt önskemålets reservlösning; slutlig originalillustrerad SNES-bakgrund och exakt kollisionsanpassning återstår. Isolerad test av verklig portal- och körkod: alla tre färdsätt tur/retur, södra portalens fortsatta funktion, rätt vägkoordinater i carDrive med syntetisk vattenmask, väg och hinder godkända; inline-JS syntax godkänd. Commits e7cef9b7 och 9ffc26ee. Inga väntande utvecklingsönskemål. Verklig kartmask, mobil, WebKit/starttest och Pages ej verifierade. Nästa MONSTER-INKORG-01.
+**Senaste avslutningsnotis:** 2026-11-30 – MONSTER-INKORG-01: Skapa monster visar den komprimerade bilden före inskickning, stödjer borttagning och ignorerar föråldrad asynkron förhandsvisning vid nytt bildval. Samma oförändrade formulär använder samma slumpmässiga ärende-ID vid återförsök i samma sidvisning; redigering skapar nytt ID. Vid unikhetskonflikt anges att föregående inskickning troligen sparats, inte verifierad framgång. Ingen ny läsbehörighet; försök med ON CONFLICT (id) DO NOTHING nekades och användes inte. SQL-test med anonym vanlig INSERT och dubblerat ID (rollback) samt isolerade förhandsvisnings-, återförsöks- och ändringstester godkända. Commit 004055da. Inga väntande ärenden. Verklig uppladdning/mobil, visuell återhämtning och integration, WebKit/starttest och Pages ej verifierade; GitHub DNS misslyckades och Playwright saknas. Nästa MONSTER-01.
 
 ## Kvar att göra – aktiv arbetskö (10)
 
@@ -44,7 +44,7 @@ Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05
 - [ ] **MAT-01 – Flera pizzor/glassar och läkning.** Kod, isolerade tester och skydd för köade köp godkända; kvar: verkliga butiks- och väskköp/ätning på mobil, verifiera moln-/gästomladdning och ljud/start utan regression.
 - [ ] **BRÄNSLE-03 – Reservdunkar.** Första versionen på main: upprepade köp för 7 spelmynt, max 99, universell tankning från väskan, båtknapp och ingen bogsering vid tom tank om dunk finns. Isolerade mängd-, tank- och omladdningstester godkända. Kvar: faktisk butik/fordon/väska på mobil, kontosparning och WebKit/starttest. Inkorg: fa900166-bf94-4cb1-a707-afc806c534f6.
 - [ ] **KARTA-VÄST-01 – Ulrika.** Första kodritade testkartan och västportal på main; tur/retur för fot/bil/helikopter och hinder godkända isolerat. Kvar: originalillustrerad SNES-bakgrund, exakt kollisionsgeometri mot bild, verklig gångväg från Rimforsa och retur, mobil/ljud/start. Inkorg: 700e04fd-6c42-4bea-9f13-cb06763f93bf.
-- [ ] **MONSTER-INKORG-01 – Skapa monster-formulär.** Första versionen och privat bildfält implementerade, SQL- och mocktestade. Kvar: verklig bildinskickning, säker visuell granskning av referens och prov på fullständig integration av ett inskickat monster samt mobil/ljud/start.
+- [ ] **MONSTER-INKORG-01 – Skapa monster-formulär.** Första versionen, privat bildfält, förhandsvisning och återförsök med samma ID implementerade, SQL- och mocktestade. Kvar: verklig bildinskickning, säker visuell granskning av referens och prov på fullständig integration av ett inskickat monster samt mobil/ljud/start.
 
 
 
