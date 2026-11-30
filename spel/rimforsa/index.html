@@ -134,9 +134,14 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <section aria-label="Spelkonto" style="border:1px solid #6b8c76;border-radius:9px;padding:12px;margin:12px 0;background:#203e35">
  <strong>☁️ Spelkonto och sparfil</strong>
  <p id="lageCloudStatus" role="status" aria-live="polite" style="font-size:13px">Gästläge. Molnsparning kräver ett Hemmakompassen-konto.</p>
+ <form id="lageCloudLogin" style="display:grid;gap:8px;max-width:380px;margin:12px 0">
+ <label for="lageCloudEmail">E-postadress</label><input id="lageCloudEmail" type="email" autocomplete="username" required style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border-radius:6px;color:#203e35;background:#fff">
+ <label for="lageCloudPassword">Lösenord</label><input id="lageCloudPassword" type="password" autocomplete="current-password" required style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border-radius:6px;color:#203e35;background:#fff">
+ <button type="submit" class="smallBtn" id="lageCloudLoginButton" disabled>Logga in och spela</button>
+ </form>
  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
- <a href="../../konto.html" target="_blank" rel="noopener" style="color:#ffe5a7">Logga in / skapa konto</a>
- <button type="button" class="smallBtn" id="lageCloudActivate">Använd mitt konto</button>
+ <a href="../../konto.html" target="_blank" rel="noopener" style="color:#ffe5a7">Skapa konto / glömt lösenord (ny flik)</a>
+ <button type="button" class="smallBtn" id="lageCloudActivate">Använd redan inloggat konto</button>
  <button type="button" class="smallBtn" id="lageCloudSave" hidden>Spara nu</button>
  <button type="button" class="smallBtn" id="lageCloudReload" hidden>Ladda från molnet</button>
  <button type="button" class="smallBtn" id="lageCloudGuest" hidden>Gästläge</button>
@@ -1844,7 +1849,7 @@ const iceBtn=document.getElementById('iceBtn');iceBtn.addEventListener('click',s
  jumpBtn.addEventListener("click",ev=>{if(ev.detail===0)startJump();});
  window.addEventListener("keydown",ev=>{if(ev.code!=="Space"||ev.repeat||!worldIsPlaying()||state.inCar||state.inHeli)return;if(["INPUT","TEXTAREA","SELECT","BUTTON"].includes(ev.target?.tagName))return;ev.preventDefault();startJump();});
 const inputMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};
-window.addEventListener('keydown',ev=>{if(taskDialog.open)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
+window.addEventListener('keydown',ev=>{if(taskDialog.open||['INPUT','TEXTAREA','SELECT'].includes(ev.target?.tagName)||ev.target?.isContentEditable)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
 window.addEventListener('keyup',ev=>{let dir=inputMap[ev.key];if(!dir)return;if(isBoatOpen())boatKeys[dir]=false;else keys[dir]=false});
 function resize(){const r=canvas.getBoundingClientRect(),ratio=Math.min(1,450/Math.max(1,r.width));canvas.width=Math.round(Math.max(265,r.width*ratio));canvas.height=Math.round(Math.max(240,r.height*ratio));ctx.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);
 // A* makes tapping anywhere on a street route around buildings instead of trying to walk through them.
@@ -2392,5 +2397,5 @@ if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
 
 </script>
 <script src="../../backend-config.js"></script>
-<script type="module" src="./cloud-save.js?v=1"></script>
+<script type="module" src="./cloud-save.js?v=2"></script>
 </body></html>
