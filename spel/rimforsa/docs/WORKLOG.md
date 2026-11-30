@@ -1,3 +1,7 @@
+## 2026-11-30 – MONSTER-04
+
+2026-11-30 – MONSTER-04: Draken är sjunde självständigt sparade monstret. Hypnos på marken inom 135 världspixlar (flygande monster kan nås över skogskant), tre träffar i samma minispel, följer flygande mellan världar och bosätter sig i hagen när Lage är innanför. Originaldrakens bildsprite återanvänds i mindre storlek i hagen; bossens attacker, isbollsmekanik och skatt bevaras medan draken är vild, stängs av när den följer eller är insamlad. Omstart före insamling återställer vild drake. Gemensam interaktionsknapp uppdateras även när Lage står stilla. Två nya isolerade tester godkända i CI 46519778553; hela spelsviten har exakt samma 35 underkända testnamn som föregående main (46516929962), inga nytillkomna. Pages deploy 46519775221 godkänd; verifiering av verklig kartväg, mobilgrafik, flera följare och avslutat WebKit/starttest återstår. Kodcommit dbb967e4. Inga väntande inkorgsärenden. Nästa MONSTER-05.
+
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
 ## 2026-11-30 – MONSTER-03
