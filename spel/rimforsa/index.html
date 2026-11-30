@@ -201,7 +201,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./west-world.js?v=1"></script>
-<script src="./monsters.js?v=18"></script>
+<script src="./monsters.js?v=19"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -1508,7 +1508,8 @@ function spawnBoatCoins(){
 function spawnBoatMonster(){if(monsters.slobido.mode!=='wild'||!boatWaterData)return;const candidates=reachableBoatPoints(true).filter(p=>Math.hypot(p.x-374,p.y-283)>150).sort((a,b)=>Math.abs(Math.hypot(a.x-374,a.y-283)-210)-Math.abs(Math.hypot(b.x-374,b.y-283)-210));if(candidates.length)monsters.spawnBoat(candidates[0].x,candidates[0].y);}
 function boatMonsterHud(){const button=document.getElementById('boatHypnosis');button.hidden=!boatState.active||monsters.game.active||!monsters.near('boat',boatState.x,boatState.y);}
 document.getElementById('boatHypnosis').addEventListener('click',()=>{if(boatState.active&&monsters.near('boat',boatState.x,boatState.y))startHypnosis('slobido');});
-function resetBoatGame(){audio.setBoatSpeed(0);boatState.x=374;boatState.y=283;boatState.vx=0;boatState.vy=0;boatState.angle=0;boatState.hearts=3;boatState.flash=0;boatState.invul=0;boatState.done=false;boatState.message='';for(const k in boatKeys)boatKeys[k]=false;spawnBoatCoins();spawnBoatMonster();updateBoatHud();boatMonsterHud();boatTip.textContent=boatFuel.snapshot().level>0?'Styr båten, samla mynt och undvik grunden.':'Båttanken är tom! Gå till Bensinmacken på huvudkartan och tanka båten.';}
+function returnBoatToDock(){boatState.x=374;boatState.y=283;if(boatChartLoaded)monsters.relocateBoat(boatState.x,boatState.y,(x,y)=>boatPixelWater(x,y)&&!boatHitsHazard(x,y));}
+function resetBoatGame(){audio.setBoatSpeed(0);returnBoatToDock();boatState.vx=0;boatState.vy=0;boatState.angle=0;boatState.hearts=3;boatState.flash=0;boatState.invul=0;boatState.done=false;boatState.message='';for(const k in boatKeys)boatKeys[k]=false;spawnBoatCoins();spawnBoatMonster();updateBoatHud();boatMonsterHud();boatTip.textContent=boatFuel.snapshot().level>0?'Styr båten, samla mynt och undvik grunden.':'Båttanken är tom! Gå till Bensinmacken på huvudkartan och tanka båten.';}
 function openBoatGame(){if(!boatChartLoaded){boatTip.textContent='Laddar sjökartan…';}resetBoatGame();stop();audio.setScene('boat');if(boatFuel.snapshot().level<=0){if(audio.fuelEmpty)audio.fuelEmpty();}else if(audio.boatLaunch)audio.boatLaunch();boatState.active=true;boatOverlay.classList.add('show');boatOverlay.setAttribute('aria-hidden','false');boatTip.textContent=boatFuel.snapshot().level>0?'Kör ut från Kinda båtklubb och samla mynten utan att köra på grunden. Kartan är en fri 16-bitars-tolkning av Åsunden.':'Båten har tom tank! Gå till Bensinmacken på kartan och köp båtbensin. Välj Tillbaka för att gå dit.';}
 function safeBoatReturn(){let best=null,dist=Infinity;for(let gy=1;gy<NY-1;gy++)for(let gx=1;gx<NX-1;gx++){if(!humpvindReachable?.[gy*NX+gx])continue;const x=(gx+.5)*STEP,y=(gy+.5)*STEP,d=Math.hypot(x-state.x,y-state.y);if(d<dist&&canStand(x,y)){best={x,y};dist=d;}}if(best&&(!canStand(state.x,state.y)||dist>5||!canWalkStraight(state.x,state.y,best.x,best.y))){state.x=best.x;state.y=best.y;}return best;}
 function closeBoatGame(){if(boatState.active&&monsters.slobido.mode==='follow'&&monsters.slobido.region==='boat')safeBoatReturn();const brought=boatState.active&&monsters.leaveBoat('rimforsa',state.x,state.y);if(monsters.game.active)closeHypnosis();const returning=boatState.active&&!boatState.done;boatState.active=false;audio.setBoatSpeed(0);audio.setScene('land');if(returning&&audio.boatReturn)audio.boatReturn();boatOverlay.classList.remove('show');boatOverlay.setAttribute('aria-hidden','true');for(const k in boatKeys)boatKeys[k]=false;
@@ -1521,7 +1522,7 @@ function boatCrash(){
  audio.setBoatSpeed(0);
  boatState.hearts--;
  boatState.invul=1.1;boatState.flash=.7;
- boatState.vx=boatState.vy=0;boatState.x=374;boatState.y=283;
+ boatState.vx=boatState.vy=0;returnBoatToDock();
  updateBoatHud();
  if(boatState.hearts<=0){
   // Båtens sista hjärta avslutar samma skattjakt som drake/bajskorvar:
@@ -1543,7 +1544,7 @@ function updateBoat(dt){
  if(boatFuel.snapshot().level<=0){
   boatState.vx=0;boatState.vy=0;audio.setBoatSpeed(0);
   if(bag.has('reservdunk'))boatTip.textContent='Bensinen är slut! Använd reservdunken för att fortsätta härifrån.';
-  else{if(Math.hypot(boatState.x-374,boatState.y-283)>2){boatState.x=374;boatState.y=283;}boatTip.textContent='Bensinen är slut! Båten har bogserats till bryggan. Tanka på Bensinmacken.';}
+  else{if(Math.hypot(boatState.x-374,boatState.y-283)>2)returnBoatToDock();boatTip.textContent='Bensinen är slut! Båten har bogserats till bryggan. Tanka på Bensinmacken.';}
   updateBoatHud();return;
  }
  const fuelOldX=boatState.x,fuelOldY=boatState.y;
@@ -1580,7 +1581,7 @@ function updateBoat(dt){
   if(fuelBeforeTrip>0&&audio.boatOutOfFuel)audio.boatOutOfFuel();
   boatState.vx=0;boatState.vy=0;audio.setBoatSpeed(0);
   if(bag.has('reservdunk'))boatTip.textContent='Bensinen tog slut! Använd reservdunken här på sjön.';
-  else{boatState.x=374;boatState.y=283;boatTip.textContent='Bensinen tog slut! Båten har bogserats till bryggan. Gå till Bensinmacken och tanka.';}updateBoatHud();return;
+  else{returnBoatToDock();boatTip.textContent='Bensinen tog slut! Båten har bogserats till bryggan. Gå till Bensinmacken och tanka.';}updateBoatHud();return;
  }
  audio.setBoatSpeed(Math.hypot(boatState.vx,boatState.vy)/155);
  if(boatHitsHazard(boatState.x,boatState.y))boatCrash();
