@@ -76,8 +76,13 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 
 #lageTaskDialog{width:min(490px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:18px;box-shadow:0 12px 36px #0009}#lageTaskDialog::backdrop{background:#071b15e8}#lageTaskDialog h2{margin:0 0 8px}#lageTaskDialog p{font-size:13px;line-height:1.5}#lageTaskDialog label{display:block;font-weight:700;margin:14px 0 5px}#lageTaskDialog input,#lageTaskDialog textarea{width:100%;border:1px solid #9db298;background:#102b25;color:#fff1ce;border-radius:6px;padding:10px;font:16px system-ui;user-select:text;-webkit-user-select:text;touch-action:auto}#lageTaskDialog textarea{min-height:110px;resize:vertical}#lageTaskDialog .task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#lageTaskDialog .task-actions button{white-space:normal;min-height:44px}#lageTaskDialog a{color:#ffe5a7}#lageTaskDialog .task-note{color:#d0dfc7}#lageTaskStatus{min-height:1.4em}#lageTaskOpen{font-size:12px;margin:6px auto 10px;display:block}
 </style>
+<style>
+#lageAccountGate{display:none;position:fixed;inset:0;z-index:2147483647;background:#173c32;color:#fff1c9;padding:24px;align-items:center;justify-content:center;text-align:center;overflow:auto}html.lage-account-locked #lageAccountGate{display:flex}html.lage-account-locked body > :not(#lageAccountGate),html.lage-account-locked body > :not(#lageAccountGate) *{visibility:hidden!important;pointer-events:none!important}#lageAccountGate a{color:#ffe5a7}
+</style>
+<script>try{if(sessionStorage.getItem('lage-cloud-active-v1'))document.documentElement.classList.add('lage-account-locked')}catch{}</script>
 </head>
 <body>
+<section id="lageAccountGate" aria-label="Kontokontroll"><div style="max-width:380px"><h2>Kontrollerar spelkontot</h2><p id="lageAccountGateStatus" role="status">Din sparfil visas först när kontot har kontrollerats.</p><p><a href="../../konto.html" target="_blank" rel="noopener">Logga in på samma konto i en ny flik</a></p><button class="smallBtn" type="button" id="lageAccountRetry">Kontrollera igen</button> <button class="smallBtn" type="button" id="lageAccountLeave">Spela som gäst</button></div></section>
 <main class="shell">
  <header class="head"><div><h1>🌲 Lage i Rimforsa</h1><p class="subtitle">Ett 16-bitars promenadäventyr genom Rimforsa</p></div><div class="head-actions"><button type="button" class="smallBtn sound-toggle" data-sound-toggle aria-label="Slå på spelljud" aria-pressed="false">🔈 Ljud på</button><button type="button" class="smallBtn" id="showBag">🎒 Väska <span id="bagCount">0</span></button><button class="smallBtn" id="showMap">🗺️ Karta</button></div></header>
  <section class="game-frame" aria-label="Spelplan: utforska Rimforsa till fots">
@@ -177,6 +182,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 })();
 </script>
 <script src="./save-storage.js?v=2"></script>
+<script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").addEventListener("click",()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){window.RimforsaCloudSlot.deactivate();location.reload()}});</script>
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
@@ -753,7 +759,7 @@ let coinCandidates=[],coins=[],coinCount=0,coinNoticeUntil=0;
 let poops=[],hurtUntil=0;
 const JUMP_DURATION=.46,JUMP_HEIGHT=24;
 let jumpTime=0,jumpCooldown=0;
-function worldIsPlaying(){return !taskDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen();}
+function worldIsPlaying(){return !document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen();}
 function jumpHeight(){return jumpTime>0?Math.round(JUMP_HEIGHT*Math.sin(Math.PI*(1-jumpTime/JUMP_DURATION))):0;}
 function startJump(){
  if(!worldIsPlaying()||state.inCar||state.inHeli||jumpTime>0||jumpCooldown>0)return false;
@@ -2183,6 +2189,7 @@ function tick(now){
  requestAnimationFrame(tick);
  try{
  const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(document.documentElement.classList.contains('lage-account-locked')){stop();audio.setBoatSpeed(0);audio.setDragonNearby(false);return;}
  if(monsters.game.active&&!document.hidden){monsters.advance(dt);hypMarker.style.left=(monsters.game.position*100)+'%';}
  // Långvarigt öppna flikar kan missa storage/focus/pageshow på vissa enheter.
  // Kontrollera omgångssignalen varje sekund, även mitt under spel eller båtresa.
@@ -2409,5 +2416,5 @@ if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
 
 </script>
 <script src="../../backend-config.js"></script>
-<script type="module" src="./cloud-save.js?v=2"></script>
+<script type="module" src="./cloud-save.js?v=3"></script>
 </body></html>
