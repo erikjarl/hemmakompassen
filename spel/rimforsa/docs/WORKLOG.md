@@ -1051,3 +1051,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 2026-11-30 – MONSTER-03: Slobido flyttad från huvudkartans NPC-spawn till båtspelet med ursprungligt bildark, hopp och laserögon. Vattenbaserad spawn nära bryggan, hypnosknapp inom räckvidd, båtpaus under hypnos, följe med vattenkontroller, landövergång och separat sparplats i hagen. Övriga landmonster behåller sin placering; tre träffar, simulerat båtfölje, landövergång och sparning/omladdning godkända. Nytt webbläsartest tillagt, tidigare hage-/WebKit-test 46436663530 grönt. Aktuell båtrutt/visuell kontroll, faktisk vattenmask och CI/Pages återstår; nästa MONSTER-04.
 
  Komplettering: tidigare animationstest avgränsat till sydkartans monster; Slobidos spawn använder nu sökvägar som även undviker markerade grund. Föråldrade följepunkter rensas vid bogsering/omstart. Syntax kontrollerad.
+
+
+## 2026-11-30 – MONSTER-04
+
+2026-11-30 – MONSTER-04: Boba och Humpvind anslutna till samma hypnos/samlingsregister som Dudda, Robbot och Slobido. Behåller original-NPC-rörelser/krafter i vilt läge, originalrendering även som följeslagare, inga vilda dubbletter efter hypnos, egna sparnycklar och hageplatser. Humpvind flyr men stannar kort inom hypnotiseringsradien. Kartknapp för Humpvind. Slobidos föregående CI 46439458155 godkände WebKit, sydövergång, Dudda och Slobidos vatten-spawn/hypnos men timeout vid hemfärd; landgång korrigerad till nåbar maskcell och ruttlogg tillagd. Isolerad dubbelinsamling/omladdning godkänd, syntax godkänd. Ny CI körs; särskilda bossar (draken/trollet) ännu ej anslutna; fysisk mobil och Humpvinds hela väg kvarstår. Nästa MONSTER-05.

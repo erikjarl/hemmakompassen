@@ -191,7 +191,7 @@ function makeBoba(canStand,random,art,reachable){
 
 /* Humpvind: image sprite extracted from Lage's approved character sheet.
    Passive, grass-loving creature, with no interaction prompt or attack. */
-function makeHumpvind(canStand,random,grassAt,others){
+function makeHumpvind(canStand,random,grassAt,others,optionsCapturePause=false){
  const art=typeof Image==='function'?new Image():{complete:false};
  if(typeof Image==='function')art.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAWCAMAAADkSAzAAAAAYFBMVEXz4dnLrt5qVHRpXZuafLCkjKPZmq0mHCk3IkVUOW2BcXWbgsLu0bxEMz/+8NnCpdu+oddoW5gZByYOBBe5nNX33bwsFjOkhsXRtuSwi6zSsq7bw+jOppgiDS67lajVsZ0w5hdiAAAAIHRSTlP//////////////////wD//////////////////////+AiIsEAAAEHSURBVHjafZKLkoMgDEWjVVvbLoEEAV/1//9yE6ruanf2DqNMjiHhRjD/CM6BQCGN43jjPyCNMCZUzR+wSICrIp8g+Z35SEd4xTdzosvjBzIzmXlHqu3YYFNKo8/QVVHl3FeGoUjFvSz8uxbai6R56UchWx8CAFhlhVRT6CjfkxMWFAjgptQJeaB3bXaIS0QbFAbZOCcPb30sKaEBam+I9R2A0O7CXOIKhrIdQRrSoGTpO7Yx1rkhgfJ102gKIkDXDT1TWL2dq8or9xKX1XUTHUZ2HTT6VDIsK/vlbT9007Is01T31XnY3PRUisO1Cf2Lj5CfQ7/N7fU6HQvQ0PajDOdMw2Q+tt9FTyS3MsMSmAAAAABJRU5ErkJggg==';
  const p={x:0,y:0,homeX:0,homeY:0,ready:false,dir:'left',phase:0,mode:'wander',angle:0,turn:0};
@@ -218,6 +218,7 @@ function makeHumpvind(canStand,random,grassAt,others){
   const humans=[{x:px,y:py},...others().filter(q=>q.ready&&q.lines)];
   let threat=null,dist=Infinity;
   for(const q of humans){const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<dist){dist=d;threat=q;}}
+  if(optionsCapturePause&&Math.hypot(p.x-px,p.y-py)<60&&dist>=0){p.phase=0;return;}
   const flee=dist<(p.mode==='flee'?180:135);
   p.mode=flee?'flee':'wander';
   if(flee)p.angle=Math.atan2(p.y-threat.y,p.x-threat.x);
@@ -262,8 +263,9 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
  function optionalNpc(npc,method,...args){
    try{npc[method](...args);}catch(err){const key=(npc===boba?'Boba':'Slobido')+':'+method;if(!reported.has(key)){reported.add(key);console.warn(key,err);}if(method==='draw'){const ctx=args[0];ctx.restore();ctx.setTransform?.(1,0,0,1,0,0);} }
  }
+ const isWild=id=>!options.isWild||options.isWild(id);
  const people=definitions.map(p=>({...p,homeX:p.x,homeY:p.y,ready:false,dir:'down',frame:0,phase:0,turnTime:0,wait:.3,angle:0,speechIndex:0}));
- const humpvind=makeHumpvind(canStand,random,grassAt,()=>[...people,boba.p,slobido.p]);
+ const humpvind=makeHumpvind(canStand,random,grassAt,()=>[...people,boba.p,slobido.p],!!options.isWild);
  function locate(x,y){
    if(npcMayStand(x,y,canStand))return {x,y};
    for(const r of [12,24,36,48,64,88,110,140,180,220,260,320]){
@@ -310,7 +312,7 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
  }
  function update(dt,playerX,playerY){
    dt=Math.max(0,Math.min(.05,Number(dt)||0));
-   if(!options.slobidoInBoat)optionalNpc(slobido,'update',dt,playerX,playerY);optionalNpc(boba,'update',dt,playerX,playerY);
+   if(!options.slobidoInBoat)optionalNpc(slobido,'update',dt,playerX,playerY);if(isWild('boba'))optionalNpc(boba,'update',dt,playerX,playerY);
    for(const p of people){
      if(!p.ready)continue;
      if(Math.hypot(p.x-playerX,p.y-playerY)<42){p.wait=Math.max(p.wait,.22);p.phase=0;continue;}
@@ -326,11 +328,11 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
      p.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
      p.phase+=dt*7;
    }
-   humpvind.update(dt,playerX,playerY);
+   if(isWild('humpvind'))humpvind.update(dt,playerX,playerY);
  }
  function draw(ctx,camX,camY,width,height,sprite){
-   if(!options.slobidoInBoat)optionalNpc(slobido,'draw',ctx,camX,camY,width,height);optionalNpc(boba,'draw',ctx,camX,camY,width,height);
-   humpvind.draw(ctx,camX,camY,width,height);
+   if(!options.slobidoInBoat)optionalNpc(slobido,'draw',ctx,camX,camY,width,height);if(isWild('boba'))optionalNpc(boba,'draw',ctx,camX,camY,width,height);
+   if(isWild('humpvind'))humpvind.draw(ctx,camX,camY,width,height);
    const hasSprite=!!(sprite&&sprite.complete&&sprite.naturalWidth);
    for(const p of people){
      if(!p.ready)continue;
@@ -381,8 +383,9 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
      ctx.restore();
    }
  }
+ function drawCaptured(ctx,d,camX,camY,w,h){const npc=d.id==='boba'?boba:d.id==='humpvind'?humpvind:null;if(!npc)return;const before={...npc.p};try{Object.assign(npc.p,{x:d.x,y:d.y,ready:true,dir:d.dir,phase:d.moving?d.phase:0,mode:d.id==='boba'?'walk':'wander',elapsed:0,shots:[]});npc.draw(ctx,camX,camY,w,h);}finally{Object.assign(npc.p,before);}}
  reset();
- return {people,near,talk,update,draw,reset,slobido,boba,humpvind};
+ return {people,near,talk,update,draw,drawCaptured,reset,slobido,boba,humpvind};
 }
 root.RimforsaNPC={createSystem,definitions};
 })(window);

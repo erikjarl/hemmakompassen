@@ -67,7 +67,7 @@ try {
   await southPage.locator('#boatHypnosis').click();await southPage.locator('#hypHit').waitFor({state:'visible'});
   for(let i=0;i<3;i++){await southPage.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await southPage.locator('#hypHit').click();}
   assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.slobido.mode),'follow');await southPage.locator('#closeBoat').click();assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.slobido.region),'rimforsa');
-  await southPage.locator('#showMap').click();await southPage.locator('#goMonster').click();await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.slobido.mode==='collected',{},{timeout:35000});assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-slobido-v1')).slobido),true);console.log('SLOBIDO COLLECTED');
+  const dockRoute=await southPage.evaluate(()=>{const t=window.__rimforsaTest,p=t.monsters.pen;return {x:t.state.x,y:t.state.y,walkable:t.canStand(t.state.x,t.state.y),nodes:t.pathTo(p.x,p.y).length};});console.log('SLOBIDO LAND ROUTE',dockRoute);assert(dockRoute.walkable&&dockRoute.nodes>0);await southPage.locator('#showMap').click();await southPage.locator('#goMonster').click();await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.slobido.mode==='collected',{},{timeout:35000});assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-slobido-v1')).slobido),true);console.log('SLOBIDO COLLECTED');
  }finally{await southPage.close();}
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const warnings=[];const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.error('PAGEERROR',e.stack);});
@@ -85,13 +85,15 @@ try {
  await page.waitForFunction(()=>window.__bobaDraws>0,{},{timeout:15000});
  await page.waitForFunction(()=>{const t=window.__rimforsaTest,p=t.npcSystem.boba.p;return Math.hypot(t.state.x-p.x,t.state.y-p.y)<=32;},{},{timeout:25000});
  console.log('BOBA REACHED',await page.evaluate(()=>{const t=window.__rimforsaTest,p=t.npcSystem.boba.p;return Math.hypot(t.state.x-p.x,t.state.y-p.y);}));
+ await page.locator('#interact').click();await page.locator('#hypHit').waitFor({state:'visible'});for(let i=0;i<3;i++){await page.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await page.locator('#hypHit').click();}assert.equal(await page.evaluate(()=>window.__rimforsaTest.monsters.boba.mode),'follow');
+ await page.locator('#showMap').click();await page.locator('#goMonster').click();await page.waitForFunction(()=>window.__rimforsaTest.monsters.boba.mode==='collected',{},{timeout:35000});console.log('BOBA COLLECTED');
  const humpvind=await page.evaluate(()=>{
   const t=window.__rimforsaTest,h=t.npcSystem.humpvind;
   h.reset();const p=h.p;if(!p.ready)return {ready:false};
   const origin={x:p.x,y:p.y};
   const separation=Math.min(...t.sites.map(s=>Math.hypot(s.x-p.x,s.y-p.y)),...t.npcSystem.people.filter(s=>s.ready).map(s=>Math.hypot(s.x-p.x,s.y-p.y)));
   const walkable=t.canStand(p.x,p.y),route=t.pathTo(p.x,p.y).length;
-  h.update(.05,p.x-20,p.y);
+  h.update(.05,p.x-80,p.y);
   return {ready:true,origin,walkable,separation,route,mode:p.mode,moved:Math.hypot(p.x-origin.x,p.y-origin.y),hasDialogue:!!t.npcSystem.talk('humpvind')};
  });
  console.log('HUMPVIND',humpvind);
