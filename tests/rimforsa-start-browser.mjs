@@ -34,6 +34,14 @@ try {
    console.log('SOUTH ROUNDTRIP',mode,arrival,returned);
   }
   const collisions=await southPage.evaluate(()=>{const s=window.RimforsaSouthWorld,k=1448/1408;return {lake:!s.canStand(440*k,765*k),rock:!s.canStand(970*k,550*k),road:s.canStand(s.roadX(570),570)};});assert.deepEqual(collisions,{lake:true,rock:true,road:true});assert.deepEqual(southErrors,[]);console.log('SOUTH ART','actual map',collisions);
+  const animation=await southPage.evaluate(()=>{
+   const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);
+   const m=t.monsters,starts=m.all.map(d=>({x:d.x,y:d.y})),poses=m.all.map(()=>new Set()),moved=m.all.map(()=>false);
+   for(let i=0;i<260;i++){m.update(.05,'south',1265,54,false);m.all.forEach((d,k)=>{poses[k].add(d.pose);moved[k]||=Math.hypot(d.x-starts[k].x,d.y-starts[k].y)>3;if(!t.canStand(d.x,d.y))throw Error('monster collision '+d.id);});}
+   const robot=m.robot;for(let i=0;i<220;i++){m.update(.05,'south',robot.x-65,robot.y,false);poses[1].add(robot.pose);if(!t.canStand(robot.x,robot.y))throw Error('robot collision');}
+   return {poses:poses.map(p=>[...p]),moved};
+  });
+  console.log('MONSTER ANIMATIONS',animation);assert(animation.moved.every(Boolean));assert(animation.poses[0].includes('spray'));for(const pose of ['crouch','hop','land'])assert(animation.poses[1].includes(pose),pose);
   // Hypnosis UI, real sprite, follow across portal and collection persistence.
   await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);const d=t.monsters.dudda;t.moveTo(d.x-25,d.y);});
   await southPage.locator('#interact').click();

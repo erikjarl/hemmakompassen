@@ -1034,3 +1034,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-11-30 – Gemensam hypnos och skogsplacering
 
 2026-11-30 – Ytterligare uttryckliga monsterkrav: MONSTER-04 (alla monster ska kunna hypnotiseras, följa med till hagen och sparas individuellt) och MONSTER-05 (Humpvind och Dudda placeras i skogen på Helvetets portar-kartan, med gångbarhet och bevarad insamling). Aktiva arbetskön omfattar fem uppgifter; rotation enligt ROADMAP.md. Ingen spelkod ändrad i denna dokumentationsbeställning.
+
+
+## 2026-11-30 – MONSTER-01 rörelse
+
+2026-11-30 – MONSTER-01: Dudda och Robbot har nu avgränsad egen vandring, vilorörelser, tydligare gång med bildbaserad sprite och kroppsrörelse. Dudda sprutar animerade vattenbågar; Robbot varnar, hukar, hoppar mot Lage och landar med dammeffekt (ännu ingen skada). Båda använder kartans kollisionskontroller och håller sig nära hemområdet. 800 simulerade uppdateringar mot riktig sydgeometri och syntax godkända; ny Chromium-kontroll tillagd. Föregående CI 46430742975 grönt inklusive WebKit. Nya testresultat/publicering inväntas; fler unika bildrutor för Robbot, full stenförklädnad och visuell mobilkontroll kvarstår. Nästa MONSTER-02.
