@@ -612,7 +612,7 @@ let homeTreasureBalance=0;
  function useReserve(target){
   if(![carFuel,boatFuel,heliFuel].includes(target)||target.snapshot().level>=100)return false;
   const result=bag.useFuelCan();if(!result.used)return false;
-  target.fill();updateFuelHud();bagCount.textContent=String(bag.size());(audio.fuelFill||audio.coin)();return true;
+  target.fill();captureLandProgress();updateFuelHud();bagCount.textContent=String(bag.size());(audio.fuelFill||audio.coin)();return true;
  }
  document.getElementById('boatReserve').addEventListener('click',walletAction(()=>{if(!boatState.active||boatState.done||monsters.game.active)return;if(useReserve(boatFuel)){updateBoatHud();boatTip.textContent='Båten är fulltankad! Fortsätt båtturen.';}}));
  function renderBag(){
@@ -631,8 +631,8 @@ let homeTreasureBalance=0;
    label.textContent=item.name+(item.hearts?' × '+item.count+' · +'+item.hearts+' ♥':item.id==='reservdunk'?' × '+item.count:'');button.append(label);li.append(button);bagList.append(li);
    if(item.id==='reservdunk'){
     for(const [name,target] of [['bilen',carFuel],['båten',boatFuel],['helikoptern',heliFuel]]){
-     const fill=document.createElement('button');fill.type='button';fill.className='smallBtn bag-eat';fill.textContent='Tanka '+name+' ('+target.snapshot().percent+' %)';fill.disabled=target.snapshot().level>=100;
-     fill.addEventListener('click',walletAction(()=>{if(bagOverlay.hidden||!document.getElementById('lossOverlay').hidden)return;if(useReserve(target)){renderBag();detail.textContent='Full tank i '+name+'! En reservdunk användes.';}else renderBag();}));li.append(fill);
+     const fill=document.createElement('button');fill.type='button';fill.className='smallBtn bag-eat';fill.dataset.refuelVehicle=name;fill.textContent='Tanka '+name+' ('+target.snapshot().percent+' %)';fill.disabled=target.snapshot().level>=100;
+     fill.addEventListener('click',walletAction(()=>{if(bagOverlay.hidden||!document.getElementById('lossOverlay').hidden)return;if(useReserve(target)){renderBag();detail.textContent='Full tank i '+name+'! En reservdunk användes. Kvar: '+bag.count('reservdunk')+'.';}else renderBag();}));li.append(fill);
     }
    }
    if(item.hearts){
@@ -1329,11 +1329,11 @@ function drawPoops(){
 let routeRetriesLeft=0,bobaRoute=null,penReturnRoute=false;
  function clearPath(){state.path=[];routeRetriesLeft=0;bobaRoute=null;penReturnRoute=false;}
 function nearHeli(){return heliRegion===region&&!state.inCar&&!state.inHeli&&Math.hypot(state.x-helicopter.position.x,state.y-helicopter.position.y)<65;}
-function enterHeli(){cancelJump();if(heliFuel.snapshot().level<=0){message.textContent='Helikoptern har tom tank. Tanka på macken för 7 spelmynt.';if(audio.fuelEmpty)audio.fuelEmpty();return;}stop();state.inHeli=true;helicopter.setAirborne(true);audio.setHeliActive?.(true);state.x=helicopter.position.x;state.y=helicopter.position.y;state.nearKey=null;updateMessage();}
+function enterHeli(){cancelJump();if(heliFuel.snapshot().level<=0){message.textContent=bag.has('reservdunk')?'Helikoptern har tom tank. Öppna väskan och använd en reservdunk.':'Helikoptern har tom tank. Tanka på macken för 7 spelmynt.';if(audio.fuelEmpty)audio.fuelEmpty();return;}stop();state.inHeli=true;helicopter.setAirborne(true);audio.setHeliActive?.(true);state.x=helicopter.position.x;state.y=helicopter.position.y;state.nearKey=null;updateMessage();}
 function landHeli(emergency=false){if(heliCrashTime>0&&!emergency)return;if(region!=='rimforsa'&&!emergency&&!canStand(state.x,state.y)){message.textContent='Flyg till gångbar mark innan du landar!';return;}heliCrashTime=0;const exit=nearbyExit();if(!exit&&!emergency){message.textContent='Flyg till gångbar mark innan du landar!';return;}stop();state.inHeli=false;helicopter.setAirborne(false);audio.setHeliActive?.(false);if(exit){state.x=exit.x;state.y=exit.y;helicopter.position.x=exit.x;helicopter.position.y=exit.y;}else{helicopter.reset();state.x=360;state.y=335;}state.nearKey=null;coinNoticeUntil=0;updateMessage();}
 function nearCar(){return carRegion===region&&!state.inCar&&Math.hypot(state.x-carPos.x,state.y-carPos.y)<78;}
 function enterCar(){cancelJump();
- if(carFuel.snapshot().level<=0){message.textContent="Bilen har tom tank! Gå till Bensinmacken och tanka först.";if(audio.fuelEmpty)audio.fuelEmpty();return false;}
+ if(carFuel.snapshot().level<=0){message.textContent=bag.has('reservdunk')?'Bilen har tom tank! Öppna väskan och använd en reservdunk.':"Bilen har tom tank! Gå till Bensinmacken och tanka först.";if(audio.fuelEmpty)audio.fuelEmpty();return false;}
  if(!carDrive.ready()){message.textContent='Laddar vattenkartan till bilen…';return false;}
  state.inCar=true;state.x=carPos.x;state.y=carPos.y;state.path=[];state.nearKey=null;
  audio.setCarActive(true);audio.setCarSpeed(0);if(audio.carEnter)audio.carEnter();updateMessage();return true;
@@ -1376,18 +1376,20 @@ function openFuelStation(){
   fuelDialog.innerHTML='<div class="fuel-panel"><h2>⛽ INGO Rimforsa</h2><canvas width="320" height="180" aria-label="Pixelritad bensinmack med pump, tak och skylt där verkligt dagspris är markerat som okänt"></canvas><p data-fuel-status role="status"></p><div class="fuel-buttons"><button type="button" data-fuel-buy>Tanka bilen – 2 spelmynt</button><button type="button" data-fuel-boat>Tanka båten – 2 spelmynt</button><button type="button" data-fuel-heli>Tanka helikoptern – 7 spelmynt/full tank</button><button type="button" data-fuel-reserve>Köp reservdunk – 7 spelmynt</button><button type="button" data-fuel-close>Tillbaka till kartan</button></div><p class="fuel-help">Verkligt bensinpris vid INGO Rimforsa: ej tillgängligt i spelet. INGO hänvisar till stationens egen prisskylt. <a href="https://www.ingo.se/station/ingo-rimforsa" target="_blank" rel="noopener noreferrer">INGO Rimforsa (officiell stationssida)</a>. Tankning kostar tills vidare 2 påhittade spelmynt, oberoende av verkligt literpris. Bilen kan alltid nås till fots om tanken tar slut.</p></div>';
   document.body.append(fuelDialog);
   fuelDialog.querySelector('[data-fuel-buy]').addEventListener('click',walletAction(()=>{
+   if(fuelDialog.hidden)return;
    if(carFuel.snapshot().level>=100){fuelDialog.querySelector('[data-fuel-status]').textContent='Tanken är redan full!';return;}
    const refund=payCoins(carFuel.COST);
    if(!refund){fuelDialog.querySelector('[data-fuel-status]').textContent='Du behöver två spelmynt. Samla mynt på kartan eller sälj potatis på ICA.';if(audio.purchaseDenied)audio.purchaseDenied();return;}
-   carFuel.fill();(audio.fuelFill||audio.coin)();updateFuelHud();renderFuelStation();
+   carFuel.fill();captureLandProgress();(audio.fuelFill||audio.coin)();updateFuelHud();renderFuelStation();
   }));
   fuelDialog.querySelector('[data-fuel-boat]').addEventListener('click',walletAction(()=>{
+   if(fuelDialog.hidden)return;
    if(boatFuel.snapshot().level>=100){fuelDialog.querySelector('[data-fuel-status]').textContent='Båtens tank är redan full!';return;}
    const refund=payCoins(carFuel.COST);
    if(!refund){fuelDialog.querySelector('[data-fuel-status]').textContent='Du behöver två spelmynt för att tanka båten.';if(audio.purchaseDenied)audio.purchaseDenied();return;}
-   boatFuel.fill();(audio.fuelFill||audio.coin)();updateFuelHud();renderFuelStation();
+   boatFuel.fill();captureLandProgress();(audio.fuelFill||audio.coin)();updateFuelHud();renderFuelStation();
   }));
-  fuelDialog.querySelector('[data-fuel-heli]').addEventListener('click',walletAction(()=>{if(heliFuel.snapshot().level>=100){fuelDialog.querySelector('[data-fuel-status]').textContent='Helikopterns tank är full!';return;}const refund=payCoins(7);if(!refund){fuelDialog.querySelector('[data-fuel-status]').textContent='Du behöver 7 spelmynt.';return;}heliFuel.fill();updateFuelHud();renderFuelStation();if(audio.fuelFill)audio.fuelFill();}));
+  fuelDialog.querySelector('[data-fuel-heli]').addEventListener('click',walletAction(()=>{if(fuelDialog.hidden)return;if(heliFuel.snapshot().level>=100){fuelDialog.querySelector('[data-fuel-status]').textContent='Helikopterns tank är full!';return;}const refund=payCoins(7);if(!refund){fuelDialog.querySelector('[data-fuel-status]').textContent='Du behöver 7 spelmynt.';return;}heliFuel.fill();captureLandProgress();updateFuelHud();renderFuelStation();if(audio.fuelFill)audio.fuelFill();}));
   fuelDialog.querySelector('[data-fuel-reserve]').addEventListener('click',walletAction(()=>{if(fuelDialog.hidden||!bag.canPurchase('reservdunk'))return;const refund=payCoins(RESERVE_PRICE);if(!refund){fuelDialog.querySelector('[data-fuel-status]').textContent='Du behöver 7 spelmynt för en reservdunk.';return;}const added=bag.addPurchase('reservdunk');if(!added.added){refund();return;}captureLandProgress();renderBag();renderFuelStation();(audio.purchase||audio.coin)();}));
   fuelDialog.querySelector('[data-fuel-close]').addEventListener('click',()=>{fuelDialog.hidden=true;state.nearKey=null;updateMessage();});
   fuelDialog.addEventListener('click',e=>{if(e.target===fuelDialog){fuelDialog.hidden=true;state.nearKey=null;updateMessage();}});
@@ -1423,13 +1425,14 @@ function renderFuelStation(){
  ctx.fillStyle='#fff5ce';ctx.font='bold 9px monospace';
  ctx.fillText('BIL '+amount+' %',23,16);ctx.fillText('BÅT '+boatAmount+' %',23,29);
  const label=fuelDialog.querySelector('[data-fuel-status]');
- label.textContent='Bil: '+amount+' % · Båt: '+boatAmount+' % · Spelmynt: '+totalMoney()+'.'+
+ label.textContent='Bil: '+amount+' % · Båt: '+boatAmount+' % · Helikopter: '+heliFuel.snapshot().percent+' % · Spelmynt: '+totalMoney()+' · Reservdunkar: '+bag.count('reservdunk')+'.'+
   (totalMoney()<carFuel.COST?' Du behöver '+(carFuel.COST-totalMoney())+' spelmynt till för att kunna tanka.':'')+
   (amount===0&&boatAmount===0?' Båda tankarna är tomma: samla mynt till fots, sedan tanka här.':'');
  fuelDialog.querySelector('[data-fuel-reserve]').disabled=!bag.canPurchase('reservdunk')||totalMoney()<RESERVE_PRICE;
  fuelDialog.querySelector('[data-fuel-reserve]').textContent='Köp reservdunk – 7 spelmynt (i väskan: '+bag.count('reservdunk')+')';
- fuelDialog.querySelector('[data-fuel-buy]').disabled=amount>=100;
- fuelDialog.querySelector('[data-fuel-boat]').disabled=boatAmount>=100;
+ fuelDialog.querySelector('[data-fuel-buy]').disabled=carFuel.snapshot().level>=100;
+ fuelDialog.querySelector('[data-fuel-boat]').disabled=boatFuel.snapshot().level>=100;
+ fuelDialog.querySelector('[data-fuel-heli]').disabled=heliFuel.snapshot().level>=100;
 }
 function nearestSite(){let choice=null,d=75;for(const s of sites){const dist=Math.hypot(state.x-s.x,state.y-s.y);if(dist<d){d=dist;choice=s}}return choice}
 function nearTroll(){return !state.inCar&&Math.hypot(state.x-troll.x,state.y-troll.y)<troll.interactionRadius;}
@@ -2317,13 +2320,13 @@ function tick(now){
     if(heliCrashTime===0){landHeli(true);hurtUntil=performance.now()+1500;coinNoticeUntil=performance.now()+2200;message.textContent='Helikoptern nödlandade efter träffen!';}
    }else if(state.inHeli){
     const distance=helicopter.move(dx,dy,dt,W,H);state.x=helicopter.position.x;state.y=helicopter.position.y;
-    if(distance){heliFuel.consume(distance);updateFuelHud();if(heliFuel.snapshot().level<=0){landHeli(true);message.textContent='Bensinen tog slut! Helikoptern nödlandade.';if(audio.fuelEmpty)audio.fuelEmpty();}else updateMessage();}
+    if(distance){heliFuel.consume(distance);updateFuelHud();if(heliFuel.snapshot().level<=0){landHeli(true);message.textContent=bag.has('reservdunk')?'Bensinen tog slut! Helikoptern nödlandade. Tanka med en reservdunk i väskan.':'Bensinen tog slut! Helikoptern nödlandade.';if(audio.fuelEmpty)audio.fuelEmpty();}else updateMessage();}
   }else if(state.inCar){
     if(dx||dy){
       clearPath();
       if(carFuel.snapshot().level<=0){
         audio.setCarSpeed(0);
-        message.textContent='Bensinen är slut! Kliv ur bilen och gå till Bensinmacken.';
+        message.textContent=bag.has('reservdunk')?'Bensinen är slut! Öppna väskan och tanka bilen med en reservdunk.':'Bensinen är slut! Kliv ur bilen och gå till Bensinmacken.';
       }else{
       const oldX=state.x,oldY=state.y;
       const movement=region==="west"?west.drive(state.x,state.y,dx,dy,dt):region==="south"?south.drive(state.x,state.y,dx,dy,dt):carDrive.move(state.x,state.y,dx,dy,dt);
@@ -2337,7 +2340,7 @@ function tick(now){
         const distance=Math.hypot(movement.x-oldX,movement.y-oldY);
         carFuel.consume(distance);updateFuelHud();
         if(carFuel.snapshot().level<=0){
-          message.textContent='Bensinen är slut! Kliv ur bilen och gå till Bensinmacken.';
+          message.textContent=bag.has('reservdunk')?'Bensinen är slut! Öppna väskan och tanka bilen med en reservdunk.':'Bensinen är slut! Kliv ur bilen och gå till Bensinmacken.';
           if(audio.fuelEmpty)audio.fuelEmpty();
         }
       }
@@ -2513,7 +2516,7 @@ whole.addEventListener('pointerdown',ev=>{
  routeFromMap(place?place.x:x,place?place.y:y);
 });
 mini.addEventListener('click',openMap);overlay.addEventListener('click',e=>{if(e.target===overlay)closeMap()});
-window.__rimforsaTest={monsters,region:()=>region,southReady:()=>southReady,southArtReady:()=>southArtReady,crossSouthPortal,enterHeli,landHeli,helicopter,vehicleRegions:()=>({car:carRegion,heli:heliRegion}),startJump,jumpHeight,advanceJump,cancelJump,swimGame:window.RimforsaSwimMinigame,slideGame:window.RimforsaSlideMinigame,openPizza,closePizza,renderPizza,PIZZA_PRICE,openIca,closeIca,renderIca,icePrices,dragon,bag,state,sites,npcSystem,game,poops:()=>poops.map(p=>({...p})),scatterPoops,checkPoops,showTreasureVictory,troll,nearTroll,visitTroll,carPos,carDrive,nearCar,enterCar,exitCar,canStand,pathTo,moveTo:(x,y)=>{state.x=x;state.y=y;updateMessage()},isReady:()=>maskLoaded&&imageLoaded,hasSprite:()=>spriteLoaded,frames:()=>frameCount,edgeClearance,edgeAssistedDirection,slideMove,coinCandidates:()=>coinCandidates.slice(),coins:()=>coins.map(c=>({...c})),coinCount:()=>coinCount,scatterCoins,collectCoins,reset,openBoatGame,closeBoatGame,boatState,boatHazards,boatReady:()=>boatChartLoaded,boatPixelWater,spawnBoatCoins};
+window.__rimforsaTest={openFuelStation,monsters,region:()=>region,southReady:()=>southReady,southArtReady:()=>southArtReady,crossSouthPortal,enterHeli,landHeli,helicopter,vehicleRegions:()=>({car:carRegion,heli:heliRegion}),startJump,jumpHeight,advanceJump,cancelJump,swimGame:window.RimforsaSwimMinigame,slideGame:window.RimforsaSlideMinigame,openPizza,closePizza,renderPizza,PIZZA_PRICE,openIca,closeIca,renderIca,icePrices,dragon,bag,state,sites,npcSystem,game,poops:()=>poops.map(p=>({...p})),scatterPoops,checkPoops,showTreasureVictory,troll,nearTroll,visitTroll,carPos,carDrive,nearCar,enterCar,exitCar,canStand,pathTo,moveTo:(x,y)=>{state.x=x;state.y=y;updateMessage()},isReady:()=>maskLoaded&&imageLoaded,hasSprite:()=>spriteLoaded,frames:()=>frameCount,edgeClearance,edgeAssistedDirection,slideMove,coinCandidates:()=>coinCandidates.slice(),coins:()=>coins.map(c=>({...c})),coinCount:()=>coinCount,scatterCoins,collectCoins,reset,openBoatGame,closeBoatGame,boatState,boatHazards,boatReady:()=>boatChartLoaded,boatPixelWater,spawnBoatCoins};
 reset({clearMoney:false});
 southArt.src='./helvetets-portar.png?v=3';
 if(southArt.complete&&southArt.naturalWidth)southArt.onload();

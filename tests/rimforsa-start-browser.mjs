@@ -38,6 +38,48 @@ try {
   await qty('ananaspizza',1);await qty('paronglass',1);await qty('vaniljglass',0);
   console.log('FOOD TOUCH PURCHASE HEAL AND GUEST RELOAD OK');
  } finally {await foodPage.close();}
+ // Touch controls: buy two cans, use car and helicopter, then use a third
+ // at sea. Seed only test coins, never production save data.
+ const fuelPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try {
+  await fuelPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  await fuelPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  await fuelPage.evaluate(()=>{const t=window.__rimforsaTest;t.game.collect(20);t.openFuelStation();});
+  const qty=async n=>fuelPage.waitForFunction(n=>window.__rimforsaTest.bag.count('reservdunk')===n,n,{timeout:5000});
+  for(let n=1;n<=2;n++){await fuelPage.locator('[data-fuel-reserve]').tap();await qty(n);}
+  assert.equal(await fuelPage.evaluate(()=>window.__rimforsaTest.game.snapshot().balance),6);
+  assert.equal(await fuelPage.locator('[data-fuel-reserve]').isDisabled(),true);
+  await fuelPage.locator('[data-fuel-close]').tap();
+  await fuelPage.locator('#showBag').tap();
+  await fuelPage.locator('[data-refuel-vehicle="bilen"]').tap();await qty(1);
+  assert.equal(await fuelPage.evaluate(()=>window.RimforsaFuel.car.snapshot().level),100);
+  assert.equal(await fuelPage.locator('[data-refuel-vehicle="bilen"]').isDisabled(),true);
+  await fuelPage.locator('[data-refuel-vehicle="helikoptern"]').tap();await qty(0);
+  assert.equal(await fuelPage.evaluate(()=>window.RimforsaFuel.heli.snapshot().level),100);
+  await fuelPage.locator('#closeBag').tap();
+  await fuelPage.reload({waitUntil:'load'});
+  await fuelPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10);
+  assert.equal(await fuelPage.evaluate(()=>window.RimforsaFuel.car.snapshot().level),100);
+  assert.equal(await fuelPage.evaluate(()=>window.RimforsaFuel.heli.snapshot().level),100);await qty(0);
+  await fuelPage.evaluate(()=>{const t=window.__rimforsaTest;t.game.collect(14);t.openFuelStation();});
+  for(let n=1;n<=2;n++){await fuelPage.locator('[data-fuel-reserve]').tap();await qty(n);}
+  await fuelPage.locator('[data-fuel-close]').tap();
+  await fuelPage.reload({waitUntil:'load'});
+  await fuelPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.boatReady()&&window.__rimforsaTest.frames()>10);
+  await qty(2);
+  const position=await fuelPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(1100,116);t.openBoatGame();const p=t.monsters.slobido;const x=p.x,y=p.y;t.boatState.x=x;t.boatState.y=y;window.RimforsaFuel.boat.reset();return{x,y};});
+  await fuelPage.waitForFunction(()=>document.getElementById('boatTip').textContent.includes('Använd reservdunken'));
+  const stopped=await fuelPage.evaluate(()=>({x:window.__rimforsaTest.boatState.x,y:window.__rimforsaTest.boatState.y}));
+  assert.deepEqual(stopped,position,'Empty boat with reserve must remain at sea');
+  await fuelPage.locator('#boatReserve').tap();await qty(1);
+  assert.equal(await fuelPage.evaluate(()=>window.RimforsaFuel.boat.snapshot().level),100);
+  assert.equal(await fuelPage.locator('#boatReserve').isDisabled(),true);
+  await fuelPage.locator('#closeBoat').tap();
+  await fuelPage.reload({waitUntil:'load'});
+  await fuelPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10);
+  await qty(1);assert.equal(await fuelPage.evaluate(()=>window.RimforsaFuel.boat.snapshot().level),100);
+  console.log('RESERVE TOUCH PURCHASE THREE VEHICLES NO TOW AND GUEST RELOAD OK');
+ } finally {await fuelPage.close();}
  // Test the actual uploaded map and its collisions.
  const southPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
