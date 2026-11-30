@@ -90,7 +90,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
   <div class="hud">LAGE <span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span> <span class="coinScore" id="coinScore" aria-label="Myntsaldo och insamlade guldmynt">🪙 0 · Hittade 0/20</span></div><div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div class="area" id="area">Rimforsa</div>
   <canvas id="mini" class="minimap" width="128" height="96" aria-label="Minikarta över Rimforsa" role="img"></canvas>
   <button class="mapBtn" id="miniMapBtn">STOR KARTA</button>
-  <div id="mapOverlay" role="dialog" aria-modal="true" aria-label="Karta över Rimforsa"><button class="smallBtn" id="closeMap">Stäng ✕</button><canvas id="wholeMap" width="640" height="480" aria-label="Översikt av hela spelkartan. Tryck på en plats för att gå dit."></canvas><button type="button" class="smallBtn" id="goBeach">🏖️ Gå till Åsundabadet</button><button type="button" class="smallBtn" id="goFarm">🥔 Potatisland 1</button><button type="button" class="smallBtn" id="goFarm2">🥔 Potatisland 2</button><button type="button" class="smallBtn" id="goFarm3">🥔 Potatisland 3</button><button type="button" class="smallBtn" id="goBoba">🪽 Gå till Boba</button><button type="button" class="smallBtn" id="goHumpvind">Gå till Humpvind</button><button type="button" class="smallBtn" id="goMonster">Monsterhagen</button><button type="button" class="smallBtn" id="goRobot" hidden>Gå till Robbot</button><button type="button" class="smallBtn" id="goPortal">Till Helvetets portar</button><p id="mapRouteHint" role="status" aria-live="polite" style="font-size:12px;margin:0;text-align:center">Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.</p></div>
+  <div id="mapOverlay" role="dialog" aria-modal="true" aria-label="Karta över Rimforsa"><button class="smallBtn" id="closeMap">Stäng ✕</button><canvas id="wholeMap" width="640" height="480" aria-label="Översikt av hela spelkartan. Tryck på en plats för att gå dit."></canvas><button type="button" class="smallBtn" id="goBeach">🏖️ Gå till Åsundabadet</button><button type="button" class="smallBtn" id="goFarm">🥔 Potatisland 1</button><button type="button" class="smallBtn" id="goFarm2">🥔 Potatisland 2</button><button type="button" class="smallBtn" id="goFarm3">🥔 Potatisland 3</button><button type="button" class="smallBtn" id="goBoba">🪽 Gå till Boba</button><button type="button" class="smallBtn" id="goHumpvind">Gå till Humpvind</button><button type="button" class="smallBtn" id="goMonster">Monsterhagen</button><button type="button" class="smallBtn" id="goRobot" hidden>Gå till Robbot</button><button type="button" class="smallBtn" id="goPortal">Till Helvetets portar</button><button type="button" class="smallBtn" id="goWest">Till Ulrika</button><p id="mapRouteHint" role="status" aria-live="polite" style="font-size:12px;margin:0;text-align:center">Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.</p></div>
 
   <div id="boatOverlay" class="boat-overlay" role="dialog" aria-modal="true" aria-label="Båtspel vid Kinda båtklubb" aria-hidden="true">
     <div class="boat-panel">
@@ -200,6 +200,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
+<script src="./west-world.js?v=1"></script>
 <script src="./monsters.js?v=16"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
@@ -306,7 +307,7 @@ const tiles=new Image(), maskImage=new Image(), sprite=new Image();
 maskImage.crossOrigin='anonymous';
 
 let imageLoaded=false,maskLoaded=false,spriteLoaded=false,collision=null,edgeDistance=null,maskW=724,maskH=543,frameCount=0;
-const south=window.RimforsaSouthWorld,southArt=new Image();
+const south=window.RimforsaSouthWorld,southArt=new Image(),west=window.RimforsaWestWorld;
 let region="rimforsa",carRegion="rimforsa",heliRegion="rimforsa",southReady=!!south,southArtReady=false;
 // The portal is independent of the optional map image. The temporary map has no invisible terrain obstacles.
 south?.setArtworkReady(false);
@@ -703,7 +704,7 @@ function drawCapturedNpcs(g,w,h){for(const m of monsters.all){if(!m.external||m.
 const dragon=window.RimforsaDragon.createDragon((x,y,margin)=>carDrive.roadAt(x,y,margin));
 const helicopter=window.RimforsaHelicopter.createHelicopter();
 const iceShots=[];let iceCooldown=0,heliCrashTime=0;
-function shootIce(){if(region==="south"||!state.inHeli||heliCrashTime>0||!worldIsPlaying()||iceCooldown>0||dragon.isAway())return false;const d=dragon.snapshot(),dx=d.x-state.x,dy=d.y-state.y,len=Math.hypot(dx,dy);if(len>280||len<1)return false;iceShots.push({x:state.x,y:state.y,vx:dx/len*310,vy:dy/len*310,life:1});iceCooldown=.65;audio.iceShoot?.();return true;}
+function shootIce(){if(region!=="rimforsa"||!state.inHeli||heliCrashTime>0||!worldIsPlaying()||iceCooldown>0||dragon.isAway())return false;const d=dragon.snapshot(),dx=d.x-state.x,dy=d.y-state.y,len=Math.hypot(dx,dy);if(len>280||len<1)return false;iceShots.push({x:state.x,y:state.y,vx:dx/len*310,vy:dy/len*310,life:1});iceCooldown=.65;audio.iceShoot?.();return true;}
 function updateIce(dt){iceCooldown=Math.max(0,iceCooldown-dt);for(let i=iceShots.length-1;i>=0;i--){const b=iceShots[i],d=dragon.snapshot();const ox=b.x,oy=b.y,step=Math.min(dt,Math.max(0,b.life));b.x+=b.vx*step;b.y+=b.vy*step;b.life-=dt;const sx=b.x-ox,sy=b.y-oy,span=sx*sx+sy*sy;const t=span?Math.max(0,Math.min(1,((d.x-ox)*sx+(d.y-oy)*sy)/span)):0;if(!d.away&&Math.hypot(ox+t*sx-d.x,oy+t*sy-d.y)<30){iceShots.splice(i,1);const result=dragon.hitIce();if(result.hit)audio.dragonIceHit?.();coinNoticeUntil=performance.now()+2200;message.textContent=result.defeated?'Draken flyger iväg i 20 minuter!':'Isboll träffade! '+result.hits+'/3';if(result.defeated){iceShots.length=0;message.textContent=dropDragonTreasure(d.x,d.y);}break;}if(b.life<=0||d.away)iceShots.splice(i,1);}}
 
 const DRAGON_TREASURE_KEY='rimforsa-dragon-drop-v1';
@@ -882,7 +883,9 @@ function freePoint(x,y){if(!collision||x<8||y<8||x>=W-8||y>=H-8)return false;con
 // Båda punkterna måste vara godkända i ORIGINALMASKEN: inget hus, vatten eller sten
 // görs gångbart och kartans bild lämnas oförändrad.
 function canStand(x,y){
+  if(region==="west")return west.canStand(x,y);
   if(region==="south")return south.canStand(x,y);
+  if(west&&region==="rimforsa"&&x>=8&&x<85&&Math.abs(y-west.rimY(x))<18&&carDrive.roadAt(x,y)&&!carDrive.waterAt(x,y))return true;
   if(southReady&&y>=H-85&&y<H-8&&Math.abs(x-490)<32&&carDrive.roadAt(x,y))return true;
   return WALK_FOOT_SAMPLES.every(([ox,oy])=>freePoint(x+ox,y+oy));
 }
@@ -902,6 +905,7 @@ function buildEdgeDistance(){
  }
 }
 function edgeClearance(x,y){
+  if(region==="west")return west.canStand(x,y)?30:0;
   if(region==="south")return south.canStand(x,y)?30:0;
   if(!edgeDistance)return 0;
  let d=1e5;
@@ -1322,7 +1326,7 @@ let routeRetriesLeft=0,bobaRoute=null;
  function clearPath(){state.path=[];routeRetriesLeft=0;bobaRoute=null;}
 function nearHeli(){return heliRegion===region&&!state.inCar&&!state.inHeli&&Math.hypot(state.x-helicopter.position.x,state.y-helicopter.position.y)<65;}
 function enterHeli(){cancelJump();if(heliFuel.snapshot().level<=0){message.textContent='Helikoptern har tom tank. Tanka på macken för 7 spelmynt.';if(audio.fuelEmpty)audio.fuelEmpty();return;}stop();state.inHeli=true;helicopter.setAirborne(true);audio.setHeliActive?.(true);state.x=helicopter.position.x;state.y=helicopter.position.y;state.nearKey=null;updateMessage();}
-function landHeli(emergency=false){if(heliCrashTime>0&&!emergency)return;if(region==='south'&&!emergency&&!canStand(state.x,state.y)){message.textContent='Flyg till gångbar mark innan du landar!';return;}heliCrashTime=0;const exit=nearbyExit();if(!exit&&!emergency){message.textContent='Flyg till gångbar mark innan du landar!';return;}stop();state.inHeli=false;helicopter.setAirborne(false);audio.setHeliActive?.(false);if(exit){state.x=exit.x;state.y=exit.y;helicopter.position.x=exit.x;helicopter.position.y=exit.y;}else{helicopter.reset();state.x=360;state.y=335;}state.nearKey=null;coinNoticeUntil=0;updateMessage();}
+function landHeli(emergency=false){if(heliCrashTime>0&&!emergency)return;if(region!=='rimforsa'&&!emergency&&!canStand(state.x,state.y)){message.textContent='Flyg till gångbar mark innan du landar!';return;}heliCrashTime=0;const exit=nearbyExit();if(!exit&&!emergency){message.textContent='Flyg till gångbar mark innan du landar!';return;}stop();state.inHeli=false;helicopter.setAirborne(false);audio.setHeliActive?.(false);if(exit){state.x=exit.x;state.y=exit.y;helicopter.position.x=exit.x;helicopter.position.y=exit.y;}else{helicopter.reset();state.x=360;state.y=335;}state.nearKey=null;coinNoticeUntil=0;updateMessage();}
 function nearCar(){return carRegion===region&&!state.inCar&&Math.hypot(state.x-carPos.x,state.y-carPos.y)<78;}
 function enterCar(){cancelJump();
  if(carFuel.snapshot().level<=0){message.textContent="Bilen har tom tank! Gå till Bensinmacken och tanka först.";if(audio.fuelEmpty)audio.fuelEmpty();return false;}
@@ -1338,6 +1342,7 @@ function nearbyExit(){
      if(canStand(x,y))return{x,y};
    }
  }
+ if(region==="west"){const x=Math.max(28,Math.min(W-28,state.x));return{x,y:west.roadY(x)};}
  if(region==="south"){const y=Math.max(28,Math.min(H-28,state.y));return{x:south.roadX(y),y};}
   return null;
 }
@@ -1650,7 +1655,7 @@ function resolveMapInteraction(){
  if(state.inCar)return {key:'car-exit'};
  if(nearCar())return {key:'car-enter'};
  if(region==='rimforsa')syncWildNpcs();const nearbyMonster=monsters.nearby(region,state.x,state.y);if(nearbyMonster)return {key:nearbyMonster.id};
- if(region==='south')return {key:'south'};
+ if(region!=='rimforsa')return {key:region};
  if(nearTroll())return {key:'troll'};
  const near=nearestSite();
  if(near)return {key:near.name,near};
@@ -1687,8 +1692,8 @@ function updateMessage(){
    message.innerHTML='<strong>'+near.symbol+' '+near.name+'</strong> – '+(isBoat?'tryck på Kör båt för att åka ut på sjön.':'tryck på Utforska för att besöka platsen.');
    title.textContent=near.name;
  }else{
-   title.textContent=region==='south'?'Helvetets portar':'Rimforsa';
-    message.innerHTML=region==='south'?'<strong>Helvetets portar!</strong> Utforska skogen. Följ väg 23 norrut för att återvända till Rimforsa.':'<strong>På upptäcktsfärd!</strong> Följ vägarna till nästa plats.';
+   title.textContent=region==='west'?'Ulrika':region==='south'?'Helvetets portar':'Rimforsa';
+    message.innerHTML=region==='west'?'<strong>Ulrika!</strong> Följ vägen österut för att återvända till Rimforsa.':region==='south'?'<strong>Helvetets portar!</strong> Utforska skogen. Följ väg 23 norrut för att återvända till Rimforsa.':'<strong>På upptäcktsfärd!</strong> Följ vägarna till nästa plats.';
  }
 }
 interact.addEventListener('click',()=>{
@@ -2160,7 +2165,7 @@ function drawTroll(){
  ctx.restore();
 }
 function drawPlayer(){const x=Math.round(state.x-state.camX+canvas.width/2),y=Math.round(state.y-state.camY+canvas.height/2);ctx.fillStyle='#162d2588';ctx.beginPath();ctx.ellipse(x,y-2,11,4,0,0,2*Math.PI);ctx.fill();ctx.save();ctx.translate(0,-jumpHeight());if(spriteLoaded){const row=state.dir==='down'?0:state.dir==='left'?1:state.dir==='right'?2:3,frame=Math.floor(state.phase)%4;ctx.drawImage(sprite,frame*56,row*56,56,56,x-22,y-47,44,44)}else{ctx.fillStyle='#f6d3aa';ctx.fillRect(x-7,y-33,14,15);ctx.fillStyle='#f6e8c5';ctx.fillRect(x-12,y-18,24,17);ctx.fillStyle='#b65c63';ctx.fillRect(x-9,y-2,7,9);ctx.fillRect(x+3,y-2,7,9)}ctx.restore();}
-function drawMap(ctx2,w,h,full=false){ctx2.clearRect(0,0,w,h);if(region==="south"){ctx2.imageSmoothingEnabled=false;ctx2.save();ctx2.scale(w/W,h/H);paintSouthBackground(ctx2);ctx2.restore();for(const m of monsters.all){if(m.region!=='south')continue;ctx2.fillStyle=m.id==='robot'?'#f5d28e':m.id==='humpvind'?'#cda5f1':'#6be1ff';ctx2.fillRect(m.x/W*w-3,m.y/H*h-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.fillText(m.name,m.x/W*w+6,m.y/H*h);}}ctx2.fillStyle="#ff4d5e";ctx2.fillRect(state.x/W*w-3,state.y/H*h-3,7,7);return;}ctx2.imageSmoothingEnabled=false;if(imageLoaded){ctx2.drawImage(tiles,0,0,w,h);ctx2.save();ctx2.scale(w/W,h/H);drawBeachAccess(ctx2);drawFarmAccess(ctx2);paintFarmPlots(ctx2);ctx2.restore();}else{ctx2.fillStyle='#80a75c';ctx2.fillRect(0,0,w,h)}for(const s of sites){const x=s.x/W*w,y=s.y/H*h;ctx2.fillStyle='#feeaa9';ctx2.fillRect(x-2,y-2,4,4);if(full){ctx2.fillStyle='#08251d';ctx2.fillRect(x+3,y-1,2,2)}}const tx=troll.x/W*w,ty=troll.y/H*h;ctx2.fillStyle='#b26d4f';ctx2.fillRect(tx-2,ty-2,5,5);const d=dragon.snapshot();ctx2.fillStyle='#e8a54b';ctx2.fillRect(d.x/W*w-2,d.y/H*h-2,5,5);const boba=npcSystem.boba?.p;if(boba?.ready&&monsters.boba.mode==='wild'){const bx=boba.x/W*w,by=boba.y/H*h;ctx2.save();ctx2.fillStyle='#ff866f';ctx2.strokeStyle='#fff2be';ctx2.lineWidth=1;ctx2.fillRect(bx-3,by-3,6,6);ctx2.strokeRect(bx-3,by-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Boba',bx+7,by-5);ctx2.fillText('Boba',bx+7,by-5);}ctx2.restore();}const hv=npcSystem.humpvind?.p;if(hv?.ready&&monsters.humpvind.mode==='wild'){const hx=hv.x/W*w,hy=hv.y/H*h;ctx2.save();ctx2.fillStyle='#cda5f1';ctx2.strokeStyle='#fff2be';ctx2.fillRect(hx-3,hy-3,6,6);ctx2.strokeRect(hx-3,hy-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Humpvind',hx+7,hy-5);ctx2.fillText('Humpvind',hx+7,hy-5);}ctx2.restore();}const pen=monsters.pen;ctx2.fillStyle='#f9cc7740';ctx2.fillRect((pen.x-pen.w/2)/W*w,(pen.y-pen.h/2)/H*h,pen.w/W*w,pen.h/H*h);ctx2.strokeStyle='#f9cc77';ctx2.lineWidth=1.3;ctx2.strokeRect((pen.x-pen.w/2)/W*w,(pen.y-pen.h/2)/H*h,pen.w/W*w,pen.h/H*h);ctx2.fillStyle='#f9cc77';ctx2.fillRect(pen.x/W*w-3,pen.y/H*h-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.fillText('Monsterhagen',pen.x/W*w+6,pen.y/H*h);}
+function drawMap(ctx2,w,h,full=false){ctx2.clearRect(0,0,w,h);if(region==="west"){ctx2.save();ctx2.scale(w/W,h/H);west.paint(ctx2);ctx2.restore();for(const m of monsters.all){if(m.region===region){ctx2.fillStyle="#6be1ff";ctx2.fillRect(m.x/W*w-3,m.y/H*h-3,6,6);}}ctx2.fillStyle="#ff4d5e";ctx2.fillRect(state.x/W*w-3,state.y/H*h-3,7,7);return;}if(region==="south"){ctx2.imageSmoothingEnabled=false;ctx2.save();ctx2.scale(w/W,h/H);paintSouthBackground(ctx2);ctx2.restore();for(const m of monsters.all){if(m.region!=='south')continue;ctx2.fillStyle=m.id==='robot'?'#f5d28e':m.id==='humpvind'?'#cda5f1':'#6be1ff';ctx2.fillRect(m.x/W*w-3,m.y/H*h-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.fillText(m.name,m.x/W*w+6,m.y/H*h);}}ctx2.fillStyle="#ff4d5e";ctx2.fillRect(state.x/W*w-3,state.y/H*h-3,7,7);return;}ctx2.imageSmoothingEnabled=false;if(imageLoaded){ctx2.drawImage(tiles,0,0,w,h);ctx2.save();ctx2.scale(w/W,h/H);drawBeachAccess(ctx2);drawFarmAccess(ctx2);paintFarmPlots(ctx2);ctx2.restore();}else{ctx2.fillStyle='#80a75c';ctx2.fillRect(0,0,w,h)}for(const s of sites){const x=s.x/W*w,y=s.y/H*h;ctx2.fillStyle='#feeaa9';ctx2.fillRect(x-2,y-2,4,4);if(full){ctx2.fillStyle='#08251d';ctx2.fillRect(x+3,y-1,2,2)}}const tx=troll.x/W*w,ty=troll.y/H*h;ctx2.fillStyle='#b26d4f';ctx2.fillRect(tx-2,ty-2,5,5);const d=dragon.snapshot();ctx2.fillStyle='#e8a54b';ctx2.fillRect(d.x/W*w-2,d.y/H*h-2,5,5);const boba=npcSystem.boba?.p;if(boba?.ready&&monsters.boba.mode==='wild'){const bx=boba.x/W*w,by=boba.y/H*h;ctx2.save();ctx2.fillStyle='#ff866f';ctx2.strokeStyle='#fff2be';ctx2.lineWidth=1;ctx2.fillRect(bx-3,by-3,6,6);ctx2.strokeRect(bx-3,by-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Boba',bx+7,by-5);ctx2.fillText('Boba',bx+7,by-5);}ctx2.restore();}const hv=npcSystem.humpvind?.p;if(hv?.ready&&monsters.humpvind.mode==='wild'){const hx=hv.x/W*w,hy=hv.y/H*h;ctx2.save();ctx2.fillStyle='#cda5f1';ctx2.strokeStyle='#fff2be';ctx2.fillRect(hx-3,hy-3,6,6);ctx2.strokeRect(hx-3,hy-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Humpvind',hx+7,hy-5);ctx2.fillText('Humpvind',hx+7,hy-5);}ctx2.restore();}const pen=monsters.pen;ctx2.fillStyle='#f9cc7740';ctx2.fillRect((pen.x-pen.w/2)/W*w,(pen.y-pen.h/2)/H*h,pen.w/W*w,pen.h/H*h);ctx2.strokeStyle='#f9cc77';ctx2.lineWidth=1.3;ctx2.strokeRect((pen.x-pen.w/2)/W*w,(pen.y-pen.h/2)/H*h,pen.w/W*w,pen.h/H*h);ctx2.fillStyle='#f9cc77';ctx2.fillRect(pen.x/W*w-3,pen.y/H*h-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.fillText('Monsterhagen',pen.x/W*w+6,pen.y/H*h);}
 const px=state.x/W*w,py=state.y/H*h;ctx2.fillStyle='#ff4d5e';ctx2.fillRect(px-3,py-3,7,7);ctx2.strokeStyle='#fff2c0';ctx2.lineWidth=1.2;ctx2.strokeRect(px-4,py-4,9,9)}
 // Pixelritad lokal skylt på huvudkartan. Visar INTE ett osäkert pris som dagens pris.
 function drawIngoPriceSign(){
@@ -2222,9 +2227,9 @@ function drawLayer(name,fn){
 }
 function draw(){
  const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#305d42';ctx.fillRect(0,0,w,h);
- if(region==='south'){
-   drawLayer('south map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));paintSouthBackground(ctx);});
-   if(!southArtReady){ctx.save();ctx.fillStyle='#203b27';ctx.fillRect(8,8,Math.min(w-16,240),26);ctx.fillStyle='#fff4d0';ctx.font='bold 11px sans-serif';ctx.fillText('Helvetets portar – testkarta',16,25);ctx.restore();}
+ if(region!=='rimforsa'){
+   drawLayer('outer map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));if(region==='west')west.paint(ctx);else paintSouthBackground(ctx);});
+   if(region==='west'||!southArtReady){ctx.save();ctx.fillStyle='#203b27';ctx.fillRect(8,8,Math.min(w-16,240),26);ctx.fillStyle='#fff4d0';ctx.font='bold 11px sans-serif';ctx.fillText(region==='west'?'Ulrika – testkarta':'Helvetets portar – testkarta',16,25);ctx.restore();}
    if(heliRegion===region)drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000));
    if(state.inCar)drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true));
    else{if(carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));if(!state.inHeli)drawLayer('player',drawPlayer);}
@@ -2241,10 +2246,10 @@ function draw(){
  ctx.strokeStyle='#1b3028';ctx.lineWidth=2;ctx.strokeRect(1,1,w-2,h-2);
  drawLayer('minimap',()=>drawMap(mc,mini.width,mini.height));drawLayer('boat',drawBoatGame);
 }
-function crossSouthPortal(dy){
- if(!southReady||!south||!dy)return false;
+function crossSouthPortal(dy,dx=0){
+ if(!dx&&!dy)return false;
  if(state.inCar&&carFuel.snapshot().level<=0||state.inHeli&&(heliFuel.snapshot().level<=0||heliCrashTime>0))return false;
- const next=south.crossing(region,state.x,state.y,dy,state.inHeli?'heli':state.inCar?'car':'walk');
+ const next=west?.crossing(region,state.x,state.y,dx)||(southReady&&south&&dy?south.crossing(region,state.x,state.y,dy,state.inHeli?'heli':state.inCar?'car':'walk'):null);
  if(!next)return false;
  region=next.region;state.x=next.x;state.y=next.y;
  if(state.inCar)carRegion=region;
@@ -2285,7 +2290,7 @@ function tick(now){
  document.getElementById('hypTroll').hidden=!(worldPlaying&&region==='rimforsa'&&!state.inHeli&&!state.inCar&&nearTroll()&&monsters.troll.mode==='wild');
  let previousHeli=worldPlaying&&state.inHeli?{...helicopter.position}:null;
  if(worldPlaying&&!state.inCar&&!state.inHeli)advanceJump(dt);else cancelJump();
- iceBtn.hidden=!state.inHeli||region==="south";iceBtn.disabled=region==="south"||!worldPlaying||heliCrashTime>0||iceCooldown>0||dragon.isAway();
+ iceBtn.hidden=!state.inHeli||region!=="rimforsa";iceBtn.disabled=region!=="rimforsa"||!worldPlaying||heliCrashTime>0||iceCooldown>0||dragon.isAway();
  jumpBtn.disabled=!worldPlaying||state.inCar||state.inHeli||jumpCooldown>0;
  if(worldPlaying){
   if(region==="rimforsa"){npcSystem.update(dt,state.x,state.y);syncWildNpcs();}
@@ -2304,7 +2309,7 @@ function tick(now){
         message.textContent='Bensinen är slut! Kliv ur bilen och gå till Bensinmacken.';
       }else{
       const oldX=state.x,oldY=state.y;
-      const movement=region==="south"?south.drive(state.x,state.y,dx,dy,dt):carDrive.move(state.x,state.y,dx,dy,dt);
+      const movement=region==="west"?west.drive(state.x,state.y,dx,dy,dt):region==="south"?south.drive(state.x,state.y,dx,dy,dt):carDrive.move(state.x,state.y,dx,dy,dt);
       if(movement.moved){
         state.x=movement.x;state.y=movement.y;if(region==="rimforsa")collectCoins();
         state.dir=dx&&dy?(dy<0?'up-':'down-')+(dx<0?'left':'right'):dx?(dx>0?'right':'left'):(dy>0?'down':'up');
@@ -2370,15 +2375,15 @@ function tick(now){
       }else state.phase=0;
     }else state.phase=0;
   }
-   if(crossSouthPortal(dy))previousHeli=null;
-   if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli)){message.textContent=monsters.lastCollected+' är nu hemma i Monsterhagen!';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region==='south'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
+   if(crossSouthPortal(dy,dx))previousHeli=null;
+   if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli)){message.textContent=monsters.lastCollected+' är nu hemma i Monsterhagen!';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
    if(region==='south')checkRobotAttack();
   }
   // Bajskorvar får inte ta hjärtan medan huvudkartan är pausad bakom
  // butiker, väska, minispel eller en dold webbläsarflik.
  if(worldPlaying&&region==="rimforsa")checkPoops();
  else game.touchHazard(null);
- if(worldPlaying&&region==="south")helicopter.update(dt);
+ if(worldPlaying&&region!=="rimforsa")helicopter.update(dt);
   if(worldPlaying&&region==="rimforsa"){
    // Träffrökens 2,8 sekunders reaktion ska bara räknas ned när
   // huvudkartan spelas, precis som drakens eldklot och animation.
@@ -2437,7 +2442,7 @@ function routeFromMap(x,y,homeConnected=false){
  message.innerHTML='<strong>🚶 Lage går!</strong> Följ stigen och använd pilarna om du vill styra själv.';
  return true;
 }
-function openMap(){document.getElementById('goRobot').hidden=region!=='south'||monsters.robot.mode!=='wild';document.getElementById('goPortal').textContent=region==='south'?'Gå tillbaka till Rimforsa':'Gå till Helvetets portar';document.getElementById('goMonster').textContent=region==='south'?'Gå till Dudda':'Gå till Monsterhagen ('+monsters.all.filter(m=>m.mode==='collected').length+'/'+monsters.all.length+')';document.getElementById('goMonster').hidden=region==='south'&&monsters.dudda.mode!=='wild';stop();overlay.classList.add('show');if(audio.mapOpen)audio.mapOpen();drawMap(wc,whole.width,whole.height,true);for(const id of ['goBeach','goFarm','goFarm2','goFarm3','goBoba'])document.getElementById(id).hidden=region==='south';document.getElementById('goBoba').hidden=region!=='rimforsa'||monsters.boba.mode!=='wild';document.getElementById('goHumpvind').hidden=region!=='south'||monsters.humpvind.mode!=='wild';document.getElementById('mapRouteHint').textContent=region==='south'?'Tryck på skogskartan för att välja en gångväg.':'Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.';document.getElementById('closeMap').focus()}
+function openMap(){document.getElementById('goWest').hidden=!west||region==='south';document.getElementById('goWest').textContent=region==='west'?'Gå tillbaka till Rimforsa':'Gå till Ulrika';document.getElementById('goPortal').hidden=region==='west';document.getElementById('goRobot').hidden=region!=='south'||monsters.robot.mode!=='wild';document.getElementById('goPortal').textContent=region==='south'?'Gå tillbaka till Rimforsa':'Gå till Helvetets portar';document.getElementById('goMonster').textContent=region==='south'?'Gå till Dudda':'Gå till Monsterhagen ('+monsters.all.filter(m=>m.mode==='collected').length+'/'+monsters.all.length+')';document.getElementById('goMonster').hidden=region==='west'||region==='south'&&monsters.dudda.mode!=='wild';stop();overlay.classList.add('show');if(audio.mapOpen)audio.mapOpen();drawMap(wc,whole.width,whole.height,true);for(const id of ['goBeach','goFarm','goFarm2','goFarm3','goBoba'])document.getElementById(id).hidden=region!=='rimforsa';document.getElementById('goBoba').hidden=region!=='rimforsa'||monsters.boba.mode!=='wild';document.getElementById('goHumpvind').hidden=region!=='south'||monsters.humpvind.mode!=='wild';document.getElementById('mapRouteHint').textContent=region==='west'?'Följ vägen österut för att återvända till Rimforsa.':region==='south'?'Tryck på skogskartan för att välja en gångväg.':'Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.';document.getElementById('closeMap').focus()}
 function closeMap(silent=false){if(!overlay.classList.contains('show'))return;overlay.classList.remove('show');if(!silent&&audio.mapClose)audio.mapClose();}
 for(const id of ['showMap','miniMapBtn'])document.getElementById(id).addEventListener('click',openMap);
 document.getElementById('closeMap').addEventListener('click',()=>closeMap());
@@ -2460,6 +2465,7 @@ function refreshBobaRoute(now){
  if(!route.length){clearPath();message.textContent='Kunde inte hitta en ny väg till '+m.name+'. Öppna kartan och försök igen.';return;}
  state.path=route;routeRetriesLeft=1;bobaRoute.x=b.x;bobaRoute.y=b.y;
 }
+document.getElementById('goWest').addEventListener('click',()=>{if(!west)return;if(region==='west')routeFromMap(W-24,west.roadY(W-24));else if(region==='rimforsa')routeFromMap(24,west.rimY(24));});
 document.getElementById('goPortal').addEventListener('click',()=>{if(region==='south')routeFromMap(south.roadX(26),26);else routeFromMap(490,H-24);});
 document.getElementById('goRobot').addEventListener('click',()=>{const r=monsters.robot;if(region==='south'&&r.mode==='wild'&&routeFromMap(r.x,r.y))bobaRoute={id:'robot',x:r.x,y:r.y,next:0};});
 document.getElementById('goMonster').addEventListener('click',()=>{const p=region==='south'?monsters.dudda:monsters.pen;if(region==='south'&&p.region!=='south'){document.getElementById('mapRouteHint').textContent='Dudda är redan på väg hem.';return;}if(routeFromMap(p.x,p.y)&&region==='south'&&p.mode==='wild')bobaRoute={id:'dudda',x:p.x,y:p.y,next:0};});
@@ -2476,7 +2482,7 @@ whole.addEventListener('pointerdown',ev=>{
  if(!rect.width||!rect.height)return;
  const x=(ev.clientX-rect.left)/rect.width*W,y=(ev.clientY-rect.top)/rect.height*H;
  // Snap to known destinations so their interaction buttons become reachable.
- const place=region==='south'?null:sites.reduce((best,site)=>{const distance=Math.hypot(site.x-x,site.y-y);return distance<42&&(!best||distance<Math.hypot(best.x-x,best.y-y))?site:best;},null);
+ const place=region!=='rimforsa'?null:sites.reduce((best,site)=>{const distance=Math.hypot(site.x-x,site.y-y);return distance<42&&(!best||distance<Math.hypot(best.x-x,best.y-y))?site:best;},null);
  routeFromMap(place?place.x:x,place?place.y:y);
 });
 mini.addEventListener('click',openMap);overlay.addEventListener('click',e=>{if(e.target===overlay)closeMap()});
