@@ -6,6 +6,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
  const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y+(spec.penY||0):home.y,external:!!spec.external,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
+ let landedAttack=false;
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
  function spawnBoat(x,y){if(wildRegion!=='boat'||dudda.mode!=='wild')return false;Object.assign(home,{x,y});Object.assign(dudda,{x,y,region:'boat',pose:'idle',poseTime:0});boatSpawned=true;return true;}
@@ -56,7 +57,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  }
  function leaveBoat(region,x,y){if(wildRegion==='boat'&&dudda.region==='boat'&&dudda.mode==='follow'){cross(region,x,y);boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;return true;}return false;}
  function pose(value){if(dudda.pose!==value){dudda.pose=value;dudda.poseTime=0;}}
- function resetWild(){penGoal=null;penWait=2;wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
+ function resetWild(){landedAttack=false;penGoal=null;penWait=2;wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
  const game={active:false,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99};
  function open(){if(dudda.mode!=='wild')return false;Object.assign(game,{active:true,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99});return true;}
  function advance(dt){if(!game.active)return;game.elapsed+=Math.max(0,Math.min(.1,dt));game.position=1-Math.abs((game.elapsed*.83)%2-1);}
@@ -97,7 +98,11 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(dudda.pose==='crouch'){if(dudda.poseTime>=.55){pose('hop');}return;}
   if(dudda.pose==='hop'){
    if(wildGoal&&dudda.poseTime<.5)wildStep(wildGoal,dt,90);
-   if(dudda.poseTime>=.55){pose('land');wildGoal=null;}return;
+   if(dudda.poseTime>=.55){
+    // One impact per committed leap, only on the same accessible ground.
+    landedAttack=spec.id==='robot'&&!!wildGoal&&!riding&&Math.hypot(x-dudda.x,y-dudda.y)<=32&&safeSegment(dudda.x,dudda.y,x,y);
+    pose('land');wildGoal=null;
+   }return;
   }
   if(dudda.pose==='land'){if(dudda.poseTime>=.25){pose('idle');powerCooldown=5+random()*3;}return;}
   if(!powerCooldown&&spec.id==='dudda'){wildGoal=null;pose('spray');return;}
@@ -119,6 +124,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   wildWait-=dt;if(wildWait<=0){wildGoal=chooseWildGoal();wildWait=1.5+random()*2;if(wildGoal)pose('walk');}
  }
  function update(dt,region,x,y,riding=false,followGap=28){
+  landedAttack=false;
   if(dudda.region!==region)return false;dt=Math.max(0,Math.min(.1,Number(dt)||0));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
   if(dudda.mode==='wild'){if(!spec.external||spec.nativeWild)updateWild(dt,x,y,riding);return false;}
   if(dudda.mode==='collected'){
@@ -161,7 +167,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   }
   if(region==='rimforsa'&&inPen(x,y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){placeInPen();return true;}return false;
  }
- return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,spawnBoat,updateBoat,leaveBoat,syncNpc};
+ return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,spawnBoat,updateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
 }
 function makeCollection(storage,canStand,random,findRoute,straight){
  const a=makeMonsters(storage,canStand,random,findRoute,straight), b=makeMonsters(storage,canStand,random,findRoute,straight,{id:'robot',name:'Robbot',x:1114,y:580,penOffset:42});
@@ -175,7 +181,7 @@ function makeCollection(storage,canStand,random,findRoute,straight){
  near:(...args)=>systems.some(s=>s.near(...args)),
  nearby:(...args)=>systems.filter(s=>s.near(...args)).sort((a,b)=>Math.hypot(a.dudda.x-args[1],a.dudda.y-args[2])-Math.hypot(b.dudda.x-args[1],b.dudda.y-args[2]))[0]?.dudda,
  open(id='dudda'){if(current.game.active)return false;const next=byId(id);if(!next||!next.dudda.ready)return false;current=next;return current.open();},
- advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,
+ advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>b.takeAttack(),
  cross:(...args)=>systems.filter(s=>s.dudda.region!=='boat').forEach(s=>s.cross(...args)),
  reset:()=>{systems.forEach(s=>s.reset());current=a;},
  update(dt,region,x,y,riding=false){let rank=0;const found=[];for(const s of systems){const m=s.dudda;const gap=m.mode==='follow'&&m.region===region?28+30*rank++:28;if(s.update(dt,region,x,y,riding,gap))found.push(s);}lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
