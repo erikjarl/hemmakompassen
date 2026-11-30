@@ -131,7 +131,17 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
   <p id="lageTaskStatus" role="status" aria-live="polite"></p>
  </form>
 </dialog>
- <div class="footer">Illustrerad spelvärld inspirerad av Rimforsa. Platserna ligger ungefär rätt, men kartan är inte skalenlig.</div>
+ <section aria-label="Spelkonto" style="border:1px solid #6b8c76;border-radius:9px;padding:12px;margin:12px 0;background:#203e35">
+ <strong>☁️ Spelkonto och sparfil</strong>
+ <p id="lageCloudStatus" role="status" aria-live="polite" style="font-size:13px">Gästläge. Molnsparning kräver ett Hemmakompassen-konto.</p>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+ <a href="../../konto.html" target="_blank" rel="noopener" style="color:#ffe5a7">Logga in / skapa konto</a>
+ <button type="button" class="smallBtn" id="lageCloudActivate">Använd mitt konto</button>
+ <button type="button" class="smallBtn" id="lageCloudSave" hidden>Spara nu</button>
+ <button type="button" class="smallBtn" id="lageCloudReload" hidden>Ladda från molnet</button>
+ <button type="button" class="smallBtn" id="lageCloudGuest" hidden>Gästläge</button>
+ </div><p style="font-size:12px;margin-bottom:0">När kontot är aktivt sparas mynt, hjärtan, föremål, insamlade monster, odling och bränsle. Vid omladdning börjar Lage hemma. Gästlägets framsteg blandas inte med kontots.</p>
+ </section><div class="footer">Illustrerad spelvärld inspirerad av Rimforsa. Platserna ligger ungefär rätt, men kartan är inte skalenlig.</div>
 </main>
 <script>
 (function(){
@@ -161,19 +171,20 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  });
 })();
 </script>
+<script src="./save-storage.js?v=1"></script>
 <script src="./audio.js?v=49"></script>
-<script src="./gameplay.js?v=2"></script>
+<script src="./gameplay.js?v=3"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./monsters.js?v=13"></script>
 <script src="./inventory.js?v=3"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
 <script src="./boat-direction-art.js?v=12"></script>
-<script src="./fuel.js?v=3"></script>
+<script src="./fuel.js?v=4"></script>
 <script src="./friend-sprites.js?v=2"></script>
 <script src="./npc.js?v=22"></script>
-<script src="./farm.js?v=6"></script>
-<script src="./dragon.js?v=30"></script>
+<script src="./farm.js?v=7"></script>
+<script src="./dragon.js?v=31"></script>
 <script src="./helicopter.js?v=5"></script>
 <script src="./troll-minigame.js?v=8"></script>
 <script src="./preschool-friends-sprites.js?v=1"></script>
@@ -187,6 +198,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./pizza-scene.js?v=9"></script>
 <script>
 (()=>{'use strict';
+const gameStorage=window.RimforsaSaveStorage||window.localStorage;
 const W=1448,H=1086, canvas=document.getElementById('world'), ctx=canvas.getContext('2d',{alpha:false});
 const mini=document.getElementById('mini'), mc=mini.getContext('2d');
 const whole=document.getElementById('wholeMap'), wc=whole.getContext('2d');
@@ -327,7 +339,7 @@ let homeTreasureBalance=0;
   const validId=id=>typeof id==='string'&&/^(?:boat-[0-7]|swim-[0-4]|football-[0-2]|slide-[0-1]|dragon-treasure)$/.test(id);
   const earnedValue=()=>Object.keys(earned).reduce((sum,id)=>sum+(id==='dragon-treasure'?20:1),0);
   let earned=Object.create(null),spent=0,readEpoch=null;
-  const epoch=()=>localStorage.getItem('rimforsa-loss-reset-v1');
+  const epoch=()=>gameStorage.getItem('rimforsa-loss-reset-v1');
   const awardPrefix=key+':award:';
   const ids=[...Array.from({length:8},(_,i)=>'boat-'+i),...Array.from({length:5},(_,i)=>'swim-'+i),...Array.from({length:3},(_,i)=>'football-'+i),...Array.from({length:2},(_,i)=>'slide-'+i),'dragon-treasure'];
   const awardKey=(id,generation)=>awardPrefix+encodeURIComponent(JSON.stringify(generation))+':'+id;
@@ -335,7 +347,7 @@ let homeTreasureBalance=0;
   // spelflik inte i onödan skriver över mynt från en nyare flik.
   function sync(){
    let raw;
-   try{readEpoch=epoch();raw=localStorage.getItem(key);}catch(_){return false;}
+   try{readEpoch=epoch();raw=gameStorage.getItem(key);}catch(_){return false;}
    let data=null;
    try{data=raw?JSON.parse(raw):null;}catch(_){return false;}
    if(data!==null&&(typeof data!=='object'||Array.isArray(data)))return false;
@@ -348,7 +360,7 @@ let homeTreasureBalance=0;
    }
    // Varje fynd har en separat generationsbunden nyckel. Två flikar
    // som hittar olika mynt kan därför inte skriva över varandras fynd.
-   try{for(const id of ids)if(localStorage.getItem(awardKey(id,readEpoch))==='1')next[id]=true;}catch(_){return false;}
+   try{for(const id of ids)if(gameStorage.getItem(awardKey(id,readEpoch))==='1')next[id]=true;}catch(_){return false;}
    earned=next;
    const count=earnedValue();
    const value=data?Number(data.spent):0;
@@ -368,8 +380,8 @@ let homeTreasureBalance=0;
    const expected=JSON.stringify({earned,spent,epoch:readEpoch});
    try{
     if(epoch()!==readEpoch)return false;
-    localStorage.setItem(key,expected);
-    return epoch()===readEpoch&&localStorage.getItem(key)===expected;
+    gameStorage.setItem(key,expected);
+    return epoch()===readEpoch&&gameStorage.getItem(key)===expected;
    }catch(_){return false;}
   };
   return {balance,collectedCount,sync,
@@ -379,9 +391,9 @@ let homeTreasureBalance=0;
     if(!sync()||earned[id])return false;
     const generation=readEpoch,k=awardKey(id,generation);
     try{
-     if(epoch()!==generation||localStorage.getItem(k)==='1')return false;
-     localStorage.setItem(k,'1');
-     if(epoch()!==generation||localStorage.getItem(k)!=='1')return false;
+     if(epoch()!==generation||gameStorage.getItem(k)==='1')return false;
+     gameStorage.setItem(k,'1');
+     if(epoch()!==generation||gameStorage.getItem(k)!=='1')return false;
      earned[id]=true;return true;
     }catch(_){return false;}
    },
@@ -402,7 +414,7 @@ let homeTreasureBalance=0;
    clear(){
     if(!sync())return false;
     const generation=readEpoch;
-    try{for(const id of ids){if(epoch()!==generation)return false;localStorage.removeItem(awardKey(id,generation));}}catch(_){return false;}
+    try{for(const id of ids){if(epoch()!==generation)return false;gameStorage.removeItem(awardKey(id,generation));}}catch(_){return false;}
     earned=Object.create(null);spent=0;return save();
    }
   };
@@ -564,7 +576,7 @@ let homeTreasureBalance=0;
    icaStatus.textContent='🥔 ICA-personalen köpte tre potatisar! Du fick 6 potatismynt att handla för.';
    (audio.potatoSale||audio.coin)();updateCoinScore();renderIca();drawIcaScene();
  }));
- const bag=window.RimforsaInventory.createInventory((()=>{try{return window.localStorage}catch(e){return null}})());
+ const bag=window.RimforsaInventory.createInventory((()=>{try{return gameStorage}catch(e){return null}})());
  const bagOverlay=document.getElementById('bagOverlay'),bagList=document.getElementById('bagList'),bagCount=document.getElementById('bagCount'),bagStatus=document.getElementById('bagStatus');
  function renderBag(){
   bagList.replaceChildren();
@@ -596,7 +608,7 @@ let homeTreasureBalance=0;
 // Two centerline foot samples give a little more usable width at narrow road edges.
 // Both samples still have to be inside the original walkability mask.
 const WALK_FOOT_SAMPLES=[[0,0],[0,-1]];
-const monsters=window.RimforsaMonsters.create(localStorage,canStand,Math.random,(from,to)=>pathTo(to.x,to.y,false,from),canWalkStraight);
+const monsters=window.RimforsaMonsters.create(gameStorage,canStand,Math.random,(from,to)=>pathTo(to.x,to.y,false,from),canWalkStraight);
 const hypnosis=document.createElement('div');hypnosis.hidden=true;hypnosis.setAttribute('role','dialog');hypnosis.setAttribute('aria-modal','true');hypnosis.setAttribute('aria-label','Hypnotisera Dudda');hypnosis.style.cssText='position:fixed;inset:0;z-index:1000;background:#11251dec;display:none;align-items:center;justify-content:center;padding:18px';
 hypnosis.innerHTML='<div style="background:#294b43;border:3px solid #e4c78b;border-radius:12px;padding:20px;width:min(92vw,400px);color:white;text-align:center"><h2 id="hypTitle">Hypnotisera Dudda</h2><p>Tryck när strecket är mitt i den gyllene zonen!</p><div id="hypTrack" style="height:44px;background:#172d36;border:2px solid #a7d6e7;position:relative;margin:20px 0"><div style="position:absolute;left:39.5%;width:21%;height:100%;background:#c9a65388"></div><div style="position:absolute;left:50%;width:2px;height:100%;background:#ffe5a0"></div><div id="hypMarker" style="position:absolute;left:0%;width:5px;height:100%;background:#eaffff;transform:translateX(-50%)"></div></div><p id="hypStatus" role="status">Träffar: 0/3</p><button id="hypHit" class="smallBtn" style="padding:16px 30px;font-size:20px;touch-action:manipulation">Pricka!</button> <button id="hypCancel" class="smallBtn">Avbryt</button></div>';
 document.body.appendChild(hypnosis);
@@ -644,8 +656,8 @@ const DRAGON_TREASURE_KEY='rimforsa-dragon-drop-v1';
 let dragonTreasure=null;
 function readDragonTreasure(){
  try{
-  const raw=JSON.parse(localStorage.getItem(DRAGON_TREASURE_KEY)||'null');
-  if(raw&&raw.epoch===localStorage.getItem('rimforsa-loss-reset-v1')&&Number.isFinite(raw.x)&&Number.isFinite(raw.y)&&raw.x>=8&&raw.x<W-8&&raw.y>=8&&raw.y<H-8)return raw;
+  const raw=JSON.parse(gameStorage.getItem(DRAGON_TREASURE_KEY)||'null');
+  if(raw&&raw.epoch===gameStorage.getItem('rimforsa-loss-reset-v1')&&Number.isFinite(raw.x)&&Number.isFinite(raw.y)&&raw.x>=8&&raw.x<W-8&&raw.y>=8&&raw.y<H-8)return raw;
  }catch(_){}
  return null;
 }
@@ -655,8 +667,8 @@ function dropDragonTreasure(x,y){
  dragonTreasure=readDragonTreasure();
  if(!dragonTreasure){
   try{
-   const drop={x,y,epoch:localStorage.getItem('rimforsa-loss-reset-v1')};
-   localStorage.setItem(DRAGON_TREASURE_KEY,JSON.stringify(drop));
+   const drop={x,y,epoch:gameStorage.getItem('rimforsa-loss-reset-v1')};
+   gameStorage.setItem(DRAGON_TREASURE_KEY,JSON.stringify(drop));
    dragonTreasure=readDragonTreasure();
   }catch(_){}
  }
@@ -667,7 +679,7 @@ function collectDragonTreasure(){
  const result=awardBonusResult('dragon-treasure');
  if(result==='error')return;
  dragonTreasure=null;
- try{localStorage.removeItem(DRAGON_TREASURE_KEY);}catch(_){}
+ try{gameStorage.removeItem(DRAGON_TREASURE_KEY);}catch(_){}
  if(result==='earned'){audio.coin();coinNoticeUntil=performance.now()+3000;message.textContent='Du hämtade drakens skatt: 20 mynt!';}
 }
 // Read-only display: the same balance as the HUD, never a separate wallet.
@@ -715,7 +727,7 @@ function drawDragonTreasure(){
  ctx.fillStyle='#fff6c5';ctx.fillRect(x-1,y-17,2,6);ctx.fillRect(x-3,y-15,6,2);
  ctx.restore();
 }
-window.addEventListener('storage',e=>{if(e.key===DRAGON_TREASURE_KEY||e.key===null)dragonTreasure=readDragonTreasure();});
+window.addEventListener('storage',e=>{if(window.RimforsaCloudSlot?.active)return;if(e.key===DRAGON_TREASURE_KEY||e.key===null)dragonTreasure=readDragonTreasure();});
 
 function drawIce(){for(const b of iceShots){const x=Math.round(b.x-state.camX+canvas.width/2),y=Math.round(b.y-state.camY+canvas.height/2);ctx.fillStyle='#326e99';ctx.fillRect(x-5,y-5,10,10);ctx.fillStyle='#9de8ff';ctx.fillRect(x-3,y-3,6,6);ctx.fillStyle='#ffffff';ctx.fillRect(x-2,y-3,3,2);}}
 let coinCandidates=[],coins=[],coinCount=0,coinNoticeUntil=0;
@@ -796,7 +808,7 @@ g.beginPath();g.moveTo(448,648);g.lineTo(476,648);g.lineTo(511,648);g.lineWidth=
 const pen=monsters.pen,pl=pen.x-pen.w/2,pr=pen.x+pen.w/2,pt=pen.y-pen.h/2,pb=pen.y+pen.h/2;
 g.strokeStyle='#000';g.lineWidth=7;g.lineCap='butt';g.lineJoin='miter';g.beginPath();g.moveTo(pen.x-pen.gate/2,pb);g.lineTo(pl,pb);g.lineTo(pl,pt);g.lineTo(pr,pt);g.lineTo(pr,pb);g.lineTo(pen.x+pen.gate/2,pb);g.stroke();
 g.restore();
-collision=g.getImageData(0,0,off.width,off.height).data;maskW=off.width;maskH=off.height;buildEdgeDistance();maskLoaded=true;buildCoinCandidates();scatterCoins();npcSystem.reset();message.innerHTML='<strong>Skattjakten börjar!</strong> Leta efter '+COIN_TARGET+' guldmynt och undvik bajskorvarna längs vägarna.'}
+collision=g.getImageData(0,0,off.width,off.height).data;maskW=off.width;maskH=off.height;buildEdgeDistance();maskLoaded=true;buildCoinCandidates();if(!restoreLandProgress())scatterCoins();npcSystem.reset();message.innerHTML='<strong>Skattjakten börjar!</strong> Leta efter '+COIN_TARGET+' guldmynt och undvik bajskorvarna längs vägarna.'}
 maskImage.addEventListener('load',loadMask);tiles.addEventListener('load',()=>{imageLoaded=true;if(maskLoaded)syncWildNpcs();});sprite.addEventListener('load',()=>spriteLoaded=true);
 maskImage.addEventListener('error',()=>{message.textContent='Gångkartan kunde inte laddas. Ladda om sidan.';});
 // Start requests only after all listeners and game declarations are installed (see end of script).
@@ -885,6 +897,21 @@ function buildCoinCandidates(){
  }
 }
 function shuffled(items){const result=items.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}return result}
+const LAND_SAVE_KEY='rimforsa-land-progress-v1';
+function captureLandProgress(){
+ if(!window.RimforsaCloudSlot?.active||!maskLoaded)return false;
+ const snapshot=game.snapshot();if(snapshot.hearts<1)return false;
+ try{gameStorage.setItem(LAND_SAVE_KEY,JSON.stringify({session:snapshot,coins:coins.map(p=>({x:p.x,y:p.y}))}));return true;}catch{return false;}
+}
+function restoreLandProgress(){
+ if(!window.RimforsaCloudSlot?.active)return false;
+ try{
+  const data=JSON.parse(gameStorage.getItem(LAND_SAVE_KEY)||'null');
+  if(!data||!Array.isArray(data.coins)||data.coins.length>COIN_TARGET||data.coins.length!==data.session?.goal-data.session?.coins||data.coins.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.x<0||p.y<0||p.x>=W||p.y>=H)||!game.restore(data.session))return false;
+  coins=data.coins;coinCount=data.session.coins;scatterPoops();updateLandHearts();updateCoinScore();return true;
+ }catch{return false;}
+}
+window.RimforsaCaptureProgress=captureLandProgress;
 function scatterCoins(){
  coinCount=0;coinNoticeUntil=0;coins=[];
  if(!maskLoaded){poops=[];game.reset(0);updateLandHearts();updateCoinScore();return}
@@ -907,7 +934,7 @@ function scatterCoins(){
   if(coins.length>=COIN_TARGET)break;
  }}
  game.reset(coins.length);
- scatterPoops();
+ scatterPoops();captureLandProgress();
  updateLandHearts();
  updateCoinScore();
 }
@@ -950,7 +977,7 @@ const LOSS_RESET_KEY='rimforsa-loss-reset-v1';
 // En flik som legat i bakgrunden (särskilt på mobil) kan missa storage-event.
 // Minns därför vilken förlustomgång den öppnades med och jämför vid återkomst.
 function savedLossReset(){
- try{return localStorage.getItem(LOSS_RESET_KEY);}catch(_){return null;}
+ try{return gameStorage.getItem(LOSS_RESET_KEY);}catch(_){return null;}
 }
 let observedLossReset=savedLossReset();
 function reloadAfterOtherTabLoss(){
@@ -962,6 +989,7 @@ function reloadAfterOtherTabLoss(){
  return true;
 }
 window.addEventListener('storage',event=>{
+ if(window.RimforsaCloudSlot?.active)return;
  // Efter förlorat sista hjärtat i en annan flik räcker det inte att
  // synka mynten: varje flik har dessutom egna insamlade kartmynt.
  // Ladda om den andra fliken så även dess spelomgång börjar om.
@@ -1626,11 +1654,11 @@ interact.addEventListener('click',()=>{
  state.messageLocked=true;title.textContent=near.name;interact.textContent='Besök igen ✨';
 });
 // Kontrollera nollställningen i beständig lagring utan att ändra övriga
-// föremål, grödor eller sparfiler. Om Safari blockerar localStorage varnas spelaren.
+// föremål, grödor eller sparfiler. Om Safari blockerar gameStorage varnas spelaren.
 function moneyResetPersisted(){
  try{
-  const bonus=JSON.parse(localStorage.getItem('rimforsa-minigame-coins-v1')||'null');
-  const produce=JSON.parse(localStorage.getItem('lage-rimforsa-farm-v1')||'null');
+  const bonus=JSON.parse(gameStorage.getItem('rimforsa-minigame-coins-v1')||'null');
+  const produce=JSON.parse(gameStorage.getItem('lage-rimforsa-farm-v1')||'null');
   return game.snapshot().balance===0&&totalMoney()===0&&
    !!bonus&&!!produce&&bonus.earned&&
    typeof bonus.earned==='object'&&!Array.isArray(bonus.earned)&&
@@ -1679,8 +1707,8 @@ function restartAfterGameOver(cause){
  if(resetSaved){
   try{
    const signal=String(Date.now())+'-'+Math.random();
-   localStorage.setItem(LOSS_RESET_KEY,signal);
-   resetSignalSaved=localStorage.getItem(LOSS_RESET_KEY)===signal;
+   gameStorage.setItem(LOSS_RESET_KEY,signal);
+   resetSignalSaved=gameStorage.getItem(LOSS_RESET_KEY)===signal;
    if(resetSignalSaved)observedLossReset=signal; // Den här fliken ska inte ladda om sin egen omgång.
   }catch(_){}
  }
@@ -1703,7 +1731,7 @@ function reset({clearMoney=true}={}){
   audio.setDragonNearby(false);
   // Loading the page must preserve earned minigame coins.
   if(clearMoney){
-   dragonTreasure=null;try{localStorage.removeItem(DRAGON_TREASURE_KEY);}catch(_){}
+   dragonTreasure=null;try{gameStorage.removeItem(DRAGON_TREASURE_KEY);}catch(_){}
    walletGeneration++;
    rewardWallet.clear();farm.clearCoins();
    // En förlorad omgång får inte behålla båtens tillfälliga fyndstatus.
@@ -1747,7 +1775,7 @@ const taskDraftKey='rimforsa-development-draft-v1';
 const taskEndpoint="https://bwrcgrbbpumyjfvznlbf.supabase.co/rest/v1/lage_development_requests";
 const taskPublicKey="sb_publishable_X8dhLg-yLjTMMdZ7eaZzjQ_PA0N-WvJ";
 let taskSending=false;
-function saveTaskDraft(){try{localStorage.setItem(taskDraftKey,JSON.stringify({title:taskTitle.value,body:taskBody.value}));}catch{}}
+function saveTaskDraft(){try{gameStorage.setItem(taskDraftKey,JSON.stringify({title:taskTitle.value,body:taskBody.value}));}catch{}}
 function prepareLageRequest(title,body){
  const heading=title.trim(),description=body.trim();
  if(!heading||heading.length>100||description.length>1000)return null;
@@ -1755,7 +1783,7 @@ function prepareLageRequest(title,body){
 }
 document.getElementById('lageTaskOpen').addEventListener('click',()=>{
  if(taskDialog.open)return;stop();
- if(!taskSending){try{const draft=JSON.parse(localStorage.getItem(taskDraftKey)||'{}');taskTitle.value=typeof draft.title==='string'?draft.title.slice(0,100):'';taskBody.value=typeof draft.body==='string'?draft.body.slice(0,1000):'';}catch{}taskStatus.textContent='';}
+ if(!taskSending){try{const draft=JSON.parse(gameStorage.getItem(taskDraftKey)||'{}');taskTitle.value=typeof draft.title==='string'?draft.title.slice(0,100):'';taskBody.value=typeof draft.body==='string'?draft.body.slice(0,1000):'';}catch{}taskStatus.textContent='';}
  taskDialog.showModal();taskTitle.focus();
 });
 document.getElementById('lageTaskClose').addEventListener('click',()=>taskDialog.close());
@@ -2340,4 +2368,6 @@ if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
 })();
 
 </script>
+<script src="../../backend-config.js"></script>
+<script type="module" src="./cloud-save.js?v=1"></script>
 </body></html>
