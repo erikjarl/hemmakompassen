@@ -31,7 +31,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 Rotation: MONSTER-01 → MONSTER-02 → MONSTER-04 → SPARKONTO-01 → KARTA-VÄST-01 → MONSTER-INKORG-01 → NPC-05. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-12-01 – NPC-05: Aktuella potatisfält, trollradie och monsterhage ingår i NPC-säkerhetsavstånd; mänskliga NPC får nåbara startpunkter från hemområdet, separata samtalszoner och undviker vilda monster vid vandring. Befintliga bilder/dialoger bevarade. Nytt verklig-karta-test i start-CI; resultat och Pages ännu ej verifierade. Inga väntande inkorgsärenden. Ulrika-bilden kunde inte överföras från lokal miljö (GitHub DNS blockerad); KARTA-VÄST-01 fortsatt öppen. Nästa MONSTER-01.
+**Senaste avslutningsnotis:** 2026-12-01 – NPC-05: Aktuella potatisfält, trollradie och monsterhage ingår i NPC-säkerhetsavstånd; mänskliga NPC får nåbara startpunkter från hemområdet, separata samtalszoner och undviker vilda monster vid vandring. Befintliga bilder/dialoger bevarade. Nytt verklig-karta-test i start-CI; resultat och Pages ännu ej verifierade. Inga väntande inkorgsärenden. Ulrika avgränsades bort i detta pass: lokal git-åtkomst blockerad av DNS och fungerande överföringsväg för ny kartbild inte etablerad; ingen ny bild genererades. KARTA-VÄST-01 fortsatt öppen. Nästa MONSTER-01.
 
 ## Kvar att göra – aktiv arbetskö (7)
 

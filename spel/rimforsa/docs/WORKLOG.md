@@ -1,6 +1,6 @@
 ## 2026-12-01 – NPC-05
 
-2026-12-01 – NPC-05: Aktuella potatisfält, trollradie och monsterhage ingår i NPC-säkerhetsavstånd; mänskliga NPC får nåbara startpunkter från hemområdet, separata samtalszoner och undviker vilda monster vid vandring. Befintliga bilder/dialoger bevarade. Nytt verklig-karta-test i start-CI; resultat och Pages ännu ej verifierade. Inga väntande inkorgsärenden. Ulrika-bilden kunde inte överföras från lokal miljö (GitHub DNS blockerad); KARTA-VÄST-01 fortsatt öppen. Nästa MONSTER-01.
+2026-12-01 – NPC-05: Aktuella potatisfält, trollradie och monsterhage ingår i NPC-säkerhetsavstånd; mänskliga NPC får nåbara startpunkter från hemområdet, separata samtalszoner och undviker vilda monster vid vandring. Befintliga bilder/dialoger bevarade. Nytt verklig-karta-test i start-CI; resultat och Pages ännu ej verifierade. Inga väntande inkorgsärenden. Ulrika avgränsades bort i detta pass: lokal git-åtkomst blockerad av DNS och fungerande överföringsväg för ny kartbild inte etablerad; ingen ny bild genererades. KARTA-VÄST-01 fortsatt öppen. Nästa MONSTER-01.
 
 ## 2026-11-30 – BRÄNSLE-03
 
