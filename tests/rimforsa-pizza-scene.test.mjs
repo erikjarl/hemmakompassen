@@ -23,15 +23,15 @@ test('Bella Donna draws pixel-art pizzeria, chef, oven and pineapple pizza',()=>
  assert.doesNotMatch(source,/fillText\(['"](?:🍕|🍍|👨)/);
 });
 test('pizza scene uses existing money, purchase and bag path',()=>{
- for(const marker of ['id="pizzaShopScene"','./pizza-scene.js?v=2',
+ for(const marker of ['id="pizzaShopScene"','./pizza-scene.js?v=10',
   'window.RimforsaPizzaScene.draw',"window.RimforsaPizzaScene.hitTest",
-  'id="buyPizza"','game.spend(PIZZA_PRICE)',"bag.addPurchase('ananaspizza')",
-  'game.refund(PIZZA_PRICE)'])assert.ok(html.includes(marker),marker);
+  'id="buyPizza"','payCoins(PIZZA_PRICE)',"bag.addPurchase('ananaspizza')",
+  'refund();pizzaStatus.textContent='])assert.ok(html.includes(marker),marker);
 });
 
-test('tapping pizza when short of coins or already owned gives explanatory feedback',()=>{
- assert.match(html,/if\(bag\.has\('ananaspizza'\)\)\{pizzaStatus\.textContent='Pizzan finns redan i väskan!/);
- assert.match(html,/if\(game\.snapshot\(\)\.balance<PIZZA_PRICE\)/);
+test('tapping pizza when short of coins or stack is full gives explanatory feedback',()=>{
+ assert.match(html,/if\(!bag\.canPurchase\('ananaspizza'\)\)\{pizzaStatus\.textContent='Du har plats för högst 99 pizzor!/);
+ assert.match(html,/if\(totalMoney\(\)<PIZZA_PRICE\)/);
  assert.match(html,/if\(target==='pizza'\)/);
  assert.match(html,/if\(target==='chef'\)/);
  assert.match(html,/if\(target==='oven'\)/);
