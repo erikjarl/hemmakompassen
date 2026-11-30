@@ -1,4 +1,9 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
+
+## 2026-11-30 – MONSTER-03
+
+2026-11-30 – MONSTER-03: Slobido väljer nu en kollisionskontrollerad alternativ vattenväg runt grund när båtens spår blockeras, försöker på nytt vid blockerad rutt och följer med vid båtens plötsliga flytt till bryggan. Faktisk JS-modul testad med tre hypnosträffar, simulerat grund (180 rörelseuppdateringar utan grundträff), omlokalisering och övergång till land. Commits 70499e06 och 66ae7d6f på main; monsters.js cacheversion 12. Full hemfärd på riktiga kartan, WebKit/starttest och Pages ej verifierade i detta pass; CI-kontroll gav inga statusposter eller PR-körningar. Nästa MONSTER-04.
+
 - `npc.js`: tillförde 85 kartpixlars avstånd till Hackelhallen, förskola, bensinmack, ICA, pizzeria, bad, båtklubb och trollspelet vid både NPC-start och vandring. `index.html` laddar nu npc.js v7.
 - Öppnade sju konkreta krav i roadmapen (NPC-02 återöppnad efter skärpt krav på ny GPT-genererad bildfil; sex helt nya uppgifts-ID:n). 21 öppna, 29 avbockade, plus MINI-01 som stående regel. Helikopterflygning, bilens vägbegränsning, gång till macken och hopp är dokumenterade men inte implementerade.
 - GitHub main-skrivningar bekräftade. Ingen spelvisuell kontroll i mobil/dator eller verifierad Pages-publicering; NPC-03 hålls därför öppen för praktisk kontroll. Rotationsfält lämnade oförändrade eftersom detta främst var användarstyrd kravregistrering och mindre kodfix.
