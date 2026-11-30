@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – MAT-01
+
+2026-11-30 – MAT-01 (direktbeställning): Pizza ger två hjärtan, päron- och vaniljglass ett vardera. Max tre hjärtan; ätknappar blockeras vid full hälsa, mat förbrukas en åt gången. Upprepade köp till ordinarie priser (3/4/5 mynt), upp till 99 per sort; väskan visar antal och läkning. Unika fynd förblir unika, befintliga sparfiler kompatibla, matantal ingår i samma lokala/molnlagrade inventarienyckel. Isolerad test av verklig inventory/gameplay och extraherat väskgränssnitt med simulerad DOM: upprepade köp och myntsaldo, fullhälsoskydd, glass/pizzaläkning, sparning/omladdning godkända. Commits 54d35bd3, 27fd1ed6, 67b2ba01, acd06efc, 4bf5529d. WebKit/starttest och Pages ej verifierade (GitHub DNS, Playwright saknas). Ordinarie rotation kvar på MONSTER-02.
+
+
 ## 2026-11-30 – MONSTER-01
 
 2026-11-30 – MONSTER-01: Robbot kan nu göra en undvikbar landningsträff i Helvetets portar. En enda träffsignal per hopp, inom 32 px och med fri kollisionslinje; ingen träff vid fordon, undanhopp, paus eller befintlig skadeimmunitet. Träffen använder ordinarie hjärtan, skadeljud och förlusthantering. Isolerat JS-test av verklig monstermodul (träff, hinder, fordon, undanrörelse, ingen dubbelträff) och kartans skadefunktion (hopp, paus, immunitet, förlust) godkända; inline-JS syntaxkontrollerad. Commits afaf0558 och acc245e8, monsters.js cacheversion 14. Inga väntande utvecklingsönskemål. Verklig WebKit/starttest och Pages ej verifierade: GitHub-DNS misslyckades, Playwright saknas lokalt, CI-status/PR-körningar tomma. Nästa MONSTER-02.
