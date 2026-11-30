@@ -118,7 +118,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(wildGoal){pose('walk');if(wildStep(wildGoal,dt,spec.id==='robot'?19:25)){wildGoal=null;wildWait=1.2+random()*2;pose('idle');}return;}
   wildWait-=dt;if(wildWait<=0){wildGoal=chooseWildGoal();wildWait=1.5+random()*2;if(wildGoal)pose('walk');}
  }
- function update(dt,region,x,y,riding=false){
+ function update(dt,region,x,y,riding=false,followGap=28){
   if(dudda.region!==region)return false;dt=Math.max(0,Math.min(.1,Number(dt)||0));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
   if(dudda.mode==='wild'){if(!spec.external||spec.nativeWild)updateWild(dt,x,y,riding);return false;}
   if(dudda.mode==='collected'){
@@ -150,7 +150,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
     else if(straight(dudda.x,dudda.y,x,y))moveTowards({x,y},dt);
     else if(!retry){detour=findRoute({x:dudda.x,y:dudda.y},{x,y})||[];retry=.45;}
    }
-  }else if(distance>28&&trail.length){
+  }else if((distance>followGap||!straight(dudda.x,dudda.y,x,y))&&trail.length){
    if(detour.length)stepRoute(detour);
    else if(straight(dudda.x,dudda.y,trail[0].x,trail[0].y)){
     const ox=dudda.x,oy=dudda.y;if(moveTowards(trail[0],dt))trail.shift();else if(Math.hypot(dudda.x-ox,dudda.y-oy)<.0001)trail.shift();
@@ -178,7 +178,7 @@ function makeCollection(storage,canStand,random,findRoute,straight){
  advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,
  cross:(...args)=>systems.filter(s=>s.dudda.region!=='boat').forEach(s=>s.cross(...args)),
  reset:()=>{systems.forEach(s=>s.reset());current=a;},
- update(...args){const found=systems.filter(s=>s.update(...args));lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
+ update(dt,region,x,y,riding=false){let rank=0;const found=[];for(const s of systems){const m=s.dudda;const gap=m.mode==='follow'&&m.region===region?28+30*rank++:28;if(s.update(dt,region,x,y,riding,gap))found.push(s);}lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
  };
 }
 const robotAtlas=new Image();robotAtlas.src='./robbot-atlas.png?v=1';
