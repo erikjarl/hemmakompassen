@@ -23,13 +23,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-04 – trollets hypnos och insamling.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-05 – dynamiska kartvägar för skogsmonster.**
 
-**NÄSTA ROTATIONSPOSITION: MONSTER-05.**
+**NÄSTA ROTATIONSPOSITION: SPARKONTO-01.**
 
 Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05 → SPARKONTO-01 → MAT-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-11-30 – MONSTER-04: Trollet kan hypnotiseras via separat knapp vid stenen och följa med till monsterhagen som sjätte monster. Befintligt trollminispel kvar som egen aktivitet, med textmarkör efter infångning. Återanvänder befintlig trollsprite, egen sparnyckel inkluderad i kontots tillåtna sparfält. Isolerad test av verklig monstermodul: tre träffar, följe, insamling, separat sparning och omladdning godkända; även kontots sparslot och gästisolering godkända. HTML:s knappar, minispelskoppling och inline-JS kontrollerade. Commits 3c2aa86f, 70337b1b, 67a734ce. Draken återstår, liksom verklig kart-/mobiltestning; WebKit/starttest och Pages ej verifierade (GitHub DNS och Playwright saknas). Inga väntande utvecklingsönskemål. Nästa MONSTER-05.
+**Senaste avslutningsnotis:** 2026-11-30 – MONSTER-05: Utökat dynamisk kartväg till Dudda och Robbot i Helvetets portar. Rutten omplaneras när monstret rör sig och stannar på lämpligt hypnosavstånd med fri kollisionslinje; Robbots stenförklädnad får inte avsluta rutten i förtid. Humpvinds tidigare dynamiska väg bevarad. Isolerat test av verklig ruttfunktion för tre rörliga skogsmål, hinder och stenförklädnad godkänt; inline-JS syntax godkänd. Commit e86bf486. Inga väntande utvecklingsönskemål. Verklig karta, fysisk mobil, WebKit/starttest och Pages ej verifierade. Nästa SPARKONTO-01.
 
 ## Kvar att göra – aktiv arbetskö (7)
 
@@ -37,7 +37,7 @@ Rotation: MONSTER-01 → MONSTER-02 → MONSTER-03 → MONSTER-04 → MONSTER-05
 - [ ] **MONSTER-02 – Större och vackrare monsterhage.** Hagen utökad 2,6× på norra fältet, öppning i söder, originalkartans illustrerade stängsel återanvänt, separata vandringszoner för insamlade monster. Ny bildgenererad transparent staketgrafik med blommor integrerad, fem individuella sparplatser finns. Hage/grind/rutt verifierade i tidigare CI; ny inre insamlingszon och grindpassage för två följare godkända med syntetisk kollisionsmask. Ny bildritning och verklig följarrutt behöver omtest. Bevara gångväg, kartmarkör, insamlingsfunktion och sparade monster; verifiera att hagen inte blockerar andra aktiviteter.
 - [ ] **MONSTER-03 – Slobido i båtspelet.** Kvar: verifiera verklig båtväg och hemfärd till monsterhagen på den riktiga kartan efter rättning av land- och vattenföljarrutterna; kontrollera mobilgrafik. Hypnos, vattenomväg utan grundträff, omlokalisering, landövergång och kollisionssäker nåbarhetskontroll för placering godkända isolerat; hagens tidigare isolerade insamling och sparning godkända.
 - [ ] **MONSTER-04 – Alla monster ska kunna hypnotiseras.** Kvar: verkliga kart-/webbläsartester för Boba/Humpvind och flera samtidigt, draken med bevarad bossmekanik och stöd för framtida monster. Trollet integrerat med separat hypnosknapp, sjätte plats och egen sparning; trollminispelet kvar. Isolerade hypnos-, insamlings- och kontosparningstester för trollet godkända. Gemensam hypnos, följelinje, samtidig insamling och individuell sparning/omladdning av fem monster godkända isolerat.
-- [ ] **MONSTER-05 – Humpvind och Dudda i skogen vid Helvetets portar.** Kvar: verifiera verklig hypnos/hemfärd för Humpvind efter ny dynamisk kartväg och kontrollera mobilgrafik. Placering, nåbarhet och flykt tidigare godkända i CI 46445027812; omplanering till rörligt mål och stopp inom hypnosradie godkända isolerat.
+- [ ] **MONSTER-05 – Humpvind och Dudda i skogen vid Helvetets portar.** Kvar: verifiera verklig hypnos/hemfärd för Humpvind efter ny dynamisk kartväg och kontrollera mobilgrafik. Placering, nåbarhet och flykt tidigare godkända i CI 46445027812; omplanering till rörligt mål och stopp inom hypnosradie för Humpvind, Dudda och Robbot godkända isolerat.
 - [ ] **SPARKONTO-01 – Spelkonto och molnsparning.** Första versionen och direktinloggning på spelsidan implementerade och mocktestade; kvar: verklig tvåkontotestning (Tobbe och Fannyförälder, bekräfta om Fannyalexander avser annan användare), mobil/webbläsare, återladdning av faktiska speldata och revisionkonflikt på två enheter, verifiera ljud/start. Säkerställ att gästdata aldrig överförs automatiskt. Behåll ägar-RLS och begränsad sparnyckellista; inga Hemmakompassen-data får kopieras in i spelprofilen.
 - [ ] **MAT-01 – Flera pizzor/glassar och läkning.** Kod och isolerade tester godkända; kvar: verkliga butiks- och väskköp/ätning på mobil, verifiera moln-/gästomladdning och ljud/start utan regression.
 
