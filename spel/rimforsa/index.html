@@ -2288,25 +2288,29 @@ document.getElementById('closeMap').addEventListener('click',()=>closeMap());
 document.getElementById('goBeach').addEventListener('click',()=>routeFromMap(1220,740));
 function refreshBobaRoute(now){
  if(!bobaRoute)return;
- const b=npcSystem.boba?.p;
- if(region!=='rimforsa'||!b?.ready||monsters.boba.mode!=='wild'){clearPath();return;}
- if(Math.hypot(state.x-b.x,state.y-b.y)<=32&&canWalkStraight(state.x,state.y,b.x,b.y)){
+ const id=bobaRoute.id||'boba',m=monsters[id];
+ const b=id==='boba'?npcSystem.boba?.p:m;
+ const targetRegion=id==='humpvind'?'south':'rimforsa';
+ if(region!==targetRegion||!b?.ready||m?.mode!=='wild'){clearPath();return;}
+ // Stop inside the hypnosis radius, before the fleeing monster can move again.
+ const arrival=id==='humpvind'?50:32;
+ if(Math.hypot(state.x-b.x,state.y-b.y)<=arrival&&canWalkStraight(state.x,state.y,b.x,b.y)){
   clearPath();coinNoticeUntil=0;updateMessage();return;
  }
  if(now<bobaRoute.next)return;
  bobaRoute.next=now+800;
  if(state.path.length&&Math.hypot(b.x-bobaRoute.x,b.y-bobaRoute.y)<15)return;
- const route=pathTo(b.x,b.y,true);
- if(!route.length){clearPath();message.textContent='Kunde inte hitta en ny väg till Boba. Öppna kartan och försök igen.';return;}
+ const route=pathTo(b.x,b.y,id==='boba');
+ if(!route.length){clearPath();message.textContent='Kunde inte hitta en ny väg till '+m.name+'. Öppna kartan och försök igen.';return;}
  state.path=route;routeRetriesLeft=1;bobaRoute.x=b.x;bobaRoute.y=b.y;
 }
 document.getElementById('goPortal').addEventListener('click',()=>{if(region==='south')routeFromMap(south.roadX(26),26);else routeFromMap(490,H-24);});
 document.getElementById('goRobot').addEventListener('click',()=>{if(region==='south'&&monsters.robot.mode==='wild')routeFromMap(monsters.robot.x,monsters.robot.y);});
 document.getElementById('goMonster').addEventListener('click',()=>{const p=region==='south'?monsters.dudda:monsters.pen;if(region==='south'&&p.region!=='south'){document.getElementById('mapRouteHint').textContent='Dudda är redan på väg hem.';return;}routeFromMap(p.x,p.y);});
-document.getElementById('goHumpvind').addEventListener('click',()=>{const h=monsters.humpvind;if(h.ready&&h.mode==='wild'&&region==='south')routeFromMap(h.x,h.y);});
+document.getElementById('goHumpvind').addEventListener('click',()=>{const h=monsters.humpvind;if(h.ready&&h.mode==='wild'&&region==='south'&&routeFromMap(h.x,h.y))bobaRoute={id:'humpvind',x:h.x,y:h.y,next:0};});
 document.getElementById('goBoba').addEventListener('click',()=>{
  const b=npcSystem.boba?.p;
- if(b?.ready&&region==='rimforsa'&&monsters.boba.mode==='wild'){if(routeFromMap(b.x,b.y,true))bobaRoute={x:b.x,y:b.y,next:0};}
+ if(b?.ready&&region==='rimforsa'&&monsters.boba.mode==='wild'){if(routeFromMap(b.x,b.y,true))bobaRoute={id:'boba',x:b.x,y:b.y,next:0};}
  else document.getElementById('mapRouteHint').textContent='Boba väntar på att kartan ska laddas.';
 });
 for(const p of farmSites){document.getElementById(p.plot===0?'goFarm':'goFarm'+(p.plot+1)).addEventListener('click',()=>routeFromMap(p.x,p.y));}
