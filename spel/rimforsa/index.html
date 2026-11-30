@@ -117,7 +117,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <button type="button" id="closePizza" class="smallBtn">Tillbaka till Rimforsa ✕</button></div>
  </div>
  <div id="bagOverlay" class="bag-dialog" role="dialog" aria-modal="true" aria-label="Lages väska" hidden><div class="bag-panel"><h2>🎒 Lages väska</h2><p>Hitta saker och spara mat till när du behöver fler hjärtan.</p><ul class="bag-list" id="bagList"></ul><p id="bagDetail" class="bag-detail" role="status" aria-live="polite">Välj ett föremål i väskan för att titta närmare.</p><p class="bag-note" id="bagStatus"></p><div class="bag-actions"><button class="smallBtn" type="button" id="closeBag">Tillbaka till spelet</button><button class="smallBtn" type="button" id="clearBag">Töm väskan</button></div></div></div>
- <div class="tip" aria-live="polite"><span id="message"><strong>Nu börjar äventyret!</strong> Använd pilarna för att upptäcka Rimforsa.</span><button id="interact" class="action" hidden>Utforska ✨</button></div>
+ <div class="tip" aria-live="polite"><span id="message"><strong>Nu börjar äventyret!</strong> Använd pilarna för att upptäcka Rimforsa.</span><button id="interact" class="action" hidden>Utforska ✨</button><button type="button" class="action" id="hypTroll" hidden>Hypnotisera trollet</button></div>
  <div class="controls"><div class="guide">Samla guldmynt! Vid hemmet står en vit bil – hoppa in med Kör bilen. Styr med pilar/WASD. Hoppa med mellanslag.</div><div class="dpad" aria-label="Styr Lage"><button type="button" data-dir="up" aria-label="Gå uppåt"></button><button type="button" data-dir="left" aria-label="Gå åt vänster"></button><button type="button" data-dir="down" aria-label="Gå nedåt"></button><button type="button" data-dir="right" aria-label="Gå åt höger"></button><button id="jumpBtn" type="button" aria-label="Hoppa över hinder">HOPP ↑</button></div><button class="smallBtn" id="heliBoard" type="button" hidden>Flyg 🚁</button><button class="smallBtn" id="iceBtn" type="button" hidden>Isboll ❄</button><button class="reset" id="reset">Börja om ↺</button></div>
 <button type="button" class="smallBtn" id="lageTaskOpen">📝 Att göra – utvecklingsönskemål</button>
 <dialog id="lageTaskDialog" aria-labelledby="lageTaskHeading">
@@ -176,11 +176,11 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  });
 })();
 </script>
-<script src="./save-storage.js?v=1"></script>
+<script src="./save-storage.js?v=2"></script>
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
-<script src="./monsters.js?v=15"></script>
+<script src="./monsters.js?v=16"></script>
 <script src="./inventory.js?v=4"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -632,8 +632,9 @@ hypnosis.innerHTML='<div style="background:#294b43;border:3px solid #e4c78b;bord
 document.body.appendChild(hypnosis);
 const hypMarker=document.getElementById('hypMarker'),hypStatus=document.getElementById('hypStatus');
 function closeHypnosis(){monsters.close();hypnosis.hidden=true;hypnosis.style.display='none';stop();state.nearKey=null;updateMessage();if(isBoatOpen())boatMonsterHud();}
-function startHypnosis(id){if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
+function startHypnosis(id){if(id==='troll'){if(region!=='rimforsa'||!nearTroll()||state.inHeli||!worldIsPlaying()||monsters.troll.mode!=='wild')return;monsters.syncNpc('troll',{ready:true,x:state.x,y:state.y,dir:'down',phase:0});}if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
 function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;if(result==='won'){closeHypnosis();if(isBoatOpen()){boatTip.textContent='Slobido följer båten! Välj Tillbaka för att ta med monstret till Rimforsa.';return;}message.textContent=monsters.activeName+' följer dig! '+(region==='south'?'Öppna kartan och välj Gå tillbaka till Rimforsa, sedan Gå till Monsterhagen.':'Öppna kartan och välj Gå till Monsterhagen.');coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
+document.getElementById('hypTroll').addEventListener('click',()=>startHypnosis('troll'));
 document.getElementById('hypHit').addEventListener('click',hitHypnosis);document.getElementById('hypCancel').addEventListener('click',closeHypnosis);
 let humpvindGrassPixels=null,humpvindReachable=null;
 function humpvindGrass(x,y){
@@ -663,7 +664,7 @@ function bobaReachable(x,y){
 }
 const npcSystem=window.RimforsaNPC.createSystem(canStand,Math.random,humpvindGrass,bobaReachable,{slobidoInBoat:true,humpvindInSouth:true,isWild:id=>monsters[id]?.mode==='wild'});
 function syncWildNpcs(){for(const id of ['boba'])monsters.syncNpc(id,npcSystem[id].p);}
-function drawCapturedNpcs(g,w,h){for(const m of monsters.all){if(!m.external||m.mode==='wild'&&!m.nativeWild||m.region!==region||m.mode==='follow'&&(state.inCar||state.inHeli))continue;npcSystem.drawCaptured(g,m,state.camX,state.camY,w,h);}}
+function drawCapturedNpcs(g,w,h){for(const m of monsters.all){if(!m.external||m.mode==='wild'&&!m.nativeWild||m.region!==region||m.mode==='follow'&&(state.inCar||state.inHeli))continue;if(m.id==='troll'){if(trollSprite.complete&&trollSprite.naturalWidth){const x=Math.round(m.x-state.camX+w/2),y=Math.round(m.y-state.camY+h/2),lift=m.moving?Math.round(4*Math.abs(Math.sin(m.phase*Math.PI))):0;g.save();g.imageSmoothingEnabled=false;g.drawImage(trollSprite,x-21,y-69-lift,42,69);g.restore();}continue;}npcSystem.drawCaptured(g,m,state.camX,state.camY,w,h);}}
 const dragon=window.RimforsaDragon.createDragon((x,y,margin)=>carDrive.roadAt(x,y,margin));
 const helicopter=window.RimforsaHelicopter.createHelicopter();
 const iceShots=[];let iceCooldown=0,heliCrashTime=0;
@@ -2061,6 +2062,7 @@ function slideMove(dx,dy){
  return moved;
 }
 function drawTroll(){
+ if(monsters.troll.mode!=='wild'){const x=Math.round(troll.x-state.camX+canvas.width/2),y=Math.round(troll.y-state.camY+canvas.height/2);ctx.save();ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#243628';ctx.fillStyle='#fff0c3';ctx.strokeText('Trollspelet',x,y-20);ctx.fillText('Trollspelet',x,y-20);ctx.restore();return;}
  const sx=Math.round(troll.x-state.camX+canvas.width/2),sy=Math.round(troll.y-state.camY+canvas.height/2);
  if(sx<-70||sy<-110||sx>canvas.width+70||sy>canvas.height+110)return;
  ctx.save();ctx.imageSmoothingEnabled=false;
@@ -2197,6 +2199,7 @@ function tick(now){
  // Draken och spelaren ska använda samma pausvillkor: ingen eld när
  // huvudkartan är dold bakom butik, minispel, väska eller förlustdialog.
  const worldPlaying=worldIsPlaying();
+ document.getElementById('hypTroll').hidden=!(worldPlaying&&region==='rimforsa'&&!state.inHeli&&!state.inCar&&nearTroll()&&monsters.troll.mode==='wild');
  let previousHeli=worldPlaying&&state.inHeli?{...helicopter.position}:null;
  if(worldPlaying&&!state.inCar&&!state.inHeli)advanceJump(dt);else cancelJump();
  iceBtn.hidden=!state.inHeli||region==="south";iceBtn.disabled=region==="south"||!worldPlaying||heliCrashTime>0||iceCooldown>0||dragon.isAway();
