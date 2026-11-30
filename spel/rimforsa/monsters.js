@@ -7,12 +7,12 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
  const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y:home.y,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
  let trail=[],last=null,wasRiding=false,detour=[],retry=0;
- let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatPower=0;
- function spawnBoat(x,y){if(wildRegion!=='boat'||dudda.mode!=='wild')return false;Object.assign(home,{x,y});Object.assign(dudda,{x,y,region:'boat',pose:'idle',poseTime:0});boatSpawned=true;boatPower=0;return true;}
+ let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null;
+ function spawnBoat(x,y){if(wildRegion!=='boat'||dudda.mode!=='wild')return false;Object.assign(home,{x,y});Object.assign(dudda,{x,y,region:'boat',pose:'idle',poseTime:0});boatSpawned=true;return true;}
  function updateBoat(dt,x,y,water){if(wildRegion!=='boat'||dudda.region!=='boat'||!boatSpawned)return;dt=Math.max(0,Math.min(.1,dt));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
   if(dudda.mode==='wild'){const t=dudda.clock%14;pose(t<8?'idle':t<8.9?'hop':t<10?'idle':t<11.7?'laser':'idle');return;}
   if(dudda.mode!=='follow')return;pose('follow');
-  if(!boatLast||Math.hypot(x-boatLast.x,y-boatLast.y)>=6){boatLast={x,y};boatTrail.push(boatLast);}
+  if(boatLast&&Math.hypot(x-boatLast.x,y-boatLast.y)>50){boatTrail=[];boatLast=null;}if(!boatLast||Math.hypot(x-boatLast.x,y-boatLast.y)>=6){boatLast={x,y};boatTrail.push(boatLast);}
   while(boatTrail.length>1&&Math.hypot(dudda.x-boatTrail[0].x,dudda.y-boatTrail[0].y)<4)boatTrail.shift();
   if(Math.hypot(x-dudda.x,y-dudda.y)<48||!boatTrail.length)return;
   const goal=boatTrail[0],dx=goal.x-dudda.x,dy=goal.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1){boatTrail.shift();return;}const distance=Math.min(len,dt*180),nx=dudda.x+dx/len*distance,ny=dudda.y+dy/len*distance;

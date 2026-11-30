@@ -150,7 +150,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=2"></script>
 <script src="./south-world.js?v=5"></script>
-<script src="./monsters.js?v=6"></script>
+<script src="./monsters.js?v=7"></script>
 <script src="./inventory.js?v=3"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -1349,7 +1349,7 @@ function boatPixelWater(x,y){
  return hits>=5;
 }
 function boatHitsHazard(x,y){for(const h of boatHazards){const dx=x-h.x,dy=y-h.y;const rx=h.r+7,ry=h.r*.9+7;if(dx*dx/(rx*rx)+dy*dy/(ry*ry)<1)return h}return null}
-function reachableBoatPoints(){
+function reachableBoatPoints(avoidHazards=false){
  const step=12,nx=Math.floor(boatW/step),ny=Math.floor(boatH/step);
  const startX=Math.floor(374/step),startY=Math.floor(283/step),queue=[[startX,startY]],seen=new Uint8Array(nx*ny);
  seen[startY*nx+startX]=1;
@@ -1361,7 +1361,7 @@ function reachableBoatPoints(){
      const xx=cx+dx,yy=cy+dy,id=yy*nx+xx;
      if(xx<1||yy<1||xx>=nx-1||yy>=ny-1||seen[id])continue;
      const px=(xx+.5)*step,py=(yy+.5)*step;
-     if(!boatPixelWater(px,py))continue;
+     if(!boatPixelWater(px,py)||avoidHazards&&boatHitsHazard(px,py))continue;
      seen[id]=1;queue.push([xx,yy]);
    }
  }
@@ -1379,7 +1379,7 @@ function spawnBoatCoins(){
  }
  updateBoatHud();
 }
-function spawnBoatMonster(){if(monsters.slobido.mode!=='wild'||!boatWaterData)return;const candidates=reachableBoatPoints().filter(p=>Math.hypot(p.x-374,p.y-283)>150).sort((a,b)=>Math.abs(Math.hypot(a.x-374,a.y-283)-210)-Math.abs(Math.hypot(b.x-374,b.y-283)-210));if(candidates.length)monsters.spawnBoat(candidates[0].x,candidates[0].y);}
+function spawnBoatMonster(){if(monsters.slobido.mode!=='wild'||!boatWaterData)return;const candidates=reachableBoatPoints(true).filter(p=>Math.hypot(p.x-374,p.y-283)>150).sort((a,b)=>Math.abs(Math.hypot(a.x-374,a.y-283)-210)-Math.abs(Math.hypot(b.x-374,b.y-283)-210));if(candidates.length)monsters.spawnBoat(candidates[0].x,candidates[0].y);}
 function boatMonsterHud(){const button=document.getElementById('boatHypnosis');button.hidden=!boatState.active||monsters.game.active||!monsters.near('boat',boatState.x,boatState.y);}
 document.getElementById('boatHypnosis').addEventListener('click',()=>{if(boatState.active&&monsters.near('boat',boatState.x,boatState.y))startHypnosis('slobido');});
 function resetBoatGame(){audio.setBoatSpeed(0);boatState.x=374;boatState.y=283;boatState.vx=0;boatState.vy=0;boatState.angle=0;boatState.hearts=3;boatState.flash=0;boatState.invul=0;boatState.done=false;boatState.message='';for(const k in boatKeys)boatKeys[k]=false;spawnBoatCoins();spawnBoatMonster();updateBoatHud();boatMonsterHud();boatTip.textContent=boatFuel.snapshot().level>0?'Styr båten, samla mynt och undvik grunden.':'Båttanken är tom! Gå till Bensinmacken på huvudkartan och tanka båten.';}

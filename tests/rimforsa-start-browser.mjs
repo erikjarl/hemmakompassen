@@ -36,8 +36,8 @@ try {
   const collisions=await southPage.evaluate(()=>{const s=window.RimforsaSouthWorld,k=1448/1408;return {lake:!s.canStand(440*k,765*k),rock:!s.canStand(970*k,550*k),road:s.canStand(s.roadX(570),570)};});assert.deepEqual(collisions,{lake:true,rock:true,road:true});assert.deepEqual(southErrors,[]);console.log('SOUTH ART','actual map',collisions);
   const animation=await southPage.evaluate(()=>{
    const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);
-   const m=t.monsters,starts=m.all.map(d=>({x:d.x,y:d.y})),poses=m.all.map(()=>new Set()),moved=m.all.map(()=>false);
-   for(let i=0;i<260;i++){m.update(.05,'south',1265,54,false);m.all.forEach((d,k)=>{poses[k].add(d.pose);moved[k]||=Math.hypot(d.x-starts[k].x,d.y-starts[k].y)>3;if(!t.canStand(d.x,d.y))throw Error('monster collision '+d.id);});}
+   const m=t.monsters,land=m.all.filter(d=>d.region==='south'),starts=land.map(d=>({x:d.x,y:d.y})),poses=land.map(()=>new Set()),moved=land.map(()=>false);
+   for(let i=0;i<260;i++){m.update(.05,'south',1265,54,false);land.forEach((d,k)=>{poses[k].add(d.pose);moved[k]||=Math.hypot(d.x-starts[k].x,d.y-starts[k].y)>3;if(!t.canStand(d.x,d.y))throw Error('monster collision '+d.id);});}
    const robot=m.robot;for(let i=0;i<220;i++){m.update(.05,'south',robot.x-65,robot.y,false);poses[1].add(robot.pose);if(!t.canStand(robot.x,robot.y))throw Error('robot collision');}
    return {poses:poses.map(p=>[...p]),moved};
   });
