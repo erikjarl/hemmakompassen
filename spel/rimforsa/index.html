@@ -195,13 +195,13 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  });
 })();
 </script>
-<script src="./save-storage.js?v=2"></script>
+<script src="./save-storage.js?v=3"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").addEventListener("click",()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){window.RimforsaCloudSlot.deactivate();location.reload()}});</script>
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./west-world.js?v=1"></script>
-<script src="./monsters.js?v=19"></script>
+<script src="./monsters.js?v=20"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -210,7 +210,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./friend-sprites.js?v=2"></script>
 <script src="./npc.js?v=22"></script>
 <script src="./farm.js?v=7"></script>
-<script src="./dragon.js?v=31"></script>
+<script src="./dragon.js?v=32"></script>
 <script src="./helicopter.js?v=5"></script>
 <script src="./troll-minigame.js?v=8"></script>
 <script src="./preschool-friends-sprites.js?v=1"></script>
@@ -668,8 +668,8 @@ hypnosis.innerHTML='<div style="background:#294b43;border:3px solid #e4c78b;bord
 document.body.appendChild(hypnosis);
 const hypMarker=document.getElementById('hypMarker'),hypStatus=document.getElementById('hypStatus');
 function closeHypnosis(){monsters.close();hypnosis.hidden=true;hypnosis.style.display='none';stop();state.nearKey=null;updateMessage();if(isBoatOpen())boatMonsterHud();}
-function startHypnosis(id){if(id==='troll'){if(region!=='rimforsa'||!nearTroll()||state.inCar||state.inHeli||!worldIsPlaying()||monsters.troll.mode!=='wild')return;monsters.syncNpc('troll',{ready:true,x:state.x,y:state.y,dir:'down',phase:0});}else if(isBoatOpen()){if(id!=='slobido'||boatState.done||!monsters.canHypnotize(id,'boat',boatState.x,boatState.y))return;}else if(!worldIsPlaying()||state.inCar||state.inHeli||!monsters.canHypnotize(id,region,state.x,state.y))return;if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
-function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;if(result==='won'){closeHypnosis();if(isBoatOpen()){boatTip.textContent='Slobido följer båten! Välj Tillbaka för att ta med monstret till Rimforsa.';return;}message.textContent=monsters.activeName+' följer dig! '+(region!=='rimforsa'?'Öppna kartan och välj Gå tillbaka till Rimforsa, sedan Gå till Monsterhagen.':'Öppna kartan och välj Gå till Monsterhagen.');coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
+function startHypnosis(id){if(id==='dragon'){if(region!=='rimforsa')return;syncWildNpcs();}if(id==='troll'){if(region!=='rimforsa'||!nearTroll()||state.inCar||state.inHeli||!worldIsPlaying()||monsters.troll.mode!=='wild')return;monsters.syncNpc('troll',{ready:true,x:state.x,y:state.y,dir:'down',phase:0});}else if(isBoatOpen()){if(id!=='slobido'||boatState.done||!monsters.canHypnotize(id,'boat',boatState.x,boatState.y))return;}else if(!worldIsPlaying()||state.inCar||state.inHeli||!monsters.canHypnotize(id,region,state.x,state.y))return;if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
+function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;if(result==='won'){if(monsters.activeName==='Draken'){dragon.resetAttacks();iceShots.length=0;audio.setDragonNearby(false);}closeHypnosis();if(isBoatOpen()){boatTip.textContent='Slobido följer båten! Välj Tillbaka för att ta med monstret till Rimforsa.';return;}message.textContent=monsters.activeName+' följer dig! '+(region!=='rimforsa'?'Öppna kartan och välj Gå tillbaka till Rimforsa, sedan Gå till Monsterhagen.':'Öppna kartan och välj Gå till Monsterhagen.');coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
 document.getElementById('hypTroll').addEventListener('click',()=>startHypnosis('troll'));
 document.getElementById('hypHit').addEventListener('click',hitHypnosis);document.getElementById('hypCancel').addEventListener('click',closeHypnosis);
 let humpvindGrassPixels=null,humpvindReachable=null;
@@ -699,9 +699,9 @@ function bobaReachable(x,y){
  return false;
 }
 const npcSystem=window.RimforsaNPC.createSystem(canStand,Math.random,humpvindGrass,bobaReachable,{slobidoInBoat:true,humpvindInSouth:true,isWild:id=>monsters[id]?.mode==='wild'});
-function syncWildNpcs(){for(const id of ['boba'])monsters.syncNpc(id,npcSystem[id].p);}
-function drawCapturedNpcs(g,w,h){for(const m of monsters.all){if(!m.external||m.mode==='wild'&&!m.nativeWild||m.region!==region||m.mode==='follow'&&(state.inCar||state.inHeli))continue;if(m.id==='troll'){if(trollSprite.complete&&trollSprite.naturalWidth){const x=Math.round(m.x-state.camX+w/2),y=Math.round(m.y-state.camY+h/2),lift=m.moving?Math.round(4*Math.abs(Math.sin(m.phase*Math.PI))):0;g.save();g.imageSmoothingEnabled=false;g.drawImage(trollSprite,x-21,y-69-lift,42,69);g.restore();}continue;}npcSystem.drawCaptured(g,m,state.camX,state.camY,w,h);}}
-const dragon=window.RimforsaDragon.createDragon((x,y,margin)=>carDrive.roadAt(x,y,margin));
+function syncWildNpcs(){for(const id of ['boba'])monsters.syncNpc(id,npcSystem[id].p);const d=dragon.snapshot();monsters.syncNpc('dragon',{...d,ready:!d.away,dir:'right',phase:0});}
+function drawCapturedNpcs(g,w,h){for(const m of monsters.all){if(!m.external||m.mode==='wild'&&!m.nativeWild||m.region!==region||m.mode==='follow'&&(state.inCar||state.inHeli))continue;if(m.id==='dragon'){window.RimforsaDragon.drawTamed(g,m,state.camX,state.camY,w,h);continue;}if(m.id==='troll'){if(trollSprite.complete&&trollSprite.naturalWidth){const x=Math.round(m.x-state.camX+w/2),y=Math.round(m.y-state.camY+h/2),lift=m.moving?Math.round(4*Math.abs(Math.sin(m.phase*Math.PI))):0;g.save();g.imageSmoothingEnabled=false;g.drawImage(trollSprite,x-21,y-69-lift,42,69);g.restore();}continue;}npcSystem.drawCaptured(g,m,state.camX,state.camY,w,h);}}
+const dragon=window.RimforsaDragon.createDragon((x,y,margin)=>carDrive.roadAt(x,y,margin),()=>monsters.dragon.mode!=='wild');
 const helicopter=window.RimforsaHelicopter.createHelicopter();
 const iceShots=[];let iceCooldown=0,heliCrashTime=0;
 function shootIce(){if(region!=="rimforsa"||!state.inHeli||heliCrashTime>0||!worldIsPlaying()||iceCooldown>0||dragon.isAway())return false;const d=dragon.snapshot(),dx=d.x-state.x,dy=d.y-state.y,len=Math.hypot(dx,dy);if(len>280||len<1)return false;iceShots.push({x:state.x,y:state.y,vx:dx/len*310,vy:dy/len*310,life:1});iceCooldown=.65;audio.iceShoot?.();return true;}
@@ -2172,7 +2172,7 @@ function drawTroll(){
  ctx.restore();
 }
 function drawPlayer(){const x=Math.round(state.x-state.camX+canvas.width/2),y=Math.round(state.y-state.camY+canvas.height/2);ctx.fillStyle='#162d2588';ctx.beginPath();ctx.ellipse(x,y-2,11,4,0,0,2*Math.PI);ctx.fill();ctx.save();ctx.translate(0,-jumpHeight());if(spriteLoaded){const row=state.dir==='down'?0:state.dir==='left'?1:state.dir==='right'?2:3,frame=Math.floor(state.phase)%4;ctx.drawImage(sprite,frame*56,row*56,56,56,x-22,y-47,44,44)}else{ctx.fillStyle='#f6d3aa';ctx.fillRect(x-7,y-33,14,15);ctx.fillStyle='#f6e8c5';ctx.fillRect(x-12,y-18,24,17);ctx.fillStyle='#b65c63';ctx.fillRect(x-9,y-2,7,9);ctx.fillRect(x+3,y-2,7,9)}ctx.restore();}
-function drawMap(ctx2,w,h,full=false){ctx2.clearRect(0,0,w,h);if(region==="west"){ctx2.save();ctx2.scale(w/W,h/H);west.paint(ctx2);ctx2.restore();for(const m of monsters.all){if(m.region===region){ctx2.fillStyle="#6be1ff";ctx2.fillRect(m.x/W*w-3,m.y/H*h-3,6,6);}}ctx2.fillStyle="#ff4d5e";ctx2.fillRect(state.x/W*w-3,state.y/H*h-3,7,7);return;}if(region==="south"){ctx2.imageSmoothingEnabled=false;ctx2.save();ctx2.scale(w/W,h/H);paintSouthBackground(ctx2);ctx2.restore();for(const m of monsters.all){if(m.region!=='south')continue;ctx2.fillStyle=m.id==='robot'?'#f5d28e':m.id==='humpvind'?'#cda5f1':'#6be1ff';ctx2.fillRect(m.x/W*w-3,m.y/H*h-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.fillText(m.name,m.x/W*w+6,m.y/H*h);}}ctx2.fillStyle="#ff4d5e";ctx2.fillRect(state.x/W*w-3,state.y/H*h-3,7,7);return;}ctx2.imageSmoothingEnabled=false;if(imageLoaded){ctx2.drawImage(tiles,0,0,w,h);ctx2.save();ctx2.scale(w/W,h/H);drawBeachAccess(ctx2);drawFarmAccess(ctx2);paintFarmPlots(ctx2);ctx2.restore();}else{ctx2.fillStyle='#80a75c';ctx2.fillRect(0,0,w,h)}for(const s of sites){const x=s.x/W*w,y=s.y/H*h;ctx2.fillStyle='#feeaa9';ctx2.fillRect(x-2,y-2,4,4);if(full){ctx2.fillStyle='#08251d';ctx2.fillRect(x+3,y-1,2,2)}}const tx=troll.x/W*w,ty=troll.y/H*h;ctx2.fillStyle='#b26d4f';ctx2.fillRect(tx-2,ty-2,5,5);const d=dragon.snapshot();ctx2.fillStyle='#e8a54b';ctx2.fillRect(d.x/W*w-2,d.y/H*h-2,5,5);const boba=npcSystem.boba?.p;if(boba?.ready&&monsters.boba.mode==='wild'){const bx=boba.x/W*w,by=boba.y/H*h;ctx2.save();ctx2.fillStyle='#ff866f';ctx2.strokeStyle='#fff2be';ctx2.lineWidth=1;ctx2.fillRect(bx-3,by-3,6,6);ctx2.strokeRect(bx-3,by-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Boba',bx+7,by-5);ctx2.fillText('Boba',bx+7,by-5);}ctx2.restore();}const hv=npcSystem.humpvind?.p;if(hv?.ready&&monsters.humpvind.mode==='wild'){const hx=hv.x/W*w,hy=hv.y/H*h;ctx2.save();ctx2.fillStyle='#cda5f1';ctx2.strokeStyle='#fff2be';ctx2.fillRect(hx-3,hy-3,6,6);ctx2.strokeRect(hx-3,hy-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Humpvind',hx+7,hy-5);ctx2.fillText('Humpvind',hx+7,hy-5);}ctx2.restore();}const pen=monsters.pen;ctx2.fillStyle='#f9cc7740';ctx2.fillRect((pen.x-pen.w/2)/W*w,(pen.y-pen.h/2)/H*h,pen.w/W*w,pen.h/H*h);ctx2.strokeStyle='#f9cc77';ctx2.lineWidth=1.3;ctx2.strokeRect((pen.x-pen.w/2)/W*w,(pen.y-pen.h/2)/H*h,pen.w/W*w,pen.h/H*h);ctx2.fillStyle='#f9cc77';ctx2.fillRect(pen.x/W*w-3,pen.y/H*h-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.fillText('Monsterhagen',pen.x/W*w+6,pen.y/H*h);}
+function drawMap(ctx2,w,h,full=false){ctx2.clearRect(0,0,w,h);if(region==="west"){ctx2.save();ctx2.scale(w/W,h/H);west.paint(ctx2);ctx2.restore();for(const m of monsters.all){if(m.region===region){ctx2.fillStyle="#6be1ff";ctx2.fillRect(m.x/W*w-3,m.y/H*h-3,6,6);}}ctx2.fillStyle="#ff4d5e";ctx2.fillRect(state.x/W*w-3,state.y/H*h-3,7,7);return;}if(region==="south"){ctx2.imageSmoothingEnabled=false;ctx2.save();ctx2.scale(w/W,h/H);paintSouthBackground(ctx2);ctx2.restore();for(const m of monsters.all){if(m.region!=='south')continue;ctx2.fillStyle=m.id==='robot'?'#f5d28e':m.id==='humpvind'?'#cda5f1':'#6be1ff';ctx2.fillRect(m.x/W*w-3,m.y/H*h-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.fillText(m.name,m.x/W*w+6,m.y/H*h);}}ctx2.fillStyle="#ff4d5e";ctx2.fillRect(state.x/W*w-3,state.y/H*h-3,7,7);return;}ctx2.imageSmoothingEnabled=false;if(imageLoaded){ctx2.drawImage(tiles,0,0,w,h);ctx2.save();ctx2.scale(w/W,h/H);drawBeachAccess(ctx2);drawFarmAccess(ctx2);paintFarmPlots(ctx2);ctx2.restore();}else{ctx2.fillStyle='#80a75c';ctx2.fillRect(0,0,w,h)}for(const s of sites){const x=s.x/W*w,y=s.y/H*h;ctx2.fillStyle='#feeaa9';ctx2.fillRect(x-2,y-2,4,4);if(full){ctx2.fillStyle='#08251d';ctx2.fillRect(x+3,y-1,2,2)}}const tx=troll.x/W*w,ty=troll.y/H*h;ctx2.fillStyle='#b26d4f';ctx2.fillRect(tx-2,ty-2,5,5);const d=dragon.snapshot();if(!d.away){ctx2.fillStyle='#e8a54b';ctx2.fillRect(d.x/W*w-2,d.y/H*h-2,5,5);}const boba=npcSystem.boba?.p;if(boba?.ready&&monsters.boba.mode==='wild'){const bx=boba.x/W*w,by=boba.y/H*h;ctx2.save();ctx2.fillStyle='#ff866f';ctx2.strokeStyle='#fff2be';ctx2.lineWidth=1;ctx2.fillRect(bx-3,by-3,6,6);ctx2.strokeRect(bx-3,by-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Boba',bx+7,by-5);ctx2.fillText('Boba',bx+7,by-5);}ctx2.restore();}const hv=npcSystem.humpvind?.p;if(hv?.ready&&monsters.humpvind.mode==='wild'){const hx=hv.x/W*w,hy=hv.y/H*h;ctx2.save();ctx2.fillStyle='#cda5f1';ctx2.strokeStyle='#fff2be';ctx2.fillRect(hx-3,hy-3,6,6);ctx2.strokeRect(hx-3,hy-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Humpvind',hx+7,hy-5);ctx2.fillText('Humpvind',hx+7,hy-5);}ctx2.restore();}const pen=monsters.pen;ctx2.fillStyle='#f9cc7740';ctx2.fillRect((pen.x-pen.w/2)/W*w,(pen.y-pen.h/2)/H*h,pen.w/W*w,pen.h/H*h);ctx2.strokeStyle='#f9cc77';ctx2.lineWidth=1.3;ctx2.strokeRect((pen.x-pen.w/2)/W*w,(pen.y-pen.h/2)/H*h,pen.w/W*w,pen.h/H*h);ctx2.fillStyle='#f9cc77';ctx2.fillRect(pen.x/W*w-3,pen.y/H*h-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.fillText('Monsterhagen',pen.x/W*w+6,pen.y/H*h);}
 const px=state.x/W*w,py=state.y/H*h;ctx2.fillStyle='#ff4d5e';ctx2.fillRect(px-3,py-3,7,7);ctx2.strokeStyle='#fff2c0';ctx2.lineWidth=1.2;ctx2.strokeRect(px-4,py-4,9,9)}
 // Pixelritad lokal skylt på huvudkartan. Visar INTE ett osäkert pris som dagens pris.
 function drawIngoPriceSign(){
@@ -2398,7 +2398,7 @@ function tick(now){
   updateIce(dt);
   collectDragonTreasure();
  const dragonDanger=dragon.update(dt,state.x,state.y,helicopter.position,!state.inCar&&!state.inHeli&&!boatState.active,state.inHeli);
- const ds=dragon.snapshot();
+ const ds=dragon.snapshot();syncWildNpcs();
  audio.setDragonNearby(!ds.away&&(dragonDanger||Math.hypot(ds.x-state.x,ds.y-state.y)<ds.proximity));
  if(heliRegion===region&&heliCrashTime===0&&dragon.strikeObject(helicopter.position.x,helicopter.position.y,28,state.inHeli?previousHeli:null)){
   const wasFlying=state.inHeli;
@@ -2420,6 +2420,11 @@ function tick(now){
   // så ingen redan laddad attack kommer direkt efter att en meny stängs.
   dragon.pauseAttacks();
   audio.setDragonNearby(false);
+ }
+ // A moving monster can enter or leave hypnosis range while Lage stands still.
+ if(worldPlaying&&!state.inCar&&!state.inHeli){
+  const next=monsters.nearby(region,state.x,state.y);
+  if(next?.id!==state.nearKey&&(next||monsters.all.some(m=>m.id===state.nearKey)))updateMessage();
  }
  const clampedX=Math.max(canvas.width/2,Math.min(W-canvas.width/2,state.x));
  const clampedY=Math.max(canvas.height/2,Math.min(H-canvas.height/2,state.y));

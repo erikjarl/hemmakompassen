@@ -70,7 +70,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  function strike(){if(!game.active||game.elapsed-game.lastAttempt<.48)return 'locked';game.lastAttempt=game.elapsed;if(Math.abs(game.position-.5)>.105)return 'miss';game.hits++;if(game.hits<3)return 'hit';game.active=false;dudda.mode='follow';resetWild();trail=[];last=null;detour=[];retry=0;penApproach=false;return 'won';}
  function close(){game.active=false;}
  function syncNpc(p){if(!spec.external||spec.nativeWild||dudda.mode!=='wild')return;dudda.ready=!!p?.ready;if(dudda.ready)Object.assign(dudda,{x:p.x,y:p.y,dir:p.dir,phase:p.phase,region:wildRegion});}
- function near(region,x,y){return !spec.manual&&dudda.ready&&(region!=='boat'||boatSpawned)&&dudda.mode==='wild'&&dudda.pose!=='stone'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65&&(region==='boat'||straight(x,y,dudda.x,dudda.y));}
+ function near(region,x,y){return !spec.manual&&dudda.ready&&(region!=='boat'||boatSpawned)&&dudda.mode==='wild'&&dudda.pose!=='stone'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<(spec.flying?135:65)&&(region==='boat'||spec.flying||straight(x,y,dudda.x,dudda.y));}
  function inPen(x,y){return Math.abs(x-pen.x)<pen.w/2&&Math.abs(y-pen.y)<pen.h/2;}
  function insideFence(x,y){return Math.abs(x-pen.x)<pen.w/2-8&&Math.abs(y-pen.y)<pen.h/2-8;}
  function penDestination(x,y){
@@ -146,6 +146,15 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   pose('follow');
   if(riding){wasRiding=true;dudda.x=x;dudda.y=y;trail=[];last=null;detour=[];retry=0;penApproach=false;return false;}
   if(wasRiding){wasRiding=false;dudda.x=x;dudda.y=y;}
+  // The flying dragon can cross trees and water, but only settles when Lage
+  // is safely inside the paddock. Other followers still use ground routes.
+  if(spec.flying){
+   const dx=x-dudda.x,dy=y-dudda.y,len=Math.hypot(dx,dy),headingHome=region==='rimforsa'&&insideFence(x,y);
+   const gap=headingHome?15:followGap;
+   if(len>gap){const step=Math.min(len-gap,180*dt);dudda.x+=dx/len*step;dudda.y+=dy/len*step;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*6;dudda.moving=step>0;}
+   if(headingHome&&Math.hypot(dudda.x-x,dudda.y-y)<35&&canStand(penHome.x,penHome.y)){placeInPen();return true;}
+   return false;
+  }
   if(!last||Math.hypot(last.x-x,last.y-y)>=6){last={x,y};trail.push(last);}
   while(trail.length>1&&Math.hypot(dudda.x-trail[0].x,dudda.y-trail[0].y)<4)trail.shift();
   retry=Math.max(0,retry-dt);
@@ -188,9 +197,10 @@ function makeCollection(storage,canStand,random,findRoute,straight){
  const d=makeMonsters(storage,canStand,random,findRoute,straight,{id:'boba',name:'Boba',x:0,y:0,region:'rimforsa',external:true,penOffset:-42,penY:22});
  const e=makeMonsters(storage,canStand,random,findRoute,straight,{id:'humpvind',name:'Humpvind',x:1342,y:235,region:'south',external:true,nativeWild:true,penOffset:42,penY:22});
  const t=makeMonsters(storage,canStand,random,findRoute,straight,{id:'troll',name:'Trollet',x:0,y:0,region:'rimforsa',external:true,manual:true,penOffset:0,penY:22});
- const systems=[a,b,c,d,e,t];let current=a,lastCollected='';
+ const g=makeMonsters(storage,canStand,random,findRoute,straight,{id:'dragon',name:'Draken',x:0,y:0,region:'rimforsa',external:true,flying:true,penOffset:0,penY:0});
+ const systems=[a,b,c,d,e,t,g];let current=a,lastCollected='';
  const byId=id=>systems.find(s=>s.dudda.id===id);
- return {dudda:a.dudda,robot:b.dudda,slobido:c.dudda,boba:d.dudda,humpvind:e.dudda,troll:t.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
+ return {dudda:a.dudda,robot:b.dudda,slobido:c.dudda,boba:d.dudda,humpvind:e.dudda,troll:t.dudda,dragon:g.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
  get game(){return current.game;},get activeName(){return current.dudda.name;},get lastCollected(){return lastCollected;},
  near:(...args)=>systems.some(s=>s.near(...args)),
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
