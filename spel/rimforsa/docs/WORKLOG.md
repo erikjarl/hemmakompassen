@@ -1061,3 +1061,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-11-30 – MONSTER-05
 
 2026-11-30 – MONSTER-05: Dudda flyttad till skogsstig norr om sjön (376,664 i bildreferens), Humpvind till blomsteräng öster om väg 23 (1342,235). Placering vald efter kontroll av godkänd kartbild. Humpvind använder originalbild, egen avgränsad flyktrörelse, stopp inom hypnosradien, sydkartans kollisionskontroll, hypnos/följe/sparning; tidigare land-NPC avstängd, kartknapp flyttad. 600 simulerade uppdateringar mot riktig sydgeometri, separat insamling/omladdning och syntax godkända. Ny Chromium-kontroll av spawn, nåbarhet, flykt och dubblett; hela hemfärden och fysisk mobil kvarstår. Förra Pages grönt, oberoende spel-CI 46442095406 avbrutet; Slobidos korrigerade hemfärd ännu ej verifierad. Nästa MONSTER-01.
+
+
+## 2026-11-30 – MONSTER-01 Robbot-atlas
+
+2026-11-30 – MONSTER-01: 12 bildrutor från godkänt Robbot-karaktärsblad (fyra riktningar, fyra gångrutor, sten, huk, hopp, landning) integrerade som 288×24 PNG-atlas. Vild Robbot växlar mellan vandring och stenförklädnad utan namnskylt, avslöjar sig nära Lage, hoppar längre med kontrollerad kollisionsrörelse; hypnos tillgänglig efter avslöjande. 600 simulerade uppdateringar mot sydmask och syntax godkända. Hoppen fortsatt ofarliga, visuell kontroll kvarstår. Föregående CI 46445027812: WebKit, sydportal, båda skogsplaceringar, Dudda-hemfärd och Slobido-spawn/hypnos godkända; Slobido hemfärd fortfarande timeout trots hittad rutt. Diagnostik tillagd. Nästa MONSTER-02.
