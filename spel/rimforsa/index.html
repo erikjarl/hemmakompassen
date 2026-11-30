@@ -94,7 +94,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 
   <div id="boatOverlay" class="boat-overlay" role="dialog" aria-modal="true" aria-label="Båtspel vid Kinda båtklubb" aria-hidden="true">
     <div class="boat-panel">
-      <div class="boat-head"><div><div class="boat-title">🛥️ Kinda båtklubb – båtäventyr</div><div class="boat-tip" id="boatTip" aria-live="polite">Styr den vita motorbåten, samla mynt och undvik grunden.</div></div><div class="boat-head-actions"><button type="button" class="smallBtn sound-toggle" data-sound-toggle aria-label="Slå på spelljud" aria-pressed="false">🔈 Ljud på</button><button class="smallBtn" id="boatHypnosis" hidden>Hypnotisera Slobido</button><button class="smallBtn" id="boatRestart">Spela om ↺</button><button class="smallBtn" id="closeBoat">Tillbaka ✕</button></div></div>
+      <div class="boat-head"><div><div class="boat-title">🛥️ Kinda båtklubb – båtäventyr</div><div class="boat-tip" id="boatTip" aria-live="polite">Styr den vita motorbåten, samla mynt och undvik grunden.</div></div><div class="boat-head-actions"><button type="button" class="smallBtn sound-toggle" data-sound-toggle aria-label="Slå på spelljud" aria-pressed="false">🔈 Ljud på</button><button class="smallBtn" id="boatHypnosis" hidden>Hypnotisera Slobido</button><button type="button" class="smallBtn" id="boatReserve" hidden>⛽ Reservdunk</button><button class="smallBtn" id="boatRestart">Spela om ↺</button><button class="smallBtn" id="closeBoat">Tillbaka ✕</button></div></div>
       <div class="boat-stats"><span>Hjärtan <strong id="boatHearts">♥♥♥</strong></span><span>Mynt <strong id="boatCoins">0 / 8</strong></span><span>⛽ Båt: <strong id="boatFuel">0%</strong></span><span>Åsunden / Skedevi</span></div>
       <canvas id="boatGame" width="640" height="500" aria-label="Båtäventyr på sjön"></canvas>
       <div class="boat-controls"><div class="boat-guide">Styr med pilar/WASD eller knapparna. Samla mynt på sjön och undvik grunden.</div><div class="boat-pad" aria-label="Styr båten"><button type="button" data-bdir="up" aria-label="Kör uppåt"></button><button type="button" data-bdir="left" aria-label="Kör åt vänster"></button><button type="button" data-bdir="down" aria-label="Kör nedåt"></button><button type="button" data-bdir="right" aria-label="Kör åt höger"></button></div></div>
@@ -187,7 +187,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./monsters.js?v=16"></script>
-<script src="./inventory.js?v=4"></script>
+<script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -591,8 +591,15 @@ let homeTreasureBalance=0;
    icaStatus.textContent='🥔 ICA-personalen köpte tre potatisar! Du fick 6 potatismynt att handla för.';
    (audio.potatoSale||audio.coin)();updateCoinScore();renderIca();drawIcaScene();
  }));
+ const RESERVE_PRICE=7;
  const bag=window.RimforsaInventory.createInventory((()=>{try{return gameStorage}catch(e){return null}})());
  const bagOverlay=document.getElementById('bagOverlay'),bagList=document.getElementById('bagList'),bagCount=document.getElementById('bagCount'),bagStatus=document.getElementById('bagStatus');
+ function useReserve(target){
+  if(![carFuel,boatFuel,heliFuel].includes(target)||target.snapshot().level>=100)return false;
+  const result=bag.useFuelCan();if(!result.used)return false;
+  target.fill();updateFuelHud();bagCount.textContent=String(bag.size());(audio.fuelFill||audio.coin)();return true;
+ }
+ document.getElementById('boatReserve').addEventListener('click',walletAction(()=>{if(!boatState.active||boatState.done||monsters.game.active)return;if(useReserve(boatFuel)){updateBoatHud();boatTip.textContent='Båten är fulltankad! Fortsätt båtturen.';}}));
  function renderBag(){
   bagList.replaceChildren();
   const items=bag.items();bagCount.textContent=String(bag.size());
@@ -603,8 +610,14 @@ let homeTreasureBalance=0;
    button.type='button';button.className='bag-item';button.setAttribute('aria-pressed','false');
    button.setAttribute('aria-label','Titta på '+item.name);
    art.width=32;art.height=32;art.className='bag-art';art.setAttribute('aria-hidden','true');
-   window.RimforsaItemArt.draw(art,item.id);
-   label.textContent=item.name+(item.hearts?' × '+item.count+' · +'+item.hearts+' ♥':'');button.append(art,label);li.append(button);bagList.append(li);
+   if(item.id==='reservdunk'){const symbol=document.createElement('span');symbol.textContent=item.icon;symbol.style.fontSize='28px';button.append(symbol);}else{window.RimforsaItemArt.draw(art,item.id);button.append(art);}
+   label.textContent=item.name+(item.hearts?' × '+item.count+' · +'+item.hearts+' ♥':item.id==='reservdunk'?' × '+item.count:'');button.append(label);li.append(button);bagList.append(li);
+   if(item.id==='reservdunk'){
+    for(const [name,target] of [['bilen',carFuel],['båten',boatFuel],['helikoptern',heliFuel]]){
+     const fill=document.createElement('button');fill.type='button';fill.className='smallBtn bag-eat';fill.textContent='Tanka '+name+' ('+target.snapshot().percent+' %)';fill.disabled=target.snapshot().level>=100;
+     fill.addEventListener('click',walletAction(()=>{if(bagOverlay.hidden||!document.getElementById('lossOverlay').hidden)return;if(useReserve(target)){renderBag();detail.textContent='Full tank i '+name+'! En reservdunk användes.';}else renderBag();}));li.append(fill);
+    }
+   }
    if(item.hearts){
     const eat=document.createElement('button');eat.type='button';eat.className='smallBtn bag-eat';eat.textContent='Ät '+item.name.toLowerCase()+' (+'+item.hearts+' ♥)';
     eat.disabled=game.snapshot().hearts>=3||game.snapshot().hearts===0;
@@ -619,7 +632,7 @@ let homeTreasureBalance=0;
    button.addEventListener('click',()=>{
     for(const other of bagList.querySelectorAll('.bag-item'))other.setAttribute('aria-pressed','false');
     button.setAttribute('aria-pressed','true');
-    detail.textContent=item.name+' – '+(window.RimforsaItemArt.descriptions[item.id]||'Ett fint fynd från Rimforsa!');
+    detail.textContent=item.name+' – '+(item.id==='reservdunk'?'En dunk fyller valfritt fordon till 100 %.':window.RimforsaItemArt.descriptions[item.id]||'Ett fint fynd från Rimforsa!');
    });
   }
   bagStatus.textContent=bag.available()?'Föremål och antal sparas i din sparfil. Pizza ger två hjärtan, glass ett. Max tre hjärtan.':'Föremålen finns kvar under det här besöket men kunde inte sparas i webbläsaren.';
@@ -1337,7 +1350,7 @@ function openFuelStation(){
  if(!fuelDialog){
   fuelDialog=document.createElement('div');fuelDialog.className='fuel-dialog';fuelDialog.setAttribute('role','dialog');
   fuelDialog.setAttribute('aria-modal','true');fuelDialog.setAttribute('aria-label','Bensinmackens tankstation');
-  fuelDialog.innerHTML='<div class="fuel-panel"><h2>⛽ INGO Rimforsa</h2><canvas width="320" height="180" aria-label="Pixelritad bensinmack med pump, tak och skylt där verkligt dagspris är markerat som okänt"></canvas><p data-fuel-status role="status"></p><div class="fuel-buttons"><button type="button" data-fuel-buy>Tanka bilen – 2 spelmynt</button><button type="button" data-fuel-boat>Tanka båten – 2 spelmynt</button><button type="button" data-fuel-heli>Tanka helikoptern – 7 spelmynt/full tank</button><button type="button" data-fuel-close>Tillbaka till kartan</button></div><p class="fuel-help">Verkligt bensinpris vid INGO Rimforsa: ej tillgängligt i spelet. INGO hänvisar till stationens egen prisskylt. <a href="https://www.ingo.se/station/ingo-rimforsa" target="_blank" rel="noopener noreferrer">INGO Rimforsa (officiell stationssida)</a>. Tankning kostar tills vidare 2 påhittade spelmynt, oberoende av verkligt literpris. Bilen kan alltid nås till fots om tanken tar slut.</p></div>';
+  fuelDialog.innerHTML='<div class="fuel-panel"><h2>⛽ INGO Rimforsa</h2><canvas width="320" height="180" aria-label="Pixelritad bensinmack med pump, tak och skylt där verkligt dagspris är markerat som okänt"></canvas><p data-fuel-status role="status"></p><div class="fuel-buttons"><button type="button" data-fuel-buy>Tanka bilen – 2 spelmynt</button><button type="button" data-fuel-boat>Tanka båten – 2 spelmynt</button><button type="button" data-fuel-heli>Tanka helikoptern – 7 spelmynt/full tank</button><button type="button" data-fuel-reserve>Köp reservdunk – 7 spelmynt</button><button type="button" data-fuel-close>Tillbaka till kartan</button></div><p class="fuel-help">Verkligt bensinpris vid INGO Rimforsa: ej tillgängligt i spelet. INGO hänvisar till stationens egen prisskylt. <a href="https://www.ingo.se/station/ingo-rimforsa" target="_blank" rel="noopener noreferrer">INGO Rimforsa (officiell stationssida)</a>. Tankning kostar tills vidare 2 påhittade spelmynt, oberoende av verkligt literpris. Bilen kan alltid nås till fots om tanken tar slut.</p></div>';
   document.body.append(fuelDialog);
   fuelDialog.querySelector('[data-fuel-buy]').addEventListener('click',walletAction(()=>{
    if(carFuel.snapshot().level>=100){fuelDialog.querySelector('[data-fuel-status]').textContent='Tanken är redan full!';return;}
@@ -1352,6 +1365,7 @@ function openFuelStation(){
    boatFuel.fill();(audio.fuelFill||audio.coin)();updateFuelHud();renderFuelStation();
   }));
   fuelDialog.querySelector('[data-fuel-heli]').addEventListener('click',walletAction(()=>{if(heliFuel.snapshot().level>=100){fuelDialog.querySelector('[data-fuel-status]').textContent='Helikopterns tank är full!';return;}const refund=payCoins(7);if(!refund){fuelDialog.querySelector('[data-fuel-status]').textContent='Du behöver 7 spelmynt.';return;}heliFuel.fill();updateFuelHud();renderFuelStation();if(audio.fuelFill)audio.fuelFill();}));
+  fuelDialog.querySelector('[data-fuel-reserve]').addEventListener('click',walletAction(()=>{if(fuelDialog.hidden||!bag.canPurchase('reservdunk'))return;const refund=payCoins(RESERVE_PRICE);if(!refund){fuelDialog.querySelector('[data-fuel-status]').textContent='Du behöver 7 spelmynt för en reservdunk.';return;}const added=bag.addPurchase('reservdunk');if(!added.added){refund();return;}captureLandProgress();renderBag();renderFuelStation();(audio.purchase||audio.coin)();}));
   fuelDialog.querySelector('[data-fuel-close]').addEventListener('click',()=>{fuelDialog.hidden=true;state.nearKey=null;updateMessage();});
   fuelDialog.addEventListener('click',e=>{if(e.target===fuelDialog){fuelDialog.hidden=true;state.nearKey=null;updateMessage();}});
  }
@@ -1389,6 +1403,8 @@ function renderFuelStation(){
  label.textContent='Bil: '+amount+' % · Båt: '+boatAmount+' % · Spelmynt: '+totalMoney()+'.'+
   (totalMoney()<carFuel.COST?' Du behöver '+(carFuel.COST-totalMoney())+' spelmynt till för att kunna tanka.':'')+
   (amount===0&&boatAmount===0?' Båda tankarna är tomma: samla mynt till fots, sedan tanka här.':'');
+ fuelDialog.querySelector('[data-fuel-reserve]').disabled=!bag.canPurchase('reservdunk')||totalMoney()<RESERVE_PRICE;
+ fuelDialog.querySelector('[data-fuel-reserve]').textContent='Köp reservdunk – 7 spelmynt (i väskan: '+bag.count('reservdunk')+')';
  fuelDialog.querySelector('[data-fuel-buy]').disabled=amount>=100;
  fuelDialog.querySelector('[data-fuel-boat]').disabled=boatAmount>=100;
 }
@@ -1416,6 +1432,7 @@ function updateBoatHud(){
  const savedBoatBonuses=Array.from({length:BOAT_COIN_TARGET},(_,i)=>rewardWallet.has('boat-'+i)).filter(Boolean).length;
  boatCoinsLabel.textContent=boatState.collected+' / '+BOAT_COIN_TARGET+' · Sparade båtbonusar '+savedBoatBonuses+'/'+BOAT_COIN_TARGET+' · Plånbok '+totalMoney();
  updateFuelHud();
+ const reserve=document.getElementById('boatReserve'),count=bag.count('reservdunk');reserve.hidden=count===0;reserve.disabled=boatFuel.snapshot().level>=100||boatState.done;reserve.textContent='⛽ Reservdunk × '+count;
 }
 function boatPixelWater(x,y){
  if(!boatWaterData||x<1||y<1||x>=boatW-1||y>=boatH-1)return false;
