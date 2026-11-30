@@ -6,10 +6,10 @@ const CAPACITY=100,COST=2;
 function makeTank(key,unitsPerPercent,cost=COST){
  let level=0;
  try{
-  const saved=JSON.parse(root.localStorage.getItem(key));
+  const saved=JSON.parse((root.RimforsaSaveStorage||root.localStorage).getItem(key));
   if(saved&&Number.isFinite(saved.level))level=Math.max(0,Math.min(CAPACITY,saved.level));
  }catch(_){}
- function save(){try{root.localStorage.setItem(key,JSON.stringify({level}));}catch(_){}}
+ function save(){try{(root.RimforsaSaveStorage||root.localStorage).setItem(key,JSON.stringify({level}));}catch(_){}}
  function snapshot(){return {level,capacity:CAPACITY,percent:Math.round(level),cost};}
  function consume(distance){
   const amount=Number(distance);
