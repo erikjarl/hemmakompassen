@@ -60,7 +60,7 @@ function createFarm(storage,clock=()=>Date.now()){
 }
 let activePlot=0;
 let overlay=null,canvas=null,ctx=null,info=null,plantButton=null,harvestButton=null,loop=null,previousFocus=null,returnToMap=null,verifyCurrentRound=null;
-let farm=createFarm((()=>{try{return root.localStorage}catch{return null}})());
+let farm=createFarm((()=>{try{return (root.RimforsaSaveStorage||root.localStorage)}catch{return null}})());
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function drawField(){
  if(!ctx)return;
