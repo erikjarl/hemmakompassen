@@ -454,7 +454,7 @@ let homeTreasureBalance=0;
  // Serialize purchases and their synchronous rollback across tabs.
  function walletAction(action){
   return ()=>{
-   const run=()=>{if(!reloadAfterOtherTabLoss())action();};
+   const run=()=>{if(!document.documentElement.classList.contains('lage-account-locked')&&!reloadAfterOtherTabLoss())action();};
    if(navigator.locks?.request){
     navigator.locks.request('rimforsa-wallet-purchase-v1',{mode:'exclusive'},run).catch(error=>console.error('Köp kunde inte genomföras',error));
    }else run();
@@ -518,13 +518,14 @@ let homeTreasureBalance=0;
   }
  });
  pizzaBuy.addEventListener('click',walletAction(()=>{
+  if(pizzaOverlay.hidden)return;
   if(!bag.canPurchase('ananaspizza')){pizzaStatus.textContent='Du har plats för högst 99 pizzor!';if(audio.purchaseDenied)audio.purchaseDenied();renderPizza();return;}
   const refund=payCoins(PIZZA_PRICE);
    if(!refund){pizzaStatus.textContent='Du behöver minst fem mynt för att köpa pizzan.';if(audio.purchaseDenied)audio.purchaseDenied();renderPizza();return;}
   const result=bag.addPurchase('ananaspizza');
   if(!result.added){refund();pizzaStatus.textContent='Det gick inte att lägga pizzan i väskan.';if(audio.purchaseDenied)audio.purchaseDenied();renderPizza();return;}
   pizzaStatus.textContent='🍕 Mums! Pizzaslicen med ananas ligger i väskan.'+(result.saved?'':' Den kunde inte sparas till nästa besök.');
-  (audio.purchase||audio.coin)();updateCoinScore();renderBag();renderPizza();drawPizzaScene();
+  captureLandProgress();(audio.purchase||audio.coin)();updateCoinScore();renderBag();renderPizza();drawPizzaScene();
  }));
  const icaOverlay=document.getElementById('icaOverlay'),icaBalance=document.getElementById('icaBalance'),icaStatus=document.getElementById('icaStatus');
  const icePrices={paronglass:3,vaniljglass:4};
@@ -569,6 +570,7 @@ let homeTreasureBalance=0;
   }
  });
  for(const button of icaOverlay.querySelectorAll('[data-buy-ice]'))button.addEventListener('click',walletAction(()=>{
+   if(icaOverlay.hidden)return;
    const id=button.dataset.buyIce,cost=icePrices[id];
    if(!bag.canPurchase(id)){icaStatus.textContent='Du har plats för högst 99 av den här glassen!';if(audio.purchaseDenied)audio.purchaseDenied();renderIca();return;}
    const refund=payCoins(cost);
@@ -577,7 +579,7 @@ let homeTreasureBalance=0;
    if(!added.added){refund();icaStatus.textContent='Det gick inte att lägga glassen i väskan.';if(audio.purchaseDenied)audio.purchaseDenied();renderIca();return;}
    const name=id==='paronglass'?'päronglass':'vaniljglass';
    icaStatus.textContent='🍨 Tack för köpet! Du fick en '+name+' i väskan.'+(added.saved?'':' Den kunde inte sparas till nästa besök.');
-   (audio.purchase||audio.coin)();updateCoinScore();renderBag();renderIca();drawIcaScene();
+   captureLandProgress();(audio.purchase||audio.coin)();updateCoinScore();renderBag();renderIca();drawIcaScene();
  }));
  document.getElementById('sellPotatoes').addEventListener('click',walletAction(()=>{
    // Samma lås som köp: potatismynt får inte säljas samtidigt som de spenderas.
@@ -1055,6 +1057,7 @@ function refreshSharedCoinViews(){
  }
  if(!pizzaOverlay.hidden){renderPizza();drawPizzaScene();}
  if(!icaOverlay.hidden){renderIca();drawIcaScene();}
+ if(!bagOverlay.hidden)renderBag();else bagCount.textContent=String(bag.size());
 }
 window.addEventListener('pageshow',refreshSharedCoinViews);
 document.addEventListener('visibilitychange',()=>{
