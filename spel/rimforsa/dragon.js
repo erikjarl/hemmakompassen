@@ -22,9 +22,9 @@
   let t=0,x=home.x,y=home.y,near=false,shotTimer=1,shotId=0,warningTarget=null,playerDistance=Infinity,mouthOffset=28;const shots=[];
   const proximity=235;
   let iceHits=0,awayUntil=0,heliWasInRange=false;
-  try{awayUntil=Math.max(0,Number(root.localStorage?.getItem('rimforsa-dragon-away-until'))||0);}catch(_){}
+  try{awayUntil=Math.max(0,Number((root.RimforsaSaveStorage||root.localStorage)?.getItem('rimforsa-dragon-away-until'))||0);}catch(_){}
   function isAway(){return Date.now()<awayUntil;}
-  function hitIce(){if(isAway())return {hit:false,defeated:false,hits:0};iceHits++;if(iceHits<3)return {hit:true,defeated:false,hits:iceHits};iceHits=0;awayUntil=Date.now()+1200000;try{root.localStorage?.setItem('rimforsa-dragon-away-until',String(awayUntil));}catch(_){}resetAttacks();return {hit:true,defeated:true,hits:3};}
+  function hitIce(){if(isAway())return {hit:false,defeated:false,hits:0};iceHits++;if(iceHits<3)return {hit:true,defeated:false,hits:iceHits};iceHits=0;awayUntil=Date.now()+1200000;try{(root.RimforsaSaveStorage||root.localStorage)?.setItem('rimforsa-dragon-away-until',String(awayUntil));}catch(_){}resetAttacks();return {hit:true,defeated:true,hits:3};}
   // Varningen växer tydligare fram under de 0,65 sekunderna före ett låst skott.
   const FIRE_WARNING_SECONDS=.65;
   // Bensinmacken ligger vid x=394. Hela eldklotets synliga framkant
