@@ -6,6 +6,9 @@ const status=document.getElementById('lageCloudStatus'),activate=document.getEle
 const loginForm=document.getElementById('lageCloudLogin'),emailField=document.getElementById('lageCloudEmail'),passwordField=document.getElementById('lageCloudPassword'),loginButton=document.getElementById('lageCloudLoginButton');
 const gateStatus=document.getElementById('lageAccountGateStatus'),gateRetry=document.getElementById('lageAccountRetry');
 let busy=false,blocked=false,verified=false,baseline=null,authEpoch=0;
+// JSONB may return keys in a different order than sessionStorage.
+const fingerprint=progress=>JSON.stringify(Object.fromEntries(Object.entries(progress).sort(([a],[b])=>a<b?-1:a>b?1:0)));
+let pendingWrite=null;
 function lockAccount(message){if(!slot.active)return;document.documentElement.classList.add('lage-account-locked');gateStatus.textContent=message;verified=false;}
 function unlockAccount(){document.documentElement.classList.remove('lage-account-locked');}
 const say=s=>{status.textContent=s;};
@@ -24,6 +27,7 @@ async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
  if(slot.active&&slot.active.id!==u.id){say('Du har bytt konto. Välj Gästläge först och aktivera sedan ditt nya konto.');return;}
  let row=await getRow(u.id);if(!row){const {error}=await client.from('lage_game_saves').insert({user_id:u.id});if(error&&error.code!=='23505')throw error;row=await getRow(u.id);}
  if(!row)throw Error('No save');
+ const confirmed=await user();if(!confirmed||confirmed.id!==u.id){say('Kontot ändrades under laddningen. Försök igen.');return;}
  slot.activate(u.id,row.revision,row.progress);window.location.reload();
  }catch{say('Kunde inte ladda sparfilen. Dina lokala uppgifter är inte avsiktligt ändrade.');}
  finally{busy=false;toggle();}
@@ -32,8 +36,14 @@ async function check(){if(busy)return;if(!slot.active){say('Gästläge – logga
  busy=true;toggle();const epoch=authEpoch;
  try{const u=await user();if(epoch!==authEpoch)return;if(!u||u.id!==slot.active.id){lockAccount('Logga in på samma konto igen, eller välj gästläge. Den tidigare sparfilen visas inte.');return;}
  const row=await getRow(u.id);if(epoch!==authEpoch)return;
+ const localRevision=slot.marker()?.revision;
+ // A lost response must not turn our own confirmed write into a conflict.
+ // Match the exact submitted snapshot, not the current (possibly newer) play state.
+ if(row&&pendingWrite&&row.revision===pendingWrite.revision+1&&fingerprint(row.progress)===pendingWrite.serialized&&localRevision===pendingWrite.revision){
+  slot.advance(row.revision);pendingWrite=null;
+ }
  blocked=!row||row.revision!==slot.marker()?.revision;
- if(!blocked)baseline=JSON.stringify(row.progress);verified=true;unlockAccount();
+ if(!blocked){baseline=fingerprint(row.progress);pendingWrite=null;}verified=true;unlockAccount();
  say(blocked?'En annan enhet har ändrat sparfilen. Ladda från molnet för att fortsätta därifrån.':'Kontot är aktivt. Framstegen sparas automatiskt.');
  }catch{if(epoch===authEpoch)lockAccount('Kunde inte kontrollera kontot. Försök igen när anslutningen fungerar.');}
  finally{busy=false;toggle();}
@@ -43,14 +53,33 @@ async function persist(manual=false){
  busy=true;toggle();const epoch=authEpoch;
  try{const u=await user();if(epoch!==authEpoch)return false;if(!u||u.id!==slot.active.id){lockAccount('Kontot har ändrats. Logga in på samma konto igen eller välj gästläge.');return false;}
  if(!window.RimforsaCaptureProgress()){if(manual)say('Vänta tills kartan har laddats.');return false;}
- const progress=slot.snapshot(),serialized=JSON.stringify(progress);
- if(serialized===baseline){if(manual)say('Sparfilen är redan aktuell.');return true;}
+ const progress=slot.snapshot(),serialized=fingerprint(progress);
+ if(serialized===baseline&&!pendingWrite){if(manual)say('Sparfilen är redan aktuell.');return true;}
  const rev=slot.marker()?.revision;if(!Number.isSafeInteger(rev))throw Error('Missing revision');
- const {data,error}=await client.from('lage_game_saves').update({progress,revision:rev+1,updated_at:new Date().toISOString()}).eq('user_id',u.id).eq('revision',rev).select('revision').maybeSingle();
+ // Resolve any earlier uncertain write before attempting a newer revision.
+ if(pendingWrite){
+  const row=await getRow(u.id);
+  if(epoch!==authEpoch)return false;
+  if(row&&row.revision===pendingWrite.revision+1&&fingerprint(row.progress)===pendingWrite.serialized){
+   slot.advance(row.revision);baseline=pendingWrite.serialized;pendingWrite=null;
+   say('Föregående sparning bekräftad. Nyare framsteg sparas vid nästa försök.');
+   return serialized===baseline;
+  }
+  if(!row||row.revision!==rev){blocked=true;say('Sparfilen har ändrats på en annan enhet. Din lokala omgång är kvar; ladda från molnet för att byta.');return false;}
+  pendingWrite=null;
+ }
+ pendingWrite={revision:rev,serialized};
+ let data=null,error=null;
+ try{({data,error}=await client.from('lage_game_saves').update({progress,revision:rev+1,updated_at:new Date().toISOString()}).eq('user_id',u.id).eq('revision',rev).select('revision').maybeSingle());}catch(e){error=e;}
  if(epoch!==authEpoch)return false;
- if(error)throw error;
- if(!data){blocked=true;say('Sparfilen har ändrats på en annan enhet. Din lokala omgång är kvar; ladda från molnet för att byta.');return false;}
- slot.advance(data.revision);baseline=serialized;say('Sparat i molnet '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));return true;
+ if(error||data?.revision!==rev+1){
+  const row=await getRow(u.id);
+  if(epoch!==authEpoch)return false;
+  if(row&&row.revision===rev+1&&fingerprint(row.progress)===serialized)data={revision:row.revision};
+  else if(row&&row.revision===rev){pendingWrite=null;say('Sparningen kunde inte bekräftas. Försöker igen automatiskt.');return false;}
+  else{blocked=true;say('Sparfilen har ändrats på en annan enhet. Din lokala omgång är kvar; ladda från molnet för att byta.');return false;}
+ }
+ slot.advance(data.revision);baseline=serialized;pendingWrite=null;say('Sparat i molnet '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));return true;
  }catch{say('Molnsparning misslyckades. Försök igen; framstegen finns kvar i denna flik.');return false;}
  finally{busy=false;toggle();}
 }
