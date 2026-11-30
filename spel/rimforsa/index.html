@@ -1775,7 +1775,7 @@ const taskDraftKey='rimforsa-development-draft-v1';
 const taskEndpoint="https://bwrcgrbbpumyjfvznlbf.supabase.co/rest/v1/lage_development_requests";
 const taskPublicKey="sb_publishable_X8dhLg-yLjTMMdZ7eaZzjQ_PA0N-WvJ";
 let taskSending=false;
-function saveTaskDraft(){try{gameStorage.setItem(taskDraftKey,JSON.stringify({title:taskTitle.value,body:taskBody.value}));}catch{}}
+function saveTaskDraft(){try{localStorage.setItem(taskDraftKey,JSON.stringify({title:taskTitle.value,body:taskBody.value}));}catch{}}
 function prepareLageRequest(title,body){
  const heading=title.trim(),description=body.trim();
  if(!heading||heading.length>100||description.length>1000)return null;
@@ -1783,7 +1783,7 @@ function prepareLageRequest(title,body){
 }
 document.getElementById('lageTaskOpen').addEventListener('click',()=>{
  if(taskDialog.open)return;stop();
- if(!taskSending){try{const draft=JSON.parse(gameStorage.getItem(taskDraftKey)||'{}');taskTitle.value=typeof draft.title==='string'?draft.title.slice(0,100):'';taskBody.value=typeof draft.body==='string'?draft.body.slice(0,1000):'';}catch{}taskStatus.textContent='';}
+ if(!taskSending){try{const draft=JSON.parse(localStorage.getItem(taskDraftKey)||'{}');taskTitle.value=typeof draft.title==='string'?draft.title.slice(0,100):'';taskBody.value=typeof draft.body==='string'?draft.body.slice(0,1000):'';}catch{}taskStatus.textContent='';}
  taskDialog.showModal();taskTitle.focus();
 });
 document.getElementById('lageTaskClose').addEventListener('click',()=>taskDialog.close());
