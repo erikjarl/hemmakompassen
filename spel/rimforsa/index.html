@@ -150,7 +150,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=2"></script>
 <script src="./south-world.js?v=5"></script>
-<script src="./monsters.js?v=12"></script>
+<script src="./monsters.js?v=13"></script>
 <script src="./inventory.js?v=3"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -2237,7 +2237,7 @@ function routeFromMap(x,y,homeConnected=false){
  message.innerHTML='<strong>🚶 Lage går!</strong> Följ stigen och använd pilarna om du vill styra själv.';
  return true;
 }
-function openMap(){document.getElementById('goRobot').hidden=region!=='south'||monsters.robot.mode!=='wild';document.getElementById('goPortal').textContent=region==='south'?'Gå tillbaka till Rimforsa':'Gå till Helvetets portar';document.getElementById('goMonster').textContent=region==='south'?'Gå till Dudda':'Gå till Monsterhagen';document.getElementById('goMonster').hidden=region==='south'&&monsters.dudda.mode!=='wild';stop();overlay.classList.add('show');if(audio.mapOpen)audio.mapOpen();drawMap(wc,whole.width,whole.height,true);for(const id of ['goBeach','goFarm','goFarm2','goFarm3','goBoba'])document.getElementById(id).hidden=region==='south';document.getElementById('goBoba').hidden=region!=='rimforsa'||monsters.boba.mode!=='wild';document.getElementById('goHumpvind').hidden=region!=='south'||monsters.humpvind.mode!=='wild';document.getElementById('mapRouteHint').textContent=region==='south'?'Tryck på skogskartan för att välja en gångväg.':'Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.';document.getElementById('closeMap').focus()}
+function openMap(){document.getElementById('goRobot').hidden=region!=='south'||monsters.robot.mode!=='wild';document.getElementById('goPortal').textContent=region==='south'?'Gå tillbaka till Rimforsa':'Gå till Helvetets portar';document.getElementById('goMonster').textContent=region==='south'?'Gå till Dudda':'Gå till Monsterhagen ('+monsters.all.filter(m=>m.mode==='collected').length+'/'+monsters.all.length+')';document.getElementById('goMonster').hidden=region==='south'&&monsters.dudda.mode!=='wild';stop();overlay.classList.add('show');if(audio.mapOpen)audio.mapOpen();drawMap(wc,whole.width,whole.height,true);for(const id of ['goBeach','goFarm','goFarm2','goFarm3','goBoba'])document.getElementById(id).hidden=region==='south';document.getElementById('goBoba').hidden=region!=='rimforsa'||monsters.boba.mode!=='wild';document.getElementById('goHumpvind').hidden=region!=='south'||monsters.humpvind.mode!=='wild';document.getElementById('mapRouteHint').textContent=region==='south'?'Tryck på skogskartan för att välja en gångväg.':'Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.';document.getElementById('closeMap').focus()}
 function closeMap(silent=false){if(!overlay.classList.contains('show'))return;overlay.classList.remove('show');if(!silent&&audio.mapClose)audio.mapClose();}
 for(const id of ['showMap','miniMapBtn'])document.getElementById(id).addEventListener('click',openMap);
 document.getElementById('closeMap').addEventListener('click',()=>closeMap());
