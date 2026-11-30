@@ -140,7 +140,7 @@ function draw(canvas,options={}){
  rect(c,9,7,156,22,'#293d35');c.fillStyle='#fff1c7';c.font='bold 15px monospace';c.fillText('MYNT: '+balance,18,23);
  rect(c,344,231,119,16,purchased?'#50685b':'#345b46');
  c.fillStyle='#f3e0a9';c.font='bold 12px monospace';
- c.fillText(purchased?'REDAN KÖPT':'PRATA / KÖP',349,243);
+ c.fillText(purchased?'VÄSKAN FULL':'PRATA / KÖP',349,243);
  return true;
 }
 function hitTest(x,y){
