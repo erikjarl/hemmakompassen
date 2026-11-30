@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – MONSTER-01
+
+2026-11-30 – MONSTER-01: Robbot kan nu göra en undvikbar landningsträff i Helvetets portar. En enda träffsignal per hopp, inom 32 px och med fri kollisionslinje; ingen träff vid fordon, undanhopp, paus eller befintlig skadeimmunitet. Träffen använder ordinarie hjärtan, skadeljud och förlusthantering. Isolerat JS-test av verklig monstermodul (träff, hinder, fordon, undanrörelse, ingen dubbelträff) och kartans skadefunktion (hopp, paus, immunitet, förlust) godkända; inline-JS syntaxkontrollerad. Commits afaf0558 och acc245e8, monsters.js cacheversion 14. Inga väntande utvecklingsönskemål. Verklig WebKit/starttest och Pages ej verifierade: GitHub-DNS misslyckades, Playwright saknas lokalt, CI-status/PR-körningar tomma. Nästa MONSTER-02.
+
+
 ## 2026-11-30 – SPARKONTO-01
 
 2026-11-30 – SPARKONTO-01 (direktbeställning): Separat ägarstyrd Supabase-tabell lage_game_saves, RLS med auth.uid(), två initiala tomma sparfiler för befintliga testprofiler Tobbe och Fannyförälder (inget exakt Fannyalexander-konto påträffat, inga auth-lösenord ändrade). Spelsidan återanvänder Hemmakompassens inloggning, har separat gästläge, per-flik isolerad konto-storage, automatisk molnsparning var 10:e sekund, manuell sparning och explicit molnladdning med revisionskontroll. Sparar mynt, hjärtan, kvarvarande skattmynt, minispelsbelöningar, odling, föremål, insamlade monster, bränsle och drakens sparade status; återstart vid hemmet, inte exakt plats/fordon/pågående minispel. Syntaxkontroll, isolerad lagrings-/gameplay-test och mockad molnrevision godkända. SQL-test: uppdatering av egen rad, ingen uppdatering av annan rad, återställd testtransaktion; RLS-regler granskade, inga nya rådgivaranmärkningar för tabellen. Verklig tvåkontoinloggning, REST/browser/Pages och WebKit-ljud/starttest ej verifierade. Commits 9a8d28cb, 5774f3af, 25491126, 1e3246e. Ordinarie monsterrotation kvar på MONSTER-01.
