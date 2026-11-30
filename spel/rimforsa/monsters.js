@@ -35,12 +35,16 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    }
   }return [];
  }
+ function relocateBoat(x,y,water){
+  if(wildRegion!=='boat'||dudda.region!=='boat'||dudda.mode!=='follow'||!boatSpawned||!water(x,y))return false;
+  Object.assign(dudda,{x,y,moving:false});pose('follow');boatTrail=[];boatLast={x,y};boatRoute=[];boatRetry=0;return true;
+ }
  function updateBoat(dt,x,y,water){if(wildRegion!=='boat'||dudda.region!=='boat'||!boatSpawned)return;dt=Math.max(0,Math.min(.1,dt));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
   if(dudda.mode==='wild'){const t=dudda.clock%14;pose(t<8?'idle':t<8.9?'hop':t<10?'idle':t<11.7?'laser':'idle');return;}
   if(dudda.mode!=='follow')return;pose('follow');
   // A crash, restart or tow relocates the boat. Keep its follower with it.
   if(boatLast&&Math.hypot(x-boatLast.x,y-boatLast.y)>50&&water(x,y)){
-   Object.assign(dudda,{x,y});boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;
+   relocateBoat(x,y,water);
   }
   if(!boatLast||Math.hypot(x-boatLast.x,y-boatLast.y)>=6){boatLast={x,y};boatTrail.push(boatLast);}
   while(boatTrail.length>1&&Math.hypot(dudda.x-boatTrail[0].x,dudda.y-boatTrail[0].y)<4)boatTrail.shift();
@@ -176,7 +180,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   }
   if(region==='rimforsa'&&inPen(x,y)&&insideFence(dudda.x,dudda.y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){placeInPen();return true;}return false;
  }
- return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,spawnBoat,updateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
+ return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,spawnBoat,updateBoat,relocateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
 }
 function makeCollection(storage,canStand,random,findRoute,straight){
  const a=makeMonsters(storage,canStand,random,findRoute,straight), b=makeMonsters(storage,canStand,random,findRoute,straight,{id:'robot',name:'Robbot',x:1114,y:580,penOffset:42});
@@ -186,7 +190,7 @@ function makeCollection(storage,canStand,random,findRoute,straight){
  const t=makeMonsters(storage,canStand,random,findRoute,straight,{id:'troll',name:'Trollet',x:0,y:0,region:'rimforsa',external:true,manual:true,penOffset:0,penY:22});
  const systems=[a,b,c,d,e,t];let current=a,lastCollected='';
  const byId=id=>systems.find(s=>s.dudda.id===id);
- return {dudda:a.dudda,robot:b.dudda,slobido:c.dudda,boba:d.dudda,humpvind:e.dudda,troll:t.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
+ return {dudda:a.dudda,robot:b.dudda,slobido:c.dudda,boba:d.dudda,humpvind:e.dudda,troll:t.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
  get game(){return current.game;},get activeName(){return current.dudda.name;},get lastCollected(){return lastCollected;},
  near:(...args)=>systems.some(s=>s.near(...args)),
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
