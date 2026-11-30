@@ -5,7 +5,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const wildRegion=spec.region||'south';
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
- const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y+(spec.penY||0):home.y,external:!!spec.external,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
+ const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?pen.x+spec.penOffset:home.x,y:saved?pen.y+(spec.penY||0):home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
  let landedAttack=false;
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
@@ -64,7 +64,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  function strike(){if(!game.active||game.elapsed-game.lastAttempt<.48)return 'locked';game.lastAttempt=game.elapsed;if(Math.abs(game.position-.5)>.105)return 'miss';game.hits++;if(game.hits<3)return 'hit';game.active=false;dudda.mode='follow';resetWild();trail=[];last=null;detour=[];retry=0;penApproach=false;return 'won';}
  function close(){game.active=false;}
  function syncNpc(p){if(!spec.external||spec.nativeWild||dudda.mode!=='wild')return;dudda.ready=!!p?.ready;if(dudda.ready)Object.assign(dudda,{x:p.x,y:p.y,dir:p.dir,phase:p.phase,region:wildRegion});}
- function near(region,x,y){return dudda.ready&&(region!=='boat'||boatSpawned)&&dudda.mode==='wild'&&dudda.pose!=='stone'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65;}
+ function near(region,x,y){return !spec.manual&&dudda.ready&&(region!=='boat'||boatSpawned)&&dudda.mode==='wild'&&dudda.pose!=='stone'&&dudda.region===region&&Math.hypot(x-dudda.x,y-dudda.y)<65;}
  function inPen(x,y){return Math.abs(x-pen.x)<pen.w/2&&Math.abs(y-pen.y)<pen.h/2;}
  function insideFence(x,y){return Math.abs(x-pen.x)<pen.w/2-8&&Math.abs(y-pen.y)<pen.h/2-8;}
  function penDestination(x,y){
@@ -181,9 +181,10 @@ function makeCollection(storage,canStand,random,findRoute,straight){
  const c=makeMonsters(storage,canStand,random,findRoute,straight,{id:'slobido',name:'Slobido',x:0,y:0,region:'boat',penOffset:0});
  const d=makeMonsters(storage,canStand,random,findRoute,straight,{id:'boba',name:'Boba',x:0,y:0,region:'rimforsa',external:true,penOffset:-42,penY:30});
  const e=makeMonsters(storage,canStand,random,findRoute,straight,{id:'humpvind',name:'Humpvind',x:1342,y:235,region:'south',external:true,nativeWild:true,penOffset:42,penY:30});
- const systems=[a,b,c,d,e];let current=a,lastCollected='';
+ const t=makeMonsters(storage,canStand,random,findRoute,straight,{id:'troll',name:'Trollet',x:0,y:0,region:'rimforsa',external:true,manual:true,penOffset:0,penY:30});
+ const systems=[a,b,c,d,e,t];let current=a,lastCollected='';
  const byId=id=>systems.find(s=>s.dudda.id===id);
- return {dudda:a.dudda,robot:b.dudda,slobido:c.dudda,boba:d.dudda,humpvind:e.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
+ return {dudda:a.dudda,robot:b.dudda,slobido:c.dudda,boba:d.dudda,humpvind:e.dudda,troll:t.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
  get game(){return current.game;},get activeName(){return current.dudda.name;},get lastCollected(){return lastCollected;},
  near:(...args)=>systems.some(s=>s.near(...args)),
  nearby:(...args)=>systems.filter(s=>s.near(...args)).sort((a,b)=>Math.hypot(a.dudda.x-args[1],a.dudda.y-args[2])-Math.hypot(b.dudda.x-args[1],b.dudda.y-args[2]))[0]?.dudda,
