@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – Inloggningsfri utvecklingsinkorg
+
+Direktbeställning: formuläret skickar nu till en separat Supabase-tabell med RLS och enbart INSERT på tillåtna kolumner. Servern begränsar inskickning till 30 per timme och 200 väntande. Ingen GitHub-inloggning, inga administrativa nycklar; kvittens endast efter lyckat HTTP-svar, utkast bevaras vid fel. Inkommande text är obetrodd och måste granskas, inte utföras som prompt. Databasens behörigheter kontrollerade; mockad HTTP-framgång/fel och inline-JS syntax godkända. Commit 162d436c. Verklig Pages/REST från mobil ej verifierad. Rotation oförändrad.
+
+
 ## 2026-11-30 – MONSTER-05
 
 2026-11-30 – MONSTER-05: Kartknappen för Humpvind följer nu monstrets nya position under flykt och stannar på 50 px avstånd med fri gånglinje (inom 65 px hypnosradie). Återanvänder Boba-ruttens omplanering med regionrätt sökning och 800 ms intervall; manuell styrning avbryter. Inline-JS syntaxkontroll samt isolerat test av förändrad position, omplanering, intervall, ankomst och bibehållen Boba-rutt godkända. Commit 92dae777 på main. Inga öppna ägarärenden från att-göra-formuläret hittades. Verklig hemfärd på kartan, WebKit/starttest och Pages ej verifierade; CI-status/PR-körningar tomma. Nästa MONSTER-01.
