@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – KARTA-VÄST-01
+
+2026-11-30 – KARTA-VÄST-01: Första spelbara Ulrika-testkartan integrerad, 1448×1086, portal vid Ulrikavägens västra kant och retur österut, karta/knapp, separat väg- och hindergeometri, bil/helikopter/fot samt medföljande monster via befintlig världsväxling. Kollisioner för hus och damm. Enkel kodritad testkarta uttryckligen märkt som provisorisk enligt önskemålets reservlösning; slutlig originalillustrerad SNES-bakgrund och exakt kollisionsanpassning återstår. Isolerad test av verklig portal- och körkod: alla tre färdsätt tur/retur, södra portalens fortsatta funktion, rätt vägkoordinater i carDrive med syntetisk vattenmask, väg och hinder godkända; inline-JS syntax godkänd. Commits e7cef9b7 och 9ffc26ee. Inga väntande utvecklingsönskemål. Verklig kartmask, mobil, WebKit/starttest och Pages ej verifierade. Nästa MONSTER-INKORG-01.
+
+
 ## 2026-11-30 – MONSTER-INKORG-01
 
 2026-11-30 – MONSTER-INKORG-01 (direktbeställning): Skapa monster-formulär med namn, styrd beskrivning och frivillig bild, utan inloggning. JPEG/PNG/WebP max 12 MB omvandlas i webbläsaren till JPEG max 1024 px och 300000 base64-tecken. Text och bild sparas atomärt i samma privata inkorgspost, request_kind=monster. Befintlig RLS, skrivbegränsning och kvot kvar; migration lage_monster_reference_inbox. SQL-test av anonym inskickning, avvisat ogiltigt format och nekade läs-/statusbehörigheter, simulerad formulärhantering med fel/lyckat svar och inline-JS syntax godkända. Commit ae9ff5a6. Verklig bildinsamling via webbläsare, visuell återhämtning och integration, WebKit/starttest och Pages ej verifierade. Inga nya väntande önskemål vid kontroll. Ordinarie rotation kvar på KARTA-VÄST-01.
