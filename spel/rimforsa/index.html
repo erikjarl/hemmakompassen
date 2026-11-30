@@ -1523,8 +1523,8 @@ function updateBoat(dt){
  if(boatState.done){audio.setBoatSpeed(0);return;}
  if(boatFuel.snapshot().level<=0){
   boatState.vx=0;boatState.vy=0;audio.setBoatSpeed(0);
-  if(Math.hypot(boatState.x-374,boatState.y-283)>2){boatState.x=374;boatState.y=283;}
-  boatTip.textContent='Bensinen är slut! Båten har bogserats till bryggan. Tanka på Bensinmacken.';
+  if(bag.has('reservdunk'))boatTip.textContent='Bensinen är slut! Använd reservdunken för att fortsätta härifrån.';
+  else{if(Math.hypot(boatState.x-374,boatState.y-283)>2){boatState.x=374;boatState.y=283;}boatTip.textContent='Bensinen är slut! Båten har bogserats till bryggan. Tanka på Bensinmacken.';}
   updateBoatHud();return;
  }
  const fuelOldX=boatState.x,fuelOldY=boatState.y;
@@ -1554,13 +1554,14 @@ function updateBoat(dt){
  }
  const traveled=Math.hypot(boatState.x-fuelOldX,boatState.y-fuelOldY);
  const fuelBeforeTrip=boatFuel.snapshot().level;
- if(traveled>0){boatFuel.consume(traveled);updateFuelHud();}
+ if(traveled>0){boatFuel.consume(traveled);updateFuelHud();document.getElementById('boatReserve').disabled=boatFuel.snapshot().level>=100||boatState.done;}
  if(boatFuel.snapshot().level<=0){
   // Spela varningen exakt vid övergången till tom tank, inte varje frame
   // som den bogserade båten står kvar vid bryggan.
   if(fuelBeforeTrip>0&&audio.boatOutOfFuel)audio.boatOutOfFuel();
-  boatState.x=374;boatState.y=283;boatState.vx=0;boatState.vy=0;
-  audio.setBoatSpeed(0);boatTip.textContent='Bensinen tog slut! Båten har bogserats till bryggan. Gå till Bensinmacken och tanka.';return;
+  boatState.vx=0;boatState.vy=0;audio.setBoatSpeed(0);
+  if(bag.has('reservdunk'))boatTip.textContent='Bensinen tog slut! Använd reservdunken här på sjön.';
+  else{boatState.x=374;boatState.y=283;boatTip.textContent='Bensinen tog slut! Båten har bogserats till bryggan. Gå till Bensinmacken och tanka.';}updateBoatHud();return;
  }
  audio.setBoatSpeed(Math.hypot(boatState.vx,boatState.vy)/155);
  if(boatHitsHazard(boatState.x,boatState.y))boatCrash();
