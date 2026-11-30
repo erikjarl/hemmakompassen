@@ -25,13 +25,14 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **NÄSTA ROTATIONSPOSITION: KARTA-SYD-01.**
 
-Rotation: KARTA-SYD-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
+Rotation: KARTA-SYD-01 → MONSTER-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-11-30 – KARTA-SYD-01: söderportalen är nu oberoende av bildfilen. Spelbar temporär grön testvärld med väg och retur, utan osynliga hinder; vid korrekt 1448×1086 bild aktiveras sten- och sjökollision. Ny godkänd bild med sjö: 16_bit_skogskarta_med_sjö.png (file_000000009b4c8210b1e8d2f54a9822bf), avsedd sökväg spel/rimforsa/helvetets-portar.png. Direkt git från container saknar DNS; ingen råfilöverföring via GitHub-anslutningen. Tre transportsätt tur/retur i isolerat test, syntax och sjökollision kontrollerade. Webbläsar-/ljudtest och Pages ej bekräftade.
+**Senaste avslutningsnotis:** 2026-11-30 – KARTA-SYD-01: uppladdad kartbild med sjö verifierad via identisk Git-hash 217a5e25aecf2c07a263a2a470da47000622c359; kollisionspolygoner korrigerade och testade. MONSTER-01: Dudda-sprite från godkänt karaktärsblad, vid dammens västra stig, ofarlig vatteneffekt, hypnos med tre tajmingträffar, följeslagare mellan världar, provisorisk monsterhage på norra fältet, kartknapp och sparad Dudda. Isolerade tester godkända; faktisk webbläsare, gångväg till hagen och mobil ännu ej verifierade. Ljudkod oförändrad.
 
-## Kvar att göra – aktiv arbetskö (1)
+## Kvar att göra – aktiv arbetskö (2)
 
-- [ ] **KARTA-SYD-01 – Helvetets portar, ny värld söder om Rimforsa.** [Krav](docs/TASK_DETAILS.md#karta-syd-01). Temporär spelbar värld aktiverad enligt användarens instruktion 30 november. Återstår: ladda upp den nya godkända bilden med sjö till `spel/rimforsa/helvetets-portar.png`, kontrollera kollisionsgeometri mot bilden, verifiera verklig övergång och retur samt start-/WebKit-ljudtest och Pages.
+- [ ] **KARTA-SYD-01 – Helvetets portar.** Bilden uppladdad och rätt hash; sjö/klippkollisioner införda. Återstår verkligt webbläsartest och eventuell finjustering.
+- [ ] **MONSTER-01 – Dudda, hypnos, monsterhage.** Första fungerande kodversion på main. Återstår verkligt test från dammen hela vägen till hagen, mobilanpassning, finjustera följerörelse, bildbaserad stängselgrafik och stöd för övriga monster i samma hage/samling. Kontrollera sparning, omstart, vatteneffekter och ljud.
 
 
 

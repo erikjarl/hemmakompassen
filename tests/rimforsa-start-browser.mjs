@@ -2,14 +2,14 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 try {
- // Test the production fallback without any map image.
+ // Test the actual uploaded map and its collisions.
  const southPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   // Explicitly block the image to exercise the production fallback.
-  await southPage.route('**/helvetets-portar.png*',route=>route.abort());
+  const southErrors=[];southPage.on('pageerror',e=>southErrors.push(String(e)));
   await southPage.addInitScript(()=>{window.__southErrors=[];});
   await southPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
-  await southPage.waitForFunction(()=>{const t=window.__rimforsaTest;return t?.isReady()&&t.southReady()&&t.carDrive.ready()&&t.frames()>10;},{},{timeout:25000});
+  await southPage.waitForFunction(()=>{const t=window.__rimforsaTest;return t?.isReady()&&t.southArtReady()&&t.carDrive.ready()&&t.frames()>10;},{},{timeout:25000});
   for(const mode of ['walk','car','heli']){
    const setup=await southPage.evaluate(mode=>{
     const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1038);
@@ -21,7 +21,7 @@ try {
    if(mode==='walk')assert(setup.walkable);if(mode==='car')assert(setup.driveable);
    await southPage.keyboard.down('ArrowDown');
    try{await southPage.waitForFunction(()=>window.__rimforsaTest.region()==='south',{},{timeout:5000});}finally{await southPage.keyboard.up('ArrowDown');}
-   await southPage.waitForFunction(()=>!window.__rimforsaTest.southArtReady()&&window.__rimforsaTest.frames()>10);
+   await southPage.waitForFunction(()=>window.__rimforsaTest.southArtReady()&&window.__rimforsaTest.frames()>10);
    const arrival=await southPage.evaluate(()=>{const t=window.__rimforsaTest,s=window.RimforsaSouthWorld;return {x:t.state.x,y:t.state.y,walkable:s.canStand(t.state.x,t.state.y),car:t.state.inCar,heli:t.state.inHeli,regions:t.vehicleRegions()};});
    assert(arrival.walkable);assert.equal(arrival.car,mode==='car');assert.equal(arrival.heli,mode==='heli');
    if(mode==='car')assert.equal(arrival.regions.car,'south');else assert.equal(arrival.regions.car,'rimforsa');
@@ -33,7 +33,7 @@ try {
    assert(Math.abs(returned.x-490)<40&&Math.abs(returned.y-1032)<45,'Return near väg 23');
    console.log('SOUTH ROUNDTRIP',mode,arrival,returned);
   }
-  console.log('SOUTH ART','production fallback, image deliberately blocked');
+  const collisions=await southPage.evaluate(()=>{const s=window.RimforsaSouthWorld,k=1448/1408;return {lake:!s.canStand(440*k,765*k),rock:!s.canStand(970*k,550*k),road:s.canStand(s.roadX(570),570)};});assert.deepEqual(collisions,{lake:true,rock:true,road:true});assert.deepEqual(southErrors,[]);console.log('SOUTH ART','actual map',collisions);
  }finally{await southPage.close();}
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const warnings=[];const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.error('PAGEERROR',e.stack);});
