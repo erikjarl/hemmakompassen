@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – Inskick av utvecklingsönskemål
+
+Direktbeställning: ny knapp och modal med rubrik, beskrivning, lokalt utkast, pauserad spelvärld och förifyllt GitHub-ärende. Användaren bekräftar i GitHub; inga skrivnycklar i klienten. Ägarärenden läses vid Jobb lage. Inline-script syntaxkontrollerade och formulärvalidering testad isolerat; verklig webbläsare, ärendeinlämning och Pages ej verifierade. Commit 8fb1c232. Rotation och aktiv uppgiftsstatus oförändrade.
+
+
 ## 2026-11-30 – MONSTER-04
 
 2026-11-30 – MONSTER-04: Flera hypnotiserade landmonster går nu i en följelinje med individuellt avstånd (28 + 30 px per position); hinder och hagens infångning har företräde framför avståndet. Kartknappen visar insamlade monster av totalt antal. Isolerat JS-test av alla fem hypnoser, gemensam landövergång, följelinje med fem olika avstånd, samtidig insamling och separat sparning/omladdning godkänt. Commits ff6b2222 och 2bb67a6c på main, monsters.js cacheversion 13. Draken/trollet är inte ändrade; verklig karta, WebKit/starttest och Pages ej verifierade. Direkt git-kloning misslyckades (DNS); GitHub-status och PR-körningar tomma. Nästa MONSTER-05.
