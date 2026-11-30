@@ -122,16 +122,14 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <button type="button" class="smallBtn" id="lageTaskOpen">📝 Att göra – utvecklingsönskemål</button>
 <dialog id="lageTaskDialog" aria-labelledby="lageTaskHeading">
  <h2 id="lageTaskHeading">Att göra i Lages spel</h2>
- <p>Skriv en ny idé, ett fel eller något du vill att vi ska ändra i spelet.</p>
- <form id="lageTaskForm" action="https://github.com/erikjarl/hemmakompassen/issues/new" method="get" target="_blank" rel="noopener noreferrer">
+ <p>Skriv en idé, ett fel eller något du vill ändra. Önskemålet sparas i utvecklingsinkorgen och granskas vid nästa Jobb lage.</p>
+ <form id="lageTaskForm">
   <label for="lageTaskTitle">Rubrik</label><input id="lageTaskTitle" required maxlength="100" placeholder="Exempel: Lägg till ett nytt monster">
   <label for="lageTaskBody">Beskrivning (valfri)</label><textarea id="lageTaskBody" maxlength="1000" placeholder="Vad ska hända i spelet?"></textarea>
-  <input type="hidden" name="title" id="lageIssueTitle"><input type="hidden" name="body" id="lageIssueBody">
-  <p class="task-note">Önskemålet blir offentligt på GitHub när du bekräftar det där. Skriv inte personuppgifter eller privata uppgifter. Utkast sparas bara på den här enheten.</p>
-  <div class="task-actions"><button type="submit" class="smallBtn">Fortsätt till GitHub</button><button type="button" class="smallBtn" id="lageTaskClose">Stäng</button><button type="button" id="lageTaskClear" class="reset">Rensa utkast</button></div>
+  <p class="task-note">Ingen inloggning behövs. Skriv inte personuppgifter eller hemligheter. Önskemålen granskas innan de genomförs.</p>
+  <div class="task-actions"><button type="submit" class="smallBtn" id="lageTaskSubmit">Spara önskemål</button><button type="button" class="smallBtn" id="lageTaskClose">Stäng</button><button type="button" id="lageTaskClear" class="reset">Rensa utkast</button></div>
   <p id="lageTaskStatus" role="status" aria-live="polite"></p>
  </form>
- <p><a href="https://github.com/erikjarl/hemmakompassen/issues?q=is%3Aissue+%22%5BLage%5D%22" target="_blank" rel="noopener noreferrer">Se inskickade utvecklingsönskemål</a></p>
 </dialog>
  <div class="footer">Illustrerad spelvärld inspirerad av Rimforsa. Platserna ligger ungefär rätt, men kartan är inte skalenlig.</div>
 </main>
@@ -1742,32 +1740,39 @@ for(const button of document.querySelectorAll('[data-bdir]')){
 }
 for(const type of ['contextmenu','selectstart','dragstart'])boatOverlay.addEventListener(type,event=>event.preventDefault());
 
-// Development requests use GitHub's authenticated issue form, never a browser write token.
+// Anonymous write-only inbox. The publishable key grants no read or administrative access.
 const taskDialog=document.getElementById('lageTaskDialog');
-const taskTitle=document.getElementById('lageTaskTitle'),taskBody=document.getElementById('lageTaskBody'),taskStatus=document.getElementById('lageTaskStatus');
+const taskTitle=document.getElementById('lageTaskTitle'),taskBody=document.getElementById('lageTaskBody'),taskStatus=document.getElementById('lageTaskStatus'),taskSubmit=document.getElementById('lageTaskSubmit'),taskClear=document.getElementById('lageTaskClear');
 const taskDraftKey='rimforsa-development-draft-v1';
+const taskEndpoint="https://bwrcgrbbpumyjfvznlbf.supabase.co/rest/v1/lage_development_requests";
+const taskPublicKey="sb_publishable_X8dhLg-yLjTMMdZ7eaZzjQ_PA0N-WvJ";
+let taskSending=false;
 function saveTaskDraft(){try{localStorage.setItem(taskDraftKey,JSON.stringify({title:taskTitle.value,body:taskBody.value}));}catch{}}
-function prepareLageIssue(title,body){
+function prepareLageRequest(title,body){
  const heading=title.trim(),description=body.trim();
  if(!heading||heading.length>100||description.length>1000)return null;
- const result={title:'[Lage] '+heading,body:description||'(Ingen ytterligare beskrivning.)'};
- if(encodeURIComponent(result.title).length+encodeURIComponent(result.body).length>6000)return null;
- return result;
+ return {title:heading,description};
 }
 document.getElementById('lageTaskOpen').addEventListener('click',()=>{
  if(taskDialog.open)return;stop();
- try{const draft=JSON.parse(localStorage.getItem(taskDraftKey)||'{}');taskTitle.value=typeof draft.title==='string'?draft.title.slice(0,100):'';taskBody.value=typeof draft.body==='string'?draft.body.slice(0,1000):'';}catch{}
- taskStatus.textContent='';taskDialog.showModal();taskTitle.focus();
+ if(!taskSending){try{const draft=JSON.parse(localStorage.getItem(taskDraftKey)||'{}');taskTitle.value=typeof draft.title==='string'?draft.title.slice(0,100):'';taskBody.value=typeof draft.body==='string'?draft.body.slice(0,1000):'';}catch{}taskStatus.textContent='';}
+ taskDialog.showModal();taskTitle.focus();
 });
 document.getElementById('lageTaskClose').addEventListener('click',()=>taskDialog.close());
 taskDialog.addEventListener('close',()=>{saveTaskDraft();document.getElementById('lageTaskOpen').focus();});
 for(const el of [taskTitle,taskBody])el.addEventListener('input',()=>{taskStatus.textContent='';saveTaskDraft();});
-document.getElementById('lageTaskClear').addEventListener('click',()=>{taskTitle.value='';taskBody.value='';saveTaskDraft();taskStatus.textContent='Utkastet är rensat.';taskTitle.focus();});
-document.getElementById('lageTaskForm').addEventListener('submit',event=>{
- let issue;try{issue=prepareLageIssue(taskTitle.value,taskBody.value);}catch{}
- if(!issue){event.preventDefault();taskStatus.textContent='Skriv en rubrik och korta vid behov beskrivningen.';return;}
- document.getElementById('lageIssueTitle').value=issue.title;document.getElementById('lageIssueBody').value=issue.body;
- saveTaskDraft();taskStatus.textContent='Bekräfta med Submit new issue på GitHub. Inget har skickats förrän du gör det där.';
+taskClear.addEventListener('click',()=>{if(taskSending)return;taskTitle.value='';taskBody.value='';saveTaskDraft();taskStatus.textContent='Utkastet är rensat.';taskTitle.focus();});
+document.getElementById('lageTaskForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(taskSending)return;
+ const request=prepareLageRequest(taskTitle.value,taskBody.value);
+ if(!request){taskStatus.textContent='Skriv en rubrik och korta vid behov beskrivningen.';return;}
+ saveTaskDraft();taskSending=true;taskSubmit.disabled=taskClear.disabled=taskTitle.disabled=taskBody.disabled=true;taskStatus.textContent='Sparar…';
+ try{
+  const response=await fetch(taskEndpoint,{method:'POST',headers:{apikey:taskPublicKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(request)});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  taskTitle.value='';taskBody.value='';saveTaskDraft();taskStatus.textContent='Sparat! Önskemålet finns nu i utvecklingsinkorgen.';
+ }catch{taskStatus.textContent='Kunde inte bekräfta sparningen. Utkastet finns kvar – försök igen senare.';}
+ finally{taskSending=false;taskSubmit.disabled=taskClear.disabled=taskTitle.disabled=taskBody.disabled=false;}
 });
 function stop(){clearPath();for(const k of Object.keys(keys))keys[k]=false;for(const k of Object.keys(boatKeys))boatKeys[k]=false;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('held'));document.querySelectorAll('[data-bdir]').forEach(b=>b.classList.remove('held'))}
 for(const zone of [document.querySelector('.game-frame'),document.querySelector('.controls')]){
