@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – MONSTER-INKORG-01
+
+2026-11-30 – MONSTER-INKORG-01 (direktbeställning): Skapa monster-formulär med namn, styrd beskrivning och frivillig bild, utan inloggning. JPEG/PNG/WebP max 12 MB omvandlas i webbläsaren till JPEG max 1024 px och 300000 base64-tecken. Text och bild sparas atomärt i samma privata inkorgspost, request_kind=monster. Befintlig RLS, skrivbegränsning och kvot kvar; migration lage_monster_reference_inbox. SQL-test av anonym inskickning, avvisat ogiltigt format och nekade läs-/statusbehörigheter, simulerad formulärhantering med fel/lyckat svar och inline-JS syntax godkända. Commit ae9ff5a6. Verklig bildinsamling via webbläsare, visuell återhämtning och integration, WebKit/starttest och Pages ej verifierade. Inga nya väntande önskemål vid kontroll. Ordinarie rotation kvar på KARTA-VÄST-01.
+
+
 ## 2026-11-30 – BRÄNSLE-03
 
 2026-11-30 – BRÄNSLE-03: Reservdunkar kan köpas upprepade gånger vid macken för 7 spelmynt per dunk (universell tankning även av helikoptern), max 99 i befintlig väsksparfil. En dunk fyller valfritt fordon till 100 %, ingen förbrukning vid redan full tank. Båtens egen reservdunksknapp möjliggör tankning på sjön; bogsering kvar om dunk saknas. Befintlig bränslemekanik och mat bevarade. Isolerad test av verklig inventarie- och tankmodul samt useReserve: mängdgräns, ingen gratis upphämtning, tre fordon, full tank, förbrukning och omladdning godkända; inline-JS syntax godkänd. Commits 5819e1e0, 3368a841, 7c9c66b7. Inga nya väntande önskemål; reservdunksärendet kvar accepted tills verklig leverans verifierats. Mobil, WebKit/starttest och Pages ej verifierade: GitHub DNS misslyckades och Playwright saknas. Nästa KARTA-VÄST-01.
