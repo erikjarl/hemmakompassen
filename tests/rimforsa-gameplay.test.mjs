@@ -88,12 +88,12 @@ test('spending coins does not reduce the collected treasure goal',()=>{
 });
 
 test('ICA storefront integrates balance, both flavors and existing reset',()=>{
- for(const text of ['data-buy-ice="paronglass"','data-buy-ice="vaniljglass"','game.spend(cost)','bag.addPurchase(id)','id="icaOverlay"','Köp glass 🍦'])
+ for(const text of ['data-buy-ice="paronglass"','data-buy-ice="vaniljglass"','payCoins(cost)','bag.addPurchase(id)','id="icaOverlay"','Köp glass 🍦'])
   assert.ok(html.includes(text),text);
 });
 
 test('Bella Donna pizza requires five coins and preserves treasure progress',()=>{
- for(const marker of ['id="pizzaOverlay"','id="buyPizza"',"PIZZA_PRICE=5","game.spend(PIZZA_PRICE)","bag.addPurchase('ananaspizza')","near.name==='Bella Donna'","openPizza();return;"])
+ for(const marker of ['id="pizzaOverlay"','id="buyPizza"',"PIZZA_PRICE=5","payCoins(PIZZA_PRICE)","bag.addPurchase('ananaspizza')","near.name==='Bella Donna'","openPizza();return;"])
   assert.ok(html.includes(marker),'Missing pizza integration: '+marker);
  const game=engine.createSession(20);
  game.collect(7);
@@ -102,4 +102,10 @@ test('Bella Donna pizza requires five coins and preserves treasure progress',()=
  assert.equal(game.snapshot().coins,7);
  assert.equal(game.spend(5).paid,false);
  assert.equal(game.reset(20).balance,0);
+});
+
+test('healing respects three hearts and cannot revive an ended game',()=>{
+ const game=engine.createSession(20);game.touchHazard('a');game.touchHazard('b');
+ assert.equal(game.heal(1).hearts,2);const pizza=game.heal(2);assert.equal(pizza.healed,1);assert.equal(pizza.hearts,3);assert.equal(game.heal(2).healed,0);
+ for(const id of ['c','d','e'])game.touchHazard(id);assert.equal(game.heal(2).hearts,0);
 });
