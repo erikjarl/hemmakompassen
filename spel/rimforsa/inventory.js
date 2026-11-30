@@ -12,32 +12,55 @@
   {id:'ananaspizza',site:'Bella Donna',name:'Pizzaslice med ananas',icon:'🍕'}
  ]);
  const known=new Map(ITEMS.map(item=>[item.id,item]));
+ const FOOD=Object.freeze({paronglass:1,vaniljglass:1,ananaspizza:2});
+ const MAX_FOOD=99;
+ const isFood=id=>Object.prototype.hasOwnProperty.call(FOOD,id);
  function createInventory(storage){
-  let ids=[];
-  let available=!!storage;
-  try{
-   const parsed=JSON.parse(storage.getItem(KEY)||'[]');
-   if(Array.isArray(parsed))ids=[...new Set(parsed.filter(id=>typeof id==='string'&&known.has(id)))];
-  }catch(e){available=false;ids=[];}
+  let ids=[],available=!!storage;
+  const count=id=>ids.filter(value=>value===id).length;
+  function sync(){
+   if(!available)return;
+   try{
+    const parsed=JSON.parse(storage.getItem(KEY)||'[]');
+    if(!Array.isArray(parsed))return;
+    const next=[],counts=new Map();
+    for(const id of parsed){
+     if(typeof id!=='string'||!known.has(id))continue;
+     const n=counts.get(id)||0;
+     if(n>=(isFood(id)?MAX_FOOD:1))continue;
+     counts.set(id,n+1);next.push(id);
+    }
+    ids=next;
+   }catch{available=false;}
+  }
+  sync();
   function save(){
    if(!available)return false;
    try{storage.setItem(KEY,JSON.stringify(ids));return true;}
-   catch(e){available=false;return false;}
+   catch{available=false;return false;}
   }
+  const findAt=site=>ITEMS.find(item=>item.site===site&&!isFood(item.id)&&!ids.includes(item.id))||null;
   return {
-   items:()=>ids.map(id=>({...known.get(id)})),
+   items(){sync();return [...new Set(ids)].map(id=>({...known.get(id),count:count(id),hearts:FOOD[id]||0}));},
    available:()=>available,
-   findAt:site=>ITEMS.find(item=>item.site===site&&!['paronglass','vaniljglass','ananaspizza'].includes(item.id)&&!ids.includes(item.id))||null,
+   count(id){sync();return count(id);},
+   size(){sync();return ids.length;},
+   findAt(site){sync();return findAt(site);},
    collectAt(site){
-    const item=ITEMS.find(entry=>entry.site===site&&!['paronglass','vaniljglass','ananaspizza'].includes(entry.id)&&!ids.includes(entry.id));
+    sync();const item=findAt(site);
     if(!item)return null;
     ids.push(item.id);return {item:{...item},saved:save()};
    },
-   has:id=>ids.includes(id),
+   has(id){sync();return ids.includes(id);},
+   canPurchase(id){sync();return isFood(id)&&count(id)<MAX_FOOD;},
    addPurchase(id){
-    if(!known.has(id)||!['paronglass','vaniljglass','ananaspizza'].includes(id)||ids.includes(id))return {added:false,saved:false};
-    ids.push(id);
-    return {added:true,saved:save()};
+    sync();if(!isFood(id)||count(id)>=MAX_FOOD)return {added:false,saved:false};
+    ids.push(id);return {added:true,saved:save()};
+   },
+   consume(id){
+    sync();if(!isFood(id)||!ids.includes(id))return {used:false,hearts:0,saved:false};
+    ids.splice(ids.indexOf(id),1);
+    return {used:true,hearts:FOOD[id],saved:save()};
    },
    clear(){ids=[];return save();},
    total:()=>ITEMS.length
