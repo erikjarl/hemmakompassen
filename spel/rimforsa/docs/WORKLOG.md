@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – SPARKONTO-01
+
+2026-11-30 – SPARKONTO-01: Kontots lokala omgång döljs tills samma användare har verifierats. Utloggning och kontobyte låser vyn och stoppar molnsparning; föråldrade asynkrona svar får inte öppna en låst vy. Ny kontroll vid fokus och möjlighet att kontrollera igen eller lämna lokal omgång för gästläge efter bekräftelse, utan att skriva över molnets sparfil. Isolerad mocktest av korrekt ägare, kontobyte, utebliven läsning/skrivning för fel ägare, utloggning under pågående kontroll och revisionskonflikt godkänd; inline-JS syntax godkänd. Commits c71736d0 och 3bc48a49. Inga väntande utvecklingsönskemål. Verklig inloggning på två konton, fysisk mobil, WebKit/starttest och Pages ej verifierade. Nästa MAT-01.
+
+
 ## 2026-11-30 – MONSTER-05
 
 2026-11-30 – MONSTER-05: Utökat dynamisk kartväg till Dudda och Robbot i Helvetets portar. Rutten omplaneras när monstret rör sig och stannar på lämpligt hypnosavstånd med fri kollisionslinje; Robbots stenförklädnad får inte avsluta rutten i förtid. Humpvinds tidigare dynamiska väg bevarad. Isolerat test av verklig ruttfunktion för tre rörliga skogsmål, hinder och stenförklädnad godkänt; inline-JS syntax godkänd. Commit e86bf486. Inga väntande utvecklingsönskemål. Verklig karta, fysisk mobil, WebKit/starttest och Pages ej verifierade. Nästa SPARKONTO-01.
