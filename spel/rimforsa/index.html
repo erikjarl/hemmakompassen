@@ -175,7 +175,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=3"></script>
 <script src="./south-world.js?v=5"></script>
-<script src="./monsters.js?v=13"></script>
+<script src="./monsters.js?v=14"></script>
 <script src="./inventory.js?v=3"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -951,6 +951,15 @@ function scatterPoops(){
   if(poops.some(h=>Math.hypot(h.x-p.x,h.y-p.y)<105))continue;
   poops.push({x:p.x,y:p.y,id:'poop-'+poops.length});
  }
+}
+function checkRobotAttack(){
+ const impact=monsters.takeRobotAttack();
+ if(!impact||region!=='south'||state.inCar||state.inHeli||jumpHeight()>=5||!worldIsPlaying()||performance.now()<hurtUntil)return false;
+ const hit=game.touchHazard('robbot-landing');if(!hit.damaged)return false;
+ audio.hit();updateLandHearts();hurtUntil=performance.now()+1500;
+ if(hit.gameOver)restartAfterGameOver('Robbot');
+ else{coinNoticeUntil=performance.now()+2200;message.textContent='Akta Robbot! Lage tappade ett hjärta. '+hit.hearts+' kvar!';}
+ return true;
 }
 function checkPoops(){
  // Bara luftfasen skyddar mot låga hinder; på marken gäller ordinarie träffyta.
@@ -2250,6 +2259,7 @@ function tick(now){
   }
    if(crossSouthPortal(dy))previousHeli=null;
    if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli)){message.textContent=monsters.lastCollected+' är nu hemma i Monsterhagen!';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region==='south'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
+   if(region==='south')checkRobotAttack();
   }
   // Bajskorvar får inte ta hjärtan medan huvudkartan är pausad bakom
  // butiker, väska, minispel eller en dold webbläsarflik.
