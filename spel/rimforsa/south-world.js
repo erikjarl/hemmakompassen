@@ -32,11 +32,15 @@ const rocks=[
  [[505,1019],[532,1008],[551,1016],[565,1040],[561,1056],[519,1056],[504,1041]]
 ];
 function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
-function blocked(x,y){return rocks.some(p=>inside(x/S,y/S,p));}
+// Lake outline traced on the approved lake-version preview (1408×1056).
+const lake=[[333,766],[350,745],[380,733],[409,726],[435,708],[463,707],[487,719],[515,733],[539,752],[539,776],[521,793],[493,805],[459,811],[420,806],[390,797],[365,787],[343,781]];
+let artworkReady=true;
+function setArtworkReady(ready){artworkReady=!!ready;}
+function blocked(x,y){return artworkReady&&(inside(x/S,y/S,lake)||rocks.some(p=>inside(x/S,y/S,p)));}
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&y>=8&&x<W-8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([a,b])=>!blocked(x+a,y+b));}
 function roadX(y){const py=y/S;for(let i=1;i<road.length;i++){const [ax,ay]=road[i-1],[bx,by]=road[i];if(py<=by)return (ax+(bx-ax)*Math.max(0,(py-ay)/(by-ay)))*S;}return road.at(-1)[0]*S;}
 function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&Math.abs(x-roadX(y))<=17*S&&canStand(x,y);}
 function drive(x,y,dx,dy,dt){const len=Math.hypot(dx,dy);if(!len)return{x,y,moved:false};const n=Math.max(1,Math.ceil(210*Math.min(.05,Math.max(0,dt))/2)),step=210*Math.min(.05,Math.max(0,dt))/n,vx=dx/len*step,vy=dy/len*step;let moved=false;for(let i=0;i<n;i++){if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;}return{x,y,moved};}
-function crossing(region,x,y,dy,mode){const rimExitX=490;if(region==='rimforsa'&&dy>0&&y>=H-36&&x>=0&&x<=W)return {region:'south',x:roadX(54),y:54};if(region==='south'&&dy<0&&y<=36&&Math.abs(x-roadX(y))<=36)return {region:'rimforsa',x:rimExitX,y:H-54};return null;}
-root.RimforsaSouthWorld={W,H,roadX,blocked,canStand,canDrive,drive,crossing,rocks};
+function crossing(region,x,y,dy,mode){const rimExitX=490;if(region==='rimforsa'&&dy>0&&y>=H-36&&x>=0&&x<=W)return {region:'south',x:roadX(54),y:54};if(region==='south'&&dy<0&&y<=36&&(mode!=='car'||Math.abs(x-roadX(y))<=36))return {region:'rimforsa',x:rimExitX,y:H-54};return null;}
+root.RimforsaSouthWorld={W,H,roadX,blocked,canStand,canDrive,drive,crossing,rocks,lake,setArtworkReady};
 })(typeof window!=='undefined'?window:globalThis);

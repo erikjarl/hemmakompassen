@@ -149,7 +149,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 </script>
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=2"></script>
-<script src="./south-world.js?v=3"></script>
+<script src="./south-world.js?v=4"></script>
 <script src="./inventory.js?v=3"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -255,8 +255,18 @@ maskImage.crossOrigin='anonymous';
 
 let imageLoaded=false,maskLoaded=false,spriteLoaded=false,collision=null,edgeDistance=null,maskW=724,maskH=543,frameCount=0;
 const south=window.RimforsaSouthWorld,southArt=new Image();
-let region="rimforsa",carRegion="rimforsa",heliRegion="rimforsa",southReady=false;
-southArt.onload=()=>{southReady=!!south&&southArt.naturalWidth===W&&southArt.naturalHeight===H;};
+let region="rimforsa",carRegion="rimforsa",heliRegion="rimforsa",southReady=!!south,southArtReady=false;
+// The portal is independent of the optional map image. The temporary map has no invisible terrain obstacles.
+south?.setArtworkReady(false);
+southArt.onload=()=>{southArtReady=southArt.naturalWidth===W&&southArt.naturalHeight===H;south?.setArtworkReady(southArtReady);};
+southArt.onerror=()=>{southArtReady=false;south?.setArtworkReady(false);};
+function paintSouthBackground(g){
+ if(southArtReady){g.drawImage(southArt,0,0,W,H);return;}
+ g.fillStyle='#729154';g.fillRect(0,0,W,H);
+ g.beginPath();for(let y=0;y<=H;y+=6){const x=south.roadX(y);if(y===0)g.moveTo(x,y);else g.lineTo(x,y);}g.lineTo(south.roadX(H),H);
+ g.strokeStyle='#9e9179';g.lineWidth=44;g.stroke();
+ g.strokeStyle='#e7d8aa';g.lineWidth=2;g.setLineDash([12,14]);g.stroke();g.setLineDash([]);
+}
 const state={x:360,y:335,dir:'down',phase:0,camX:359,camY:330,near:null,nearKey:null,visited:new Set(),path:[],messageLocked:false,inCar:false,inHeli:false};
 const carDrive=window.RimforsaCar;
 const carFuel=window.RimforsaFuel,boatFuel=carFuel.boat,heliFuel=carFuel.heli;
@@ -1927,7 +1937,7 @@ function drawTroll(){
  ctx.restore();
 }
 function drawPlayer(){const x=Math.round(state.x-state.camX+canvas.width/2),y=Math.round(state.y-state.camY+canvas.height/2);ctx.fillStyle='#162d2588';ctx.beginPath();ctx.ellipse(x,y-2,11,4,0,0,2*Math.PI);ctx.fill();ctx.save();ctx.translate(0,-jumpHeight());if(spriteLoaded){const row=state.dir==='down'?0:state.dir==='left'?1:state.dir==='right'?2:3,frame=Math.floor(state.phase)%4;ctx.drawImage(sprite,frame*56,row*56,56,56,x-22,y-47,44,44)}else{ctx.fillStyle='#f6d3aa';ctx.fillRect(x-7,y-33,14,15);ctx.fillStyle='#f6e8c5';ctx.fillRect(x-12,y-18,24,17);ctx.fillStyle='#b65c63';ctx.fillRect(x-9,y-2,7,9);ctx.fillRect(x+3,y-2,7,9)}ctx.restore();}
-function drawMap(ctx2,w,h,full=false){ctx2.clearRect(0,0,w,h);if(region==="south"){ctx2.imageSmoothingEnabled=false;ctx2.drawImage(southArt,0,0,w,h);ctx2.fillStyle="#ff4d5e";ctx2.fillRect(state.x/W*w-3,state.y/H*h-3,7,7);return;}ctx2.imageSmoothingEnabled=false;if(imageLoaded){ctx2.drawImage(tiles,0,0,w,h);ctx2.save();ctx2.scale(w/W,h/H);drawBeachAccess(ctx2);drawFarmAccess(ctx2);paintFarmPlots(ctx2);ctx2.restore();}else{ctx2.fillStyle='#80a75c';ctx2.fillRect(0,0,w,h)}for(const s of sites){const x=s.x/W*w,y=s.y/H*h;ctx2.fillStyle='#feeaa9';ctx2.fillRect(x-2,y-2,4,4);if(full){ctx2.fillStyle='#08251d';ctx2.fillRect(x+3,y-1,2,2)}}const tx=troll.x/W*w,ty=troll.y/H*h;ctx2.fillStyle='#b26d4f';ctx2.fillRect(tx-2,ty-2,5,5);const d=dragon.snapshot();ctx2.fillStyle='#e8a54b';ctx2.fillRect(d.x/W*w-2,d.y/H*h-2,5,5);const boba=npcSystem.boba?.p;if(boba?.ready){const bx=boba.x/W*w,by=boba.y/H*h;ctx2.save();ctx2.fillStyle='#ff866f';ctx2.strokeStyle='#fff2be';ctx2.lineWidth=1;ctx2.fillRect(bx-3,by-3,6,6);ctx2.strokeRect(bx-3,by-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Boba',bx+7,by-5);ctx2.fillText('Boba',bx+7,by-5);}ctx2.restore();}const hv=npcSystem.humpvind?.p;if(hv?.ready){const hx=hv.x/W*w,hy=hv.y/H*h;ctx2.save();ctx2.fillStyle='#cda5f1';ctx2.strokeStyle='#fff2be';ctx2.fillRect(hx-3,hy-3,6,6);ctx2.strokeRect(hx-3,hy-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Humpvind',hx+7,hy-5);ctx2.fillText('Humpvind',hx+7,hy-5);}ctx2.restore();}const px=state.x/W*w,py=state.y/H*h;ctx2.fillStyle='#ff4d5e';ctx2.fillRect(px-3,py-3,7,7);ctx2.strokeStyle='#fff2c0';ctx2.lineWidth=1.2;ctx2.strokeRect(px-4,py-4,9,9)}
+function drawMap(ctx2,w,h,full=false){ctx2.clearRect(0,0,w,h);if(region==="south"){ctx2.imageSmoothingEnabled=false;ctx2.save();ctx2.scale(w/W,h/H);paintSouthBackground(ctx2);ctx2.restore();ctx2.fillStyle="#ff4d5e";ctx2.fillRect(state.x/W*w-3,state.y/H*h-3,7,7);return;}ctx2.imageSmoothingEnabled=false;if(imageLoaded){ctx2.drawImage(tiles,0,0,w,h);ctx2.save();ctx2.scale(w/W,h/H);drawBeachAccess(ctx2);drawFarmAccess(ctx2);paintFarmPlots(ctx2);ctx2.restore();}else{ctx2.fillStyle='#80a75c';ctx2.fillRect(0,0,w,h)}for(const s of sites){const x=s.x/W*w,y=s.y/H*h;ctx2.fillStyle='#feeaa9';ctx2.fillRect(x-2,y-2,4,4);if(full){ctx2.fillStyle='#08251d';ctx2.fillRect(x+3,y-1,2,2)}}const tx=troll.x/W*w,ty=troll.y/H*h;ctx2.fillStyle='#b26d4f';ctx2.fillRect(tx-2,ty-2,5,5);const d=dragon.snapshot();ctx2.fillStyle='#e8a54b';ctx2.fillRect(d.x/W*w-2,d.y/H*h-2,5,5);const boba=npcSystem.boba?.p;if(boba?.ready){const bx=boba.x/W*w,by=boba.y/H*h;ctx2.save();ctx2.fillStyle='#ff866f';ctx2.strokeStyle='#fff2be';ctx2.lineWidth=1;ctx2.fillRect(bx-3,by-3,6,6);ctx2.strokeRect(bx-3,by-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Boba',bx+7,by-5);ctx2.fillText('Boba',bx+7,by-5);}ctx2.restore();}const hv=npcSystem.humpvind?.p;if(hv?.ready){const hx=hv.x/W*w,hy=hv.y/H*h;ctx2.save();ctx2.fillStyle='#cda5f1';ctx2.strokeStyle='#fff2be';ctx2.fillRect(hx-3,hy-3,6,6);ctx2.strokeRect(hx-3,hy-3,6,6);if(full){ctx2.font='bold 12px sans-serif';ctx2.lineWidth=3;ctx2.strokeStyle='#29202a';ctx2.strokeText('Humpvind',hx+7,hy-5);ctx2.fillText('Humpvind',hx+7,hy-5);}ctx2.restore();}const px=state.x/W*w,py=state.y/H*h;ctx2.fillStyle='#ff4d5e';ctx2.fillRect(px-3,py-3,7,7);ctx2.strokeStyle='#fff2c0';ctx2.lineWidth=1.2;ctx2.strokeRect(px-4,py-4,9,9)}
 // Pixelritad lokal skylt på huvudkartan. Visar INTE ett osäkert pris som dagens pris.
 function drawIngoPriceSign(){
  const x=Math.round(417-state.camX+canvas.width/2),y=Math.round(609-state.camY+canvas.height/2);
@@ -1989,7 +1999,8 @@ function drawLayer(name,fn){
 function draw(){
  const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#305d42';ctx.fillRect(0,0,w,h);
  if(region==='south'){
-   drawLayer('south map',()=>ctx.drawImage(southArt,Math.round(w/2-state.camX),Math.round(h/2-state.camY),W,H));
+   drawLayer('south map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));paintSouthBackground(ctx);});
+   if(!southArtReady){ctx.save();ctx.fillStyle='#203b27';ctx.fillRect(8,8,Math.min(w-16,240),26);ctx.fillStyle='#fff4d0';ctx.font='bold 11px sans-serif';ctx.fillText('Helvetets portar – testkarta',16,25);ctx.restore();}
    if(heliRegion===region)drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000));
    if(state.inCar)drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true));
    else{if(carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));if(!state.inHeli)drawLayer('player',drawPlayer);}
@@ -2228,9 +2239,10 @@ whole.addEventListener('pointerdown',ev=>{
  routeFromMap(place?place.x:x,place?place.y:y);
 });
 mini.addEventListener('click',openMap);overlay.addEventListener('click',e=>{if(e.target===overlay)closeMap()});
-window.__rimforsaTest={region:()=>region,southReady:()=>southReady,crossSouthPortal,enterHeli,landHeli,helicopter,vehicleRegions:()=>({car:carRegion,heli:heliRegion}),startJump,jumpHeight,advanceJump,cancelJump,swimGame:window.RimforsaSwimMinigame,slideGame:window.RimforsaSlideMinigame,openPizza,closePizza,renderPizza,PIZZA_PRICE,openIca,closeIca,renderIca,icePrices,dragon,bag,state,sites,npcSystem,game,poops:()=>poops.map(p=>({...p})),scatterPoops,checkPoops,showTreasureVictory,troll,nearTroll,visitTroll,carPos,carDrive,nearCar,enterCar,exitCar,canStand,pathTo,moveTo:(x,y)=>{state.x=x;state.y=y;updateMessage()},isReady:()=>maskLoaded&&imageLoaded,hasSprite:()=>spriteLoaded,frames:()=>frameCount,edgeClearance,edgeAssistedDirection,slideMove,coinCandidates:()=>coinCandidates.slice(),coins:()=>coins.map(c=>({...c})),coinCount:()=>coinCount,scatterCoins,collectCoins,reset,openBoatGame,closeBoatGame,boatState,boatHazards,boatReady:()=>boatChartLoaded,boatPixelWater,spawnBoatCoins};
+window.__rimforsaTest={region:()=>region,southReady:()=>southReady,southArtReady:()=>southArtReady,crossSouthPortal,enterHeli,landHeli,helicopter,vehicleRegions:()=>({car:carRegion,heli:heliRegion}),startJump,jumpHeight,advanceJump,cancelJump,swimGame:window.RimforsaSwimMinigame,slideGame:window.RimforsaSlideMinigame,openPizza,closePizza,renderPizza,PIZZA_PRICE,openIca,closeIca,renderIca,icePrices,dragon,bag,state,sites,npcSystem,game,poops:()=>poops.map(p=>({...p})),scatterPoops,checkPoops,showTreasureVictory,troll,nearTroll,visitTroll,carPos,carDrive,nearCar,enterCar,exitCar,canStand,pathTo,moveTo:(x,y)=>{state.x=x;state.y=y;updateMessage()},isReady:()=>maskLoaded&&imageLoaded,hasSprite:()=>spriteLoaded,frames:()=>frameCount,edgeClearance,edgeAssistedDirection,slideMove,coinCandidates:()=>coinCandidates.slice(),coins:()=>coins.map(c=>({...c})),coinCount:()=>coinCount,scatterCoins,collectCoins,reset,openBoatGame,closeBoatGame,boatState,boatHazards,boatReady:()=>boatChartLoaded,boatPixelWater,spawnBoatCoins};
 reset({clearMoney:false});
-southArt.src='./helvetets-portar.png';
+southArt.src='./helvetets-portar.png?v=2';
+if(southArt.complete&&southArt.naturalWidth)southArt.onload();
  tiles.src='./rimforsa-karta.webp?v=2';maskImage.src='./gangbarhet.png?v=2';sprite.src='./lage-sprites.png';
 if(tiles.complete&&tiles.naturalWidth)imageLoaded=true;
 if(sprite.complete&&sprite.naturalWidth)spriteLoaded=true;
