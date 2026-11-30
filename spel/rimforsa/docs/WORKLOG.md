@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – SPARKONTO-01
+
+2026-11-30 – SPARKONTO-01 (direktbeställning): Separat ägarstyrd Supabase-tabell lage_game_saves, RLS med auth.uid(), två initiala tomma sparfiler för befintliga testprofiler Tobbe och Fannyförälder (inget exakt Fannyalexander-konto påträffat, inga auth-lösenord ändrade). Spelsidan återanvänder Hemmakompassens inloggning, har separat gästläge, per-flik isolerad konto-storage, automatisk molnsparning var 10:e sekund, manuell sparning och explicit molnladdning med revisionskontroll. Sparar mynt, hjärtan, kvarvarande skattmynt, minispelsbelöningar, odling, föremål, insamlade monster, bränsle och drakens sparade status; återstart vid hemmet, inte exakt plats/fordon/pågående minispel. Syntaxkontroll, isolerad lagrings-/gameplay-test och mockad molnrevision godkända. SQL-test: uppdatering av egen rad, ingen uppdatering av annan rad, återställd testtransaktion; RLS-regler granskade, inga nya rådgivaranmärkningar för tabellen. Verklig tvåkontoinloggning, REST/browser/Pages och WebKit-ljud/starttest ej verifierade. Commits 9a8d28cb, 5774f3af, 25491126, 1e3246e. Ordinarie monsterrotation kvar på MONSTER-01.
+
+
 ## 2026-11-30 – Inloggningsfri utvecklingsinkorg
 
 Direktbeställning: formuläret skickar nu till en separat Supabase-tabell med RLS och enbart INSERT på tillåtna kolumner. Servern begränsar inskickning till 30 per timme och 200 väntande. Ingen GitHub-inloggning, inga administrativa nycklar; kvittens endast efter lyckat HTTP-svar, utkast bevaras vid fel. Inkommande text är obetrodd och måste granskas, inte utföras som prompt. Databasens behörigheter kontrollerade; mockad HTTP-framgång/fel och inline-JS syntax godkända. Commit 162d436c. Verklig Pages/REST från mobil ej verifierad. Rotation oförändrad.
