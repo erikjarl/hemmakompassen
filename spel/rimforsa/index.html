@@ -73,6 +73,8 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 .pizza-shop-scene{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid #c79b67;border-radius:5px;cursor:pointer;touch-action:manipulation;margin:10px auto}.pizza-shop-hint{font-size:12px;line-height:1.4;color:#f5dfb6}.pizza-panel h2{margin:0 0 8px}.pizza-panel .pizza-art{font-size:66px;margin:12px 0}.pizza-panel .pizza-status{min-height:40px;line-height:1.4}
 .pizza-panel .pizza-buy{display:block;width:100%;min-height:52px;margin:12px 0;background:#f4d58b;color:#282d22;border:3px solid #916839;border-radius:10px;font:900 17px system-ui;cursor:pointer}.pizza-panel .pizza-buy:disabled{opacity:.55;cursor:default}
 .pizza-panel button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+#lageTaskDialog{width:min(490px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:18px;box-shadow:0 12px 36px #0009}#lageTaskDialog::backdrop{background:#071b15e8}#lageTaskDialog h2{margin:0 0 8px}#lageTaskDialog p{font-size:13px;line-height:1.5}#lageTaskDialog label{display:block;font-weight:700;margin:14px 0 5px}#lageTaskDialog input,#lageTaskDialog textarea{width:100%;border:1px solid #9db298;background:#102b25;color:#fff1ce;border-radius:6px;padding:10px;font:16px system-ui;user-select:text;-webkit-user-select:text;touch-action:auto}#lageTaskDialog textarea{min-height:110px;resize:vertical}#lageTaskDialog .task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#lageTaskDialog .task-actions button{white-space:normal;min-height:44px}#lageTaskDialog a{color:#ffe5a7}#lageTaskDialog .task-note{color:#d0dfc7}#lageTaskStatus{min-height:1.4em}#lageTaskOpen{font-size:12px;margin:6px auto 10px;display:block}
 </style>
 </head>
 <body>
@@ -117,6 +119,20 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <div id="bagOverlay" class="bag-dialog" role="dialog" aria-modal="true" aria-label="Lages väska" hidden><div class="bag-panel"><h2>🎒 Lages väska</h2><p>Hitta fyra saker, köp glass och prova ananaspizza!</p><ul class="bag-list" id="bagList"></ul><p id="bagDetail" class="bag-detail" role="status" aria-live="polite">Välj ett föremål i väskan för att titta närmare.</p><p class="bag-note" id="bagStatus"></p><div class="bag-actions"><button class="smallBtn" type="button" id="closeBag">Tillbaka till spelet</button><button class="smallBtn" type="button" id="clearBag">Töm väskan</button></div></div></div>
  <div class="tip" aria-live="polite"><span id="message"><strong>Nu börjar äventyret!</strong> Använd pilarna för att upptäcka Rimforsa.</span><button id="interact" class="action" hidden>Utforska ✨</button></div>
  <div class="controls"><div class="guide">Samla guldmynt! Vid hemmet står en vit bil – hoppa in med Kör bilen. Styr med pilar/WASD. Hoppa med mellanslag.</div><div class="dpad" aria-label="Styr Lage"><button type="button" data-dir="up" aria-label="Gå uppåt"></button><button type="button" data-dir="left" aria-label="Gå åt vänster"></button><button type="button" data-dir="down" aria-label="Gå nedåt"></button><button type="button" data-dir="right" aria-label="Gå åt höger"></button><button id="jumpBtn" type="button" aria-label="Hoppa över hinder">HOPP ↑</button></div><button class="smallBtn" id="heliBoard" type="button" hidden>Flyg 🚁</button><button class="smallBtn" id="iceBtn" type="button" hidden>Isboll ❄</button><button class="reset" id="reset">Börja om ↺</button></div>
+<button type="button" class="smallBtn" id="lageTaskOpen">📝 Att göra – utvecklingsönskemål</button>
+<dialog id="lageTaskDialog" aria-labelledby="lageTaskHeading">
+ <h2 id="lageTaskHeading">Att göra i Lages spel</h2>
+ <p>Skriv en ny idé, ett fel eller något du vill att vi ska ändra i spelet.</p>
+ <form id="lageTaskForm" action="https://github.com/erikjarl/hemmakompassen/issues/new" method="get" target="_blank" rel="noopener noreferrer">
+  <label for="lageTaskTitle">Rubrik</label><input id="lageTaskTitle" required maxlength="100" placeholder="Exempel: Lägg till ett nytt monster">
+  <label for="lageTaskBody">Beskrivning (valfri)</label><textarea id="lageTaskBody" maxlength="1000" placeholder="Vad ska hända i spelet?"></textarea>
+  <input type="hidden" name="title" id="lageIssueTitle"><input type="hidden" name="body" id="lageIssueBody">
+  <p class="task-note">Önskemålet blir offentligt på GitHub när du bekräftar det där. Skriv inte personuppgifter eller privata uppgifter. Utkast sparas bara på den här enheten.</p>
+  <div class="task-actions"><button type="submit" class="smallBtn">Fortsätt till GitHub</button><button type="button" class="smallBtn" id="lageTaskClose">Stäng</button><button type="button" id="lageTaskClear" class="reset">Rensa utkast</button></div>
+  <p id="lageTaskStatus" role="status" aria-live="polite"></p>
+ </form>
+ <p><a href="https://github.com/erikjarl/hemmakompassen/issues?q=is%3Aissue+%22%5BLage%5D%22" target="_blank" rel="noopener noreferrer">Se inskickade utvecklingsönskemål</a></p>
+</dialog>
  <div class="footer">Illustrerad spelvärld inspirerad av Rimforsa. Platserna ligger ungefär rätt, men kartan är inte skalenlig.</div>
 </main>
 <script>
@@ -708,7 +724,7 @@ let coinCandidates=[],coins=[],coinCount=0,coinNoticeUntil=0;
 let poops=[],hurtUntil=0;
 const JUMP_DURATION=.46,JUMP_HEIGHT=24;
 let jumpTime=0,jumpCooldown=0;
-function worldIsPlaying(){return !monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen();}
+function worldIsPlaying(){return !taskDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen();}
 function jumpHeight(){return jumpTime>0?Math.round(JUMP_HEIGHT*Math.sin(Math.PI*(1-jumpTime/JUMP_DURATION))):0;}
 function startJump(){
  if(!worldIsPlaying()||state.inCar||state.inHeli||jumpTime>0||jumpCooldown>0)return false;
@@ -1725,6 +1741,34 @@ for(const button of document.querySelectorAll('[data-bdir]')){
  for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,release);
 }
 for(const type of ['contextmenu','selectstart','dragstart'])boatOverlay.addEventListener(type,event=>event.preventDefault());
+
+// Development requests use GitHub's authenticated issue form, never a browser write token.
+const taskDialog=document.getElementById('lageTaskDialog');
+const taskTitle=document.getElementById('lageTaskTitle'),taskBody=document.getElementById('lageTaskBody'),taskStatus=document.getElementById('lageTaskStatus');
+const taskDraftKey='rimforsa-development-draft-v1';
+function saveTaskDraft(){try{localStorage.setItem(taskDraftKey,JSON.stringify({title:taskTitle.value,body:taskBody.value}));}catch{}}
+function prepareLageIssue(title,body){
+ const heading=title.trim(),description=body.trim();
+ if(!heading||heading.length>100||description.length>1000)return null;
+ const result={title:'[Lage] '+heading,body:description||'(Ingen ytterligare beskrivning.)'};
+ if(encodeURIComponent(result.title).length+encodeURIComponent(result.body).length>6000)return null;
+ return result;
+}
+document.getElementById('lageTaskOpen').addEventListener('click',()=>{
+ if(taskDialog.open)return;stop();
+ try{const draft=JSON.parse(localStorage.getItem(taskDraftKey)||'{}');taskTitle.value=typeof draft.title==='string'?draft.title.slice(0,100):'';taskBody.value=typeof draft.body==='string'?draft.body.slice(0,1000):'';}catch{}
+ taskStatus.textContent='';taskDialog.showModal();taskTitle.focus();
+});
+document.getElementById('lageTaskClose').addEventListener('click',()=>taskDialog.close());
+taskDialog.addEventListener('close',()=>{saveTaskDraft();document.getElementById('lageTaskOpen').focus();});
+for(const el of [taskTitle,taskBody])el.addEventListener('input',()=>{taskStatus.textContent='';saveTaskDraft();});
+document.getElementById('lageTaskClear').addEventListener('click',()=>{taskTitle.value='';taskBody.value='';saveTaskDraft();taskStatus.textContent='Utkastet är rensat.';taskTitle.focus();});
+document.getElementById('lageTaskForm').addEventListener('submit',event=>{
+ let issue;try{issue=prepareLageIssue(taskTitle.value,taskBody.value);}catch{}
+ if(!issue){event.preventDefault();taskStatus.textContent='Skriv en rubrik och korta vid behov beskrivningen.';return;}
+ document.getElementById('lageIssueTitle').value=issue.title;document.getElementById('lageIssueBody').value=issue.body;
+ saveTaskDraft();taskStatus.textContent='Bekräfta med Submit new issue på GitHub. Inget har skickats förrän du gör det där.';
+});
 function stop(){clearPath();for(const k of Object.keys(keys))keys[k]=false;for(const k of Object.keys(boatKeys))boatKeys[k]=false;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('held'));document.querySelectorAll('[data-bdir]').forEach(b=>b.classList.remove('held'))}
 for(const zone of [document.querySelector('.game-frame'),document.querySelector('.controls')]){
  for(const type of ['contextmenu','selectstart','dragstart'])zone.addEventListener(type,event=>event.preventDefault());
@@ -1745,7 +1789,7 @@ const iceBtn=document.getElementById('iceBtn');iceBtn.addEventListener('click',s
  jumpBtn.addEventListener("click",ev=>{if(ev.detail===0)startJump();});
  window.addEventListener("keydown",ev=>{if(ev.code!=="Space"||ev.repeat||!worldIsPlaying()||state.inCar||state.inHeli)return;if(["INPUT","TEXTAREA","SELECT","BUTTON"].includes(ev.target?.tagName))return;ev.preventDefault();startJump();});
 const inputMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};
-window.addEventListener('keydown',ev=>{if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
+window.addEventListener('keydown',ev=>{if(taskDialog.open)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
 window.addEventListener('keyup',ev=>{let dir=inputMap[ev.key];if(!dir)return;if(isBoatOpen())boatKeys[dir]=false;else keys[dir]=false});
 function resize(){const r=canvas.getBoundingClientRect(),ratio=Math.min(1,450/Math.max(1,r.width));canvas.width=Math.round(Math.max(265,r.width*ratio));canvas.height=Math.round(Math.max(240,r.height*ratio));ctx.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);
 // A* makes tapping anywhere on a street route around buildings instead of trying to walk through them.
