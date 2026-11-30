@@ -1024,3 +1024,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-11-30 – KARTA-SYD-01 / MONSTER-01
 
 2026-11-30 – KARTA-SYD-01: föregående oberoende Chromium/WebKit-jobb 46425691101 godkänt, riktig kartbild, gång/bil/helikopter tur och retur, sjö/klippa blockerad, väg fri, ljudtest grönt. Ny kartknapp för gångrutt mellan världarna. MONSTER-01: Dudda återplanerar hinderfri rutt om följespåret blockeras, går i kollisionskontrollerade delsteg, samling kräver fri kontakt; hypnosdialog stoppar tangentstyrning. Isolerad hinderomväg och syntax godkända. Nytt fullständigt test går via kartknappar från dammen till hagen utan teleportering efter hypnosen; resultat inväntas.
+
+
+## 2026-11-30 – Nya monsterbeställningar
+
+2026-11-30 – Ny uttrycklig beställning: MONSTER-02 (större monsterhage med bildbaserad SNES-grafik) och MONSTER-03 (flytta Slobido till båtspelet, hypnos, följe över båt-/landövergång och sparad insamling i hagen). MONSTER-01 omfattar även tydligare animationer och rörelsemönster för Dudda och Robbot. Alla kvarstår som öppna; ingen spelkod ändrad i denna dokumentationsbeställning.

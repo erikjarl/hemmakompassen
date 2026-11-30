@@ -72,3 +72,9 @@ När användaren skriver `jobb lage` (skiftlägesokänsligt) gäller det fristå
 
 
 **Robot (2026-11-30):** Robot är inlagd på Helvetets portar vid högra stenpartiet (1114,580 i kartans preview-koordinater). Egen bildsprite från användarens karaktärsblad, kartknapp, samma hypnos/följning/världsövergång som Dudda, separat sparning och plats i hagen. Isolerat JS-test av hypnos, gångbar spawn, övergång och samling/omstart godkänt. Webbläsar-/mobiltest återstår; kamouflage och hoppattack inte implementerade i denna leverans.
+
+
+### Nya monsterkrav (30 november 2026)
+
+2026-11-30 – Ny uttrycklig beställning: MONSTER-02 (större monsterhage med bildbaserad SNES-grafik) och MONSTER-03 (flytta Slobido till båtspelet, hypnos, följe över båt-/landövergång och sparad insamling i hagen). MONSTER-01 omfattar även tydligare animationer och rörelsemönster för Dudda och Robbot. Alla kvarstår som öppna; ingen spelkod ändrad i denna dokumentationsbeställning.
+Aktiv arbetsordning och acceptanskrav finns i `spel/rimforsa/ROADMAP.md`; inga äldre återkallade uppgifter återinförs.
