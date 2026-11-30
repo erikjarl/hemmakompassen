@@ -5,14 +5,14 @@ try {
  // Test the actual uploaded map and its collisions.
  const southPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
-  // Explicitly block the image to exercise the production fallback.
+  // Actual production image must load at its correct dimensions.
   const southErrors=[];southPage.on('pageerror',e=>southErrors.push(String(e)));
   await southPage.addInitScript(()=>{window.__southErrors=[];});
   await southPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await southPage.waitForFunction(()=>{const t=window.__rimforsaTest;return t?.isReady()&&t.southArtReady()&&t.carDrive.ready()&&t.frames()>10;},{},{timeout:25000});
   for(const mode of ['walk','car','heli']){
    const setup=await southPage.evaluate(mode=>{
-    const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1038);
+    const t=window.__rimforsaTest;t.reset({clearMoney:false});window.RimforsaFuel.car.fill();window.RimforsaFuel.heli.fill();t.moveTo(490,1038);
     if(mode==='car'){t.carPos.x=490;t.carPos.y=1038;t.enterCar();}
     if(mode==='heli'){t.helicopter.position.x=490;t.helicopter.position.y=1038;t.enterHeli();}
     return {inCar:t.state.inCar,inHeli:t.state.inHeli,walkable:t.canStand(490,1038),driveable:t.carDrive.canDrive(490,1038)};
@@ -34,6 +34,23 @@ try {
    console.log('SOUTH ROUNDTRIP',mode,arrival,returned);
   }
   const collisions=await southPage.evaluate(()=>{const s=window.RimforsaSouthWorld,k=1448/1408;return {lake:!s.canStand(440*k,765*k),rock:!s.canStand(970*k,550*k),road:s.canStand(s.roadX(570),570)};});assert.deepEqual(collisions,{lake:true,rock:true,road:true});assert.deepEqual(southErrors,[]);console.log('SOUTH ART','actual map',collisions);
+  // Hypnosis UI, real sprite, follow across portal and collection persistence.
+  await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);const d=t.monsters.dudda;t.moveTo(d.x-25,d.y);});
+  await southPage.locator('#interact').click();
+  await southPage.locator('#hypHit').waitFor({state:'visible'});
+  for(let i=0;i<3;i++){
+    await southPage.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});
+    await southPage.locator('#hypHit').click();
+  }
+  assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.dudda.mode),'follow');
+  await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(1290,25);t.crossSouthPortal(-1);});
+  const route=await southPage.evaluate(()=>{const t=window.__rimforsaTest,p=t.monsters.pen;return {region:t.region(),follow:t.monsters.dudda.region,walkable:t.canStand(p.x,p.y),route:t.pathTo(p.x,p.y).length};});
+  console.log('DUDDA PEN ROUTE',route);assert.equal(route.region,'rimforsa');assert.equal(route.follow,'rimforsa');assert(route.walkable&&route.route>0);
+  // Move both through the actual collection condition, then verify persistent state.
+  await southPage.evaluate(()=>{const t=window.__rimforsaTest,p=t.monsters.pen;t.moveTo(p.x,p.y);t.monsters.cross('rimforsa',p.x,p.y);});
+  await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.dudda.mode==='collected');
+  assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-v1')).dudda),true);
+  console.log('DUDDA COLLECTED');
  }finally{await southPage.close();}
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const warnings=[];const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.error('PAGEERROR',e.stack);});

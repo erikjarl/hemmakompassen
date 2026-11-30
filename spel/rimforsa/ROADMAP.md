@@ -27,7 +27,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 Rotation: KARTA-SYD-01 → MONSTER-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-11-30 – KARTA-SYD-01: uppladdad kartbild med sjö verifierad via identisk Git-hash 217a5e25aecf2c07a263a2a470da47000622c359; kollisionspolygoner korrigerade och testade. MONSTER-01: Dudda-sprite från godkänt karaktärsblad, vid dammens västra stig, ofarlig vatteneffekt, hypnos med tre tajmingträffar, följeslagare mellan världar, provisorisk monsterhage på norra fältet, kartknapp och sparad Dudda. Isolerade tester godkända; faktisk webbläsare, gångväg till hagen och mobil ännu ej verifierade. Ljudkod oförändrad.
+**Senaste avslutningsnotis:** 2026-11-30 – KARTA-SYD-01: uppladdad kartbild med sjö verifierad via identisk Git-hash 217a5e25aecf2c07a263a2a470da47000622c359; kollisionspolygoner korrigerade och testade. MONSTER-01: Dudda-sprite från godkänt karaktärsblad, vid dammens västra stig, ofarlig vatteneffekt, hypnos med tre tajmingträffar, följeslagare mellan världar, provisorisk monsterhage på norra fältet, kartknapp och sparad Dudda. Isolerade tester godkända; faktisk webbläsare, gångväg till hagen och mobil ännu ej verifierade. Ljudkod oförändrad. Förra övergångstestet stannade före bilkörning eftersom testets tank började tom. Testet tankar nu före varje körning; verklig hypnosknapp, tre tajmingträffar, portalfölje, nåbarhet till hagen och sparning testas separat i samma webbläsarkörning.
 
 ## Kvar att göra – aktiv arbetskö (2)
 
