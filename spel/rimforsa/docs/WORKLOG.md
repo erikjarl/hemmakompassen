@@ -1,5 +1,10 @@
 ### 2026-11-23 – Nya önskemål och NPC-frizon vid entréer
 
+## 2026-11-30 – MAT-01
+
+2026-11-30 – MAT-01: Fördröjda butiksköp avbryts om butiken stängts eller kontovyn låsts. Spelkontots lokala myntstatus sparas omedelbart efter matköp; väskans antal uppdateras vid återgång till fliken. Isolerad test av köad plånboksfunktion, kontolås och gammal omgång samt inline-JS syntax godkänd. Commit db7ff1d1. Två avgränsade spelidéer från utvecklingsinkorgen införda i ROADMAP (reservdunk och västra kartan). Verkliga butiksköp på mobil, molnomladdning, WebKit/starttest och Pages ej verifierade. Nästa BRÄNSLE-03.
+
+
 ## 2026-11-30 – SPARKONTO-01
 
 2026-11-30 – SPARKONTO-01: Kontots lokala omgång döljs tills samma användare har verifierats. Utloggning och kontobyte låser vyn och stoppar molnsparning; föråldrade asynkrona svar får inte öppna en låst vy. Ny kontroll vid fokus och möjlighet att kontrollera igen eller lämna lokal omgång för gästläge efter bekräftelse, utan att skriva över molnets sparfil. Isolerad mocktest av korrekt ägare, kontobyte, utebliven läsning/skrivning för fel ägare, utloggning under pågående kontroll och revisionskonflikt godkänd; inline-JS syntax godkänd. Commits c71736d0 och 3bc48a49. Inga väntande utvecklingsönskemål. Verklig inloggning på två konton, fysisk mobil, WebKit/starttest och Pages ej verifierade. Nästa MAT-01.
