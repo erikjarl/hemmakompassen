@@ -119,6 +119,10 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    return;
   }
   if(spec.id==='robot'&&dudda.pose==='reveal'){if(dudda.poseTime>=.35){powerCooldown=0;pose('idle');}return;}
+  if(dudda.pose==='electric-charge'){
+   if(dudda.poseTime>=.65){const t=dudda.attackTarget;landedAttack=!!t&&!riding&&Math.hypot(x-t.x,y-t.y)<=27&&safeSegment(dudda.x,dudda.y,x,y);pose('electric-strike');}return;
+  }
+  if(dudda.pose==='electric-strike'){if(dudda.poseTime>=.38){dudda.attackTarget=null;pose('idle');powerCooldown=5.5+random()*2;}return;}
   if(dudda.pose==='spray'){if(dudda.poseTime>=1.15){pose('idle');powerCooldown=5.5+random()*3;}return;}
   if(dudda.pose==='crouch'){if(dudda.poseTime>=.55){pose('hop');}return;}
   if(dudda.pose==='hop'){
@@ -130,6 +134,9 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    }return;
   }
   if(dudda.pose==='land'){if(dudda.poseTime>=.25){pose('idle');powerCooldown=5+random()*3;}return;}
+  if(!powerCooldown&&spec.id==='brobroiljo'&&!riding&&distance>24&&distance<125&&safeSegment(dudda.x,dudda.y,x,y)){
+   wildGoal=null;dudda.attackTarget={x,y};const dx=x-dudda.x,dy=y-dudda.y;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');pose('electric-charge');return;
+  }
   if(!powerCooldown&&spec.id==='dudda'){wildGoal=null;pose('spray');return;}
   if(!powerCooldown&&spec.id==='robot'&&!riding&&distance>32&&distance<110){
    const dx=x-dudda.x,dy=y-dudda.y,step=Math.min(43,Math.max(0,distance-28));
@@ -234,7 +241,8 @@ const MONSTER_SPECS=Object.freeze([
  {id:'boba',name:'Boba',x:0,y:0,region:'rimforsa',external:true,penOffset:-42,penY:22},
  {id:'humpvind',name:'Humpvind',x:1342,y:235,region:'south',external:true,nativeWild:true,penOffset:42,penY:22},
  {id:'troll',name:'Trollet',x:0,y:0,region:'rimforsa',external:true,manual:true,penOffset:0,penY:22},
- {id:'dragon',name:'Draken',x:0,y:0,region:'rimforsa',external:true,flying:true,penOffset:0,penY:0}
+ {id:'dragon',name:'Draken',x:0,y:0,region:'rimforsa',external:true,flying:true,penOffset:0,penY:0},
+ {id:'brobroiljo',name:'Brobroiljo',x:650,y:325,region:'south',penOffset:64,penY:0}
 ].map(Object.freeze));
 function makeCollection(storage,canStand,random,findRoute,straight){
  const systems=MONSTER_SPECS.map(spec=>makeMonsters(storage,canStand,random,findRoute,straight,spec));
@@ -249,11 +257,25 @@ function makeCollection(storage,canStand,random,findRoute,straight){
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
  nearby:(...args)=>systems.filter(s=>s.near(...args)).sort((a,b)=>Math.hypot(a.dudda.x-args[1],a.dudda.y-args[2])-Math.hypot(b.dudda.x-args[1],b.dudda.y-args[2]))[0]?.dudda,
  open(id='dudda'){if(current.game.active)return false;const next=byId(id);if(!next||!next.dudda.ready)return false;current=next;return current.open();},
- advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>b.takeAttack(),
+ advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>b.takeAttack(),takeBrobroiljoAttack:()=>byId('brobroiljo').takeAttack(),
  cross:(...args)=>systems.filter(s=>s.dudda.region!=='boat').forEach(s=>s.cross(...args)),
  reset:()=>{systems.forEach(s=>s.reset());current=a;},
  update(dt,region,x,y,riding=false){let rank=0;const found=[];for(const s of systems){const m=s.dudda;const gap=m.mode==='follow'&&m.region===region?28+30*rank++:28;if(s.update(dt,region,x,y,riding,gap))found.push(s);}lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
  };
+}
+const brobroiljoArt=new Image();brobroiljoArt.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAoCAMAAAA8EaFZAAAAkFBMVEUgXuFmINssmfAtJ9JcZ99ZKKRYn/IkLa2TU91fWKOaI+vZXvsTGWYcSbJUy/2Nm/uikKsSADyKUqyMN7zb2N06Qn1XS33JK/bGqb7DvcUAAAAqBHI1Bo5ICrUaAVFSDMhvGOdRFdGOKPVyJe2NGOo5CapqFtWoOfWMNMuRNffPVvxPFa9sJbG1RvhSJ+UhAllZnvJWAAAAMHRSTlP//////////////////////////////////wD///////////////////////////839p0/AAACX0lEQVR42l2TV4LkIAxEJZJjhwmbhmhwTn3/263cE3Z6+cJ+IFEqCd4+l3PZ6VR/fb7B50ZzYOczCPkfcRYPwCBH1A9EtpwzBTBVEyb9jeiyjUIBz+dqm6flH3GhH0ZZ7ljNq1y3yXyRpUlyXZc9n8f1ZcVpdx9ENxzxpVgx3wZ5fR5SMh9k4bCv19efuG1j/Xpdp9i/E1ICSb7+qMe5ymv3R07peB6RGhhH+Turt/w5z+qrHFKUd5IpxRMWErGsxlHKYcPU3wljvInbMGyynxac53lL6G9EauA2xG0c59J0sqrydUhNr4lo7tGHaZR5Nc9V9bIMEbPeEDG+bX2ThmFZ8/xZrkMMHMLyBs62WCbepBjLcRynKTUoGJY3uHlvUABvmlDGYUrYNOWFifYG2nSGM/B9W4Z93znnsUJQ6MAZ33EmAoVHnlE5YE/kFSdiAygGMTbZiTEGJwACrKNo7X5mPJRNRm6rs1InoI5Aq0FSA3Af8cSUUGdRKJXRrRY1aErf9fEAQilVkOnASaIBB9B0PTL6+SwuRVEoxnfrkfRknkqQ0ZVrXVyKurhrs/Z4NWJYgDFVFCIXRX45eQJH3bQ1VgKwS34pFnHJRda3HvU76ZoMmJD0gosUsJRtsE+Hc0Z34SC5lEQhK1vf3+6eus7aRAgELcja0NmPrnoyXReQ9FFtQP5q6eDto9+c6Wwglp2yvgx+sfpfXxPyITQ2kDTbfZ8Fp8mmxt+FmMf5cUY7bQyd0O5x5nTw5uk+e8E8EDkP/T2vseU8um+kjzF6fQTt2yk+TKOhBMfmSX9l+gsV6FVf4uVEPAAAAABJRU5ErkJggg==';
+function drawBrobroiljo(ctx,d,camX,camY,w,h){
+ const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-140||x>w+140||y<-140||y>h+140)return;
+ const charge=d.pose==='electric-charge',strike=d.pose==='electric-strike',t=d.poseTime||0;
+ const bob=d.moving?Math.round(4*Math.abs(Math.sin(d.phase*Math.PI))):Math.round(Math.sin(d.clock*4));
+ const tx=d.attackTarget?d.attackTarget.x-camX+w/2:null,ty=d.attackTarget?d.attackTarget.y-camY+h/2:null;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(charge&&tx!==null){ctx.strokeStyle='#77e5ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(tx,ty,24,16,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#73d8ff38';ctx.fill();}
+ ctx.fillStyle='#132b4266';ctx.beginPath();ctx.ellipse(x,y-2,14,4,0,0,Math.PI*2);ctx.fill();
+ if(brobroiljoArt.complete&&brobroiljoArt.naturalWidth===25&&brobroiljoArt.naturalHeight===40){ctx.save();ctx.translate(x,y-bob);ctx.scale(d.dir==='left'?-1:1,1);ctx.drawImage(brobroiljoArt,-16,-52,32,52);ctx.restore();}
+ if(charge){for(let i=0;i<8;i++){const a=i*Math.PI/4+t*8;ctx.fillStyle=i%2?'#eaffff':'#55d7ff';ctx.fillRect(Math.round(x+Math.cos(a)*21),Math.round(y-29+Math.sin(a)*24),3,3);}}
+ if(strike&&tx!==null){const ax=x,ay=y-29,dx=tx-ax,dy=ty-10-ay,len=Math.hypot(dx,dy)||1;const points=[[ax,ay]];for(let i=1;i<7;i++){const q=i/7,off=(i%2?1:-1)*7;points.push([ax+dx*q-dy/len*off,ay+dy*q+dx/len*off]);}points.push([tx,ty-10]);for(const [color,width] of [['#3068ec',8],['#64deff',4],['#fffdf2',2]]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();for(let i=0;i<points.length;i++){const [px,py]=points[i];if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}ctx.stroke();}}
+ ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#143125';ctx.strokeText(d.name,x,y-58-bob);ctx.fillStyle='#b8eaff';ctx.fillText(d.name,x,y-58-bob);ctx.restore();
 }
 const robotAtlas=new Image();robotAtlas.src='./robbot-atlas.png?v=1';
 const robotArt=new Image();robotArt.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAAgCAMAAACvkzHFAAAAYFBMVEUCAgIYGiBdXl6tno7JspwsNkb68dLezauakXE5RVT//veEenQZFxt1dnIQEBH69LL79NlNUTD03rdBPTlWUlPNy3b88s1/fx+erDCTjm+tnplCOjWzrXycj4T//3/13bX13jLjAAAAIHRSTlMC+/39/v77/f79Cf6sC2QHXP6V/qr7lwP7XgyTCaYCal66meEAAAH9SURBVHjabZOJltowDEW1eJGTkI1AYRjg//+yTzZM2tJ3OMSOb7RZImrq2t+4Da5t7ehDB6L5emNelkXkSMwyfkLdJryIGZ1SypfLwjJ8MMyWs+ZsJwsZv5CMR/r1F2KnbPCgGiAV5j7TMv6LCAjmAAgPUJJPdt0tMXwYKyJhAcScUlI4twu9ocGyBvGDJJWx1HBnGjTivYaeM06aHcEKZA4mtSwdcfIgYMiNgVb12BEPVqJXh4Y+h6oeeSFgp9hLURNUpS8ErJ4rLOX8gptMRXo1O3hSwQw7QU3EtGrB+igqBa7Vi8TIRRTODSccIZxLraXhTJjoyrHUUHelHDxelcg4Os40Gxd8Km8/TXANC/i6cJ6Jzii7f1GkyST6MoKIBRGlbxQoHwEwt2CAllIiN8F+Wr2G5yT8qYbhDp9gumlO+s6oPv2v2Qoprd2jXurkpor4aSNj9dfnlJ+vNp3QzMo1k7cjz8AdrfDTqO+pkxdzp9uNhlg3PZhp2ueiIgDnum0bdMtKP0w3+s3g9TITykFFvI5wtna7nUESxgLpdfRAOfy60BWczrsd8oRqcQ/eUrRFia2C+7yO3nG4eL9k78679t5fPYdzm3K8w6wcc+8T46++aA4cAteInns4aDBkFV9Td9h8G4Ut/DnKTXsSvhu2O4w+6L86eKP/6DfhfhNK+fZDpwAAAABJRU5ErkJggg==';
@@ -298,6 +320,7 @@ function draw(ctx,system,region,camX,camY,w,h,riding){
 function drawOne(ctx,d,region,camX,camY,w,h,riding){
  if(d.region!==region||d.external||riding&&d.mode==='follow')return;
  if(d.id==='slobido'){drawSlobido(ctx,d,camX,camY,w,h);return;}
+ if(d.id==='brobroiljo'){drawBrobroiljo(ctx,d,camX,camY,w,h);return;}
  const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-60||x>w+60||y<-60||y>h+60)return;
  const t=d.poseTime||0,step=d.phase||0;
  const robot=d.id==='robot';
