@@ -342,7 +342,7 @@ function drawPen(ctx,system,camX,camY,w,h,mapArt,layer='all'){
   if(artReady){for(let q=a;q<z;q+=11){const height=Math.min(11,z-q);source(287,272,10,17*height/11,x-4,q-9,8,height+5);}}
   else{ctx.strokeStyle='#795035';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,a);ctx.lineTo(x,z);ctx.stroke();}
  }
- if(penArt.complete&&penArt.naturalWidth===96&&penArt.naturalHeight===62){
+ if(layer!=='labels'&&penArt.complete&&penArt.naturalWidth===96&&penArt.naturalHeight===62){
   // The upper section is a single transparent image. Stretch the two front
   // rails independently so the illustrated gap matches the collision gate.
   if(layer!=='front')ctx.drawImage(penArt,0,0,96,52,l-5,t-14,p.w+10,p.h+2);
@@ -350,10 +350,11 @@ function drawPen(ctx,system,camX,camY,w,h,mapArt,layer='all'){
    ctx.drawImage(penArt,0,52,40,10,l-5,b-12,p.w/2+5-p.gate/2,17);
    ctx.drawImage(penArt,56,52,40,10,x+p.gate/2,b-12,p.w/2+5-p.gate/2,17);
   }
- }else{if(layer!=='front'){rail(l,r,t);side(l,t,b);side(r,t,b);}if(layer!=='back'){rail(l,x-p.gate/2,b);rail(x+p.gate/2,r,b);}}
+ }else if(layer!=='labels'){if(layer!=='front'){rail(l,r,t);side(l,t,b);side(r,t,b);}if(layer!=='back'){rail(l,x-p.gate/2,b);rail(x+p.gate/2,r,b);}}
  ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#243628';ctx.fillStyle='#fff0c3';
  const residents=system.all||[system.dudda],count=residents.filter(d=>d.mode==='collected').length,label='Monsterhagen '+count+'/'+residents.length;
- if(layer!=='back'){ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);ctx.strokeText('↓ Ingång',x,b+13);ctx.fillText('↓ Ingång',x,b+13);}ctx.restore();
+ if(layer==='all'||layer==='labels'){ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);ctx.strokeText('↓ Ingång',x,b+13);ctx.fillText('↓ Ingång',x,b+13);}ctx.restore();
 }
-root.RimforsaMonsters={create:makeCollection,draw,drawPen,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
+function paintDepth(actors){actors.sort((a,b)=>a.y-b.y||(a.order||0)-(b.order||0)).forEach(actor=>actor.paint());}
+root.RimforsaMonsters={create:makeCollection,draw,drawPen,paintDepth,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
 })(window);

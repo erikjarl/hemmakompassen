@@ -94,6 +94,8 @@ try {
   await penPage.locator('#showMap').tap();await penPage.locator('#penRosterTitle').tap();
   assert.match(await penPage.locator('#penRosterTitle').textContent(),/7\/7/);
   const roster=await penPage.locator('#penRosterText').textContent();for(const name of ['Dudda','Robbot','Slobido','Boba','Humpvind','Trollet','Draken'])assert(roster.includes(name),name);
+  const depth=await penPage.evaluate(()=>{const out=[],actors=[['front rail',184,1],['follower outside',192,0],['resident',108,0],['car',184,0],['Lage',145,0]].map(([name,y,order])=>({y,order,paint:()=>out.push(name)}));window.RimforsaMonsters.paintDepth(actors);return out;});assert.deepEqual(depth,['resident','Lage','car','front rail','follower outside']);
+  console.log('PEN GROUND DEPTH ORDER',depth);
   console.log('SEVEN RESIDENTS AND ROSTER',result);
  } finally {await penPage.close();}
  // Isolated touch-device food journey: actual shop controls and guest storage.
