@@ -201,7 +201,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./west-world.js?v=2"></script>
-<script src="./monsters.js?v=25"></script>
+<script src="./monsters.js?v=26"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -2570,9 +2570,16 @@ function refreshBobaRoute(now){
   state.path=route;routeRetriesLeft=1;bobaRoute.x=target.x;bobaRoute.y=target.y;return;
  }
  // Stop inside the hypnosis radius, before the fleeing monster can move again.
- const arrival=id==='humpvind'?50:id==='dudda'?48:id==='robot'?44:32;
- if(b.pose!=='stone'&&Math.hypot(state.x-b.x,state.y-b.y)<=arrival&&canWalkStraight(state.x,state.y,b.x,b.y)){
+ const arrival=id==='humpvind'?50:id==='dudda'?48:id==='robot'?58:32;
+ const distance=Math.hypot(state.x-b.x,state.y-b.y);
+ if(distance<=arrival&&monsters.canHypnotize(id,region,state.x,state.y)){
   clearPath();coinNoticeUntil=0;updateMessage();return;
+ }
+ // Robbot can still look like a stone when the walking route arrives.
+ // Pause the route until it reveals itself, rather than routing onto its feet
+ // or treating an already reached stone as an unreachable destination.
+ if(id==='robot'&&b.pose==='stone'&&distance<65&&canWalkStraight(state.x,state.y,b.x,b.y)){
+  state.path=[];message.textContent='Robbot gömmer sig som en sten. Vänta tills han visar sig!';return;
  }
  if(now<bobaRoute.next)return;
  bobaRoute.next=now+800;

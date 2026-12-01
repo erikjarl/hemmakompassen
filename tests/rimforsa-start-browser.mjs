@@ -252,14 +252,24 @@ try {
     await southPage.locator('#hypHit').click();
   }
   assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.dudda.mode),'follow');
-  await southPage.locator('#showMap').click();await southPage.locator('#goPortal').click();
+  // Keep Dudda following during Robbot's actual map route and hypnosis.
+  await southPage.locator('#showMap').click();await southPage.locator('#goRobot').click();
+  await southPage.waitForFunction(()=>{const t=window.__rimforsaTest;return !t.state.path.length&&t.state.nearKey==='robot'&&t.monsters.canHypnotize('robot','south',t.state.x,t.state.y);},{},{timeout:35000});
+  await southPage.locator('#interact').click();await southPage.locator('#hypHit').waitFor({state:'visible'});
+  for(let i=0;i<3;i++){await southPage.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await southPage.locator('#hypHit').click();}
+  assert.deepEqual(await southPage.evaluate(()=>['dudda','robot'].map(id=>window.__rimforsaTest.monsters[id].mode)),['follow','follow']);
+  await southPage.locator('#showMap').click();assert.match(await southPage.locator('#goPenHome').textContent(),/Dudda.*Robbot/);await southPage.locator('#goPortal').click();
   await southPage.waitForFunction(()=>window.__rimforsaTest.region()==='rimforsa',{},{timeout:35000});
   const route=await southPage.evaluate(()=>{const t=window.__rimforsaTest,p=t.monsters.pen;return {region:t.region(),follow:t.monsters.dudda.region,walkable:t.canStand(p.x,p.y),route:t.pathTo(p.x,p.y).length};});
   console.log('DUDDA PEN ROUTE',route);assert.equal(route.region,'rimforsa');assert.equal(route.follow,'rimforsa');assert(route.walkable&&route.route>0);
   await southPage.locator('#showMap').click();await southPage.locator('#goMonster').click();
-  await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.dudda.mode==='collected',{},{timeout:35000});
+  await southPage.waitForFunction(()=>['dudda','robot'].every(id=>window.__rimforsaTest.monsters[id].mode==='collected'),{},{timeout:45000});
   assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-v1')).dudda),true);
-  await southPage.waitForFunction(()=>window.__penDraws>0,{},{timeout:10000});console.log('PADDOCK ART DRAWS',await southPage.evaluate(()=>window.__penDraws));console.log('DUDDA COLLECTED');
+  assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-robot-v1')).robot),true);
+  await southPage.reload({waitUntil:'load'});await southPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  assert.deepEqual(await southPage.evaluate(()=>['dudda','robot'].map(id=>window.__rimforsaTest.monsters[id].mode)),['collected','collected']);
+  console.log('DUDDA ROBBOT HOME TOGETHER AND RELOAD OK');
+  await southPage.locator('#showMap').click();await southPage.locator('#goMonster').click();await southPage.waitForFunction(()=>window.__penDraws>0,{},{timeout:15000});console.log('PADDOCK ART DRAWS',await southPage.evaluate(()=>window.__penDraws));console.log('DUDDA COLLECTED');
   await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(490,1054);t.crossSouthPortal(1);});
   await southPage.locator('#showMap').click();await southPage.locator('#goHumpvind').click();
   await southPage.waitForFunction(()=>{const t=window.__rimforsaTest;return t.monsters.canHypnotize('humpvind','south',t.state.x,t.state.y)&&!t.state.path.length;},{},{timeout:25000});

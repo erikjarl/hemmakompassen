@@ -181,7 +181,10 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
     else if(straight(dudda.x,dudda.y,target.x,target.y))moveTowards(target,dt);
     else if(!retry){const from={x:dudda.x,y:dudda.y};detour=findRoute(from,target)||[];if(!detour.length&&!insideFence(dudda.x,dudda.y)&&canStand(gate.x,gate.y)&&canStand(innerGate.x,innerGate.y)){const toGate=straight(from.x,from.y,gate.x,gate.y)?[gate]:findRoute(from,gate)||[];if(toGate.length&&straight(gate.x,gate.y,innerGate.x,innerGate.y)&&straight(innerGate.x,innerGate.y,target.x,target.y))detour=[...toGate,innerGate,target];}retry=.45;}
    }
-  }else if((distance>followGap||!straight(dudda.x,dudda.y,x,y))&&trail.length){
+  }else if(distance>followGap||!straight(dudda.x,dudda.y,x,y)){
+   // If the last breadcrumb was consumed while Lage stopped, a follower
+   // must still be able to catch up, especially after a second hypnosis.
+   if(!trail.length)trail=[{x,y}];
    if(detour.length)stepRoute(detour);
    else if(straight(dudda.x,dudda.y,trail[0].x,trail[0].y)){
     const ox=dudda.x,oy=dudda.y;if(moveTowards(trail[0],dt))trail.shift();else if(Math.hypot(dudda.x-ox,dudda.y-oy)<.0001)trail.shift();
