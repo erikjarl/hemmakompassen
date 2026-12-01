@@ -31,18 +31,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **SENAST BEARBETAD HUVUDUPPGIFT: KISA-01 – Ny kartdel söder om Helvetets portar.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-01 slutverifiering, sedan KISA-BILD-01 eller nästa kartdel.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 eller nästa kartdel.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KISA-01: spelbar första Kisa-etapp med egen SVG-pixelillustration (provisorisk, ej slutlig bildgenererad karta), väg 23 från Helvetets portar, retur på samma väg, fri landgång, hus/sten/vatten som hinder, bilväg och kartöversikt. Tio isolerade geometri- och portalprov samt inline-JS-syntax godkända. Riktiga browser-/WebKit- och Pages-kontroller återstår; bildförfining KISA-BILD-01 ligger kvar.
+**Senaste avslutningsnotis:** 2026-12-01 – KISA-01 verifierad och avbockad. Kisa första spelbara SVG-versionen har godkänd bildladdning, fri gång/hinder (6 kontroller), vägportal/retur, 31 ruttnoder och bil/helikopter tur/retur i browser/CI 46709934560; WebKit-ljud OK. Pages 46709931923 godkänd. 25 tidigare spelkontraktsfel, inga nya jämfört med baslinje; HUD-långtryckskontrakt åter grönt. Fysisk iOS ej testad. Dagens kartmål uppnått. KISA-BILD-01 kvar för slutlig bildgenererad karta. Inkorg tom.
 
-## Kvar att göra – aktiv arbetskö (2)
+## Kvar att göra – aktiv arbetskö (1)
 
-- [ ] **KISA-01 – Ny kartdel Kisa.** Spelbar första version implementerad; browser/WebKit/Pages-verifiering kvar.
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Ersätt provisorisk SVG-karta med detaljrik bildgrafik som motsvarar Rimforsa/Ulrika; spåra verkliga hinder och vägportar mot slutbilden.
 
-**Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Kisa är dagens första implementerade kandidat; räkna leverans efter verifiering.
+**Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Kisa är dagens första verifierade kartdel (1 december 2026); dagens kartmål uppnått.
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
@@ -52,7 +51,7 @@ Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; in
 
 ## Status
 
-65 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+66 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 
