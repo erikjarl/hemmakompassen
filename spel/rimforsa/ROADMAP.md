@@ -27,17 +27,19 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-06 – Brobroiljo.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KARTA-GÅNG-01 – Fri landgång.**
 
-**NÄSTA ROTATIONSPOSITION: Inväntar nya godkända önskemål/monsterförslag.**
+**NÄSTA ROTATIONSPOSITION: KARTA-GÅNG-01 – verifiering av den nya direkta beställningen.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – MONSTER-06 Brobroiljo verifierad och avbockad. Rimforsa start-/WebKit-ljudtest 46655147286 godkänt (101 gångruttsnoder, elträff/undvikande, hypnos, följe, insamling/omladdning). PNG avkodad och visuellt granskad. Pages deployment 46655164676 godkänd; separat generell assetkontroll omfattar inte spelfiler. Fysisk iOS ej testad. Samma 26 tidigare spelkontraktstestfel före och efter ändringen, inga nya. Inga nya inkorgsförslag; aktiv kö 0.
+**Senaste avslutningsnotis:** 2026-12-01 – KARTA-GÅNG-01: Rimforsa och Ulrika öppnade för fri landgång. Vattenmask och spårade hus/stenar; Ulrikas väg för bil bevarad. Helvetets portar oförändrad. 14 geometriprov och 10 Ulrika-/portal-/bilprov samt inline-JS-syntax godkända isolerat; riktiga browser-/WebKit- och Pages-kontroller återstår.
 
-## Kvar att göra – aktiv arbetskö (0)
+## Kvar att göra – aktiv arbetskö (1)
 
-Inga aktiva uppgifter. Nästa `Jobb lage` kontrollerar i första hand Önskemål och Skapa monster i utvecklingsinkorgen.
+- [ ] **KARTA-GÅNG-01 – Fri landgång i Rimforsa och Ulrika.** [Krav](docs/TASK_DETAILS.md#karta-gång-01). Kod implementerad; kvar: faktisk webbläsarkontroll av fri gång/hinder, start- och WebKit-ljudtest samt publicering. Helvetets portar oförändrad.
+
+**Stående kartregel (1 december 2026):** På alla befintliga och framtida utomhuskartor ska all landterräng vara gångbar till fots, även skog, träd, buskar, åkrar, gräs, strand och stängsel. Endast vatten, stenar och hus är fasta terränghinder (plus kartans yttergräns); inga extra osynliga väg- eller stigbegränsningar. Spåra hindren mot kartbilden, använd samma gångbarhet för manuell gång, pekrutt och landning, och behåll separata bilvägs- och båtregler. Helvetets portar är godkänt föredöme och ska inte ändras för denna beställning.
 
 **Stående ljudgrind (27 november 2026):** Vid varje framtida speländring ska WebKit-mobiltestet `tests/rimforsa-audio-webkit.mjs` och befintligt starttest köras. Kontrollera riktig touchstart av ljud, framåtgående AudioContext-klocka, återkomst efter avbrott och sparat av/på-val. Ändra inte ljudets cacheversion utan motsvarande kodändring; verifiera CI före påstående om fungerande ljud. WebKit på Linux är inte fysisk iOS Safari. Vid rött test: åtgärda före nästa leverans.
 
