@@ -1427,3 +1427,7 @@ Explicit vald vägövergång slutförs vid ankomst till porten även från sidan
 ## 2026-12-01 – Skogsvägen kartknappar och hemväg
 
 Kartknappar mellan Ulrika och Skogsvägen slutför vald vägövergång även vid sidledes ankomst eller redan uppnått mål. Hemväg med följande monster fortsätter med explicit portriktning via Ulrika eller Helvetets portar. 32 isolerade kontroller och fyra inline-script syntaxgodkända. Browser-test för båda riktningarna tillagt men ej exekverat. Kodcommit c45ef1508b1758f7afdcee09b6d4c623191ec5cf; testcommit 66bd8996a50f874b70f92b8cdb89e144ad3ba5ab. WebKit/Pages ej verifierade. Originalgrafiköverföring fortsatt blockerad, SVG bevarad. Inkorg tom, kartmålet redan uppnått.
+
+## 2026-12-01 – Kisa fasader
+
+Provisoriska SVG-kartan: biblioteket har egen bokskylt, fönster och entré; Café Colombia har annan takfärg, randig markis, fönster och caféskylt. Befintliga byggnadsytor bevarade. 12 isolerade kartkontroller, fyra inline-script och SVG-struktur kontrollerade. Kod/grafikcommits 9fd6dde419daaf67fb90436dca074bebb141ec79, 9379c820128fb3be4a4e9900c54bd969a1075577 och f8624cc6a5a4a7f08edfaa54323382539e07894b. Direkt GitHub-åtkomst från filcontainern misslyckades med DNS, original-PNG inte överförd. WebKit/Pages ej verifierade. Inkorg tom, kartmålet redan uppnått.
