@@ -29,16 +29,18 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Rebaserad originalbildsintegration.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-01 – Ny kartdel på main.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; daglig ny kartdel om dagens mål inte uppnåtts, annars SKOGSVÄG-BILD-01 eller SKOGSVÄG-01.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; ÄNGSBACKEN-BILD-01 eller browser/WebKit/Pages-verifiering av aktiva kartuppgifter.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – KISA-BILD-01: original-PNG åter materialiserad, 1448×1086, 4371579 byte, SHA256 96c48ec699b6f94047855e5bcf7ee5b66c45d9448cde8746f9a1701327473381. Filen kisa-karta-v2.png förberedd med identiska byte. Ny integrationsgren `lage-kisa-original-integrering-v2` från aktuell main (ersätter den inaktuella integrationsgrenen som arbetsbas). Bevarar senaste kurvstyrning, fyra kartgenvägar, vägportalgränser och statuslayout. Bild/geometri aktiveras samtidigt endast på ny ankomst när dimensionerna stämmer. 12 isolerade kontroller med simulerad bildladdning inklusive hela bilvägen i båda riktningarna, fyra inline-script syntaxgodkända. Grencommits 6c925cd5 och 2e9bb1db. Original-PNG saknas ännu i grenen; lokal DNS till GitHub blockerad och connector saknar binär filreferensöverföring. Ingen merge av spelkod, ingen browser/WebKit/Pages-verifiering eller ny kartdel detta pass. Inkorg tom.
+**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-01: ny fiktiv kartdel väster om Skogsvägen, 1448×1086, provisorisk SVG med sjö, två hus, stenpartier, fält och gångstigar. Väganslutning vid Skogsvägens västkant (y=750), dubbelriktad portal, karta/minikarta, kartknapp, bilstyrning och hemrutt för följande monster integrerade. 18 isolerade kontroller inklusive säker portalankomst och bilkörning i båda riktningarna, fyra inline-script syntaxgodkända; inte verklig browserkörning i de tre färdsätten. Commits 09cf2770, 5d7dc0c0, 7b799739. Dagens första nya kartdel på main; spelbarhet i browser och Pages ännu ej verifierad. Slutlig bildgrafik separat köpunkt. Inkorg tom.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
+- [ ] **ÄNGSBACKEN-01 – Ny kartdel Ängsbacken.** Kod och provisorisk SVG på main; kvar browserstart, verkliga tur-och-returprov till fots, bil och helikopter, kartknapp, ljudgrind och Pages.
+- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Skapa detaljrik originalbild i Rimforsa-stil, 1448×1086, med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
 - [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Browser/WebKit/Pages-verifiering av karta, vägportar, kartknappar, landmärkesgenvägar och bilens nya kurvstyrning kvar.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Ersätt den förfinade SVG-versionen med detaljrik bildgrafik som motsvarar Rimforsa/Ulrika; spåra verkliga hinder och vägar före aktivering.
 
