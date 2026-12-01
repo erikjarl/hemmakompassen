@@ -1280,3 +1280,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – SPARKONTO-01
 - Beständig sessionsmarkör skyddar ofullständig aktivering också efter omladdning. Spärrad sparfil får inte automatiskt sparas till molnet; ny säker laddning erbjuds med bevarad återställningskopia. Sex isolerade prov av guard/rollback och återförsök godkända, Node-regression tillagt. Inga verkliga användarkonton eller molndata ändrade. Föregående WebKit och hagens besökarbeteende godkända; Boba+Draken-testets diagnostik visade normal hjärtförlust från bajskorvar. Ny CI ej verifierad.
+
+
+### 2026-12-01 – KARTA-VÄST-01
+- Ulrikas minimap och kartöversikt får en återvägspil kopplad till den faktiska portalens vägcentrum. Stora kartan har text Till Rimforsa. Fyra isolerade koordinatprov godkända; browserprov tillagt. Originalbild, rörelsenät, hinder, kantgradient och gång/bil/helikopter tur/retur verifierade i tidigare CI 46561827206 och 46581327700. Flyttad till färdigarkivet; fysisk visuell kontroll separat. Ny CI ej verifierad.

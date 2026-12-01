@@ -33,3 +33,6 @@ Browserverifiering: CI 46561827206 godkände originalbildritning och tur/retur m
 
 
 2026-12-01: Mjuk kantstyrning använder konservativt avstånd inuti det spårade gångnätet; kollisionerna styrs fortfarande av oförändrade canStand/canDrive. Isolerat prov godkänt, browserprov tillagt; visuell genomspelning kvar.
+
+
+2026-12-01: CI 46581327700 verifierade åter gång/bil/helikopter och bildritning, inklusive kantgradient. Återvägspil tillagd i kartöversikt/minimap med samma vägcentrum som den befintliga kartknappen. Fyra isolerade koordinatprov godkända; nytt browserprov inväntas. Grundintegrationen avslutad, fysisk visuell kontroll separat.

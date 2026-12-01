@@ -56,6 +56,19 @@ function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-
 function canDrive(x,y){return x>=20&&x<W-20&&y>=20&&y<H-20&&(artActive?nearLine(x,y,artRoad,9*scale):Math.abs(y-roadY(x))<=18)&&canStand(x,y);}
 function drive(x,y,dx,dy,dt){const len=Math.hypot(dx,dy);if(!len)return{x,y,moved:false};const distance=210*Math.max(0,Math.min(.05,dt)),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;for(let i=0;i<n;i++){if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;}return{x,y,moved};}
 function crossing(region,x,y,dx){if(!Number.isFinite(x)||!Number.isFinite(y))return null;if(region==='rimforsa'&&dx<0&&x<=36&&Math.abs(y-rimY(x))<=24){activateArtwork();return{region:'west',x:W-54,y:roadY(W-54)};}if(region==='west'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=24)return{region:'rimforsa',x:54,y:rimY(54)};return null;}
+function returnMarker(w,h,roadY,W,H){
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return null;
+ return {x:(W-24)/W*w,y:roadY(W-24)/H*h};
+}
+function paintReturnMarker(g,w,h,full=false){
+ const p=returnMarker(w,h,roadY,W,H);if(!p)return;
+ const x=Math.min(w-8,Math.max(8,p.x)),y=Math.min(h-8,Math.max(8,p.y));
+ g.save();
+ g.strokeStyle='#183b30';g.lineWidth=2;g.fillStyle='#ffe29a';
+ g.beginPath();g.moveTo(x-7,y-5);g.lineTo(x+6,y);g.lineTo(x-7,y+5);g.closePath();g.fill();g.stroke();
+ if(full){g.font='bold 12px sans-serif';g.textAlign='right';g.lineWidth=3;g.strokeText('Till Rimforsa',x-11,y-9);g.fillText('Till Rimforsa',x-11,y-9);}
+ g.restore();
+}
 function paint(g){
  if(artActive){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);return;}
  g.fillStyle='#779754';g.fillRect(0,0,W,H);
@@ -66,5 +79,5 @@ function paint(g){
  for(const [x,y,w,h] of buildings){g.fillStyle='#40533a';g.fillRect(x+5,y+5,w,h);g.fillStyle='#a54b37';g.fillRect(x,y,w,h-12);g.fillStyle='#cf7856';g.fillRect(x+3,y+3,w-6,9);g.fillStyle='#653e30';g.fillRect(x,y+h-14,w,14);g.fillStyle='#e5c7a2';g.fillRect(x+12,y+h-11,13,9);}
  g.fillStyle='#254b35';g.font='bold 22px sans-serif';g.fillText('ULRIKA',600,450);g.fillText('Till Rimforsa →',W-190,roadY(W)-38);
 }
-root.RimforsaWestWorld={W,H,roadY,rimY,canStand,edgeClearance,canDrive,drive,crossing,paint,buildings,pond,artworkReady:()=>artActive};
+root.RimforsaWestWorld={W,H,roadY,rimY,canStand,edgeClearance,canDrive,drive,crossing,paint,paintReturnMarker,buildings,pond,artworkReady:()=>artActive};
 })(typeof window!=='undefined'?window:globalThis);
