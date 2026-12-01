@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **65 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 1 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **66 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 1 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (65)
+## Avslutade uppgifter (66)
+
+- [x] **KISA-01 – Ny kartdel Kisa, första spelbara versionen.** SVG-pixelgrafik, vägportal söder om Helvetets portar, retur, fri landgång, hus/sten/vatten, separat bilväg och kartöversikt. [Browser/WebKit 46709934560](https://github.com/erikjarl/hemmakompassen/actions/runs/46709934560) godkänd (bildladdning, vägportal, 6 hinderprov, 31 ruttnoder, bil och helikopter tur/retur); [Pages 46709931923](https://github.com/erikjarl/hemmakompassen/actions/runs/46709931923) godkänd. KISA-BILD-01 kvar för slutlig bild. Fysisk iOS ej testad. 25 äldre spelkontraktsfel, inga nya.
 
 - [x] **HUD-01 – Fri sikt över spelplanen.** Statuspanel och minikarta utanför spelplanen, kompakta bränsleprocent, dubblerad båtstatus borttagen. [Browser/WebKit 46680017398](https://github.com/erikjarl/hemmakompassen/actions/runs/46680017398) godkänd vid 320/390/780 px; [Pages 46680015396](https://github.com/erikjarl/hemmakompassen/actions/runs/46680015396) godkänd. Långtryckstest uppdaterat och fyra isolerade prov godkända; full kontraktsomkörning ej verifierad. Fysisk iOS ej testad.
 
