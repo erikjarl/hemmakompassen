@@ -402,3 +402,8 @@ Kisa: väg 23 från Helvetets portar södra kant; retur via norra vägen. Först
 ## 2026-12-01 – KISA-BILD-01 delsteg
 
 2026-12-01 – KISA-BILD-01: detaljrik 1448×1086 pixelkarta bildgenererad; väg, sjö, nio hus och tre stora stenpartier spårade i separat `kisa-art-geometry.js` på main. 1569 vägprover utan hinder samt sex isolerade bildväxlings-/hinder-/portalprov godkända. Integrationsgren `lage-kisa-bild-20261201` (613e4ffaf961e762dc228951c5ded60e5cdbf81d) förbereder bildladdning och atomär geometriväxling vid inträde, och browserprov som kräver detaljbilden. Blockerare: tillgänglig GitHub-anslutning kan inte överföra bildverktygets binärfil direkt. Originalbild 1448×1086 behöver läggas på grenen som `spel/rimforsa/kisa-karta-v2.png` före sluttest, merge och publicering. Livekartan är fortsatt verifierad SVG-version, ingen ofärdig grafik aktiverad. Inkorg tom. Dagens kartmål redan uppnått med KISA-01.
+
+
+## 2026-12-01 – SKOGSVÄG-01
+
+2026-12-01 – SKOGSVÄG-01: ny spelbar första kartdel väster om Ulrika, originalritad SVG med skog, sjö, stugor, åkrar och stigar. Vägportal från Ulrikas befintliga västra väg, retur, fri landgång, hus/sten/vatten som hinder, bilväg, kartöversikt, följare kan återvända via Ulrika. Tio isolerade geometri-/portalprov och inline-JS-syntax godkända; browser/WebKit/Pages återstår. SKOGSVÄG-BILD-01 kvar för slutlig bild. KISA-BILD-01 fortsatt blockerad av binäröverföring. Inkorg tom. Dagens kartmål tidigare uppnått med KISA-01.

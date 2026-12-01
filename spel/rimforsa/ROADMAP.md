@@ -29,15 +29,18 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Detaljbild och spårad geometri.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-01 – Ny kartdel väster om Ulrika.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 om bildfilen kan överföras, annars nästa kartdel.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; SKOGSVÄG-01 slutverifiering, därefter bildförfining om filöverföring möjlig.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KISA-BILD-01: detaljrik 1448×1086 pixelkarta bildgenererad; väg, sjö, nio hus och tre stora stenpartier spårade i separat `kisa-art-geometry.js` på main. 1569 vägprover utan hinder samt sex isolerade bildväxlings-/hinder-/portalprov godkända. Integrationsgren `lage-kisa-bild-20261201` (613e4ffaf961e762dc228951c5ded60e5cdbf81d) förbereder bildladdning och atomär geometriväxling vid inträde, och browserprov som kräver detaljbilden. Blockerare: tillgänglig GitHub-anslutning kan inte överföra bildverktygets binärfil direkt. Originalbild 1448×1086 behöver läggas på grenen som `spel/rimforsa/kisa-karta-v2.png` före sluttest, merge och publicering. Livekartan är fortsatt verifierad SVG-version, ingen ofärdig grafik aktiverad. Inkorg tom. Dagens kartmål redan uppnått med KISA-01.
+**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: ny spelbar första kartdel väster om Ulrika, originalritad SVG med skog, sjö, stugor, åkrar och stigar. Vägportal från Ulrikas befintliga västra väg, retur, fri landgång, hus/sten/vatten som hinder, bilväg, kartöversikt, följare kan återvända via Ulrika. Tio isolerade geometri-/portalprov och inline-JS-syntax godkända; browser/WebKit/Pages återstår. SKOGSVÄG-BILD-01 kvar för slutlig bild. KISA-BILD-01 fortsatt blockerad av binäröverföring. Inkorg tom. Dagens kartmål tidigare uppnått med KISA-01.
 
-## Kvar att göra – aktiv arbetskö (1)
+## Kvar att göra – aktiv arbetskö (3)
+
+- [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Första spelbara SVG-versionen implementerad; browser/WebKit/Pages-verifiering kvar.
+- [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Ersätt SVG-versionen med detaljrik bildgrafik som motsvarar Rimforsa/Ulrika, spåra verkliga hinder och vägar före aktivering.
 
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Detaljbild skapad, geometri och integration förberedda på `lage-kisa-bild-20261201`; kvar: överför exakt original-PNG till `spel/rimforsa/kisa-karta-v2.png`, browser/WebKit/Pages och merge. Behåll fungerande SVG tills verifierat.
 
