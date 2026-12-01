@@ -1248,3 +1248,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ### 2026-12-01 – MONSTER-INKORG-01: avbrott och återförsök
 - Commit `a3d4b6e`: monsterformulärets POST använder AbortController med 15 sekunders tidsgräns och städar timer i finally. Timeout bevarar utkast och UUID, låser upp formuläret; 23505 hanteras som tidigare sparning. Inga ändrade DB-behörigheter eller rader. Isolerade fyra fall godkända: framgång, dubblett, HTTP-fel, timeout med städning. Browserprov för fördröjt svar, omladdning och identiskt UUID tillagt.
 - Föregående CI 46561827206: Ulrika originalbild i verklig browser tur/retur för gång, bil och helikopter; WebKit-ljud, Humpvind och Boba+Draken godkända. Pages 46561824662 godkänd. Inkorg tom. Ny CI inväntas. Nästa MONSTER-01.
+
+### 2026-12-01 – MONSTER-01: kamouflage och dubbla följare
+- Commit `6e00e7b`: Robbots kartgång väntar på avslöjande inom 65 px och stannar vid giltig hypnos inom 58 px; övriga monster behåller tidigare ankomstavstånd. Följare fyller på tomt spår när avstånd eller hinder kräver rörelse. Cacheversion monsters 26. Syntax, isolerat sten/väntan/avslöjande och samtidig Dudda+Robbot-insamling/omstart godkända. Verklig browserkedja med båda i följd, samma hage och sparning efter omladdning tillagd; inväntar CI.
+- Föregående CI 46563157205 godkände WebKit-ljud, monsterformulärets timeout och identiskt UUID, Ulrikas tre tur/returer, Humpvind samt Boba+Draken. Pages 46563157228 godkänd. Inkorg tom. Nästa MONSTER-02.
