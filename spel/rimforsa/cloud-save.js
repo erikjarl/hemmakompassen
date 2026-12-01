@@ -19,6 +19,14 @@ function checkpoint(){
  slot.clearRecovery?.(slot.active.id);return true;
  }catch{return false;}
 }
+// Capture the live play state before reporting a successful local backup.
+function checkpointLatest(){
+ let captured=false;
+ try{captured=window.RimforsaCaptureProgress?.()===true;}catch{}
+ // Even if live capture failed, preserve whatever was already stored.
+ const backed=checkpoint();
+ return captured&&backed;
+}
 function recoverable(row,draft){
  return !!draft&&(row.revision===draft.revision||draft.pending&&row.revision===draft.revision+1&&fingerprint(row.progress)===draft.pending.serialized);
 }
@@ -74,8 +82,9 @@ async function check(){if(busy||localStorageUnsafe)return;if(!slot.active){say('
   slot.advance(row.revision);pendingWrite=null;
  }
  blocked=!row||row.revision!==slot.marker()?.revision;
- if(!blocked){baseline=fingerprint(row.progress);pendingWrite=null;}verified=true;unlockAccount();checkpoint();
- say(blocked?'En annan enhet har ändrat sparfilen. Ladda från molnet för att fortsätta därifrån.':'Kontot är aktivt. Framstegen sparas automatiskt.');
+ if(!blocked){baseline=fingerprint(row.progress);pendingWrite=null;}verified=true;unlockAccount();
+ const backed=blocked?checkpointLatest():checkpoint();
+ say(blocked?'En annan enhet har ändrat sparfilen. '+(backed?'Dina lokala framsteg är säkerhetskopierade. ':'Senaste framstegen kunde inte säkerhetskopieras helt; behåll fliken öppen. ')+'Ladda från molnet för att fortsätta därifrån.':'Kontot är aktivt. Framstegen sparas automatiskt.');
  }catch{if(epoch===authEpoch)lockAccount('Kunde inte kontrollera kontot. Försök igen när anslutningen fungerar.');}
  finally{busy=false;toggle();}
 }
@@ -124,10 +133,10 @@ if(loginForm)loginForm.addEventListener('submit',event=>{
 });
 reload.addEventListener('click',()=>{if(confirm('Ladda molnets senaste sparfil? Osparade framsteg i denna flik ersätts.'))loadAccount();});
 save.addEventListener('click',()=>persist(true));
-guest.addEventListener('click',async()=>{if(busy)return;const ok=await persist();if(!ok){const backed=checkpoint();if(!confirm(backed?'Molnsparning kunde inte bekräftas, men en lokal återställningskopia finns. Vill du ändå lämna kontots spelomgång?':'Molnsparning och lokal återställningskopia kunde inte bekräftas. Framstegen kan försvinna. Vill du ändå lämna kontots spelomgång?'))return;}slot.deactivate();window.location.reload();});
-setInterval(()=>{if(slot.active){try{window.RimforsaCaptureProgress?.();checkpoint();}catch{}if(!verified&&!busy)check();else persist();}},10000);
-window.addEventListener('pagehide',()=>{try{window.RimforsaCaptureProgress?.();checkpoint();}catch{}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.active){try{window.RimforsaCaptureProgress?.();checkpoint();}catch{}persist();}});
+guest.addEventListener('click',async()=>{if(busy)return;const ok=await persist();if(!ok){const backed=checkpointLatest();if(!confirm(backed?'Molnsparning kunde inte bekräftas, men dina senaste lokala framsteg har säkerhetskopierats. Vill du ändå lämna kontots spelomgång?':'Molnsparning och en fullständig lokal säkerhetskopia kunde inte bekräftas. Framstegen kan försvinna. Vill du ändå lämna kontots spelomgång?'))return;}slot.deactivate();window.location.reload();});
+setInterval(()=>{if(slot.active){checkpointLatest();if(!verified&&!busy)check();else persist();}},10000);
+window.addEventListener('pagehide',()=>{checkpointLatest();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.active){checkpointLatest();persist();}});
 gateRetry.addEventListener('click',()=>localStorageUnsafe?loadAccount():check());
 client.auth.onAuthStateChange((event,session)=>{if(!slot.active)return;if(event==='SIGNED_OUT'||session?.user?.id!==slot.active.id){authEpoch++;lockAccount('Kontot är inte aktivt. Logga in på samma konto igen eller välj gästläge.');toggle();}});
 window.addEventListener('focus',()=>{if(slot.active&&!busy)check();});
