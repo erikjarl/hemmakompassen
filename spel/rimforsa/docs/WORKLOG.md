@@ -1415,3 +1415,7 @@ Direktbeställning: friare gång på Rimforsa och Ulrika och permanent regel fö
 ## 2026-12-01 – SKOGSVÄG-01
 
 2026-12-01 – SKOGSVÄG-01: ny spelbar första kartdel väster om Ulrika, originalritad SVG med skog, sjö, stugor, åkrar och stigar. Vägportal från Ulrikas befintliga västra väg, retur, fri landgång, hus/sten/vatten som hinder, bilväg, kartöversikt, följare kan återvända via Ulrika. Tio isolerade geometri-/portalprov och inline-JS-syntax godkända; browser/WebKit/Pages återstår. SKOGSVÄG-BILD-01 kvar för slutlig bild. KISA-BILD-01 fortsatt blockerad av binäröverföring. Inkorg tom. Dagens kartmål tidigare uppnått med KISA-01.
+
+## 2026-12-01 – Skogsvägen vägportal
+
+Vägövergång Ulrika–Skogsvägen begränsad till respektive ritad vägbredd, ogiltiga koordinater avvisas, returmarkör med mörk kontur. 14 isolerade JS-kontroller godkända; fyra inline-script syntaxkontrollerade. Kodcommits 6f2cf89ea och 0e41c7ba8. WebKit/browser/Pages ej verifierade: lokal git-nätåtkomst saknas, CI-resultat ej tillgängligt genom aktuella anrop. Kisas exakta genererade originalbild (1448×1086) återfunnen i filbiblioteket, ingen binäröverföring utförd. Inkorg tom. Ingen ny kartdel räknas för detta pass.
