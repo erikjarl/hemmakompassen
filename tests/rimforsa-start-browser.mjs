@@ -108,6 +108,16 @@ try {
   assert.match(await penPage.locator('#penRosterTitle').textContent(),/7\/7/);
   const roster=await penPage.locator('#penRosterText').textContent();for(const name of ['Dudda','Robbot','Slobido','Boba','Humpvind','Trollet','Draken'])assert(roster.includes(name),name);
   const depth=await penPage.evaluate(()=>{const out=[],actors=[['front rail',184,1],['follower outside',192,0],['resident',108,0],['car',184,0],['Lage',145,0]].map(([name,y,order])=>({y,order,paint:()=>out.push(name)}));window.RimforsaMonsters.paintDepth(actors);return out;});assert.deepEqual(depth,['resident','Lage','car','front rail','follower outside']);
+  const greetings=await penPage.evaluate(()=>{
+   const memory=new Map([['rimforsa-monsters-v1',JSON.stringify({dudda:true})]]);
+   const m=window.RimforsaMonsters.create({getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},()=>true,()=>.9,()=>[],()=>true);
+   const d=m.dudda,p=m.pen;
+   const start={x:d.x,y:d.y};
+   for(let i=0;i<80;i++)m.update(.05,'rimforsa',start.x+25,start.y,false);
+   const paused=d.x===start.x&&d.y===start.y&&d.dir==='right'&&d.pose==='idle'&&d.mode==='collected';
+   for(let i=0;i<100;i++)m.update(.05,'rimforsa',p.x,p.y+p.h/2+40,false);
+   return {paused,resumed:Math.hypot(d.x-start.x,d.y-start.y)>1,saved:JSON.parse(memory.get('rimforsa-monsters-v1')).dudda};
+  });assert(greetings.paused&&greetings.resumed&&greetings.saved,JSON.stringify(greetings));console.log('PEN RESIDENT GREETING AND RESUMED PATROL',greetings);
   console.log('PEN GROUND DEPTH ORDER',depth);
   console.log('SEVEN RESIDENTS AND ROSTER',result);
  } finally {await penPage.close();}

@@ -1272,3 +1272,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – MONSTER-01
 - Markföljare prioriterar fri direktanslutning till Lage och rensar då föråldrade vägspår; individuell lucka hålls, kollisioner kontrolleras per rörelsesteg. Fyra isolerade målprov godkända. Browserregression för närliggande loopar och diagnostik vid Boba+Draken-stopp tillagd. Föregående körning 46575857961 hade godkänt WebKit-ljud, bildavkodningsstopp och flera monsterhemgångar, men timeout för Boba+Draken. Ändringen åtgärdar en konkret kodbrist men är inte bevisad rotorsak till timeout.
+
+
+### 2026-12-01 – MONSTER-02
+- Boende stannar och vänder sig mot en närliggande gående besökare inne i hagen när fri anslutning finns; återupptar egen vandring efteråt. Nio isolerade prov godkända, browserprov tillagt. Hagens tidigare grundkrav (bildstängsel, storlek, grind, sju platser/sparning, djupordning, gemensam hemgång) verifierade genom tidigare kod- och browserprov, senast CI 46577763482. Flyttad till färdigarkivet; fysisk visuell kontroll separat. Föregående Pages godkänd; ny CI ej verifierad.

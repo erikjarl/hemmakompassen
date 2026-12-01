@@ -1,6 +1,12 @@
 (function(root){'use strict';
 const DRAGON_HYPNOSIS_RADIUS=280;
 const PEN=Object.freeze({x:756,y:130,w:160,h:104,gate:48});
+function residentFacing(mx,my,x,y,riding,inside,straight){
+ if(riding||!inside)return null;
+ const dx=x-mx,dy=y-my,distance=Math.hypot(dx,dy);
+ if(distance>38||distance<3||!straight(mx,my,x,y))return null;
+ return Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+}
 function visibleFollowTarget(mx,my,x,y,gap,straight){
  const distance=Math.hypot(x-mx,y-my);
  if(!straight(mx,my,x,y))return null;
@@ -149,6 +155,11 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(dudda.region!==region)return false;dt=Math.max(0,Math.min(.1,Number(dt)||0));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
   if(dudda.mode==='wild'){if(!spec.external||spec.nativeWild)updateWild(dt,x,y,riding);return false;}
   if(dudda.mode==='collected'){
+   // Residents notice a nearby visitor inside the pen, without walking into
+   // the gate corridor or looking through the fence. Resume their own patrol
+   // after Lage moves away; collection and save flags are unchanged.
+   const facing=residentFacing(dudda.x,dudda.y,x,y,riding,insideFence(x,y),straight);
+   if(facing){dudda.dir=facing;pose('idle');return false;}
    if(penGoal){pose('walk');if(wildStep(penGoal,dt,spec.id==='robot'?17:23)){penGoal=null;penWait=1.4+random()*2;pose('idle');}}
    else{pose('idle');penWait-=dt;if(penWait<=0){for(let i=0;i<8;i++){const candidate={x:penHome.x+(random()-.5)*16,y:penHome.y+(random()-.5)*12};if(insideFence(candidate.x,candidate.y)&&safeSegment(dudda.x,dudda.y,candidate.x,candidate.y)){penGoal=candidate;break;}}penWait=2;}}
    return false;
