@@ -1,4 +1,4 @@
-/* Ulrika: original illustrated map, with a matching traced movement network and independent fallback. */
+/* Ulrika: original illustrated map, with open terrain and a traced driving road and independent fallback. */
 (function(root){
 'use strict';
 const W=1448,H=1086,S=W/1408,RIM_Y=247*S;
@@ -45,14 +45,14 @@ function edgeClearance(x,y){
  if(!artActive)return canStand(x,y)?30:0;
  if(!Number.isFinite(x)||!Number.isFinite(y))return 0;
  // Conservative interior distance: never use this to authorize a movement.
- return Math.max(0,Math.min(x-8,W-8-x,y-8,H-8-y,artClearance(x,y),artClearance(x,y-1)));
+ return Math.min(root.RimforsaTerrain.westClearance(x,y),root.RimforsaTerrain.westClearance(x,y-1));
 }
 const buildings=[[375,340,78,56],[505,375,70,62],[650,325,94,75],[741,527,85,58],[875,485,68,58]];
 const pond={x:390,y:775,rx:185,ry:112};
 function roadY(x){const road=artActive?artRoad:fallbackRoad;for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(x<=c)return b+(d-b)*Math.max(0,(x-a)/(c-a));}return road.at(-1)[1];}
 function rimY(x){return RIM_Y+Math.max(0,x)*26/80;}
 function blocked(x,y){return ((x-pond.x)/pond.rx)**2+((y-pond.y)/pond.ry)**2<=1||buildings.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h);}
-function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-8&&y>=8&&y<H-8&&(artActive?[[0,0],[0,-1]].every(([a,b])=>artWalk(x+a,y+b)):[[0,0],[-5,0],[5,0],[0,-4]].every(([a,b])=>!blocked(x+a,y+b)));}
+function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-8&&y>=8&&y<H-8&&(artActive?[[0,0],[0,-1]].every(([a,b])=>!root.RimforsaTerrain.blocked('west',x+a,y+b)):[[0,0],[-5,0],[5,0],[0,-4]].every(([a,b])=>!blocked(x+a,y+b)));}
 function canDrive(x,y){return x>=20&&x<W-20&&y>=20&&y<H-20&&(artActive?nearLine(x,y,artRoad,9*scale):Math.abs(y-roadY(x))<=18)&&canStand(x,y);}
 function drive(x,y,dx,dy,dt){const len=Math.hypot(dx,dy);if(!len)return{x,y,moved:false};const distance=210*Math.max(0,Math.min(.05,dt)),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;for(let i=0;i<n;i++){if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;}return{x,y,moved};}
 function crossing(region,x,y,dx){if(!Number.isFinite(x)||!Number.isFinite(y))return null;if(region==='rimforsa'&&dx<0&&x<=36&&Math.abs(y-rimY(x))<=24){activateArtwork();return{region:'west',x:W-54,y:roadY(W-54)};}if(region==='west'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=24)return{region:'rimforsa',x:54,y:rimY(54)};return null;}
