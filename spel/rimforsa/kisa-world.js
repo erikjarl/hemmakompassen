@@ -9,7 +9,23 @@ function roadX(y){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=roa
 function blocked(x,y){return ((x-lake.x)/lake.rx)**2+((y-lake.y)/lake.ry)**2<=1||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-8&&y>=8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([a,b])=>!blocked(x+a,y+b));}
 function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&Math.abs(x-roadX(y))<=18&&canStand(x,y);}
-function drive(x,y,dx,dy,dt){const len=Math.hypot(dx,dy);if(!len)return{x,y,moved:false};const distance=210*Math.max(0,Math.min(.05,dt)),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;for(let i=0;i<n;i++){if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;}return{x,y,moved};}
+function drive(x,y,dx,dy,dt){
+ const len=Math.hypot(dx,dy);if(!len||dt<=0||![x,y,dx,dy,dt].every(Number.isFinite))return{x,y,moved:false};
+ const distance=210*Math.min(.05,dt),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;
+ for(let i=0;i<n;i++){
+  // Follow the existing road on a single up/down input, keeping the
+  // lateral offset. Diagonal steering and road collision are unchanged.
+  if(vy&&!vx&&canDrive(x,y)){
+   const slope=(roadX(y+Math.sign(vy))-roadX(y))*Math.sign(vy);
+   const ay=vy/Math.hypot(1,slope),ny=y+ay,nx=x+roadX(ny)-roadX(y);
+   if(canDrive(nx,ny)){x=nx;y=ny;moved=true;continue;}
+  }
+  if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}
+  else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}
+  else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;
+ }
+ return{x,y,moved};
+}
 function crossing(region,x,y,dy,south){if(!south||![x,y,dy].every(Number.isFinite))return null;if(region==='south'&&dy>0&&y>=H-36&&Math.abs(x-south.roadX(y))<=24)return{region:'kisa',x:roadX(54),y:54};if(region==='kisa'&&dy<0&&y<=36&&Math.abs(x-roadX(y))<=24)return{region:'south',x:south.roadX(H-54),y:H-54};return null;}
 const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg?v=2';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
