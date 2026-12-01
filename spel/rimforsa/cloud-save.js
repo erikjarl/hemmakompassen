@@ -133,7 +133,23 @@ if(loginForm)loginForm.addEventListener('submit',event=>{
 });
 reload.addEventListener('click',()=>{if(confirm('Ladda molnets senaste sparfil? Osparade framsteg i denna flik ersätts.'))loadAccount();});
 save.addEventListener('click',()=>persist(true));
-guest.addEventListener('click',async()=>{if(busy)return;const ok=await persist();if(!ok){const backed=checkpointLatest();if(!confirm(backed?'Molnsparning kunde inte bekräftas, men dina senaste lokala framsteg har säkerhetskopierats. Vill du ändå lämna kontots spelomgång?':'Molnsparning och en fullständig lokal säkerhetskopia kunde inte bekräftas. Framstegen kan försvinna. Vill du ändå lämna kontots spelomgång?'))return;}slot.deactivate();window.location.reload();});
+// Gameplay can continue while the network request is in flight. A confirmed
+// write covers the submitted snapshot, not automatically the latest state.
+async function leaveAccount(){
+ if(busy)return;
+ const ok=await persist();
+ const backed=checkpointLatest();
+ let currentConfirmed=false;
+ if(ok&&backed&&verified&&!blocked&&!pendingWrite&&!localStorageUnsafe){
+  try{currentConfirmed=fingerprint(slot.snapshot())===baseline;}catch{}
+ }
+ if(!currentConfirmed){
+  const message=backed?'Alla senaste framsteg är inte bekräftade i molnet, men de är säkerhetskopierade lokalt. Vill du ändå lämna kontots spelomgång?':'Molnsparning och en fullständig lokal säkerhetskopia kunde inte bekräftas. Framstegen kan försvinna. Vill du ändå lämna kontots spelomgång?';
+  if(!confirm(message))return;
+ }
+ slot.deactivate();window.location.reload();
+}
+guest.addEventListener('click',leaveAccount);
 setInterval(()=>{if(slot.active){checkpointLatest();if(!verified&&!busy)check();else persist();}},10000);
 window.addEventListener('pagehide',()=>{checkpointLatest();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.active){checkpointLatest();persist();}});
