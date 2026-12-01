@@ -1284,3 +1284,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – KARTA-VÄST-01
 - Ulrikas minimap och kartöversikt får en återvägspil kopplad till den faktiska portalens vägcentrum. Stora kartan har text Till Rimforsa. Fyra isolerade koordinatprov godkända; browserprov tillagt. Originalbild, rörelsenät, hinder, kantgradient och gång/bil/helikopter tur/retur verifierade i tidigare CI 46561827206 och 46581327700. Flyttad till färdigarkivet; fysisk visuell kontroll separat. Ny CI ej verifierad.
+
+
+### 2026-12-01 – MONSTER-INKORG-01
+- Separat varning vid sessionslagringsfel; vid bildkvotfel bevaras namn och beskrivning utan bild eller återförsöks-ID. Återställning meddelar att bilden måste väljas igen. Fyra isolerade lagringsprov samt syntax för alla inline-skript godkända. Inkorg tom. Ingen verklig bildinskickning, fysisk mobil eller ny WebKit/Pages verifierad.
