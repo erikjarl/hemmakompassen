@@ -1236,3 +1236,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ### 2026-12-01 – MONSTER-04: monsterregister och drakritning
 - Commit `45e90ef`: monsterregister i `monsters.js`, dynamiskt ID-uppslag och regionbaserad följrutt i `index.html`, korrekt Canvas-ellipse i `dragon.js`. Vildmarkörer för troll/drake visas inte efter hypnos. Befintliga individuella sparnycklar, bossmekanik och molnets explicita allowlist bevarade.
 - Isolerad syntax, samtliga sju hypnos/insamling/omstart med syntetiskt gångbar mark, strikt Canvas-rittest (skugga och bild) godkända. Föregående riktiga karttest 46555559837 godkände Humpvind, Dudda, Slobido och Boba+Draken; WebKit-ljud godkänt, ritvarning för draken upptäckt och korrigerad. Ny visuell kontroll separat under MONSTER-02. Inga pending i inkorgen. Nästa SPARKONTO-01.
+
+### 2026-12-01 – SPARKONTO-01: revisionskonflikt och lokal återställning
+- Commit `e7469da`: `cloud-save.js` fortsätter skriva kontoägd lokal kopia vid konflikt, men med ursprunglig revision och utan att skriva över molnet; varnar vid misslyckad kopia. Avböjd återställning avbryter, kopia tas bort först efter lyckad lokal aktivering. Version 6 i `index.html`.
+- Sex befintliga/nya mocktester i `tests/rimforsa-cloud-recovery.test.mjs` körda med isolerat JS-harness, godkända; syntax godkänd. Verkliga tvåkontotester, återställning av konfliktkopia och fysisk mobil återstår. Inga konton/sparfiler ändrade i Supabase. Tom inkorg. Tidigare WebKit godkänt, starttest 46557529133 timeout efter Dudda. Nästa KARTA-VÄST-01.
