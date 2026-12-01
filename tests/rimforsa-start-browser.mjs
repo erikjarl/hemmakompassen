@@ -101,17 +101,17 @@ try {
   assert.deepEqual(result.names,['Maja','Oliver','Saga']);
   console.log('NPC REACHABLE AND SEPARATED',result);
  } finally {await npcPage.close();}
- // All seven saved residents on the real map: separate locations, roster, and unchanged fence/gate.
+ // All eight saved residents on the real map: separate locations, roster, and unchanged fence/gate.
  const penPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
-  await penPage.addInitScript(()=>{for(const id of ['dudda','robot','slobido','boba','humpvind','troll','dragon'])localStorage.setItem(id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1',JSON.stringify({[id]:true}));});
+  await penPage.addInitScript(()=>{for(const id of ['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo'])localStorage.setItem(id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1',JSON.stringify({[id]:true}));});
   await penPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await penPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
   const result=await penPage.evaluate(()=>{const t=window.__rimforsaTest,p=t.monsters.pen,all=t.monsters.all;return {count:all.filter(m=>m.mode==='collected').length,positions:all.map(m=>[m.x,m.y,t.canStand(m.x,m.y)]),gate:t.canStand(p.x,p.y+p.h/2),fence:!t.canStand(p.x-p.w/2,p.y),route:t.pathTo(p.x,p.y).length};});
-  assert.equal(result.count,7);assert(result.positions.every(p=>p[2]));assert.equal(new Set(result.positions.map(p=>p.slice(0,2).join(','))).size,7);assert(result.gate&&result.fence&&result.route>0);
+  assert.equal(result.count,8);assert(result.positions.every(p=>p[2]));assert.equal(new Set(result.positions.map(p=>p.slice(0,2).join(','))).size,8);assert(result.gate&&result.fence&&result.route>0);
   await penPage.locator('#showMap').tap();await penPage.locator('#penRosterTitle').tap();
-  assert.match(await penPage.locator('#penRosterTitle').textContent(),/7\/7/);
-  const roster=await penPage.locator('#penRosterText').textContent();for(const name of ['Dudda','Robbot','Slobido','Boba','Humpvind','Trollet','Draken'])assert(roster.includes(name),name);
+  assert.match(await penPage.locator('#penRosterTitle').textContent(),/8\/8/);
+  const roster=await penPage.locator('#penRosterText').textContent();for(const name of ['Dudda','Robbot','Slobido','Boba','Humpvind','Trollet','Draken','Brobroiljo'])assert(roster.includes(name),name);
   const depth=await penPage.evaluate(()=>{const out=[],actors=[['front rail',184,1],['follower outside',192,0],['resident',108,0],['car',184,0],['Lage',145,0]].map(([name,y,order])=>({y,order,paint:()=>out.push(name)}));window.RimforsaMonsters.paintDepth(actors);return out;});assert.deepEqual(depth,['resident','Lage','car','front rail','follower outside']);
   const greetings=await penPage.evaluate(()=>{
    const memory=new Map([['rimforsa-monsters-v1',JSON.stringify({dudda:true})]]);
@@ -285,6 +285,19 @@ try {
    assert(robotImpact.jump.started&&robotImpact.jump.air>=5&&!robotImpact.jump.damage&&robotImpact.jump.after===robotImpact.jump.before);
    const paddock=await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});const p=t.monsters.pen;return {area:p.w*p.h,gate:t.canStand(p.x,p.y+p.h/2),fence:!t.canStand(p.x-p.w/2,p.y),center:t.canStand(p.x,p.y),slots:[-42,42].every(dx=>t.canStand(p.x+dx,p.y)),route:t.pathTo(p.x,p.y).length};});console.log('PADDOCK',paddock);assert(paddock.area>=16000&&paddock.gate&&paddock.fence&&paddock.center&&paddock.slots&&paddock.route>0);
   const forest=await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);const h=t.monsters.humpvind,d=t.monsters.dudda;const origin={x:h.x,y:h.y};const routes=[h,d].map(m=>t.pathTo(m.x,m.y).length);t.monsters.update(.05,'south',h.x-80,h.y,false);return {hRegion:h.region,dRegion:d.region,landDuplicate:t.npcSystem.humpvind.p.ready,walkable:t.canStand(h.x,h.y)&&t.canStand(d.x,d.y),routes,separation:Math.hypot(d.x-h.x,d.y-h.y),flee:h.pose,moved:Math.hypot(h.x-origin.x,h.y-origin.y)};});console.log('FOREST MONSTERS',forest);assert.equal(forest.hRegion,'south');assert.equal(forest.dRegion,'south');assert.equal(forest.landDuplicate,false);assert(forest.walkable&&forest.routes.every(n=>n>0)&&forest.separation>400&&forest.flee==='flee'&&forest.moved>1);
+  const brobroiljo=await southPage.evaluate(()=>{
+   const t=window.__rimforsaTest,b=t.monsters.brobroiljo;
+   const walkable=t.canStand(b.x,b.y),route=t.pathTo(b.x,b.y).length;
+   const memory=new Map(),storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
+   const make=()=>window.RimforsaMonsters.create(storage,()=>true,()=>.5,()=>[],()=>true);
+   const m=make(),e=m.brobroiljo,px=e.x+72,py=e.y;let hits=0,avoided=0;
+   for(let i=0;i<100;i++){m.update(.1,'south',px,py);if(m.takeBrobroiljoAttack())hits++;}
+   for(let i=0;i<100;i++){const charging=e.pose==='electric-charge'||e.pose==='electric-strike';m.update(.1,'south',charging?px+55:px,py);if(m.takeBrobroiljoAttack())avoided++;}
+   const canHypnotize=m.canHypnotize('brobroiljo','south',e.x+32,e.y);
+   m.open('brobroiljo');for(let i=0;i<250&&m.game.active;i++){m.advance(.02);if(Math.abs(m.game.position-.5)<.015&&m.game.elapsed-m.game.lastAttempt>.48)m.strike();}
+   const follows=e.mode==='follow';m.cross('rimforsa',m.pen.x,m.pen.y+5);for(let i=0;i<30&&e.mode!=='collected';i++)m.update(.1,'rimforsa',m.pen.x,m.pen.y);
+   return {walkable,route,hits,avoided,canHypnotize,follows,collected:e.mode==='collected',reloaded:make().brobroiljo.mode==='collected'};
+  });console.log('BROBROILJO',brobroiljo);assert(brobroiljo.walkable&&brobroiljo.route>0&&brobroiljo.hits===1&&brobroiljo.avoided===0&&brobroiljo.canHypnotize&&brobroiljo.follows&&brobroiljo.collected&&brobroiljo.reloaded);
   // Hypnosis UI, real sprite, follow across portal and collection persistence.
   await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);const d=t.monsters.dudda;t.moveTo(d.x-25,d.y);});
   await southPage.locator('#interact').click();
