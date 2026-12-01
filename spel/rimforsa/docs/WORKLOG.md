@@ -1288,3 +1288,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – MONSTER-INKORG-01
 - Separat varning vid sessionslagringsfel; vid bildkvotfel bevaras namn och beskrivning utan bild eller återförsöks-ID. Återställning meddelar att bilden måste väljas igen. Fyra isolerade lagringsprov samt syntax för alla inline-skript godkända. Inkorg tom. Ingen verklig bildinskickning, fysisk mobil eller ny WebKit/Pages verifierad.
+
+
+### 2026-12-01 – MONSTER-01
+- Robbots 12-rutors originalatlas inspekterad visuellt. Sten→huk→riktad ståpose, landning→ståpose, anpassad skugga och varning. Nio isolerade canvasritprov och syntax godkända. Spelkod monsters.js v30 på main. Grundkrav tidigare verifierade i CI; uppgift arkiverad. Riktig webbläsaruppspelning, ny WebKit/starttest och Pages ej verifierade; lokal gitåtkomst blockerad av DNS. Inkorg tom. Nästa SPARKONTO-01.
