@@ -1350,3 +1350,8 @@ Ogiltigt nytt bildval under första bildavkodningen annullerar tidigare resultat
 ## 2026-12-01 – SPARKONTO-01
 
 Automatiska checkpoints samlar inte in liveframsteg i låsta, overifierade eller osäkra kontolägen eller under sidbyte. Vid kastat sparfel försöks omedelbar lokal backup och beskedet speglar faktiskt resultat. Nio isolerade kontroller och JS-syntax godkända. Kodcommit `296e7e004c4947cee35db87dcf205b78c0350e7d`, modulversion 16. Inkorg tom. Direkt Git blockerad av DNS, Playwright saknas; fullständigt start-/WebKit-ljudtest, tvåkontotest, fysisk mobil och Pages ej verifierade. Nästa MONSTER-INKORG-01.
+
+
+## 2026-12-01 – MONSTER-INKORG-01
+
+Misslyckad första bildavkodning återställer filväljaren så att samma fil kan väljas på nytt, bevarar text och kräver giltigt val eller aktiv borttagning. Elva isolerade kontroller inklusive nytt val och mockat inskick godkända; fyra inline-script syntaxkontrollerade. Kodcommit `ad7606a84d31eff37baecf14ecf09a26a6930b08`. Inkorg tom. Direkt Git/HTTP åter provade, DNS blockerar och Playwright saknas; verkligt inskick, visuell monstergranskning/integration, fullständigt start-/WebKit-ljudtest och Pages ej verifierade. Nästa SPARKONTO-01.
