@@ -29,17 +29,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-BILD-01 – Förfining av provisorisk kartgrafik.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-01 – Bilens framkomlighet i kurvor.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 vid fungerande bildöverföring, annars SKOGSVÄG-01 slutverifiering.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; bildöverföring KISA-BILD-01/SKOGSVÄG-BILD-01, annars kvarvarande kartverifiering.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-BILD-01: provisoriska SVG-kartan har förfinad gräs- och trädtextur samt 154 små blommor i åtta gläntor; inga nya hinder eller ändrade vägportar. 16 isolerade kartkontroller och fyra inline-script syntaxgodkända; SVG-struktur kontrollerad. Slutlig bildgenererad karta kvar; tidigare binäröverföringshinder olöst. WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: bilen följer nu Skogsvägens kurvor när vänster/höger hålls ned; diagonal/manuell styrning bevaras, bilen hålls på vägen. Före ändringen stannade simulering vid x≈1209; 24 fullständiga körningar i båda riktningar, fyra stegtider och tre vägpositioner godkända (30 isolerade kontroller totalt); fyra inline-script syntaxgodkända. Browser-regressionstest tillagt men ej exekverat. WebKit/Pages ej verifierade. GitHub från lokal container saknar DNS; originalbildens binäröverföring kvar. Inkorg tom, dagens kartmål redan uppnått.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
-- [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Browser/WebKit/Pages-verifiering av karta, justerad vägportal och kartknappar kvar.
+- [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Browser/WebKit/Pages-verifiering av karta, vägportar, kartknappar och bilens nya kurvstyrning kvar.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Ersätt den förfinade SVG-versionen med detaljrik bildgrafik som motsvarar Rimforsa/Ulrika; spåra verkliga hinder och vägar före aktivering.
 
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Exakt originalbild återfunnen i filbiblioteket; geometri och integration förberedda på `lage-kisa-bild-20261201`; kvar: överför exakt original-PNG till `spel/rimforsa/kisa-karta-v2.png`, browser/WebKit/Pages (inklusive kartknappens nya rundturstest) och merge av enbart bildrelaterade ändringar. Befintlig SVG har förfinade fasader; behåll den tills originalbilden verifierats.
