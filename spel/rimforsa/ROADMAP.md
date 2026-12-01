@@ -29,20 +29,20 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-01 – Säker ankomst och fri spelplan.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Rebaserad originalbildsintegration.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 eller SKOGSVÄG-BILD-01 vid genomförbar verifiering.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; daglig ny kartdel om dagens mål inte uppnåtts, annars SKOGSVÄG-BILD-01 eller SKOGSVÄG-01.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: ankomst vid Ulrika–Skogsvägen kräver nu gång- och körbar destination i båda riktningarna. Reservkartans statusmeddelande ligger utanför spelplanen och försvinner när kartbilden är aktiv, även på övriga utomhuskartor. 43 isolerade kontroller och fyra inline-script syntaxgodkända; Ulrikas reservgeometri testad, inte originalbildens webbläsarväg. Kodcommits 20c42b50 och 53b4e3e8. Browser/WebKit/Pages ej verifierade; bildöverföringshindret kvarstår. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-02 – KISA-BILD-01: original-PNG åter materialiserad, 1448×1086, 4371579 byte, SHA256 96c48ec699b6f94047855e5bcf7ee5b66c45d9448cde8746f9a1701327473381. Filen kisa-karta-v2.png förberedd med identiska byte. Ny integrationsgren `lage-kisa-original-integrering-v2` från aktuell main (ersätter den inaktuella integrationsgrenen som arbetsbas). Bevarar senaste kurvstyrning, fyra kartgenvägar, vägportalgränser och statuslayout. Bild/geometri aktiveras samtidigt endast på ny ankomst när dimensionerna stämmer. 12 isolerade kontroller med simulerad bildladdning inklusive hela bilvägen i båda riktningarna, fyra inline-script syntaxgodkända. Grencommits 6c925cd5 och 2e9bb1db. Original-PNG saknas ännu i grenen; lokal DNS till GitHub blockerad och connector saknar binär filreferensöverföring. Ingen merge av spelkod, ingen browser/WebKit/Pages-verifiering eller ny kartdel detta pass. Inkorg tom.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
 - [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Browser/WebKit/Pages-verifiering av karta, vägportar, kartknappar, landmärkesgenvägar och bilens nya kurvstyrning kvar.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Ersätt den förfinade SVG-versionen med detaljrik bildgrafik som motsvarar Rimforsa/Ulrika; spåra verkliga hinder och vägar före aktivering.
 
-- [ ] **KISA-BILD-01 – Bildförfining Kisa.** Exakt originalbild återfunnen i filbiblioteket; geometri och integration förberedda på `lage-kisa-bild-20261201`; kvar: överför exakt original-PNG till `spel/rimforsa/kisa-karta-v2.png`, browser/WebKit/Pages (inklusive kartknappens nya rundturstest) och merge av enbart bildrelaterade ändringar. Befintlig SVG har förfinade fasader och förbättrad kurvstyrning; behåll dem vid integration av originalbilden.
+- [ ] **KISA-BILD-01 – Bildförfining Kisa.** Original-PNG verifierad i filbiblioteket; uppdaterad integration på `lage-kisa-original-integrering-v2` från aktuell main. Kvar: överför originalets exakta byte till `spel/rimforsa/kisa-karta-v2.png` på den nya grenen, kör start- och WebKit-prov, granska originalgrafik och portaler, merge endast bildrelaterade ändringar och verifiera Pages. Den gamla grenen `lage-kisa-bild-20261201` är inte längre arbetsbas.
 
 **Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Kisa är dagens första verifierade kartdel (1 december 2026); dagens kartmål uppnått.
 
