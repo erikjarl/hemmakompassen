@@ -1375,3 +1375,8 @@ Godkänt monsterförslag e999ad3f-49f0-47b0-ae68-92ed2160a5e4. Ny originalbild 2
 ## 2026-12-01 – MONSTER-06 slutverifiering
 
 CI 46655147286 godkänd: Brobroiljo gångbar position, verklig kartväg 101 noder, isolerad träff/undvikande, hypnos/följe/insamling/omladdning; WebKit touch, ljudklocka, återhämtning och sparat ljudval OK. Inbäddad PNG avkodad och visuellt kontrollerad. Pages deployment 46655164676 godkänd; generell assetkontroll 46655165193 jämför inte spelfiler. Direkt publicerad sida ej åtkomlig från container (DNS). Spelkontraktsjobbet har exakt samma 26 fel som innan Brobroiljo (46632450993 jämfört med 46655165368); inga nya fel i det jobbet. Hemmakompassens separata visuella kontraktsjobb är också rött; ändras inte i spelpasset. Fysisk iOS ej testad. Uppgift avbockad, 63 färdiga, 0 aktiva; inga nya pending-ärenden.
+
+
+## 2026-12-01 – KARTA-GÅNG-01
+
+Direktbeställning: friare gång på Rimforsa och Ulrika och permanent regel för framtida utomhuskartor. Båda originalbilderna visuellt inspekterade. Rimforsa använder inverterad befintlig vattenmask + handspårade hus/stenar; Ulrika använder negativ hindergeometri i bildkoordinater i stället för enbart vägar/stigar. Stängsel är gångbart enligt nya regeln; bilens väggräns och Helvetets portar bevaras. 14 isolerade geometriprov, 10 Ulrika-/portal-/bilprov och inline-JS-syntax godkända; browserprov och tidigare väg-/stängselkontrakt uppdaterade enligt nya kravet. Full browser/WebKit-ljud och Pages ej ännu verifierade. Inga nya grafikresurser behövdes.
