@@ -31,7 +31,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 Rotation: MONSTER-01 → MONSTER-02 → SPARKONTO-01 → KARTA-VÄST-01 → MONSTER-INKORG-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-12-01 – SPARKONTO-01: lokal kontosparfil ersätts med återställning av gamla nycklar vid misslyckad lagringsskrivning; revisionsmarkören skrivs sist. Låser aktiv kontovy om återställningen också misslyckas; molnet ändras inte vid laddning av befintlig sparfil. Fyra isolerade prov (fel vid ändrad nyckel, ny nyckel, markör och lyckad laddning) godkända; regressionstest tillagt. Föregående Pages och start-CI godkända, UI-CI röd; ny CI ej verifierad. Inkorg tom. Nästa KARTA-VÄST-01.
+**Senaste avslutningsnotis:** 2026-12-01 – SPARKONTO-01: lokal kontosparfil ersätts med återställning av gamla nycklar vid misslyckad lagringsskrivning; revisionsmarkören skrivs sist. Låser aktiv kontovy och spärrar automatiska kontroll-/sparförsök tills en lyckad ny molnladdning om återställningen också misslyckas; molnet ändras inte vid laddning av befintlig sparfil. Fyra isolerade prov (fel vid ändrad nyckel, ny nyckel, markör och lyckad laddning) godkända; regressionstest tillagt. Föregående Pages och start-CI godkända, UI-CI röd; ny CI ej verifierad. Inkorg tom. Nästa KARTA-VÄST-01.
 
 ## Kvar att göra – aktiv arbetskö (5)
 

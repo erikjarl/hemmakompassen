@@ -5,14 +5,14 @@ const slot=window.RimforsaCloudSlot;
 const status=document.getElementById('lageCloudStatus'),activate=document.getElementById('lageCloudActivate'),save=document.getElementById('lageCloudSave'),guest=document.getElementById('lageCloudGuest'),reload=document.getElementById('lageCloudReload');
 const loginForm=document.getElementById('lageCloudLogin'),emailField=document.getElementById('lageCloudEmail'),passwordField=document.getElementById('lageCloudPassword'),loginButton=document.getElementById('lageCloudLoginButton');
 const gateStatus=document.getElementById('lageAccountGateStatus'),gateRetry=document.getElementById('lageAccountRetry');
-let busy=false,blocked=false,verified=false,baseline=null,authEpoch=0;
+let busy=false,blocked=false,verified=false,baseline=null,authEpoch=0,localStorageUnsafe=false;
 // JSONB may return keys in a different order than sessionStorage.
 const fingerprint=progress=>JSON.stringify(Object.fromEntries(Object.entries(progress).sort(([a],[b])=>a<b?-1:a>b?1:0)));
 let pendingWrite=null;
 // Only write an account draft after the account was verified. The server
 // revision remains authoritative; never merge or overwrite a conflicting save.
 function checkpoint(){
- if(!slot.active||!verified)return false;
+ if(!slot.active||!verified||localStorageUnsafe)return false;
  try{const rev=slot.marker()?.revision,progress=slot.snapshot();
  // Conflict blocks cloud writes, not local backups at the original revision.
  if(blocked||pendingWrite||fingerprint(progress)!==baseline)return slot.writeRecovery?.(slot.active.id,rev,progress,pendingWrite)===true;
@@ -59,10 +59,10 @@ async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
  if(adoptDraft)slot.writeRecovery?.(u.id,row.revision,progress,null,true);
  else if(discardDraft)slot.clearRecovery?.(u.id,!slot.active);
  window.location.reload();
- }catch(error){if(error?.localRollbackFailed){lockAccount('Webbläsarens lagring fungerar inte. Ladda inte om innan du har kontrollerat utrymmet.');say('Sparfilen kunde inte återställas helt lokalt. Molnets sparfil har inte ändrats.');}else say('Kunde inte ladda sparfilen. Försök igen när anslutningen och webbläsarens lagring fungerar.');}
+ }catch(error){if(error?.localRollbackFailed){localStorageUnsafe=true;lockAccount('Webbläsarens lagring fungerar inte. Ladda inte om innan du har kontrollerat utrymmet.');say('Sparfilen kunde inte återställas helt lokalt. Molnets sparfil har inte ändrats.');}else say('Kunde inte ladda sparfilen. Försök igen när anslutningen och webbläsarens lagring fungerar.');}
  finally{busy=false;toggle();}
 }
-async function check(){if(busy)return;if(!slot.active){say('Gästläge – logga in här eller använd ett redan inloggat konto.');toggle();return;}
+async function check(){if(busy||localStorageUnsafe)return;if(!slot.active){say('Gästläge – logga in här eller använd ett redan inloggat konto.');toggle();return;}
  busy=true;toggle();const epoch=authEpoch;
  try{const u=await user();if(epoch!==authEpoch)return;if(!u||u.id!==slot.active.id){lockAccount('Logga in på samma konto igen, eller välj gästläge. Den tidigare sparfilen visas inte.');return;}
  const row=await getRow(u.id);if(epoch!==authEpoch)return;
@@ -80,7 +80,7 @@ async function check(){if(busy)return;if(!slot.active){say('Gästläge – logga
  finally{busy=false;toggle();}
 }
 async function persist(manual=false){
- if(!slot.active||busy||blocked||!verified||!window.RimforsaCaptureProgress)return false;
+ if(!slot.active||busy||blocked||!verified||localStorageUnsafe||!window.RimforsaCaptureProgress)return false;
  busy=true;toggle();const epoch=authEpoch;
  try{const u=await user();if(epoch!==authEpoch)return false;if(!u||u.id!==slot.active.id){lockAccount('Kontot har ändrats. Logga in på samma konto igen eller välj gästläge.');return false;}
  if(!window.RimforsaCaptureProgress()){if(manual)say('Vänta tills kartan har laddats.');return false;}
@@ -128,7 +128,7 @@ guest.addEventListener('click',async()=>{if(busy)return;const ok=await persist()
 setInterval(()=>{if(slot.active){try{window.RimforsaCaptureProgress?.();checkpoint();}catch{}if(!verified&&!busy)check();else persist();}},10000);
 window.addEventListener('pagehide',()=>{try{window.RimforsaCaptureProgress?.();checkpoint();}catch{}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.active){try{window.RimforsaCaptureProgress?.();checkpoint();}catch{}persist();}});
-gateRetry.addEventListener('click',()=>check());
+gateRetry.addEventListener('click',()=>localStorageUnsafe?loadAccount():check());
 client.auth.onAuthStateChange((event,session)=>{if(!slot.active)return;if(event==='SIGNED_OUT'||session?.user?.id!==slot.active.id){authEpoch++;lockAccount('Kontot är inte aktivt. Logga in på samma konto igen eller välj gästläge.');toggle();}});
 window.addEventListener('focus',()=>{if(slot.active&&!busy)check();});
 toggle();check();

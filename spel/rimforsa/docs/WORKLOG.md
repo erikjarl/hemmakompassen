@@ -1259,4 +1259,4 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 
 ### 2026-12-01 – SPARKONTO-01
-- Skyddar den tidigare lokala sparfilen när sessionStorage-skrivning av ny sparfil misslyckas; revisionsmarkör skrivs sist. Vid även misslyckad återställning låses aktiv kontovy. Fyra isolerade prov på samma hjälpfunktion godkända; regressionstest tillagt. Inga verkliga användarkonton eller molnsparfiler ändrade. Ny browser-CI och Pages ej verifierade vid commit.
+- Skyddar den tidigare lokala sparfilen när sessionStorage-skrivning av ny sparfil misslyckas; revisionsmarkör skrivs sist. Vid även misslyckad återställning låses aktiv kontovy och automatiska spar-/kontrollförsök spärras; retry laddar molnfilen på nytt. Fyra isolerade prov på samma hjälpfunktion godkända; regressionstest tillagt. Inga verkliga användarkonton eller molnsparfiler ändrade. Ny browser-CI och Pages ej verifierade vid commit.
