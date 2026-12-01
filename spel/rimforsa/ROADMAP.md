@@ -25,17 +25,16 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-INKORG-01 – Utkast vid lagringsfel.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-01 – Robbots animationer (avslutad).**
 
-**NÄSTA ROTATIONSPOSITION: MONSTER-01.**
+**NÄSTA ROTATIONSPOSITION: SPARKONTO-01.**
 
-Rotation: MONSTER-01 → SPARKONTO-01 → MONSTER-INKORG-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
+Rotation: SPARKONTO-01 → MONSTER-INKORG-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-12-01 – MONSTER-INKORG-01: monsterformuläret visar separat varning om utkast inte kan sparas; vid bildkvotfel bevaras text utan bild eller återförsöks-ID och återställningen berättar att bilden måste väljas igen. Fyra isolerade lagringsprov godkända (fullt utkast, bildkvot, spärrad lagring, tomt utkast); inline-JS syntax godkänd. Inkorg tom. Verklig bildinskickning och visuell integration återstår; ny WebKit/Pages ej verifierad. Nästa MONSTER-01.
+**Senaste avslutningsnotis:** 2026-12-01 – MONSTER-01: Robbots originalatlas (12 bildrutor) visuellt granskad; mjukare uppvaknande från sten via huk till riktad ståpose, mjukare landning, skugga anpassad till sten/hopp. Nio isolerade ritprov och JS-syntax godkända. Tidigare CI verifierar grundmekaniken. Uppgiften avbockad; ny browseruppspelning, fysisk mobil och WebKit/Pages ej verifierade. Inkorg tom. Nästa SPARKONTO-01.
 
-## Kvar att göra – aktiv arbetskö (3)
+## Kvar att göra – aktiv arbetskö (2)
 
-- [ ] **MONSTER-01 – Dudda, hypnos, monsterhage.** Duddas verkliga gångväg/hypnos/insamling, Humpvinds och Slobidos hemgång, Robbots poseanimationer, Boba-hypnos/insamling och hagens bildritning tidigare godkända. Robbots fasta landningsmål och engångsträff korrigerade och isolerat godkända; riktig skada/hopp-test tillagt. Humpvinds hemgång och Robbots landnings-/hopptest godkända i CI 46555559837; senare CI 46557529133 timeout efter Dudda; CI 46559406142 godkände Humpvinds hemgång igen. Robbot väntar ut stenkamouflage vid kartgång; följare får ny vägpunkt vid tomt spår. Verklig Dudda+Robbot hemgång och omstart godkänd i CI 46565071052. Markföljare rensar nu gamla vägspår vid fri direktanslutning och håller följavstånd. CI 46577763482 godkände följloop och Boba+Draken hemgång. CI 46579557489 visade att senare Boba+Draken-timeout orsakades av att Lage förlorade alla hjärtan på bajskorvar, inte konstaterad följbugg. Kvar: visuell kontroll av Robbots animationer.
 - [ ] **SPARKONTO-01 – Spelkonto och molnsparning.** Ny kontoavgränsad återställningskopia för stängd flik; återställning erbjuds först efter autentisering och serverrevision kontrolleras. Sex tidigare isolerade mocktester godkända; fyra nya isolerade aktiveringsprov godkända vid lagringsfel/lyckad laddning, inklusive senare lokala framsteg vid revisionskonflikt utan överskrivning av molnet. Avbruten lokal aktivering spärrar även efter omladdning; sex isolerade guardprov godkända, regressionstest tillagt. Avböjd återställning lämnar kopian orörd; rensning först efter lyckad aktivering. Kvar: verklig tvåkontotestning (Tobbe och Fannyförälder, bekräfta om Fannyalexander avser annan användare), återladdning av faktiska speldata, revisionkonflikt på två enheter och verkligt avbrott/stängd flik, fysisk mobil. Direktinloggning, låst kontovy, ägar-RLS och begränsad sparnyckellista bevarade. Inga Hemmakompassen-data får kopieras in i spelprofilen.
 - [ ] **MONSTER-INKORG-01 – Skapa monster-formulär.** Privat bildfält, förhandsvisning, återförsök med samma ID, sessionsutkast med text/JPEG/UUID efter omladdning och Rensa utkast. CI 46551568067 godkände faktisk PNG/JPEG-konvertering, förhandsvisning, mockat nätfel, omladdning, identiskt inskicknings-ID och rensning. 15 s timeout med bevarat UUID, omladdning och återaktiverat formulär godkänd i CI 46563157205. Bildavkodning har 8 s tidsgräns; CI 46575857961 godkände avkodningsstopp, borttagning och textinskickning. Utkast varnar nu separat vid lagringsfel och bevarar text utan bild om bildkvoten överskrids; fyra isolerade lagringsprov godkända. Kvar: verklig bildinskickning, säker visuell granskning och fullständig integration av ett inskickat monster.
 
@@ -45,7 +44,7 @@ Rotation: MONSTER-01 → SPARKONTO-01 → MONSTER-INKORG-01. Om endast en uppgif
 
 ## Status
 
-61 tidigare verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+62 tidigare verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 ### Humpvind (ny direktbeställning 2026-11-27)
