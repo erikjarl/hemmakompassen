@@ -29,15 +29,15 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **SENAST BEARBETAD HUVUDUPPGIFT: KARTA-GÅNG-01 – Fri landgång.**
 
-**NÄSTA ROTATIONSPOSITION: KARTA-GÅNG-01 – verifiering av den nya direkta beställningen.**
+**NÄSTA ROTATIONSPOSITION: Inväntar nya godkända önskemål/monsterförslag.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KARTA-GÅNG-01: Rimforsa och Ulrika öppnade för fri landgång. Vattenmask och spårade hus/stenar; Ulrikas väg för bil bevarad. Helvetets portar oförändrad. 14 geometriprov och 10 Ulrika-/portal-/bilprov samt inline-JS-syntax godkända isolerat; riktiga browser-/WebKit- och Pages-kontroller återstår.
+**Senaste avslutningsnotis:** 2026-12-01 – KARTA-GÅNG-01 verifierad och avbockad. Rimforsa och Ulrika: faktisk browserkontroll 46676257625 godkänd (skog, åker, hus/sten/vatten, gångrutter 34/80 noder, bilspärr; Ulrika tur/retur till fots, bil och helikopter; WebKit-ljud OK). Pages 46676255405 godkänd. Helvetets portar oförändrad. Spelkontraktsjobbet har 25 tidigare fel, ett färre än föregående körning, inga nya. Fysisk iOS ej testad. Inga väntande inkorgsärenden.
 
-## Kvar att göra – aktiv arbetskö (1)
+## Kvar att göra – aktiv arbetskö (0)
 
-- [ ] **KARTA-GÅNG-01 – Fri landgång i Rimforsa och Ulrika.** [Krav](docs/TASK_DETAILS.md#karta-gång-01). Kod implementerad; kvar: faktisk webbläsarkontroll av fri gång/hinder, start- och WebKit-ljudtest samt publicering. Helvetets portar oförändrad.
+Inga aktiva uppgifter. Nästa `Jobb lage` kontrollerar i första hand Önskemål och Skapa monster i utvecklingsinkorgen.
 
 **Stående kartregel (1 december 2026):** På alla befintliga och framtida utomhuskartor ska all landterräng vara gångbar till fots, även skog, träd, buskar, åkrar, gräs, strand och stängsel. Endast vatten, stenar och hus är fasta terränghinder (plus kartans yttergräns); inga extra osynliga väg- eller stigbegränsningar. Spåra hindren mot kartbilden, använd samma gångbarhet för manuell gång, pekrutt och landning, och behåll separata bilvägs- och båtregler. Helvetets portar är godkänt föredöme och ska inte ändras för denna beställning.
 
@@ -45,7 +45,7 @@ Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; in
 
 ## Status
 
-63 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+64 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 
