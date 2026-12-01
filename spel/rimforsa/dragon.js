@@ -295,7 +295,7 @@
   const x=Math.round(m.x-camX+w/2),y=Math.round(m.y-camY+h/2),size=m.mode==='collected'?42:66,hh=Math.round(size*75/92);
   if(x<-size||x>w+size||y<-size||y>h+size)return;
   const lift=6+Math.round(3*Math.sin(m.clock*5));
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#182d2366';ctx.beginPath();ctx.ellipse(x,y-2,size*.29,4,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#182d2366';ctx.beginPath();ctx.ellipse(x,y-2,size*.29,4,0,0,Math.PI*2);ctx.fill();
   ctx.translate(x,y-lift);if(m.dir==='left')ctx.scale(-1,1);
   ctx.drawImage(dragonSprite,-size/2,-hh,size,hh);ctx.restore();
  }

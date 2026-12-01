@@ -194,16 +194,24 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  }
  return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,spawnBoat,updateBoat,relocateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
 }
+// One curated registry for all monster identities, wild locations and pen slots.
+const MONSTER_SPECS=Object.freeze([
+ {id:'dudda',name:'Dudda',x:376,y:664,penOffset:-42},
+ {id:'robot',name:'Robbot',x:1114,y:580,penOffset:42},
+ {id:'slobido',name:'Slobido',x:0,y:0,region:'boat',penOffset:0},
+ {id:'boba',name:'Boba',x:0,y:0,region:'rimforsa',external:true,penOffset:-42,penY:22},
+ {id:'humpvind',name:'Humpvind',x:1342,y:235,region:'south',external:true,nativeWild:true,penOffset:42,penY:22},
+ {id:'troll',name:'Trollet',x:0,y:0,region:'rimforsa',external:true,manual:true,penOffset:0,penY:22},
+ {id:'dragon',name:'Draken',x:0,y:0,region:'rimforsa',external:true,flying:true,penOffset:0,penY:0}
+].map(Object.freeze));
 function makeCollection(storage,canStand,random,findRoute,straight){
- const a=makeMonsters(storage,canStand,random,findRoute,straight), b=makeMonsters(storage,canStand,random,findRoute,straight,{id:'robot',name:'Robbot',x:1114,y:580,penOffset:42});
- const c=makeMonsters(storage,canStand,random,findRoute,straight,{id:'slobido',name:'Slobido',x:0,y:0,region:'boat',penOffset:0});
- const d=makeMonsters(storage,canStand,random,findRoute,straight,{id:'boba',name:'Boba',x:0,y:0,region:'rimforsa',external:true,penOffset:-42,penY:22});
- const e=makeMonsters(storage,canStand,random,findRoute,straight,{id:'humpvind',name:'Humpvind',x:1342,y:235,region:'south',external:true,nativeWild:true,penOffset:42,penY:22});
- const t=makeMonsters(storage,canStand,random,findRoute,straight,{id:'troll',name:'Trollet',x:0,y:0,region:'rimforsa',external:true,manual:true,penOffset:0,penY:22});
- const g=makeMonsters(storage,canStand,random,findRoute,straight,{id:'dragon',name:'Draken',x:0,y:0,region:'rimforsa',external:true,flying:true,penOffset:0,penY:0});
- const systems=[a,b,c,d,e,t,g];let current=a,lastCollected='';
- const byId=id=>systems.find(s=>s.dudda.id===id);
- return {dudda:a.dudda,robot:b.dudda,slobido:c.dudda,boba:d.dudda,humpvind:e.dudda,troll:t.dudda,dragon:g.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
+ const systems=MONSTER_SPECS.map(spec=>makeMonsters(storage,canStand,random,findRoute,straight,spec));
+ const index=new Map(systems.map(s=>[s.dudda.id,s]));
+ if(index.size!==systems.length)throw Error('Duplicate monster ID');
+ const byId=id=>index.get(id);
+ const a=byId('dudda'),b=byId('robot'),c=byId('slobido');
+ let current=a,lastCollected='';
+ return {...Object.fromEntries(systems.map(s=>[s.dudda.id,s.dudda])),getMonster:id=>byId(id)?.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
  get game(){return current.game;},get activeName(){return current.dudda.name;},get lastCollected(){return lastCollected;},
  near:(...args)=>systems.some(s=>s.near(...args)),
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
