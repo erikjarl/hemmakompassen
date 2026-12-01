@@ -1423,3 +1423,7 @@ Vägövergång Ulrika–Skogsvägen begränsad till respektive ritad vägbredd, 
 ## 2026-12-01 – Kisa kartknapp
 
 Explicit vald vägövergång slutförs vid ankomst till porten även från sidan eller redan på plats; manuell styrning avbryter. 20 isolerade kontroller och syntax för fyra inline-script godkända; browser-test av kartknappar i båda riktningar tillagt men ej exekverat. Kodcommit 8a89553fa3be054c78622db7d089f2079fc99d9e, testcommit d8708204021cfb6b8d3c83f0ee767d85922a1712. Original-PNG verifierad lokalt 1448×1086; direkt git blockerad av DNS, Playwright saknas lokalt, ingen överföring av originalbild. Inkorg tom, kartmålet redan uppnått.
+
+## 2026-12-01 – Skogsvägen kartknappar och hemväg
+
+Kartknappar mellan Ulrika och Skogsvägen slutför vald vägövergång även vid sidledes ankomst eller redan uppnått mål. Hemväg med följande monster fortsätter med explicit portriktning via Ulrika eller Helvetets portar. 32 isolerade kontroller och fyra inline-script syntaxgodkända. Browser-test för båda riktningarna tillagt men ej exekverat. Kodcommit c45ef1508b1758f7afdcee09b6d4c623191ec5cf; testcommit 66bd8996a50f874b70f92b8cdb89e144ad3ba5ab. WebKit/Pages ej verifierade. Originalgrafiköverföring fortsatt blockerad, SVG bevarad. Inkorg tom, kartmålet redan uppnått.
