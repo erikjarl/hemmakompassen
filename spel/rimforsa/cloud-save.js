@@ -12,11 +12,12 @@ let pendingWrite=null;
 // Only write an account draft after the account was verified. The server
 // revision remains authoritative; never merge or overwrite a conflicting save.
 function checkpoint(){
- if(!slot.active||!verified||blocked)return;
+ if(!slot.active||!verified)return false;
  try{const rev=slot.marker()?.revision,progress=slot.snapshot();
- if(pendingWrite||fingerprint(progress)!==baseline)slot.writeRecovery?.(slot.active.id,rev,progress,pendingWrite);
- else slot.clearRecovery?.(slot.active.id);
- }catch{}
+ // Conflict blocks cloud writes, not local backups at the original revision.
+ if(blocked||pendingWrite||fingerprint(progress)!==baseline)return slot.writeRecovery?.(slot.active.id,rev,progress,pendingWrite)===true;
+ slot.clearRecovery?.(slot.active.id);return true;
+ }catch{return false;}
 }
 function recoverable(row,draft){
  return !!draft&&(row.revision===draft.revision||draft.pending&&row.revision===draft.revision+1&&fingerprint(row.progress)===draft.pending.serialized);
@@ -40,19 +41,24 @@ async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
  let row=await getRow(u.id);if(!row){const {error}=await client.from('lage_game_saves').insert({user_id:u.id});if(error&&error.code!=='23505')throw error;row=await getRow(u.id);}
  if(!row)throw Error('No save');
  const confirmed=await user();if(!confirmed||confirmed.id!==u.id){say('Kontot ändrades under laddningen. Försök igen.');return;}
- let progress=row.progress;
+ let progress=row.progress,discardDraft=false,adoptDraft=false;
  const draft=slot.readRecovery?.(u.id);
  if(!slot.active&&draft){
   if(recoverable(row,draft)){
    if(fingerprint(draft.progress)!==fingerprint(row.progress)&&confirm('Det finns en lokal återställningskopia av dina spelframsteg. Vill du fortsätta från den?')){
     progress=draft.progress;
     // Keep recovery protection across the reload until the next confirmed save.
-    slot.writeRecovery?.(u.id,row.revision,progress,null,true);
-   }else if(fingerprint(draft.progress)===fingerprint(row.progress)||confirm('Vill du ta bort den lokala återställningskopian och använda molnets sparfil?'))slot.clearRecovery?.(u.id,true);
-  }else if(confirm('En annan enhet har ändrat molnets sparfil. Vill du ta bort den gamla lokala kopian och använda molnets version?'))slot.clearRecovery?.(u.id,true);
+    adoptDraft=true;
+   }else if(fingerprint(draft.progress)===fingerprint(row.progress)||confirm('Vill du ta bort den lokala återställningskopian och använda molnets sparfil?'))discardDraft=true;
+   else{say('Återställningskopian är kvar. Inget har ersatts.');return;}
+  }else if(confirm('En annan enhet har ändrat molnets sparfil. Vill du ta bort den gamla lokala kopian och använda molnets version?'))discardDraft=true;
   else{say('Återställningskopian är kvar. Kontot öppnas inte förrän du valt vilken sparfil du vill använda.');return;}
- }else if(slot.active)slot.clearRecovery?.(u.id);
- slot.activate(u.id,row.revision,progress);window.location.reload();
+ }else if(slot.active)discardDraft=true;
+ // Discard recovery only after storing the selected replacement successfully.
+ slot.activate(u.id,row.revision,progress);
+ if(adoptDraft)slot.writeRecovery?.(u.id,row.revision,progress,null,true);
+ else if(discardDraft)slot.clearRecovery?.(u.id,!slot.active);
+ window.location.reload();
  }catch{say('Kunde inte ladda sparfilen. Dina lokala uppgifter är inte avsiktligt ändrade.');}
  finally{busy=false;toggle();}
 }
@@ -90,7 +96,7 @@ async function persist(manual=false){
    say('Föregående sparning bekräftad. Nyare framsteg sparas vid nästa försök.');
    return serialized===baseline;
   }
-  if(!row||row.revision!==rev){blocked=true;say('Sparfilen har ändrats på en annan enhet. Din lokala omgång är kvar; ladda från molnet för att byta.');return false;}
+  if(!row||row.revision!==rev){blocked=true;const backed=checkpoint();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
   pendingWrite=null;
  }
  pendingWrite={revision:rev,serialized};checkpoint();
@@ -102,7 +108,7 @@ async function persist(manual=false){
   if(epoch!==authEpoch)return false;
   if(row&&row.revision===rev+1&&fingerprint(row.progress)===serialized)data={revision:row.revision};
   else if(row&&row.revision===rev){pendingWrite=null;checkpoint();say('Sparningen kunde inte bekräftas. Försöker igen automatiskt.');return false;}
-  else{blocked=true;say('Sparfilen har ändrats på en annan enhet. Din lokala omgång är kvar; ladda från molnet för att byta.');return false;}
+  else{blocked=true;const backed=checkpoint();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
  }
  slot.advance(data.revision);baseline=serialized;pendingWrite=null;checkpoint();say('Sparat i molnet '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));return true;
  }catch{say('Molnsparning misslyckades. Försök igen; framstegen finns kvar i denna flik; en lokal återställningskopia sparas om webbläsaren tillåter det.');return false;}
@@ -118,7 +124,7 @@ if(loginForm)loginForm.addEventListener('submit',event=>{
 });
 reload.addEventListener('click',()=>{if(confirm('Ladda molnets senaste sparfil? Osparade framsteg i denna flik ersätts.'))loadAccount();});
 save.addEventListener('click',()=>persist(true));
-guest.addEventListener('click',async()=>{if(busy)return;const ok=await persist();if(!ok&&!confirm('Molnsparning kunde inte bekräftas. Vill du ändå lämna kontots spelomgång?'))return;slot.deactivate();window.location.reload();});
+guest.addEventListener('click',async()=>{if(busy)return;const ok=await persist();if(!ok){const backed=checkpoint();if(!confirm(backed?'Molnsparning kunde inte bekräftas, men en lokal återställningskopia finns. Vill du ändå lämna kontots spelomgång?':'Molnsparning och lokal återställningskopia kunde inte bekräftas. Framstegen kan försvinna. Vill du ändå lämna kontots spelomgång?'))return;}slot.deactivate();window.location.reload();});
 setInterval(()=>{if(slot.active){try{window.RimforsaCaptureProgress?.();checkpoint();}catch{}if(!verified&&!busy)check();else persist();}},10000);
 window.addEventListener('pagehide',()=>{try{window.RimforsaCaptureProgress?.();checkpoint();}catch{}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.active){try{window.RimforsaCaptureProgress?.();checkpoint();}catch{}persist();}});
