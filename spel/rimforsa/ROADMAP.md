@@ -29,17 +29,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KISA-01 – Ny kartdel söder om Helvetets portar.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Detaljbild och spårad geometri.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 eller nästa kartdel.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 om bildfilen kan överföras, annars nästa kartdel.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KISA-01 verifierad och avbockad. Kisa första spelbara SVG-versionen har godkänd bildladdning, fri gång/hinder (6 kontroller), vägportal/retur, 31 ruttnoder och bil/helikopter tur/retur i browser/CI 46709934560; WebKit-ljud OK. Pages 46709931923 godkänd. 25 tidigare spelkontraktsfel, inga nya jämfört med baslinje; HUD-långtryckskontrakt åter grönt. Fysisk iOS ej testad. Dagens kartmål uppnått. KISA-BILD-01 kvar för slutlig bildgenererad karta. Inkorg tom.
+**Senaste avslutningsnotis:** 2026-12-01 – KISA-BILD-01: detaljrik 1448×1086 pixelkarta bildgenererad; väg, sjö, nio hus och tre stora stenpartier spårade i separat `kisa-art-geometry.js` på main. 1569 vägprover utan hinder samt sex isolerade bildväxlings-/hinder-/portalprov godkända. Integrationsgren `lage-kisa-bild-20261201` (613e4ffaf961e762dc228951c5ded60e5cdbf81d) förbereder bildladdning och atomär geometriväxling vid inträde, och browserprov som kräver detaljbilden. Blockerare: tillgänglig GitHub-anslutning kan inte överföra bildverktygets binärfil direkt. Originalbild 1448×1086 behöver läggas på grenen som `spel/rimforsa/kisa-karta-v2.png` före sluttest, merge och publicering. Livekartan är fortsatt verifierad SVG-version, ingen ofärdig grafik aktiverad. Inkorg tom. Dagens kartmål redan uppnått med KISA-01.
 
 ## Kvar att göra – aktiv arbetskö (1)
 
-- [ ] **KISA-BILD-01 – Bildförfining Kisa.** Ersätt provisorisk SVG-karta med detaljrik bildgrafik som motsvarar Rimforsa/Ulrika; spåra verkliga hinder och vägportar mot slutbilden.
+- [ ] **KISA-BILD-01 – Bildförfining Kisa.** Detaljbild skapad, geometri och integration förberedda på `lage-kisa-bild-20261201`; kvar: överför exakt original-PNG till `spel/rimforsa/kisa-karta-v2.png`, browser/WebKit/Pages och merge. Behåll fungerande SVG tills verifierat.
 
 **Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Kisa är dagens första verifierade kartdel (1 december 2026); dagens kartmål uppnått.
 
