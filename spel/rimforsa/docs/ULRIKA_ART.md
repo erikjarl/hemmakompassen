@@ -24,3 +24,7 @@ Preliminära avläsningar i 1408×1056 visningskoordinater (skala 1448/1408 för
 5. Kör ordinarie start- och WebKit-ljudtester. Markera inte färdig förrän integration och bildkontroll har utförts.
 
 Överföringsblockerare 2026-12-01: git ls-remote kunde inte slå upp github.com från container; filbibliotekets bildläsning returnerade en bildpekare, inte tillgänglig WebP-base64 för GitHub create_blob. Bilden har sparats och verifierats i biblioteket. Ingen ny bildgenerering behövs för denna punkt.
+
+## Integration 2026-12-01
+
+Originalbilden finns på main sedan `05acee0`, exakt Git-blob `d733c75a3c75d5616659393d0966a0ea4cf7d049` (980764 byte). Tidigare överföringsblockerare löst via förlustfri base64-textöverföring. Gång-/körnätet spårat i 1000×750 bildkoordinater i west-world.js och skalat med 1,448. Bil endast huvudväg, gång även på separata stigar till kyrka, grotta, by och brygga. Utanför spårat nät blockeras gång konservativt. Den förra reservkartan behålls om bilden inte är avkodad vid inträde; inga kollisionsbyten medan spelaren befinner sig i Ulrika. Isolerad kontroll av vägcentrum, hinder, sammanhängande gångnät och tur/retur godkänd. Verklig browser- och visuell genomspelning återstår.

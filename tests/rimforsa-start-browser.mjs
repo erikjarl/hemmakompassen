@@ -36,6 +36,34 @@ try {
   assert.equal(await monsterPage.evaluate(()=>sessionStorage.getItem('rimforsa-monster-draft-v1')),null);
   console.log('MONSTER PNG JPEG PREVIEW RELOAD SAME UUID AND DRAFT CLEAR OK');
  } finally {await monsterPage.close();}
+ // Original Ulrika map: real image, all three vehicles/modes and matching geometry.
+ const westPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try {
+  await westPage.addInitScript(()=>{window.__westDraws=0;const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){const result=original.call(this,image,...args);if(image instanceof HTMLImageElement&&image.src.includes('ulrika-karta.webp'))window.__westDraws++;return result;};});
+  await westPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  await westPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.carDrive.ready()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  for(const mode of ['walk','car','heli']){
+   const setup=await westPage.evaluate(mode=>{
+    const t=window.__rimforsaTest,w=window.RimforsaWestWorld;t.reset({clearMoney:false});window.RimforsaFuel.car.fill();window.RimforsaFuel.heli.fill();const x=54,y=w.rimY(x);t.moveTo(x,y);
+    if(mode==='car'){t.carPos.x=x;t.carPos.y=y;t.enterCar();}
+    if(mode==='heli'){t.helicopter.position.x=x;t.helicopter.position.y=y;t.enterHeli();}
+    return {car:t.state.inCar,heli:t.state.inHeli};
+   },mode);
+   assert.equal(setup.car,mode==='car');assert.equal(setup.heli,mode==='heli');
+   await westPage.keyboard.down('ArrowLeft');
+   try{await westPage.waitForFunction(()=>window.__rimforsaTest.region()==='west',{},{timeout:5000});}finally{await westPage.keyboard.up('ArrowLeft');}
+   const arrival=await westPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaWestWorld;return {art:w.artworkReady(),walk:w.canStand(t.state.x,t.state.y),regions:t.vehicleRegions()};});
+   assert(arrival.art&&arrival.walk,JSON.stringify(arrival));
+   if(mode==='car')assert.equal(arrival.regions.car,'west');if(mode==='heli')assert.equal(arrival.regions.heli,'west');
+   await westPage.waitForFunction(()=>window.__westDraws>0);
+   if(mode==='walk'){const results=await westPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaWestWorld,k=1.448;return {paths:[[366,244],[693,111],[211,610]].map(([x,y])=>t.pathTo(x*k,y*k).length),water:!w.canStand(350*k,681*k),house:!w.canStand(472*k,389*k),trailCar:!w.canDrive(366*k,244*k)};});assert(results.paths.every(n=>n>0)&&results.water&&results.house&&results.trailCar,JSON.stringify(results));}
+   await westPage.keyboard.down('ArrowRight');
+   try{await westPage.waitForFunction(()=>window.__rimforsaTest.region()==='rimforsa',{},{timeout:5000});}finally{await westPage.keyboard.up('ArrowRight');}
+   const returned=await westPage.evaluate(()=>{const t=window.__rimforsaTest;return {regions:t.vehicleRegions(),car:t.state.inCar,heli:t.state.inHeli};});
+   assert.equal(returned.car,mode==='car');assert.equal(returned.heli,mode==='heli');assert.equal(returned.regions.car,'rimforsa');assert.equal(returned.regions.heli,'rimforsa');
+   console.log('ULRIKA ORIGINAL ART ROUNDTRIP',mode);
+  }
+ } finally {await westPage.close();}
  // Real map: all three walking friends must be reachable and keep conversations separate.
  const npcPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {

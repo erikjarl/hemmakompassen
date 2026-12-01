@@ -1240,3 +1240,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ### 2026-12-01 – SPARKONTO-01: revisionskonflikt och lokal återställning
 - Commit `e7469da`: `cloud-save.js` fortsätter skriva kontoägd lokal kopia vid konflikt, men med ursprunglig revision och utan att skriva över molnet; varnar vid misslyckad kopia. Avböjd återställning avbryter, kopia tas bort först efter lyckad lokal aktivering. Version 6 i `index.html`.
 - Sex befintliga/nya mocktester i `tests/rimforsa-cloud-recovery.test.mjs` körda med isolerat JS-harness, godkända; syntax godkänd. Verkliga tvåkontotester, återställning av konfliktkopia och fysisk mobil återstår. Inga konton/sparfiler ändrade i Supabase. Tom inkorg. Tidigare WebKit godkänt, starttest 46557529133 timeout efter Dudda. Nästa KARTA-VÄST-01.
+
+### 2026-12-01 – KARTA-VÄST-01: originalkartan på main
+- Commit `05acee0`: originalets WebP (980764 byte, 1448×1086, Git-blob d733c75a3c75d5616659393d0966a0ea4cf7d049) hämtad från biblioteket; förlustfri textöverföring av bytes verifierad med blob-hash. `west-world.js` har faktisk bild, handspårad väg/stigar och samma geometri i minimap. Reservgeometri aktiveras separat vid inträde om art saknas. 
+- Isolerad syntax, 467 vägcentrumprov, 2473 sammanhängande gångceller, kyrka/grotta/brygga, hinder, portaler och bildanrop godkända. Ny browserkontroll för tre färdsätt och verklig bildritning tillagd. Fysisk iOS/visuell genomspelning återstår. Föregående start/WebKit och Pages godkända, tom inkorg.
