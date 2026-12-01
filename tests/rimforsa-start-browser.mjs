@@ -2,6 +2,27 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 try {
+ // The entire world canvas must remain uncovered on phone and desktop, even at its north edge.
+ for(const width of [320,390,780]){
+  const hudPage=await browser.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+  try{
+   await hudPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+   await hudPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+   await hudPage.evaluate(()=>window.__rimforsaTest.moveTo(630,18));
+   await hudPage.waitForFunction(()=>window.__rimforsaTest.state.camY<=document.getElementById('world').height/2+1);
+   const layout=await hudPage.evaluate(()=>{
+    const canvas=document.getElementById('world'),r=canvas.getBoundingClientRect();
+    const ids=['area','landHearts','coinScore','fuelHud','mini','miniMapBtn'];
+    const status=ids.map(id=>{const el=document.getElementById(id),b=el.getBoundingClientRect();return {id,above:b.bottom<=r.top,visible:b.width>0&&b.height>0,inside:b.left>=0&&b.right<=innerWidth+1};});
+    const unobstructed=[.1,.5,.9].every(f=>document.elementFromPoint(r.left+r.width*f,r.top+3)===canvas);
+    return {status,unobstructed,noOverflow:document.documentElement.scrollWidth<=innerWidth+1};
+   });
+   assert(layout.unobstructed&&layout.noOverflow&&layout.status.every(s=>s.above&&s.visible&&s.inside),JSON.stringify({width,...layout}));
+   await hudPage.locator('#miniMapBtn').click();assert(await hudPage.locator('#mapOverlay').evaluate(el=>el.classList.contains('show')));
+   await hudPage.locator('#closeMap').click();assert(!await hudPage.locator('#mapOverlay').evaluate(el=>el.classList.contains('show')));
+   console.log('WORLD HUD OUTSIDE CANVAS',width,layout);
+  }finally{await hudPage.close();}
+ }
  // Real image decoding, mobile form, failure/reload/idempotency. No live inbox pollution.
  const monsterPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
