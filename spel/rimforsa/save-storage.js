@@ -65,7 +65,17 @@ function guardedReplace(storage,p,markerKey,id,revision,next,old){
  try{storage.removeItem(guard);}catch{throw unsafeError();}
 }
 function activate(id,revision,data){if(!uuid(id)||!Number.isSafeInteger(revision)||revision<0)throw Error('Invalid account');const next=clean(data),old=list(id);guardedReplace(root.sessionStorage,slot(id),markerKey,id,revision,next,old);}
-function deactivate(){const m=marker();if(m){for(const k of Object.keys(list(m.id)))root.sessionStorage.removeItem(slot(m.id)+k);root.sessionStorage.removeItem(slot(m.id)+'activation-in-progress');}root.sessionStorage.removeItem(markerKey);}
+function deactivate(){
+ const m=marker()||active;
+ // Detach the active marker before deleting any progress. If detaching fails,
+ // leave all progress untouched. After success, leftover keys are isolated and
+ // a future activation replaces them rather than treating them as a live save.
+ root.sessionStorage.removeItem(markerKey);
+ if(m){try{
+  for(const k of Object.keys(list(m.id)))root.sessionStorage.removeItem(slot(m.id)+k);
+  root.sessionStorage.removeItem(slot(m.id)+'activation-in-progress');
+ }catch{/* The tab is already detached; cleanup must not prevent guest reload. */}}
+}
 const storage=active?{getItem(k){return allowed(k)?root.sessionStorage.getItem(slot(active.id)+k):null;},setItem(k,v){if(allowed(k))root.sessionStorage.setItem(slot(active.id)+k,String(v));},removeItem(k){if(allowed(k))root.sessionStorage.removeItem(slot(active.id)+k);}}:root.localStorage;
 root.RimforsaSaveStorage=storage;
 root.RimforsaCloudSlot={active,marker,activate,deactivate,isUnsafe(){if(!active)return false;try{return root.sessionStorage.getItem(slot(active.id)+'activation-in-progress')!==null;}catch{return true;}},readRecovery,writeRecovery,clearRecovery,ownsRecovery:id=>readRecovery(id)?.owner===writerId(),snapshot:()=>active?clean(list(active.id)):{},advance(revision){if(active)root.sessionStorage.setItem(markerKey,JSON.stringify({id:active.id,revision}));}};
