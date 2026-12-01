@@ -704,7 +704,7 @@ function bobaReachable(x,y){
 }
 const npcSystem=window.RimforsaNPC.createSystem(canStand,Math.random,humpvindGrass,bobaReachable,{slobidoInBoat:true,humpvindInSouth:true,isWild:id=>monsters[id]?.mode==='wild',humanObstacles:()=>monsters.all.filter(m=>m.id!=='boba'&&m.ready&&m.mode==='wild'&&m.region==='rimforsa')});
 function syncWildNpcs(){for(const id of ['boba'])monsters.syncNpc(id,npcSystem[id].p);const d=dragon.snapshot();monsters.syncNpc('dragon',{...d,ready:!d.away,dir:'right',phase:0});}
-function drawCapturedNpcs(g,w,h){for(const m of monsters.all){if(!m.external||m.mode==='wild'&&!m.nativeWild||m.region!==region||m.mode==='follow'&&(state.inCar||state.inHeli))continue;if(m.id==='dragon'){window.RimforsaDragon.drawTamed(g,m,state.camX,state.camY,w,h);continue;}if(m.id==='troll'){if(trollSprite.complete&&trollSprite.naturalWidth){const x=Math.round(m.x-state.camX+w/2),y=Math.round(m.y-state.camY+h/2),lift=m.moving?Math.round(4*Math.abs(Math.sin(m.phase*Math.PI))):0;g.save();g.imageSmoothingEnabled=false;g.drawImage(trollSprite,x-21,y-69-lift,42,69);g.restore();}continue;}npcSystem.drawCaptured(g,m,state.camX,state.camY,w,h);}}
+function drawCapturedNpcs(g,w,h,list=monsters.all){for(const m of list){if(!m.external||m.mode==='wild'&&!m.nativeWild||m.region!==region||m.mode==='follow'&&(state.inCar||state.inHeli))continue;if(m.id==='dragon'){window.RimforsaDragon.drawTamed(g,m,state.camX,state.camY,w,h);continue;}if(m.id==='troll'){if(trollSprite.complete&&trollSprite.naturalWidth){const x=Math.round(m.x-state.camX+w/2),y=Math.round(m.y-state.camY+h/2),lift=m.moving?Math.round(4*Math.abs(Math.sin(m.phase*Math.PI))):0;g.save();g.imageSmoothingEnabled=false;g.drawImage(trollSprite,x-21,y-69-lift,42,69);g.restore();}continue;}npcSystem.drawCaptured(g,m,state.camX,state.camY,w,h);}}
 const dragon=window.RimforsaDragon.createDragon((x,y,margin)=>carDrive.roadAt(x,y,margin),()=>monsters.dragon.mode!=='wild');
 const helicopter=window.RimforsaHelicopter.createHelicopter();
 const iceShots=[];let iceCooldown=0,heliCrashTime=0;
@@ -2286,17 +2286,20 @@ function draw(){
   }
   if(imageLoaded)drawLayer('map',()=>{const x=Math.round(w/2-state.camX),y=Math.round(h/2-state.camY);ctx.drawImage(tiles,x,y);ctx.translate(x,y);drawBeachAccess(ctx);});
  drawLayer('monster pen back',()=>window.RimforsaMonsters.drawPen(ctx,monsters,state.camX,state.camY,w,h,tiles,'back'));
- drawLayer('monsters',()=>window.RimforsaMonsters.draw(ctx,monsters,region,state.camX,state.camY,w,h,state.inCar||state.inHeli));drawLayer('captured NPCs',()=>drawCapturedNpcs(ctx,w,h));
+ const penResidents=monsters.all.filter(m=>m.mode==='collected'&&m.region===region),otherMonsters=monsters.all.filter(m=>!penResidents.includes(m));
+ drawLayer('monsters',()=>window.RimforsaMonsters.draw(ctx,{all:otherMonsters},region,state.camX,state.camY,w,h,state.inCar||state.inHeli));drawLayer('captured NPCs',()=>drawCapturedNpcs(ctx,w,h,otherMonsters));
  drawLayer('sign',drawIngoPriceSign);drawLayer('farm',drawFarmMarker);drawLayer('harbor',drawHarborVisitor);drawLayer('treasure',drawHomeTreasure);drawLayer('coins',drawCoins);drawLayer('dragon treasure',drawDragonTreasure);drawLayer('poops',drawPoops);drawLayer('troll',drawTroll);
  if(heliRegion===region)drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000));drawLayer('dragon',()=>dragon.draw(ctx,state.camX,state.camY,w,h));drawLayer('ice',drawIce);drawLayer('NPCs',()=>npcSystem.draw(ctx,state.camX,state.camY,w,h,sprite));
  const pen=monsters.pen,frontY=pen.y+pen.h/2;
  const drawPenFront=()=>drawLayer('monster pen front',()=>window.RimforsaMonsters.drawPen(ctx,monsters,state.camX,state.camY,w,h,tiles,'front'));
- // A character north of the front fence appears behind it. A character on the south side appears in front.
- const playerInFront=state.y>=frontY||state.inHeli;
- if(playerInFront)drawPenFront();
- if(state.inCar)drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true));
- else{if(carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));if(!state.inHeli)drawLayer('player',drawPlayer);}
- if(!playerInFront)drawPenFront();
+ // Depth-sort the paddock residents, Lage and the south rail by their ground
+ // positions. Large sprites no longer always cover residents in front of them.
+ const penActors=penResidents.map(m=>({y:m.y,paint:()=>drawLayer('pen resident '+m.id,()=>{if(m.external)drawCapturedNpcs(ctx,w,h,[m]);else window.RimforsaMonsters.draw(ctx,{all:[m]},region,state.camX,state.camY,w,h,false);})}));
+ penActors.push({y:frontY,paint:drawPenFront});
+ if(!state.inCar&&carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));
+ if(state.inCar)penActors.push({y:state.y,paint:()=>drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true))});
+ else if(!state.inHeli)penActors.push({y:state.y,paint:()=>drawLayer('player',drawPlayer)});
+ penActors.sort((a,b)=>a.y-b.y).forEach(actor=>actor.paint());
  ctx.strokeStyle='#1b3028';ctx.lineWidth=2;ctx.strokeRect(1,1,w-2,h-2);
  drawLayer('minimap',()=>drawMap(mc,mini.width,mini.height));drawLayer('boat',drawBoatGame);
 }
