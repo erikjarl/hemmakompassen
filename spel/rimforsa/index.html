@@ -2707,7 +2707,7 @@ function refreshBobaRoute(now){
  if(!route.length){clearPath();message.textContent='Kunde inte hitta en ny väg till '+m.name+'. Öppna kartan och försök igen.';return;}
  state.path=route;routeRetriesLeft=1;bobaRoute.x=b.x;bobaRoute.y=b.y;
 }
-document.getElementById('goWest').addEventListener('click',()=>{if(!west)return;if(region==='west')routeFromMap(W-24,west.roadY(W-24));else if(region==='rimforsa')routeFromMap(24,west.rimY(24));});
+document.getElementById('goWest').addEventListener('click',()=>{if(!west)return;beginMapPortalRoute(region==='west'?{region,x:W-24,y:west.roadY(W-24),dx:1,dy:0}:region==='rimforsa'?{region,x:24,y:west.rimY(24),dx:-1,dy:0}:null);});
 document.getElementById('goForest').addEventListener('click',()=>{
  const target=region==='west'?{region,x:24,y:west.roadY(24),dx:-1,dy:0}:region==='skogsvagen'?{region,x:W-24,y:forest.roadY(W-24),dx:1,dy:0}:null;
  beginMapPortalRoute(target);
