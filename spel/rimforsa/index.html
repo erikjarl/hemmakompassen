@@ -1958,7 +1958,13 @@ monsterImage.addEventListener('change',()=>{
  const fileError=monsterFileError(file);
  if(fileError){
   monsterImage.value='';
-  if(monsterEncoded){monsterStatus.textContent=fileError+' Din tidigare bild är kvar.';return;}
+  if(monsterEncoded){
+   // An invalid replacement also supersedes any in-flight replacement decode.
+   monsterImageVersion++;
+   monsterImageReady=Promise.resolve({data:monsterEncoded});
+   monsterReplacementPending=true;saveMonsterDraft();
+   monsterStatus.textContent=fileError+' Din tidigare bild är kvar. Välj en ny bild eller bekräfta den tidigare vid inskickning.';return;
+  }
   if(monsterImageReady){monsterStatus.textContent=fileError+' Ditt tidigare bildval är kvar.';return;}
   monsterRequestId=null;monsterNeedsImageChoice=true;monsterRemove.hidden=false;saveMonsterDraft();
   monsterStatus.textContent=fileError+' Välj en ny bild eller tryck Ta bort bild.';return;
