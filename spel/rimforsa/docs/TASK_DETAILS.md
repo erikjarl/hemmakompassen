@@ -380,3 +380,8 @@ Skapa en liten skattplatta nära hemhuset, utan att blockera gångvägar eller f
 #### KARTA-SYD-01
 
 Direktbeställning 27 november 2026: När Lage når väg 23:s södra ände på Rimforsakartan ska en separat värld med den andra, uttryckligen godkända bilden av Helvetets portar laddas automatiskt till fots, med bil eller med helikopter. Samma 1448×1086-dimensioner och pixelstil; inga stora stenpartier får vara gångbara, även vid hopp eller automatisk pekrutt. Bil följer huvudvägen; helikoptern får flyga över hinder men inte landa på sten. Behåll mynt, hjärtan, bensin och fordonsläge; möjliggör retur via väg 23 norrut och håll kartornas NPC:er, minispel och parkerade fordon åtskilda. Bildfil: `spel/rimforsa/helvetets-portar.png` (godkänd andra bild, inte första utkastet). Ingen övergång till saknad bild. Kontrollera visuellt polygonernas täckning och faktisk spelstart/övergång i webbläsare inklusive WebKit-ljudregression.
+
+
+#### KARTA-GÅNG-01
+
+Direktbeställning 1 december 2026: **Stående kartregel (1 december 2026):** På alla befintliga och framtida utomhuskartor ska all landterräng vara gångbar till fots, även skog, träd, buskar, åkrar, gräs, strand och stängsel. Endast vatten, stenar och hus är fasta terränghinder (plus kartans yttergräns); inga extra osynliga väg- eller stigbegränsningar. Spåra hindren mot kartbilden, använd samma gångbarhet för manuell gång, pekrutt och landning, och behåll separata bilvägs- och båtregler. Helvetets portar är godkänt föredöme och ska inte ändras för denna beställning. Rimforsa och Ulrika ändras nu, med gångrutter runt hus, stenpartier och vatten. Verifiera representativa öppna skogs-/fältpunkter, spärrade hinder och fortsatt vägbegränsad bil i båda regioner. Ingen ändring av Helvetets portar.
