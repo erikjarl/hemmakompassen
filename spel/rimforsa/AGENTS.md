@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-BILD-01: provisoriska SVG-kartan har förfinad gräs- och trädtextur samt 154 små blommor i åtta gläntor; inga nya hinder eller ändrade vägportar. 16 isolerade kartkontroller och fyra inline-script syntaxgodkända; SVG-struktur kontrollerad. Slutlig bildgenererad karta kvar; tidigare binäröverföringshinder olöst. WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: bilen följer nu Skogsvägens kurvor när vänster/höger hålls ned; diagonal/manuell styrning bevaras, bilen hålls på vägen. Före ändringen stannade simulering vid x≈1209; 24 fullständiga körningar i båda riktningar, fyra stegtider och tre vägpositioner godkända (30 isolerade kontroller totalt); fyra inline-script syntaxgodkända. Browser-regressionstest tillagt men ej exekverat. WebKit/Pages ej verifierade. GitHub från lokal container saknar DNS; originalbildens binäröverföring kvar. Inkorg tom, dagens kartmål redan uppnått.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
