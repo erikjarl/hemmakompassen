@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KISA-01: spelbar första Kisa-etapp med egen SVG-pixelillustration (provisorisk, ej slutlig bildgenererad karta), väg 23 från Helvetets portar, retur på samma väg, fri landgång, hus/sten/vatten som hinder, bilväg och kartöversikt. Tio isolerade geometri- och portalprov samt inline-JS-syntax godkända. Riktiga browser-/WebKit- och Pages-kontroller återstår; bildförfining KISA-BILD-01 ligger kvar.
+**Senaste avslutningsnotis:** 2026-12-01 – KISA-01 verifierad och avbockad. Kisa första spelbara SVG-versionen har godkänd bildladdning, fri gång/hinder (6 kontroller), vägportal/retur, 31 ruttnoder och bil/helikopter tur/retur i browser/CI 46709934560; WebKit-ljud OK. Pages 46709931923 godkänd. 25 tidigare spelkontraktsfel, inga nya jämfört med baslinje; HUD-långtryckskontrakt åter grönt. Fysisk iOS ej testad. Dagens kartmål uppnått. KISA-BILD-01 kvar för slutlig bildgenererad karta. Inkorg tom.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
