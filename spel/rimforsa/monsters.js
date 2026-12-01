@@ -1,6 +1,13 @@
 (function(root){'use strict';
 const DRAGON_HYPNOSIS_RADIUS=280;
 const PEN=Object.freeze({x:756,y:130,w:160,h:104,gate:48});
+function visibleFollowTarget(mx,my,x,y,gap,straight){
+ const distance=Math.hypot(x-mx,y-my);
+ if(!straight(mx,my,x,y))return null;
+ if(distance<=gap)return {x:mx,y:my};
+ const fraction=(distance-gap)/distance;
+ return {x:mx+(x-mx)*fraction,y:my+(y-my)*fraction};
+}
 function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],straight=(ax,ay,bx,by)=>canStand(bx,by),spec={id:'dudda',name:'Dudda',x:376,y:664,penOffset:-42}){
  const pen=PEN,home={x:spec.x*1448/1408,y:spec.y*1448/1408};
  // Each resident has a separate interior zone. Keep the southern gate corridor free.
@@ -165,6 +172,17 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   const headingHome=region==='rimforsa'&&inPen(x,y);
   if(headingHome&&!penApproach){penApproach=true;trail=[{x,y}];detour=[];retry=0;}
   if(!headingHome&&penApproach){penApproach=false;detour=[];retry=0;}
+  // Once Lage is directly reachable, old breadcrumbs are obsolete. Otherwise
+  // a follower standing close to him can accumulate loops and walk backwards
+  // when he leaves. Keep the requested gap and still collision-check each step.
+  if(!headingHome){
+   const target=visibleFollowTarget(dudda.x,dudda.y,x,y,followGap,straight);
+   if(target){
+    last={x,y};trail=[last];detour=[];retry=0;
+    moveTowards(target,dt);
+    return false;
+   }
+  }
   function stepRoute(points){
    if(!points.length)return;
    const ox=dudda.x,oy=dudda.y;

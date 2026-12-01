@@ -1268,3 +1268,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – MONSTER-INKORG-01
 - Avkodning av bifogad bild har 8 s tidsgräns, rensar timer och load/error-hanterare i alla utfall, och frigör formuläret vid fastnad avkodning. Bilden kan tas bort och textförslag skickas. Fyra isolerade prov av samma hjälpfunktion godkända, browserprov med avkodningsstopp tillagt. Tom inkorg; inga påhittade monsterförslag eller liveinskrivningar. Ny CI ej verifierad.
+
+
+### 2026-12-01 – MONSTER-01
+- Markföljare prioriterar fri direktanslutning till Lage och rensar då föråldrade vägspår; individuell lucka hålls, kollisioner kontrolleras per rörelsesteg. Fyra isolerade målprov godkända. Browserregression för närliggande loopar och diagnostik vid Boba+Draken-stopp tillagd. Föregående körning 46575857961 hade godkänt WebKit-ljud, bildavkodningsstopp och flera monsterhemgångar, men timeout för Boba+Draken. Ändringen åtgärdar en konkret kodbrist men är inte bevisad rotorsak till timeout.

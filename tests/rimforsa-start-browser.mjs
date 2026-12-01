@@ -228,6 +228,18 @@ try {
    const robot=m.robot;for(let i=0;i<220;i++){m.update(.05,'south',robot.x-65,robot.y,false);poses[1].add(robot.pose);if(!t.canStand(robot.x,robot.y))throw Error('robot collision');}
    return {poses:poses.map(p=>[...p]),moved};
   });
+  // A ground follower should not replay old nearby loops when Lage walks away.
+  const followLoop=await southPage.evaluate(()=>{
+   const memory=new Map(),storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
+   const m=window.RimforsaMonsters.create(storage,()=>true,()=>.5,()=>[],(ax,ay,bx,by)=>Math.hypot(bx-ax,by-ay)<=90);
+   Object.assign(m.boba,{x:300,y:300,region:'rimforsa',mode:'follow',ready:true});
+   for(let i=0;i<20;i++){m.update(.05,'rimforsa',280,300);m.update(.05,'rimforsa',320,300);}
+   const before=m.boba.x;m.update(.05,'rimforsa',350,300);
+   const after=m.boba.x;
+   for(let i=0;i<20;i++)m.update(.05,'rimforsa',350,300);
+   return {before,after,final:m.boba.x,gap:350-m.boba.x};
+  });
+  assert(followLoop.after>followLoop.before&&Math.abs(followLoop.gap-28)<.2,JSON.stringify(followLoop));console.log('FOLLOWER OLD LOOP DISCARDED',followLoop);
   console.log('MONSTER ANIMATIONS',animation);assert(animation.moved.every(Boolean));assert(animation.poses[0].includes('spray'));for(const pose of ['stone','reveal','crouch','hop','land'])assert(animation.poses[1].includes(pose),pose);
   // Actual land collision and jump protection with the southern mask.
    const robotImpact=await southPage.evaluate(()=>{
@@ -331,7 +343,7 @@ try {
  for(let k=0;k<3;k++){await page.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await page.locator('#hypHit').tap();}
  assert.deepEqual(await page.evaluate(()=>['boba','dragon'].map(id=>window.__rimforsaTest.monsters[id].mode)),['follow','follow']);
  await page.locator('#showMap').tap();assert.match(await page.locator('#goPenHome').textContent(),/Boba.*Draken/);await page.locator('#goPenHome').tap();
- await page.waitForFunction(()=>['boba','dragon'].every(id=>window.__rimforsaTest.monsters[id].mode==='collected'),{},{timeout:45000});
+ try{await page.waitForFunction(()=>['boba','dragon'].every(id=>window.__rimforsaTest.monsters[id].mode==='collected'),{},{timeout:45000});}catch(error){console.log('BOBA DRAGON HOME STALL',await page.evaluate(()=>{const t=window.__rimforsaTest;return {region:t.region(),player:{x:t.state.x,y:t.state.y,path:t.state.path.length,walkable:t.canStand(t.state.x,t.state.y)},monsters:['boba','dragon'].map(id=>{const m=t.monsters[id];return{id,mode:m.mode,x:m.x,y:m.y,region:m.region,walkable:t.canStand(m.x,m.y),distance:Math.hypot(m.x-t.state.x,m.y-t.state.y)};}),message:document.getElementById('message').textContent,loss:!document.getElementById('lossOverlay').hidden};}));throw error;}
  assert.deepEqual(await page.evaluate(()=>['boba','dragon'].map(id=>JSON.parse(localStorage.getItem('rimforsa-monsters-'+id+'-v1'))[id])),[true,true]);
  console.log('BOBA COLLECTED');console.log('DRAGON AND BOBA HOME TOGETHER');
  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});assert.deepEqual(await page.evaluate(()=>['boba','dragon'].map(id=>window.__rimforsaTest.monsters[id].mode)),['collected','collected']);
