@@ -29,13 +29,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-BILD-01 – Fasader och entréstigar.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Säkra vägportaler.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 eller SKOGSVÄG-01 vid genomförbar verifiering.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; SKOGSVÄG-01 eller SKOGSVÄG-BILD-01 vid genomförbar verifiering.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-BILD-01: provisoriska SVG-kartan har tre mer särskiljbara husfasader med tak, fönster, dörrar och skorstenar, samt gångstigar till Skogsgårdens framsida och östra stugan. Gårdens kartgenväg flyttad till entréytan (764,851); befintlig hinder- och bilgeometri bevarad. 1848 gångbarhetsprov, tio isolerade kontroller och fyra inline-script syntaxgodkända. Grafik/kodcommits d98094e9, 88097e69, a9f31fd9. Ingen slutlig bildgenererad karta; tidigare bildöverföringshinder olöst. Browser/WebKit/Pages och visuell rendering ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-01 – KISA-BILD-01: Kisa–Helvetets portar-övergången begränsad till vägbanden (Kisa 21,5 px, södra kartan konservativt 20 px från vägcentrum), avvisar koordinater utanför kartan och kräver gång- och körbar ankomst i båda riktningar. Helvetets portars egen kod oförändrad. 53 isolerade kontroller och fyra inline-script syntaxgodkända; browserprov utökat men ej exekverat. Kodcommits 5b61020f, 84fa5b70, 42d04f8d. Originalbildens tidigare överföringshinder olöst; browser/WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
