@@ -1355,3 +1355,8 @@ Automatiska checkpoints samlar inte in liveframsteg i låsta, overifierade eller
 ## 2026-12-01 – MONSTER-INKORG-01
 
 Misslyckad första bildavkodning återställer filväljaren så att samma fil kan väljas på nytt, bevarar text och kräver giltigt val eller aktiv borttagning. Elva isolerade kontroller inklusive nytt val och mockat inskick godkända; fyra inline-script syntaxkontrollerade. Kodcommit `ad7606a84d31eff37baecf14ecf09a26a6930b08`. Inkorg tom. Direkt Git/HTTP åter provade, DNS blockerar och Playwright saknas; verkligt inskick, visuell monstergranskning/integration, fullständigt start-/WebKit-ljudtest och Pages ej verifierade. Nästa SPARKONTO-01.
+
+
+## 2026-12-01 – SPARKONTO-01
+
+Vid kontroll av osäker tidigare molnsparning samlas aktuella framsteg in på nytt före nytt skrivförsök. Oförändrade framsteg undviker onödig revision; misslyckad insamling stoppar skrivningen. Om servern bekräftar oförändrad revision efter fel försöks aktuell lokal backup med sanningsenligt besked. Fjorton isolerade kontroller och JS-syntax godkända. Kodcommit `ddec0b4411b347c8f3d3ae96bc1bf0a2a4274a1f`, modulversion 17. Inkorg tom. PR-filtrerad CI-sökning gav inga körningar för commit; fullständigt start-/WebKit-ljudtest, tvåkontotest, fysisk mobil och Pages ej verifierade. Nästa MONSTER-INKORG-01.
