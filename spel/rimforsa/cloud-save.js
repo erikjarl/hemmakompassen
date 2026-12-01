@@ -45,8 +45,20 @@ const say=s=>{status.textContent=s;};
 const toggle=()=>{activate.hidden=!!slot.active;save.hidden=guest.hidden=reload.hidden=!slot.active;activate.disabled=guest.disabled=reload.disabled=busy;save.disabled=busy||!verified||blocked;if(loginForm){loginForm.hidden=!!slot.active;emailField.disabled=passwordField.disabled=loginButton.disabled=busy;}};
 async function user(){const {data,error}=await client.auth.getUser();if(error||!data?.user)return null;return data.user;}
 async function getRow(id){const {data,error}=await client.from('lage_game_saves').select('revision,progress').eq('user_id',id).maybeSingle();if(error)throw error;return data;}
+function reloadDecision(before, after, ask) {
+ if(before===null||before===after)return true;
+ return ask('Du har gjort nya framsteg medan molnets sparfil hämtades. Vill du fortfarande ersätta dem med molnets version?');
+}
+function currentReloadProgress(){
+ // Capture changes in memory (not just the last autosave) before comparison.
+ try{window.RimforsaCaptureProgress?.();return fingerprint(slot.snapshot());}catch{return null;}
+}
 async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
+ const epoch=authEpoch;
  try{
+ const trackReload=!!slot.active&&verified&&!localStorageUnsafe;
+ const beforeReload=trackReload?currentReloadProgress():null;
+ if(trackReload&&beforeReload===null){say('Kunde inte kontrollera de lokala framstegen. Molnets sparfil har inte laddats över dem.');return;}
  if(credentials){
   say('Loggar in…');
   const {error}=await client.auth.signInWithPassword(credentials);
@@ -71,6 +83,15 @@ async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
   }else if(confirm('En annan enhet har ändrat molnets sparfil. Vill du ta bort den gamla lokala kopian och använda molnets version?'))discardDraft=true;
   else{say('Återställningskopian är kvar. Kontot öppnas inte förrän du valt vilken sparfil du vill använda.');return;}
  }else if(slot.active)discardDraft=true;
+ // Never replace a live slot after the account changed during the request.
+ if(epoch!==authEpoch){say('Kontot ändrades under laddningen. Försök igen.');return;}
+ if(trackReload){
+  const latest=currentReloadProgress();
+  if(latest===null){say('Kunde inte kontrollera de lokala framstegen. Inget har ersatts.');return;}
+  if(!reloadDecision(beforeReload,latest,confirm)){
+   checkpointLatest();say('Laddningen avbröts. Dina lokala framsteg är kvar.');return;
+  }
+ }
  // Discard recovery only after storing the selected replacement successfully.
  slot.activate(u.id,row.revision,progress);
  if(adoptDraft)slot.writeRecovery?.(u.id,row.revision,progress,null,true);
