@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: ny spelbar första kartdel väster om Ulrika, originalritad SVG med skog, sjö, stugor, åkrar och stigar. Vägportal från Ulrikas befintliga västra väg, retur, fri landgång, hus/sten/vatten som hinder, bilväg, kartöversikt, följare kan återvända via Ulrika. Tio isolerade geometri-/portalprov och inline-JS-syntax godkända; browser/WebKit/Pages återstår. SKOGSVÄG-BILD-01 kvar för slutlig bild. KISA-BILD-01 fortsatt blockerad av binäröverföring. Inkorg tom. Dagens kartmål tidigare uppnått med KISA-01.
+**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: vägporten mellan Ulrika och Skogsvägen följer nu respektive ritad vägbredd (ingen övergång strax utanför vägen); kartans returmarkör har mörk kontur. 14 isolerade JS-kontroller och syntax för fyra inline-script godkända. Browser/WebKit/Pages ej verifierade. Kisas exakta 1448×1086 originalbild återfunnen i filbiblioteket, men binäröverföring till GitHub kvarstår. Inkorg tom; dagens kartmål redan uppnått.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
