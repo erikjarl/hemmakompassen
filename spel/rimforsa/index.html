@@ -1900,14 +1900,14 @@ document.getElementById('lageTaskForm').addEventListener('submit',async event=>{
 const monsterDialog=document.getElementById('lageMonsterDialog');
 const monsterName=document.getElementById('lageMonsterName'),monsterBody=document.getElementById('lageMonsterBody'),monsterImage=document.getElementById('lageMonsterImage'),monsterStatus=document.getElementById('lageMonsterStatus'),monsterSubmit=document.getElementById('lageMonsterSubmit'),monsterClose=document.getElementById('lageMonsterClose');
 const monsterPreview=document.getElementById('lageMonsterPreview'),monsterRemove=document.getElementById('lageMonsterRemove');
-let monsterSending=false,monsterImageVersion=0,monsterImageReady=null,monsterRequestId=null,monsterEncoded=null;
+let monsterSending=false,monsterImageVersion=0,monsterImageReady=null,monsterRequestId=null,monsterEncoded=null,monsterNeedsImageChoice=false;
 const monsterDraftKey='rimforsa-monster-draft-v1',monsterClear=document.getElementById('lageMonsterClear'),monsterDraftWarning=document.getElementById('lageMonsterDraftWarning');
 function validMonsterEncoded(value){return typeof value==='string'&&value.length<=300000&&value.startsWith('/9j/')&&/^[A-Za-z0-9+/]+={0,2}$/.test(value);}
 function saveMonsterDraft(){
  const warn=message=>{monsterDraftWarning.textContent=message;monsterDraftWarning.hidden=!message;};
- const draft={name:monsterName.value.slice(0,100),body:monsterBody.value.slice(0,1000),image:monsterEncoded,id:monsterRequestId};
+ const draft={name:monsterName.value.slice(0,100),body:monsterBody.value.slice(0,1000),image:monsterEncoded,id:monsterRequestId,imageOmitted:monsterNeedsImageChoice&&!monsterEncoded};
  try{
-  if(!draft.name&&!draft.body&&!draft.image&&!draft.id)sessionStorage.removeItem(monsterDraftKey);
+  if(!draft.name&&!draft.body&&!draft.image&&!draft.id&&!draft.imageOmitted)sessionStorage.removeItem(monsterDraftKey);
   else sessionStorage.setItem(monsterDraftKey,JSON.stringify(draft));
   warn('');
  }catch{
@@ -1931,26 +1931,27 @@ function restoreMonsterDraft(){
   monsterBody.value=typeof d.body==='string'?d.body.slice(0,1000):'';
   monsterEncoded=validMonsterEncoded(d.image)?d.image:null;
   monsterRequestId=typeof d.id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(d.id)?d.id:null;
-  if(d.image&&!monsterEncoded)monsterRequestId=null;
+  monsterNeedsImageChoice=!monsterEncoded&&(!!d.image||d.imageOmitted===true);
+  if(monsterNeedsImageChoice){monsterRequestId=null;monsterRemove.hidden=false;}
   if(monsterEncoded){monsterImageReady=Promise.resolve({data:monsterEncoded});showMonsterPreview(monsterEncoded);}
-  if(d.imageOmitted===true&&!monsterEncoded){monsterStatus.textContent='Texten är återställd. Välj bilden igen om du vill skicka den.';}
+  if(monsterNeedsImageChoice){monsterStatus.textContent='Texten är återställd, men bilden saknas. Välj bilden igen eller tryck Ta bort bild för att skicka utan den.';}
   else if(monsterName.value||monsterBody.value||monsterEncoded)monsterStatus.textContent='Ditt tidigare utkast är återställt.';
  }catch{}
 }
 function resetMonsterDraft(){
- monsterName.value='';monsterBody.value='';monsterImage.value='';monsterRequestId=null;monsterImageReady=null;monsterEncoded=null;monsterImageVersion++;clearMonsterPreview();saveMonsterDraft();
+ monsterName.value='';monsterBody.value='';monsterImage.value='';monsterRequestId=null;monsterImageReady=null;monsterEncoded=null;monsterNeedsImageChoice=false;monsterImageVersion++;clearMonsterPreview();saveMonsterDraft();
 }
 restoreMonsterDraft();
 for(const el of [monsterName,monsterBody])el.addEventListener('input',()=>{monsterRequestId=null;saveMonsterDraft();});
 monsterImage.addEventListener('change',()=>{
- monsterRequestId=null;monsterEncoded=null;const version=++monsterImageVersion;clearMonsterPreview();saveMonsterDraft();
- const file=monsterImage.files?.[0];monsterImageReady=file?prepareMonsterImage(file).then(data=>({data}),error=>({error})):null;
+ const file=monsterImage.files?.[0];
+ monsterRequestId=null;monsterEncoded=null;monsterNeedsImageChoice=!!file||monsterNeedsImageChoice;const version=++monsterImageVersion;clearMonsterPreview();saveMonsterDraft();monsterImageReady=file?prepareMonsterImage(file).then(data=>({data}),error=>({error})):null;
  if(monsterImageReady){monsterRemove.hidden=false;monsterStatus.textContent='Förbereder bilden…';monsterImageReady.then(result=>{
   if(version!==monsterImageVersion||monsterSending)return;if(result.error){monsterStatus.textContent=result.error.message;return;}
-  monsterEncoded=result.data;showMonsterPreview(monsterEncoded);saveMonsterDraft();monsterStatus.textContent='Bilden är klar att skickas.';
- });}else monsterStatus.textContent='';
+  monsterEncoded=result.data;monsterNeedsImageChoice=false;showMonsterPreview(monsterEncoded);saveMonsterDraft();monsterStatus.textContent='Bilden är klar att skickas.';
+ });}else if(monsterNeedsImageChoice){monsterRemove.hidden=false;monsterStatus.textContent='Välj bilden igen eller tryck Ta bort bild.';}else monsterStatus.textContent='';
 });
-monsterRemove.addEventListener('click',()=>{if(monsterSending)return;monsterImageVersion++;monsterImage.value='';monsterImageReady=null;monsterEncoded=null;monsterRequestId=null;clearMonsterPreview();saveMonsterDraft();monsterStatus.textContent='Bilden är borttagen.';});
+monsterRemove.addEventListener('click',()=>{if(monsterSending)return;monsterImageVersion++;monsterImage.value='';monsterImageReady=null;monsterEncoded=null;monsterRequestId=null;monsterNeedsImageChoice=false;clearMonsterPreview();saveMonsterDraft();monsterStatus.textContent='Bilden är borttagen.';});
 monsterClear.addEventListener('click',()=>{if(monsterSending)return;resetMonsterDraft();monsterStatus.textContent='Utkastet är rensat.';monsterName.focus();});
 // A slow or lost response must release the form without changing its retry ID.
 async function sendMonsterRequest(payload,timeout=15000){
@@ -2005,9 +2006,9 @@ document.getElementById('lageMonsterForm').addEventListener('submit',async e=>{
  e.preventDefault();if(monsterSending)return;
  const request=prepareLageRequest(monsterName.value,monsterBody.value);
  if(!request||!request.description){monsterStatus.textContent='Skriv monstrets namn och en beskrivning.';return;}
- const file=monsterImage.files?.[0];monsterSending=true;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=monsterRemove.disabled=monsterClear.disabled=true;monsterStatus.textContent='Förbereder monstret…';
+ const file=monsterImage.files?.[0];if(monsterNeedsImageChoice&&!monsterImageReady&&!file){monsterStatus.textContent='Välj bilden igen eller tryck Ta bort bild innan du skickar.';return;}monsterSending=true;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=monsterRemove.disabled=monsterClear.disabled=true;monsterStatus.textContent='Förbereder monstret…';
  try{
-  const prepared=monsterImageReady?await monsterImageReady:{data:await prepareMonsterImage(file)};if(prepared.error)throw prepared.error;const reference_image=prepared.data;monsterEncoded=reference_image;monsterRequestId=monsterRequestId||crypto.randomUUID();saveMonsterDraft();monsterStatus.textContent='Sparar monsterförslaget…';
+  const prepared=monsterImageReady?await monsterImageReady:{data:await prepareMonsterImage(file)};if(prepared.error)throw prepared.error;const reference_image=prepared.data;monsterEncoded=reference_image;monsterNeedsImageChoice=false;monsterRequestId=monsterRequestId||crypto.randomUUID();saveMonsterDraft();monsterStatus.textContent='Sparar monsterförslaget…';
   const result=await sendMonsterRequest({...request,id:monsterRequestId,request_kind:'monster',reference_image});
   resetMonsterDraft();monsterStatus.textContent=result==='duplicate'?'Det här förslaget har troligen redan sparats vid ett tidigare försök. Inget nytt ärende skapades.':'Sparat! Ditt monster finns i utvecklingsinkorgen.';
  }catch(error){monsterStatus.textContent=(error instanceof Error?error.message:'Kunde inte spara monstret.')+' Ditt formulär finns kvar.';}
