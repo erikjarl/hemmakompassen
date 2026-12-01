@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KISA-BILD-01: Kisa–Helvetets portar-övergången begränsad till vägbanden (Kisa 21,5 px, södra kartan konservativt 20 px från vägcentrum), avvisar koordinater utanför kartan och kräver gång- och körbar ankomst i båda riktningar. Helvetets portars egen kod oförändrad. 53 isolerade kontroller och fyra inline-script syntaxgodkända; browserprov utökat men ej exekverat. Kodcommits 5b61020f, 84fa5b70, 42d04f8d. Originalbildens tidigare överföringshinder olöst; browser/WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: ankomst vid Ulrika–Skogsvägen kräver nu gång- och körbar destination i båda riktningarna. Reservkartans statusmeddelande ligger utanför spelplanen och försvinner när kartbilden är aktiv, även på övriga utomhuskartor. 43 isolerade kontroller och fyra inline-script syntaxgodkända; Ulrikas reservgeometri testad, inte originalbildens webbläsarväg. Kodcommits 20c42b50 och 53b4e3e8. Browser/WebKit/Pages ej verifierade; bildöverföringshindret kvarstår. Inkorg tom, dagens kartmål redan uppnått.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
