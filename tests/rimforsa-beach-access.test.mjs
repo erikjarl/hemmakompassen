@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {inflateSync} from 'node:zlib';
+import '../spel/rimforsa/terrain-collision.js';
 
 const html=fs.readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
-const png=fs.readFileSync(new URL('../spel/rimforsa/gangbarhet.png',import.meta.url));
+const png=fs.readFileSync(new URL('../spel/rimforsa/car-water-mask.png',import.meta.url));
 const WORLD_W=1448,WORLD_H=1086,STEP=8;
 function decodeGrayPng(data){
  assert.equal(data.subarray(1,4).toString(),'PNG');
@@ -37,30 +38,19 @@ function decodeGrayPng(data){
  }
  return {w,h,pixels:out};
 }
-function beachAccess(){
- const route=html.slice(html.indexOf('function traceBeachAccess(g)'),html.indexOf('function drawBeachAccess(g)'));
- const collision=html.slice(html.indexOf('function loadMask()'),html.indexOf('maskImage.addEventListener'));
- const width=Number(collision.match(/g\.lineWidth=(\d+)/)?.[1]);
- const points=[...route.matchAll(/g\.(?:moveTo|lineTo)\((\d+),(\d+)\)/g)].map(m=>[+m[1],+m[2]]);
- assert.ok(points.length>=2,'shore path geometry must exist');
- assert.ok(width>=22,'shore access must allow Lages collision footprint');
- assert.ok(collision.includes('traceBeachAccess(g);g.stroke()'),'walkability must use the visible trail');
- return {points,width};
-}
-const mask=decodeGrayPng(png),shore=beachAccess();
-function distToSegment(px,py,a,b){
- const dx=b[0]-a[0],dy=b[1]-a[1];
- const t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy)));
- return Math.hypot(px-(a[0]+t*dx),py-(a[1]+t*dy));
-}
+const mask=decodeGrayPng(png),terrain=globalThis.RimforsaTerrain;
 function freePoint(x,y){
  if(x<8||y<8||x>=WORLD_W-8||y>=WORLD_H-8)return false;
- // loadMask paints the route in white after reading the source gray PNG.
- if(shore.points.some((p,i)=>i>0&&distToSegment(x,y,shore.points[i-1],p)<shore.width/2))return true;
  const px=Math.floor(x*mask.w/WORLD_W),py=Math.floor(y*mask.h/WORLD_H);
- return mask.pixels[py*mask.w+px]>200;
+ return mask.pixels[py*mask.w+px]<55&&!terrain.blocked('rimforsa',x,y);
 }
-function canStand(x,y){return freePoint(x,y+1)&&freePoint(x-5,y-3)&&freePoint(x+5,y-3)&&freePoint(x,y-8);}
+function canStand(x,y){return freePoint(x,y)&&freePoint(x,y-1);}
+test('open terrain permits forest and fields but blocks water, houses and rocks',()=>{
+ for(const [x,y] of [[170,350],[810,100],[360,335],[1220,740]])assert.ok(canStand(x,y),x+','+y);
+ for(const [x,y] of [[300,240],[800,380],[125,489],[1390,740]])assert.ok(!canStand(x,y),x+','+y);
+ for(const [x,y] of [[400,190],[1070,700],[400,660]])assert.ok(!terrain.blocked('west',x,y));
+ for(const [x,y] of [[620,253],[308,335],[240,940],[985,85]])assert.ok(terrain.blocked('west',x,y));
+});
 function walkCell(x,y){return x>=1&&y>=1&&x<Math.ceil(WORLD_W/STEP)-1&&y<Math.ceil(WORLD_H/STEP)-1&&canStand((x+.5)*STEP,(y+.5)*STEP);}
 test('Lage can walk from his house through Bella Donna road to Åsundabadet',()=>{
  const nx=Math.ceil(WORLD_W/STEP),ny=Math.ceil(WORLD_H/STEP);
