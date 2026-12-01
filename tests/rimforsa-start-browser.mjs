@@ -190,7 +190,7 @@ try {
  await page.locator('#showMap').click();await page.locator('#goBoba').click();
  const route=await page.evaluate(()=>({path:window.__rimforsaTest.state.path.length,boba:{x:window.__rimforsaTest.npcSystem.boba.p.x,y:window.__rimforsaTest.npcSystem.boba.p.y}}));console.log('BOBA ROUTE',route);assert(route.path>0,'Boba needs a reachable walking route');
  await page.waitForFunction(()=>window.__bobaDraws>0,{},{timeout:15000});
- await page.waitForFunction(()=>{const t=window.__rimforsaTest,p=t.npcSystem.boba.p;return Math.hypot(t.state.x-p.x,t.state.y-p.y)<=32;},{},{timeout:25000});
+ await page.waitForFunction(()=>{const t=window.__rimforsaTest;return !t.state.path.length&&t.monsters.canHypnotize('boba','rimforsa',t.state.x,t.state.y)&&t.state.nearKey==='boba'&&document.getElementById('interact').textContent==='Hypnotisera Boba'&&!document.getElementById('interact').hidden;},{},{timeout:25000});
  console.log('BOBA REACHED',await page.evaluate(()=>{const t=window.__rimforsaTest,p=t.npcSystem.boba.p;return Math.hypot(t.state.x-p.x,t.state.y-p.y);}));
  await page.locator('#interact').click();await page.locator('#hypHit').waitFor({state:'visible'});for(let i=0;i<3;i++){await page.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await page.locator('#hypHit').click();}assert.equal(await page.evaluate(()=>window.__rimforsaTest.monsters.boba.mode),'follow');
  await page.locator('#showMap').click();await page.locator('#goMonster').click();await page.waitForFunction(()=>window.__rimforsaTest.monsters.boba.mode==='collected',{},{timeout:35000});console.log('BOBA COLLECTED');

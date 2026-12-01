@@ -7,7 +7,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const wildRegion=spec.region||'south';
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
- const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?penHome.x:home.x,y:saved?penHome.y:home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false};
+ const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?penHome.x:home.x,y:saved?penHome.y:home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
  let landedAttack=false;
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
@@ -63,7 +63,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  }
  function leaveBoat(region,x,y){if(wildRegion==='boat'&&dudda.region==='boat'&&dudda.mode==='follow'){cross(region,x,y);boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;return true;}return false;}
  function pose(value){if(dudda.pose!==value){dudda.pose=value;dudda.poseTime=0;}}
- function resetWild(){landedAttack=false;penGoal=null;penWait=2;wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
+ function resetWild(){landedAttack=false;dudda.attackTarget=null;penGoal=null;penWait=2;wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
  const game={active:false,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99};
  function open(){if(dudda.mode!=='wild')return false;Object.assign(game,{active:true,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99});return true;}
  function advance(dt){if(!game.active)return;game.elapsed+=Math.max(0,Math.min(.1,dt));game.position=1-Math.abs((game.elapsed*.83)%2-1);}
@@ -112,7 +112,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    if(dudda.poseTime>=.55){
     // One impact per committed leap, only on the same accessible ground.
     landedAttack=spec.id==='robot'&&!!wildGoal&&!riding&&Math.hypot(x-dudda.x,y-dudda.y)<=32&&safeSegment(dudda.x,dudda.y,x,y);
-    pose('land');wildGoal=null;
+    pose('land');wildGoal=null;dudda.attackTarget=null;
    }return;
   }
   if(dudda.pose==='land'){if(dudda.poseTime>=.25){pose('idle');powerCooldown=5+random()*3;}return;}
@@ -121,6 +121,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    const dx=x-dudda.x,dy=y-dudda.y,step=Math.min(43,Math.max(0,distance-28));
    const target={x:dudda.x+dx/distance*step,y:dudda.y+dy/distance*step};
    wildGoal=Math.hypot(target.x-home.x,target.y-home.y)<=64&&safeSegment(dudda.x,dudda.y,target.x,target.y)?target:null;
+   dudda.attackTarget=wildGoal?{...wildGoal}:null;
    dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');pose('crouch');return;
   }
   if(spec.id==='robot'&&!powerCooldown&&distance>=110){wildGoal=null;pose('stone');return;}
@@ -271,6 +272,11 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
   if(d.moving){lift=4*Math.abs(Math.sin(step*Math.PI));sx=1+.07*Math.sin(step*Math.PI*2);sy=1-.08*Math.sin(step*Math.PI*2);}
   else if(d.pose==='spray'){sx=1.12;sy=.94;lift=2;}
   else{sy=1+.055*Math.sin(d.clock*3.4);sx=1-.035*Math.sin(d.clock*3.4);}
+ }
+ // Fixed ground warning for the intended landing zone.
+ if(robot&&d.mode==='wild'&&d.attackTarget&&(d.pose==='crouch'||d.pose==='hop')){
+  const tx=Math.round(d.attackTarget.x-camX+w/2),ty=Math.round(d.attackTarget.y-camY+h/2);
+  ctx.save();ctx.fillStyle=d.pose==='crouch'?'#ffbf4770':'#e8664966';ctx.beginPath();ctx.ellipse(tx,ty,32,32,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffedaf';ctx.fillRect(tx-6,ty-1,12,2);ctx.fillRect(tx-1,ty-6,2,12);ctx.restore();
  }
  ctx.save();ctx.fillStyle='#15352666';ctx.beginPath();ctx.ellipse(x,y-2,robot?17:13,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,Math.round(y-lift));ctx.scale(sx,sy);

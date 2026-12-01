@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **57 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 30 november 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **58 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 30 november 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (57)
+## Avslutade uppgifter (58)
+
+- [x] **NPC-05 – Separata samtalszoner.** Alla tre personer på nåbar mark med korrigerade aktivitetsavstånd, separata samtalszoner, monsteravstånd och bevarad dialog. Verklig karttest med gångrutter (38/94/85 noder) och 600 vandringssteg godkänt i [CI 46539159406](https://github.com/erikjarl/hemmakompassen/actions/runs/46539159406). Fysisk iOS separat. Inkorg: b3581986-2e06-4c4d-ab85-33cb28117487.
 
 - [x] **BRÄNSLE-03 – Reservdunkar.** Köp upp till 99 dunkar à 7 spelmynt, fyll bil/båt/helikopter från väskan, båtens reservknapp och ingen bogsering vid tom tank om reserv finns. Tidigare isolerade mängd-, tank- och omladdningstester godkända; [CI 46529964817](https://github.com/erikjarl/hemmakompassen/actions/runs/46529964817) bekräftar alla tre tankar och dunkar i isolerad kontosparfil utan gästblandning. Touchtest godkänt. Molnserver/fysisk iOS separat kvalitetssäkring. Inkorg: fa900166-bf94-4cb1-a707-afc806c534f6.
 

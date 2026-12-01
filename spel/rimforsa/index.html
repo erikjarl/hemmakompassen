@@ -201,7 +201,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./west-world.js?v=1"></script>
-<script src="./monsters.js?v=20"></script>
+<script src="./monsters.js?v=21"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -672,7 +672,7 @@ hypnosis.innerHTML='<div style="background:#294b43;border:3px solid #e4c78b;bord
 document.body.appendChild(hypnosis);
 const hypMarker=document.getElementById('hypMarker'),hypStatus=document.getElementById('hypStatus');
 function closeHypnosis(){monsters.close();hypnosis.hidden=true;hypnosis.style.display='none';stop();state.nearKey=null;updateMessage();if(isBoatOpen())boatMonsterHud();}
-function startHypnosis(id){if(id==='dragon'){if(region!=='rimforsa')return;syncWildNpcs();}if(id==='troll'){if(region!=='rimforsa'||!nearTroll()||state.inCar||state.inHeli||!worldIsPlaying()||monsters.troll.mode!=='wild')return;monsters.syncNpc('troll',{ready:true,x:state.x,y:state.y,dir:'down',phase:0});}else if(isBoatOpen()){if(id!=='slobido'||boatState.done||!monsters.canHypnotize(id,'boat',boatState.x,boatState.y))return;}else if(!worldIsPlaying()||state.inCar||state.inHeli||!monsters.canHypnotize(id,region,state.x,state.y))return;if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
+function startHypnosis(id){if(id==='dragon'||id==='boba'){if(region!=='rimforsa')return;syncWildNpcs();}if(id==='troll'){if(region!=='rimforsa'||!nearTroll()||state.inCar||state.inHeli||!worldIsPlaying()||monsters.troll.mode!=='wild')return;monsters.syncNpc('troll',{ready:true,x:state.x,y:state.y,dir:'down',phase:0});}else if(isBoatOpen()){if(id!=='slobido'||boatState.done||!monsters.canHypnotize(id,'boat',boatState.x,boatState.y))return;}else if(!worldIsPlaying()||state.inCar||state.inHeli||!monsters.canHypnotize(id,region,state.x,state.y))return;if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
 function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;if(result==='won'){if(monsters.activeName==='Draken'){dragon.resetAttacks();iceShots.length=0;audio.setDragonNearby(false);}closeHypnosis();if(isBoatOpen()){boatTip.textContent='Slobido följer båten! Välj Tillbaka för att ta med monstret till Rimforsa.';return;}message.textContent=monsters.activeName+' följer dig! '+(region!=='rimforsa'?'Öppna kartan och välj Ta hem monstret så går ni hela vägen till Monsterhagen.':'Öppna kartan och välj Gå till Monsterhagen.');coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
 document.getElementById('hypTroll').addEventListener('click',()=>startHypnosis('troll'));
 document.getElementById('hypHit').addEventListener('click',hitHypnosis);document.getElementById('hypCancel').addEventListener('click',closeHypnosis);
@@ -1672,14 +1672,16 @@ function resolveMapInteraction(){
 }
 function updateMessage(){
  document.getElementById('heliBoard').hidden=!nearHeli();
- if(performance.now()<coinNoticeUntil)return;
  const action=resolveMapInteraction();
+ const monsterAction=monsters.all.some(m=>m.id===action.key),wasMonster=monsters.all.some(m=>m.id===state.nearKey);
+ const noticeActive=performance.now()<coinNoticeUntil;
+ if(noticeActive&&!monsterAction&&!wasMonster)return;
  if(action.key==='heli-land'){state.nearKey=action.key;interact.hidden=false;interact.textContent='Landa 🚁';title.textContent='Helikoptertur';message.textContent='Flyg med pilarna. Isboll: knapp eller mellanslag. Bensin: '+heliFuel.snapshot().percent+'%';return;}
  if(action.key==='heli'){interact.hidden=false;interact.textContent='Flyg helikopter 🚁';title.textContent='Helikopter';message.textContent='Tank: '+heliFuel.snapshot().percent+'%. Tanka för 7 spelmynt på macken.';state.nearKey='heli';return;}
  const {key,near=null,npc:npcHere=null}=action;
  const carAction=key==='car-exit'?'exit':key==='car-enter'?'enter':null;
  const trollHere=key==='troll-game';
- if(monsters.all.some(m=>m.id===key)){const name=monsters[key].name;state.nearKey=key;interact.hidden=false;interact.textContent='Hypnotisera '+name;title.textContent=name;message.textContent='Pricka mittlinjen tre gånger så följer '+name+' med dig!';return;}
+ if(monsterAction){const name=monsters[key].name;state.nearKey=key;interact.hidden=false;interact.textContent='Hypnotisera '+name;title.textContent=name;if(!noticeActive)message.textContent='Pricka mittlinjen tre gånger så följer '+name+' med dig!';return;}
  if(key===state.nearKey)return;
  state.near=(trollHere||npcHere)?null:near;state.nearKey=key;interact.hidden=!(carAction||trollHere||npcHere||near);state.messageLocked=false;
  if(carAction==='enter'){
@@ -2438,6 +2440,7 @@ function tick(now){
  if(worldPlaying&&!state.inCar&&!state.inHeli){
   const next=monsters.nearby(region,state.x,state.y);
   if(next?.id!==state.nearKey&&(next||monsters.all.some(m=>m.id===state.nearKey)))updateMessage();
+  else if(next&&performance.now()>=coinNoticeUntil&&message.textContent!=='Pricka mittlinjen tre gånger så följer '+next.name+' med dig!')updateMessage();
  }
  const clampedX=Math.max(canvas.width/2,Math.min(W-canvas.width/2,state.x));
  const clampedY=Math.max(canvas.height/2,Math.min(H-canvas.height/2,state.y));
