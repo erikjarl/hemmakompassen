@@ -5,6 +5,7 @@ const W=1448,H=1086,road=[[1024,0],[1024,95],[984,200],[923,315],[905,430],[850,
 const houses=[[770,275,74,63],[1005,342,80,62],[744,459,76,65],[955,530,93,67],[672,590,92,75],[916,717,75,60],[605,760,85,58],[1035,855,86,64]];
 const rocks=[[1240,188,28,21],[280,710,38,27],[1160,970,35,23]];
 const lake={x:304,y:365,rx:173,ry:125};
+const landmarks=Object.freeze({library:Object.freeze({x:807,y:380,label:'Biblioteket'}),cafe:Object.freeze({x:1001,y:612,label:'Café Colombia'}),lake:Object.freeze({x:500,y:365,label:'Sjön'})});
 function roadX(y){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(y<=d)return a+(c-a)*Math.max(0,(y-b)/(d-b));}return road.at(-1)[0];}
 function blocked(x,y){return ((x-lake.x)/lake.rx)**2+((y-lake.y)/lake.ry)**2<=1||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-8&&y>=8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([a,b])=>!blocked(x+a,y+b));}
@@ -34,6 +35,6 @@ g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();g.
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=44;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
 for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}}
-function paintMarker(g,w,h,full){const x=roadX(18)/W*w,y=Math.max(7,18/H*h);g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y-6);g.lineTo(x-6,y+5);g.lineTo(x+6,y+5);g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.textAlign='right';g.fillText('Till Helvetets portar',x-8,y+13);}}
-root.RimforsaKisaWorld={W,H,roadX,blocked,canStand,canDrive,drive,crossing,paint,paintMarker,artworkReady,houses,rocks,lake};
+function paintMarker(g,w,h,full){const x=roadX(18)/W*w,y=Math.max(7,18/H*h);g.save();g.fillStyle='#ffe29a';g.strokeStyle='#183b30';g.lineWidth=2;g.beginPath();g.moveTo(x,y-6);g.lineTo(x-6,y+5);g.lineTo(x+6,y+5);g.closePath();g.fill();g.stroke();if(full){g.font='bold 12px sans-serif';g.textAlign='right';g.lineWidth=3;g.strokeText('Till Helvetets portar',x-8,y+13);g.fillText('Till Helvetets portar',x-8,y+13);for(const p of Object.values(landmarks)){const px=p.x/W*w,py=p.y/H*h;g.lineWidth=2;g.beginPath();g.arc(px,py,4,0,Math.PI*2);g.fill();g.stroke();g.textAlign='left';g.lineWidth=3;g.strokeText(p.label,px+7,py+4);g.fillText(p.label,px+7,py+4);}}g.restore();}
+root.RimforsaKisaWorld={W,H,roadX,blocked,canStand,canDrive,drive,crossing,paint,paintMarker,artworkReady,houses,rocks,lake,landmarks};
 })(typeof window!=='undefined'?window:globalThis);
