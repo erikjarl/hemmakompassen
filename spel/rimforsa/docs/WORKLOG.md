@@ -1292,3 +1292,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – MONSTER-01
 - Robbots 12-rutors originalatlas inspekterad visuellt. Sten→huk→riktad ståpose, landning→ståpose, anpassad skugga och varning. Nio isolerade canvasritprov och syntax godkända. Spelkod monsters.js v30 på main. Grundkrav tidigare verifierade i CI; uppgift arkiverad. Riktig webbläsaruppspelning, ny WebKit/starttest och Pages ej verifierade; lokal gitåtkomst blockerad av DNS. Inkorg tom. Nästa SPARKONTO-01.
+
+
+### 2026-12-01 – SPARKONTO-01
+- checkpointLatest fångar aktuellt speltillstånd innan lokal säkerhetskopiering vid revisionskonflikt, gästbyte och livscykelhändelser. Befintlig data säkerhetskopieras även om ny infångning misslyckas, men fullständig kopia bekräftas bara om båda lyckas. Sex isolerade prov (lyckad/misslyckad infångning och lagring, undantag, saknad capture-funktion) samt JS-syntax godkända. cloud-save.js v8. Inkorg tom. Ingen ändring av verkliga användardata, ingen verklig tvåkontotestning eller ny WebKit/Pages verifierad.
