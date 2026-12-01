@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KISA-BILD-01, kartans framkomlighet: bilen följer nu Kisas kurvor vid enkel upp/nedstyrning, med bevarad diagonal styrning och vägkollision. Baslinjen stannade vid y≈141; 24 fullständiga simulerade körningar i två riktningar, fyra stegtider och tre vägpositioner godkända (30 isolerade kontroller totalt); fyra inline-script syntaxgodkända. Browser-regressionstest tillagt men ej exekverat. Tidigare binäröverföringshinder olöst; original-PNG ej överförd. WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: kartöversikten har två nya genvägar till Skogsstugan (574,523) och Skogssjön (240,402), båda på gångbar mark utanför hinder. Endast synliga på Skogsvägen. 13 isolerade kontroller och fyra inline-script syntaxgodkända; browser-test tillagt men ej exekverat. Tidigare bildöverföringshinder olöst; WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
