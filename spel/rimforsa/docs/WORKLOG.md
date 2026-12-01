@@ -1,3 +1,7 @@
+## 2026-12-01 – MONSTER-INKORG-01
+
+2026-12-01 – MONSTER-INKORG-01: Skapa monster sparar ett sessionsbegränsat utkast med namn, beskrivning, bearbetad JPEG och inskicknings-ID före POST, återställer efter omladdning och har Rensa utkast. Bekräftad sparning eller UUID-dublett rensar kopian; nätfel bevarar den. Bilden stannar i fliken och skickas endast till befintlig skrivskyddad inkorg, ej publikt repo. Inline-JS syntax godkänd; nytt Chromium-test med verklig PNG/JPEG-konvertering och mockat nätfel/omladdning/samma UUID inväntas. RLS kontrollerad: endast INSERT för anon/authenticated. Inga väntande inkorgsärenden. Nästa MONSTER-01.
+
 ## 2026-12-01 – KARTA-VÄST-01
 
 2026-12-01 – KARTA-VÄST-01: Originalillustrerad Ulrikakarta skapad i 1448×1086, WebP sparad i filbiblioteket /ulrika-karta.webp, file_00000000be2881f4b026888069411af0, libfile_0c8157ffeef08191a60067512eff1b09. Avsedd spelväg spel/rimforsa/ulrika-karta.webp. Bildöverföring blockerad av DNS i container; filverktyget ger bildpekare, inte binärdata till GitHub-anslutningen. Bildproduktion klar, integration/kollisionsgeometri kvar. Se docs/ULRIKA_ART.md. Föregående CI 46547611524 godkänd inklusive WebKit-ljud, sju hageplatser, Boba+Draken gemensam verklig hemgång och omladdning; Pages 46547609519 godkänd. Inga väntande inkorgsärenden. Nästa MONSTER-INKORG-01.

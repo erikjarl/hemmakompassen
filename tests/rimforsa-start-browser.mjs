@@ -2,6 +2,40 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true});
 try {
+ // Real image decoding, mobile form, failure/reload/idempotency. No live inbox pollution.
+ const monsterPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try {
+  const submitted=[];await monsterPage.route('**/rest/v1/lage_development_requests',async route=>{
+   if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey,content-type,prefer'}});
+   submitted.push(route.request().postDataJSON());
+   if(submitted.length===1)return route.abort('failed');
+   return route.fulfill({status:201,headers:{'access-control-allow-origin':'*'},body:''});
+  });
+  await monsterPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  await monsterPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  const png=await monsterPage.evaluate(()=>{const c=document.createElement('canvas');c.width=48;c.height=32;const g=c.getContext('2d');g.fillStyle='#56a37c';g.fillRect(4,4,36,24);return c.toDataURL('image/png').split(',')[1];});
+  await monsterPage.locator('#lageMonsterOpen').click();
+  await monsterPage.locator('#lageMonsterName').fill('Testmonster');
+  await monsterPage.locator('#lageMonsterBody').fill('Grön, två ben, snäll.');
+  await monsterPage.locator('#lageMonsterImage').setInputFiles({name:'monster.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await monsterPage.waitForFunction(()=>!document.getElementById('lageMonsterPreview').hidden&&document.getElementById('lageMonsterPreview').naturalWidth>0);
+  await monsterPage.locator('#lageMonsterSubmit').click();
+  await monsterPage.waitForFunction(()=>document.getElementById('lageMonsterStatus').textContent.includes('Ditt formulär finns kvar'));
+  assert.equal(submitted.length,1);assert(submitted[0].reference_image.startsWith('/9j/'));
+  await monsterPage.reload({waitUntil:'load'});
+  await monsterPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  await monsterPage.locator('#lageMonsterOpen').click();
+  assert.equal(await monsterPage.locator('#lageMonsterName').inputValue(),'Testmonster');
+  assert.equal(await monsterPage.locator('#lageMonsterBody').inputValue(),'Grön, två ben, snäll.');
+  await monsterPage.waitForFunction(()=>!document.getElementById('lageMonsterPreview').hidden&&document.getElementById('lageMonsterPreview').naturalWidth>0);
+  await monsterPage.locator('#lageMonsterSubmit').click();
+  await monsterPage.waitForFunction(()=>document.getElementById('lageMonsterStatus').textContent.startsWith('Sparat!'));
+  assert.deepEqual(submitted[1],submitted[0]);assert.equal(await monsterPage.evaluate(()=>sessionStorage.getItem('rimforsa-monster-draft-v1')),null);
+  await monsterPage.locator('#lageMonsterName').fill('Rensa detta');
+  await monsterPage.locator('#lageMonsterClear').click();assert.equal(await monsterPage.locator('#lageMonsterName').inputValue(),'');
+  assert.equal(await monsterPage.evaluate(()=>sessionStorage.getItem('rimforsa-monster-draft-v1')),null);
+  console.log('MONSTER PNG JPEG PREVIEW RELOAD SAME UUID AND DRAFT CLEAR OK');
+ } finally {await monsterPage.close();}
  // Real map: all three walking friends must be reachable and keep conversations separate.
  const npcPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {

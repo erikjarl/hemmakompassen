@@ -25,13 +25,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KARTA-VÄST-01 – originalbild till Ulrika.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-INKORG-01 – sessionsutkast och idempotent återförsök.**
 
-**NÄSTA ROTATIONSPOSITION: MONSTER-INKORG-01.**
+**NÄSTA ROTATIONSPOSITION: MONSTER-01.**
 
 Rotation: MONSTER-01 → MONSTER-02 → MONSTER-04 → SPARKONTO-01 → KARTA-VÄST-01 → MONSTER-INKORG-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KARTA-VÄST-01: Originalillustrerad Ulrikakarta skapad i 1448×1086, WebP sparad i filbiblioteket /ulrika-karta.webp, file_00000000be2881f4b026888069411af0, libfile_0c8157ffeef08191a60067512eff1b09. Avsedd spelväg spel/rimforsa/ulrika-karta.webp. Bildöverföring blockerad av DNS i container; filverktyget ger bildpekare, inte binärdata till GitHub-anslutningen. Bildproduktion klar, integration/kollisionsgeometri kvar. Se docs/ULRIKA_ART.md. Föregående CI 46547611524 godkänd inklusive WebKit-ljud, sju hageplatser, Boba+Draken gemensam verklig hemgång och omladdning; Pages 46547609519 godkänd. Inga väntande inkorgsärenden. Nästa MONSTER-INKORG-01.
+**Senaste avslutningsnotis:** 2026-12-01 – MONSTER-INKORG-01: Skapa monster sparar ett sessionsbegränsat utkast med namn, beskrivning, bearbetad JPEG och inskicknings-ID före POST, återställer efter omladdning och har Rensa utkast. Bekräftad sparning eller UUID-dublett rensar kopian; nätfel bevarar den. Bilden stannar i fliken och skickas endast till befintlig skrivskyddad inkorg, ej publikt repo. Inline-JS syntax godkänd; nytt Chromium-test med verklig PNG/JPEG-konvertering och mockat nätfel/omladdning/samma UUID inväntas. RLS kontrollerad: endast INSERT för anon/authenticated. Inga väntande inkorgsärenden. Nästa MONSTER-01.
 
 ## Kvar att göra – aktiv arbetskö (6)
 
@@ -40,7 +40,7 @@ Rotation: MONSTER-01 → MONSTER-02 → MONSTER-04 → SPARKONTO-01 → KARTA-V�
 - [ ] **MONSTER-04 – Alla monster ska kunna hypnotiseras.** Sju monster med gemensam samling och individuella sparnycklar. Drakens gångknapp, 280 px hypnosradie på gångbar mark, Boba+Draken verklig hypnos/hemgång tillsammans och omladdning verifierade i CI 46547611524. Kvar: visuell drakkontroll och gemensam registrering av framtida monster; bibehåll vild bossmekanik.
 - [ ] **SPARKONTO-01 – Spelkonto och molnsparning.** Ny kontoavgränsad återställningskopia för stängd flik; återställning erbjuds först efter autentisering och serverrevision kontrolleras. Isolerad lagring och ägargrind godkända, nya mocktester inväntas. Kvar: verklig tvåkontotestning (Tobbe och Fannyförälder, bekräfta om Fannyalexander avser annan användare), återladdning av faktiska speldata, revisionkonflikt på två enheter och verkligt avbrott/stängd flik, fysisk mobil. Direktinloggning, låst kontovy, ägar-RLS och begränsad sparnyckellista bevarade. Inga Hemmakompassen-data får kopieras in i spelprofilen.
 - [ ] **KARTA-VÄST-01 – Ulrika.** Originalillustrerad SNES-karta skapad och beständigt sparad som `/ulrika-karta.webp` (1448×1086, `file_00000000be2881f4b026888069411af0`, `libfile_0c8157ffeef08191a60067512eff1b09`). **Nästa konkreta delsteg:** hämta exakt samma bild från filbiblioteket och överför till `spel/rimforsa/ulrika-karta.webp`; följ [bildspecifikationen](docs/ULRIKA_ART.md), spåra gång-/bilgeometri och hinder, koppla bild till west-world.js och minimap, verifiera faktisk tur/retur och start/mobil/ljud. Behåll fungerande reservkarta tills ny bild och kollisioner kan aktiveras samtidigt. Bildöverföring blockerad i detta pass. Inkorg: 700e04fd-6c42-4bea-9f13-cb06763f93bf.
-- [ ] **MONSTER-INKORG-01 – Skapa monster-formulär.** Första versionen, privat bildfält, förhandsvisning och återförsök med samma ID implementerade, SQL- och mocktestade. Kvar: verklig bildinskickning, säker visuell granskning av referens och prov på fullständig integration av ett inskickat monster samt mobil/ljud/start.
+- [ ] **MONSTER-INKORG-01 – Skapa monster-formulär.** Privat bildfält, förhandsvisning, återförsök med samma ID, nytt sessionsutkast med text/JPEG/UUID efter omladdning och Rensa utkast implementerade. Syntax godkänd, browser-test av faktisk bildkonvertering/nätfel/återförsök inväntas. Kvar: verifiera detta test, verklig bildinskickning, säker visuell granskning av referens och prov på fullständig integration av ett inskickat monster samt mobil/ljud/start.
 
 
 
