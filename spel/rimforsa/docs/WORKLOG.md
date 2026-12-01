@@ -1443,3 +1443,5 @@ Enkel upp/nedstyrning följer den befintliga vägens kurvor; diagonal styrning o
 ## 2026-12-01 – Skogsvägen landmärkesgenvägar
 
 Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer gångmål utanför byggnad respektive vatten. Endast synliga på Skogsvägen. 13 isolerade kontroller och fyra syntaxgodkända inline-script; browser-test tillagt men ej exekverat. Kod 598b0225e0d38d263a0bbf4a22c87fab5426498e och c5ba95ce954ddf03d426f7251e854876ad9bcef2, test 444c41c12b37f2f6045bb28ccd6d97c37cac0df5. Tidigare bildöverföringshinder olöst; WebKit/Pages ej verifierade. Inkorg tom, kartmålet redan uppnått.
+
+2026-12-01 – KISA-BILD-01: spelbara Kisa-kartan har nu tre genvägar och kartmarkörer för biblioteket, Café Colombia och sjön. Målpunkterna kontrollerade mot både aktiv SVG-geometri och spårad originalgeometri, nåbara från entrén. 19 isolerade kontroller och fyra inline-script syntaxgodkända. Kodcommits 8969df3d och 6daf9e21. Originalbilden visuellt återfunnen men filverktyget ger endast en bildpekare, inte PNG-data; originalintegration, browser/WebKit/Pages kvar. Inkorg tom, dagens kartmål redan uppnått.
