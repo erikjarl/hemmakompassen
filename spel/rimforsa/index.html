@@ -1902,6 +1902,10 @@ const monsterName=document.getElementById('lageMonsterName'),monsterBody=documen
 const monsterPreview=document.getElementById('lageMonsterPreview'),monsterRemove=document.getElementById('lageMonsterRemove');
 let monsterSending=false,monsterImageVersion=0,monsterImageReady=null,monsterRequestId=null,monsterEncoded=null,monsterNeedsImageChoice=false;
 const monsterDraftKey='rimforsa-monster-draft-v1',monsterClear=document.getElementById('lageMonsterClear'),monsterDraftWarning=document.getElementById('lageMonsterDraftWarning');
+function monsterFileError(file){
+ if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024||file.size<1)return 'Välj en JPEG-, PNG- eller WebP-bild på högst 12 MB.';
+ return null;
+}
 function validMonsterEncoded(value){return typeof value==='string'&&value.length<=300000&&value.startsWith('/9j/')&&/^[A-Za-z0-9+/]+={0,2}$/.test(value);}
 function saveMonsterDraft(){
  const warn=message=>{monsterDraftWarning.textContent=message;monsterDraftWarning.hidden=!message;};
@@ -1948,6 +1952,15 @@ monsterImage.addEventListener('change',()=>{
  // Cancelling the native file chooser must not discard an existing draft.
  // Only the explicit Remove image action clears the selected reference.
  if(!file)return;
+ // Validate before discarding a usable previous reference or retry ID.
+ const fileError=monsterFileError(file);
+ if(fileError){
+  monsterImage.value='';
+  if(monsterEncoded){monsterStatus.textContent=fileError+' Din tidigare bild är kvar.';return;}
+  if(monsterImageReady){monsterStatus.textContent=fileError+' Ditt tidigare bildval är kvar.';return;}
+  monsterRequestId=null;monsterNeedsImageChoice=true;monsterRemove.hidden=false;saveMonsterDraft();
+  monsterStatus.textContent=fileError+' Välj en ny bild eller tryck Ta bort bild.';return;
+ }
  monsterRequestId=null;monsterEncoded=null;monsterNeedsImageChoice=!!file||monsterNeedsImageChoice;const version=++monsterImageVersion;clearMonsterPreview();saveMonsterDraft();monsterImageReady=file?prepareMonsterImage(file).then(data=>({data}),error=>({error})):null;
  if(monsterImageReady){monsterRemove.hidden=false;monsterStatus.textContent='Förbereder bilden…';monsterImageReady.then(result=>{
   if(version!==monsterImageVersion||monsterSending)return;if(result.error){monsterStatus.textContent=result.error.message;return;}
@@ -1983,7 +1996,7 @@ function decodeMonsterImage(img,url,timeout=8000,startTimer=setTimeout,stopTimer
 }
 async function prepareMonsterImage(file){
  if(!file)return null;
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024||file.size<1)throw Error('Välj en JPEG-, PNG- eller WebP-bild på högst 12 MB.');
+ const fileError=monsterFileError(file);if(fileError)throw Error(fileError);
  const url=URL.createObjectURL(file);
  try{
   const img=new Image();
