@@ -1435,3 +1435,7 @@ Provisoriska SVG-kartan: biblioteket har egen bokskylt, fönster och entré; Caf
 ## 2026-12-01 – Skogsvägen kurvstyrning
 
 Enkel vänster/högerstyrning följer vägkurvor, med befintliga kollisionskrav och manuell diagonal/vertikal styrning. Baslinjen stannade vid x≈1209; 24 fullständiga simulerade turer med olika stegtider och vägpositioner godkända, totalt 30 isolerade kontroller; fyra inline-script syntaxgodkända. Kod 35e699709f0591441760ac1d3748a2fbd9d9515f och 1beaa8fb94863c0fc675620dc586bba79d8ec8b3; browser-regressionstest dd54ef2e24fd1da527d5013b9c7513b20daad20c tillagt men ej exekverat. Lokal GitHub-DNS blockerad. WebKit/Pages och originalbildöverföring kvar. Inkorg tom, kartmålet redan uppnått.
+
+## 2026-12-01 – Kisa kurvstyrning
+
+Enkel upp/nedstyrning följer den befintliga vägens kurvor; diagonal styrning och vägkollision bevarade. Baslinjen stannade vid y≈141. 24 fullständiga simulerade turer i två riktningar, fyra stegtider och tre vägpositioner godkända; totalt 30 isolerade kontroller och fyra syntaxgodkända inline-script. Kodcommits 50c928c9eab16d13431610cfec847a0086014357 och 27fe1b7bc545ad10baf40ed35d827d28abf325f0; browser-regressionstest 574e111b6a4bf2150bedc38ea2c7180213d19ae1 tillagt men ej exekverat. Tidigare binäröverföringshinder olöst, original-PNG ej överförd. WebKit/Pages ej verifierade. Inkorg tom, kartmålet redan uppnått.
