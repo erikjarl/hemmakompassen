@@ -1296,3 +1296,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – SPARKONTO-01
 - checkpointLatest fångar aktuellt speltillstånd innan lokal säkerhetskopiering vid revisionskonflikt, gästbyte och livscykelhändelser. Befintlig data säkerhetskopieras även om ny infångning misslyckas, men fullständig kopia bekräftas bara om båda lyckas. Sex isolerade prov (lyckad/misslyckad infångning och lagring, undantag, saknad capture-funktion) samt JS-syntax godkända. cloud-save.js v8. Inkorg tom. Ingen ändring av verkliga användardata, ingen verklig tvåkontotestning eller ny WebKit/Pages verifierad.
+
+
+### 2026-12-01 – MONSTER-INKORG-01
+- Saknad tidigare vald monsterbild markeras i utkast, även vid omladdning under bearbetning. Inskickning kräver nytt bildval eller uttrycklig borttagning. Giltig bild/UUID återställs; saknad bild nollställer UUID. Sex isolerade formulärprov (återställning, inskickningsspärr, redigering, borttagning, giltig bild, rensning) och inline-JS-syntax godkända. Inkorg tom. Ingen verklig bildinskickning, monsterintegration eller ny WebKit/Pages verifierad.
