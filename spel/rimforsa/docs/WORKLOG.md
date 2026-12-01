@@ -1439,3 +1439,7 @@ Enkel vänster/högerstyrning följer vägkurvor, med befintliga kollisionskrav 
 ## 2026-12-01 – Kisa kurvstyrning
 
 Enkel upp/nedstyrning följer den befintliga vägens kurvor; diagonal styrning och vägkollision bevarade. Baslinjen stannade vid y≈141. 24 fullständiga simulerade turer i två riktningar, fyra stegtider och tre vägpositioner godkända; totalt 30 isolerade kontroller och fyra syntaxgodkända inline-script. Kodcommits 50c928c9eab16d13431610cfec847a0086014357 och 27fe1b7bc545ad10baf40ed35d827d28abf325f0; browser-regressionstest 574e111b6a4bf2150bedc38ea2c7180213d19ae1 tillagt men ej exekverat. Tidigare binäröverföringshinder olöst, original-PNG ej överförd. WebKit/Pages ej verifierade. Inkorg tom, kartmålet redan uppnått.
+
+## 2026-12-01 – Skogsvägen landmärkesgenvägar
+
+Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer gångmål utanför byggnad respektive vatten. Endast synliga på Skogsvägen. 13 isolerade kontroller och fyra syntaxgodkända inline-script; browser-test tillagt men ej exekverat. Kod 598b0225e0d38d263a0bbf4a22c87fab5426498e och c5ba95ce954ddf03d426f7251e854876ad9bcef2, test 444c41c12b37f2f6045bb28ccd6d97c37cac0df5. Tidigare bildöverföringshinder olöst; WebKit/Pages ej verifierade. Inkorg tom, kartmålet redan uppnått.
