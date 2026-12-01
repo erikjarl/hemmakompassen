@@ -69,6 +69,17 @@ try {
   await kisaPage.locator('#miniMapBtn').click();assert.equal(await kisaPage.locator('#goKisa').textContent(),'Till Helvetets portar');assert(await kisaPage.locator('#goKisa').isVisible());await kisaPage.locator('#closeMap').click();
   const back=await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(500,26);if(t.crossSouthPortal(-1))return false;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';});assert(back);
   console.log('KISA ARTWORK AND ROAD ROUNDTRIP',result,back);
+  // Explicit map buttons must cross even if Lage already stands on the
+  // chosen target: no keyboard direction or nonempty walking path required.
+  await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,s=window.RimforsaSouthWorld;t.moveTo(s.roadX(1062),1062);});
+  await kisaPage.locator('#miniMapBtn').click();
+  await kisaPage.locator('#goKisa').click();
+  await kisaPage.waitForFunction(()=>window.__rimforsaTest.region()==='kisa',{},{timeout:5000});
+  await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(k.roadX(26),26);});
+  await kisaPage.locator('#miniMapBtn').click();
+  await kisaPage.locator('#goKisa').click();
+  await kisaPage.waitForFunction(()=>window.__rimforsaTest.region()==='south',{},{timeout:5000});
+  console.log('KISA MAP BUTTON ROUNDTRIP AT PORTAL OK');
   for(const mode of ['car','heli']){
    const ok=await kisaPage.evaluate(mode=>{
     const t=window.__rimforsaTest,k=window.RimforsaKisaWorld,s=window.RimforsaSouthWorld;
