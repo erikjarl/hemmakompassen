@@ -1252,3 +1252,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ### 2026-12-01 – MONSTER-01: kamouflage och dubbla följare
 - Commit `6e00e7b`: Robbots kartgång väntar på avslöjande inom 65 px och stannar vid giltig hypnos inom 58 px; övriga monster behåller tidigare ankomstavstånd. Följare fyller på tomt spår när avstånd eller hinder kräver rörelse. Cacheversion monsters 26. Syntax, isolerat sten/väntan/avslöjande och samtidig Dudda+Robbot-insamling/omstart godkända. Verklig browserkedja med båda i följd, samma hage och sparning efter omladdning tillagd; inväntar CI.
 - Föregående CI 46563157205 godkände WebKit-ljud, monsterformulärets timeout och identiskt UUID, Ulrikas tre tur/returer, Humpvind samt Boba+Draken. Pages 46563157228 godkänd. Inkorg tom. Nästa MONSTER-02.
+
+### 2026-12-01 – MONSTER-02: gemensam markdjupordning
+- Commit `d408ed9`: även följande monster och parkerade fordon djupsorteras mot spelare, invånare och söderrail; rail sist vid lika y. Flygande helikopter ritas över marklagren. Hagens etiketter ritas separat så de inte skyms. Befintlig originalgrafik, kollisioner och sparnycklar bevarade. Syntax, isolerat sorteringsprov och bildlager/etikettprov godkända; browserprov tillagt. Fysisk visuell kontroll återstår.
+- Föregående CI 46565071052 godkände verklig Dudda+Robbot hemgång/omstart, Humpvind, Boba+Draken och WebKit-ljud. Pages 46565069154 godkänd. Inkorg tom. Ny CI inväntas. Nästa SPARKONTO-01.
