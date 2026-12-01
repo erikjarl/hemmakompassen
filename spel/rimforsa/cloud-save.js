@@ -140,7 +140,7 @@ async function persist(manual=false){
  busy=true;toggle();const epoch=authEpoch;
  try{const u=await user();if(epoch!==authEpoch)return false;if(!u||u.id!==slot.active.id){lockAccount('Kontot har ändrats. Logga in på samma konto igen eller välj gästläge.');return false;}
  if(!window.RimforsaCaptureProgress()){if(manual)say('Vänta tills kartan har laddats.');return false;}
- const progress=slot.snapshot(),serialized=fingerprint(progress);
+ let progress=slot.snapshot(),serialized=fingerprint(progress);
  if(serialized===baseline&&!pendingWrite){if(manual)say('Sparfilen är redan aktuell.');return true;}
  const rev=slot.marker()?.revision;if(!Number.isSafeInteger(rev))throw Error('Missing revision');
  // Resolve any earlier uncertain write before attempting a newer revision.
@@ -152,6 +152,11 @@ async function persist(manual=false){
   }
   if(!row||row.revision!==rev){blocked=true;const backed=checkpointLatest();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
   pendingWrite=null;
+  // The earlier write was not applied. Capture again after its network check
+  // so progress made while waiting is included in the replacement write.
+  if(!window.RimforsaCaptureProgress()){checkpoint();say('Kunde inte samla in de senaste framstegen. Försöker igen automatiskt.');return false;}
+  progress=slot.snapshot();serialized=fingerprint(progress);
+  if(serialized===baseline){checkpoint();if(manual)say('Sparfilen är redan aktuell.');return true;}
  }
  pendingWrite={revision:rev,serialized};checkpoint();
  let data=null,error=null;
@@ -161,7 +166,7 @@ async function persist(manual=false){
   const row=await getRow(u.id);
   if(epoch!==authEpoch)return false;
   if(row&&row.revision===rev+1&&fingerprint(row.progress)===serialized)data={revision:row.revision};
-  else if(row&&row.revision===rev){pendingWrite=null;checkpoint();say('Sparningen kunde inte bekräftas. Försöker igen automatiskt.');return false;}
+  else if(row&&row.revision===rev){pendingWrite=null;const backed=checkpointLatest();say('Sparningen kunde inte bekräftas. '+(backed?'Dina senaste framsteg är säkerhetskopierade lokalt. ':'En fullständig lokal säkerhetskopia kunde inte bekräftas. Behåll fliken öppen. ')+'Försöker igen automatiskt.');return false;}
   else{blocked=true;const backed=checkpointLatest();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
  }
  return finishConfirmedSave(data.revision,serialized);
