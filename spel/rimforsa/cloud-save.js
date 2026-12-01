@@ -51,7 +51,7 @@ function reloadDecision(before, after, ask) {
 }
 function currentReloadProgress(){
  // Capture changes in memory (not just the last autosave) before comparison.
- try{window.RimforsaCaptureProgress?.();return fingerprint(slot.snapshot());}catch{return null;}
+ try{if(window.RimforsaCaptureProgress?.()!==true)return null;return fingerprint(slot.snapshot());}catch{return null;}
 }
 async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
  const epoch=authEpoch;
@@ -118,6 +118,18 @@ async function check(){if(busy||localStorageUnsafe)return;if(!slot.active){say('
  }catch{if(epoch===authEpoch)lockAccount('Kunde inte kontrollera kontot. Försök igen när anslutningen fungerar.');}
  finally{busy=false;toggle();}
 }
+// A successful server response covers the submitted snapshot, not any
+// additional moves, coins or items obtained while that request was pending.
+function finishConfirmedSave(revision,submitted){
+ slot.advance(revision);baseline=submitted;pendingWrite=null;
+ const latest=currentReloadProgress();
+ const backed=checkpoint();
+ if(latest!==null&&latest===submitted){
+  say('Sparat i molnet '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));return true;
+ }
+ say('Molnet har bekräftat den tidigare sparningen. '+(latest!==null&&backed?'Nyare framsteg är säkerhetskopierade lokalt och sparas vid nästa försök.':'Alla senaste framsteg kunde inte bekräftas; behåll fliken öppen och försök spara igen.'));
+ return false;
+}
 async function persist(manual=false){
  if(!slot.active||busy||blocked||!verified||localStorageUnsafe||!window.RimforsaCaptureProgress)return false;
  busy=true;toggle();const epoch=authEpoch;
@@ -131,11 +143,9 @@ async function persist(manual=false){
   const row=await getRow(u.id);
   if(epoch!==authEpoch)return false;
   if(row&&row.revision===pendingWrite.revision+1&&fingerprint(row.progress)===pendingWrite.serialized){
-   slot.advance(row.revision);baseline=pendingWrite.serialized;pendingWrite=null;checkpoint();
-   say('Föregående sparning bekräftad. Nyare framsteg sparas vid nästa försök.');
-   return serialized===baseline;
+   return finishConfirmedSave(row.revision,pendingWrite.serialized);
   }
-  if(!row||row.revision!==rev){blocked=true;const backed=checkpoint();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
+  if(!row||row.revision!==rev){blocked=true;const backed=checkpointLatest();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
   pendingWrite=null;
  }
  pendingWrite={revision:rev,serialized};checkpoint();
@@ -147,9 +157,9 @@ async function persist(manual=false){
   if(epoch!==authEpoch)return false;
   if(row&&row.revision===rev+1&&fingerprint(row.progress)===serialized)data={revision:row.revision};
   else if(row&&row.revision===rev){pendingWrite=null;checkpoint();say('Sparningen kunde inte bekräftas. Försöker igen automatiskt.');return false;}
-  else{blocked=true;const backed=checkpoint();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
+  else{blocked=true;const backed=checkpointLatest();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
  }
- slot.advance(data.revision);baseline=serialized;pendingWrite=null;checkpoint();say('Sparat i molnet '+new Date().toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));return true;
+ return finishConfirmedSave(data.revision,serialized);
  }catch{say('Molnsparning misslyckades. Försök igen; framstegen finns kvar i denna flik; en lokal återställningskopia sparas om webbläsaren tillåter det.');return false;}
  finally{busy=false;toggle();}
 }
