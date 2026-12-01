@@ -11,7 +11,7 @@ test('Rimforsa: long press does not select text or open iOS callout inside game 
   for (const css of ['-webkit-user-select:none', 'user-select:none', '-webkit-touch-callout:none']) {
     assert.ok(rule.includes(css), 'Missing CSS for mobile: ' + css);
   }
-  assert.match(html, /for\(const zone of \[document\.querySelector\('\.game-frame'\),document\.querySelector\('\.controls'\)\]\)/);
+  assert.match(html, /for\(const zone of \[document\.querySelector\('\.world-status'\),document\.querySelector\('\.game-frame'\),document\.querySelector\('\.controls'\)\]\)/);
   assert.match(html, /\['contextmenu','selectstart','dragstart'\]/);
   assert.match(html, /zone\.addEventListener\(type,event=>event\.preventDefault\(\)\)/);
 });
