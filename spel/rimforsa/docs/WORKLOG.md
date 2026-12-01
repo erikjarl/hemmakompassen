@@ -1308,3 +1308,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – MONSTER-INKORG-01
 - Tidigt inskick innan bildbearbetning slutförts visar färdig bild även om nätanropet misslyckas. Tre isolerade inskickningsprov och inline-JS-syntax godkända. Verklig Supabase-testtransaktion med anon-roll och syntetisk JPEG: exakt återläsning verifierad, testpost återställd utan rest. Inkorg tom. HTTP-inskick, ägarbild och verklig monsterintegration samt ny WebKit/Pages återstår.
+
+
+### 2026-12-01 – SPARKONTO-01
+- Kontolåsning vid auth-/anslutningsfel säkerhetskopierar tidigare verifierat lokalt tillstånd innan åtkomsten spärras, utan molnskrivning efter kontobyte. Fem isolerade prov och JS-syntax godkända. cloud-save.js v10. Verkligt Supabase-prov med två syntetiska konton: skilda sparfiler och exakt återläsning, gammal revision avvisad, korsvis läsning/skrivning nekad; testkonton, profiler och sparfiler återställda utan rest. Inkorg tom. Ingen verklig webbläsarinloggning med ägarens testkonton, stängd flik eller ny WebKit/Pages verifierad.
