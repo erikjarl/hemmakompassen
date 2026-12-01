@@ -19,6 +19,19 @@ try {
   assert.deepEqual(result.names,['Maja','Oliver','Saga']);
   console.log('NPC REACHABLE AND SEPARATED',result);
  } finally {await npcPage.close();}
+ // All seven saved residents on the real map: separate locations, roster, and unchanged fence/gate.
+ const penPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try {
+  await penPage.addInitScript(()=>{for(const id of ['dudda','robot','slobido','boba','humpvind','troll','dragon'])localStorage.setItem(id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1',JSON.stringify({[id]:true}));});
+  await penPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  await penPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  const result=await penPage.evaluate(()=>{const t=window.__rimforsaTest,p=t.monsters.pen,all=t.monsters.all;return {count:all.filter(m=>m.mode==='collected').length,positions:all.map(m=>[m.x,m.y,t.canStand(m.x,m.y)]),gate:t.canStand(p.x,p.y+p.h/2),fence:!t.canStand(p.x-p.w/2,p.y),route:t.pathTo(p.x,p.y).length};});
+  assert.equal(result.count,7);assert(result.positions.every(p=>p[2]));assert.equal(new Set(result.positions.map(p=>p.slice(0,2).join(','))).size,7);assert(result.gate&&result.fence&&result.route>0);
+  await penPage.locator('#showMap').tap();await penPage.locator('#penRosterTitle').tap();
+  assert.match(await penPage.locator('#penRosterTitle').textContent(),/7\/7/);
+  const roster=await penPage.locator('#penRosterText').textContent();for(const name of ['Dudda','Robbot','Slobido','Boba','Humpvind','Trollet','Draken'])assert(roster.includes(name),name);
+  console.log('SEVEN RESIDENTS AND ROSTER',result);
+ } finally {await penPage.close();}
  // Isolated touch-device food journey: actual shop controls and guest storage.
  const foodPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {

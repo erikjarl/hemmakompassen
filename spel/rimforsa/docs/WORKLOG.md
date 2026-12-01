@@ -1,3 +1,7 @@
+## 2026-12-01 – MONSTER-02
+
+2026-12-01 – MONSTER-02: Befintligt bildstängsel delas i bakgrund och förgrund så monster och Lage bakom södra staketet inte ritas ovanpå det. Oförändrad grind/kollisionsmask. Kartan har utfällbar monsterlista med antal hemma och följare, anpassad för scroll på mobil. Isolerad JS-syntax, ritordning och 48px grind godkända; nytt verkligt karttest med sju sparade monster och touch-lista inväntas. Föregående CI 46541488200 godkänd inklusive WebKit-ljud, Boba-hypnos/insamling, Dudda/Humpvind/Slobido och hagens bildritning; Pages 46541486723 godkänd. Inga väntande inkorgsärenden. Nästa MONSTER-04.
+
 ## 2026-12-01 – MONSTER-01
 
 2026-12-01 – MONSTER-01: Hypnosknapp uppdateras även under mynt-/skadenotiser; Boba synkas vid öppning och test inväntar faktisk hinderfri hypnoszon och rätt knapp. Robbot visar fast varningsyta för avsett landningsmål; rensas vid landning/hypnos/reset. Isolerat landningsmål/träff godkänt. Föregående CI 46539159406: WebKit-ljud, NPC-rutter/vandring/dialog (38/94/85 noder), Dudda, Humpvind, Slobido och hage godkända; Boba-dialogen timeout. NPC-05 arkiverad. Ny CI/Pages ännu ej verifierad. Inga väntande inkorgsärenden. Nästa MONSTER-02.

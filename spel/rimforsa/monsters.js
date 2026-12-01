@@ -315,7 +315,7 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
 // Reuse the illustrated wooden fence from the original Rimforsa map rather
 // than drawing a new geometric fence. Coordinates are normalized to the 1408×1056 reference.
 const penArt=new Image();penArt.src='./monsterhage.png?v=1';
-function drawPen(ctx,system,camX,camY,w,h,mapArt){
+function drawPen(ctx,system,camX,camY,w,h,mapArt,layer='all'){
  const p=system.pen,x=Math.round(p.x-camX+w/2),y=Math.round(p.y-camY+h/2),l=x-p.w/2,r=x+p.w/2,t=y-p.h/2,b=y+p.h/2;
  if(r<-24||l>w+24||b<-30||t>h+30)return;
  ctx.save();ctx.imageSmoothingEnabled=false;
@@ -332,14 +332,15 @@ function drawPen(ctx,system,camX,camY,w,h,mapArt){
  if(penArt.complete&&penArt.naturalWidth===96&&penArt.naturalHeight===62){
   // The upper section is a single transparent image. Stretch the two front
   // rails independently so the illustrated gap matches the collision gate.
-  ctx.drawImage(penArt,0,0,96,52,l-5,t-14,p.w+10,p.h+2);
-  ctx.drawImage(penArt,0,52,40,10,l-5,b-12,p.w/2+5-p.gate/2,17);
-  ctx.drawImage(penArt,56,52,40,10,x+p.gate/2,b-12,p.w/2+5-p.gate/2,17);
- }else{rail(l,r,t);side(l,t,b);side(r,t,b);rail(l,x-p.gate/2,b);rail(x+p.gate/2,r,b);}
+  if(layer!=='front')ctx.drawImage(penArt,0,0,96,52,l-5,t-14,p.w+10,p.h+2);
+  if(layer!=='back'){
+   ctx.drawImage(penArt,0,52,40,10,l-5,b-12,p.w/2+5-p.gate/2,17);
+   ctx.drawImage(penArt,56,52,40,10,x+p.gate/2,b-12,p.w/2+5-p.gate/2,17);
+  }
+ }else{if(layer!=='front'){rail(l,r,t);side(l,t,b);side(r,t,b);}if(layer!=='back'){rail(l,x-p.gate/2,b);rail(x+p.gate/2,r,b);}}
  ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#243628';ctx.fillStyle='#fff0c3';
- const count=(system.all||[system.dudda]).filter(d=>d.mode==='collected').length,label='Monsterhagen '+count;
- ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);
- ctx.strokeText('↓ Ingång',x,b+13);ctx.fillText('↓ Ingång',x,b+13);ctx.restore();
+ const residents=system.all||[system.dudda],count=residents.filter(d=>d.mode==='collected').length,label='Monsterhagen '+count+'/'+residents.length;
+ if(layer!=='back'){ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);ctx.strokeText('↓ Ingång',x,b+13);ctx.fillText('↓ Ingång',x,b+13);}ctx.restore();
 }
 root.RimforsaMonsters={create:makeCollection,draw,drawPen,pen:PEN};
 })(window);
