@@ -1365,3 +1365,8 @@ Vid kontroll av osäker tidigare molnsparning samlas aktuella framsteg in på ny
 ## 2026-12-01 – Rensad arbetskö och beredskap
 
 På användarens uttryckliga begäran avfördes de två återstående uppgifterna SPARKONTO-01 och MONSTER-INKORG-01 från aktiv kö, utan att räknas som verifierat färdiga. Tidigare implementation och historik bevaras; inga ändringar i spelkod, formulär, databastabeller eller befintliga inskickningar. 62 verifierat färdiga uppgifter enligt tidigare ROADMAP, 0 aktiva. Vid framtida Jobb lage kontrolleras Önskemål och Skapa monster i utvecklingsinkorgen först; endast godkända nya uppgifter eller direktbeställningar bearbetas. Tom kö innebär avslut utan oombedda kodändringar eller rutincommits. Äldre uppgifter återinförs inte utan nytt relevant önskemål. Ingen automatisk bakgrundskörning skapad.
+
+
+## 2026-12-01 – MONSTER-06 Brobroiljo
+
+Godkänt monsterförslag e999ad3f-49f0-47b0-ae68-92ed2160a5e4. Ny originalbild 25×40 px inbäddad som PNG i monsters.js; lila/blå, två ansikten, två ben. Spawn vid (650,325) i södra kartans referensmått. Förvarnad elattack, kartknapp, hypnos, följe och åttonde individuell hagplats/sparnyckel. PR #546 sammanslagen (e2c5d35dab312699789b98b853b6c443249832e5); testuppdatering 96efbd137b6e22c456fa7cc98f598d74be968fd9. Isolerad gångbarhet, attack/undvikande, hypnos, övergång och omladdning godkända; JS-syntax godkänd. CI-anslutningen returnerade inga körningar/statusar. Full browser/WebKit-ljud, faktisk bildrendering och Pages ej verifierade; inkorg accepted, ej done.
