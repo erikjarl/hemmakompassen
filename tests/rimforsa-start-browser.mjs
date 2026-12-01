@@ -55,7 +55,7 @@ try {
    }
    if(mode==='walk'){await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goForest').textContent(),'Till Ulrika');assert(await forestPage.locator('#goForest').isVisible());await forestPage.locator('#closeMap').click();}
    if(mode==='walk'){
-    for(const [id,key] of [['goForestCabin','cabin'],['goForestLake','lake']]){
+    for(const [id,key] of [['goForestCabin','cabin'],['goForestLake','lake'],['goForestRocks','rocks'],['goForestFarm','farm']]){
      await forestPage.locator('#miniMapBtn').click();
      assert(await forestPage.locator('#'+id).isVisible());
      const target=await forestPage.evaluate(key=>window.RimforsaForestWorld.landmarks[key],key);
