@@ -1340,3 +1340,8 @@ Ogiltigt ersättningsbildval med giltig tidigare JPEG stoppar äldre bildavkodni
 ## 2026-12-01 – SPARKONTO-01
 
 Gästbyte tar bort aktiv kontomarkör innan lokala spelnycklar rensas; misslyckad markörborttagning bevarar framsteg. Efter lyckad frånkoppling kan eventuella kvarvarande isolerade nycklar inte aktivera kontot. Normalt gästbyte hanterar frånkopplingsfel med synligt besked och spärrar callbacks/knappar före omladdning. 10 isolerade lagringskontroller och 8 kontroller av gästbyte godkända, JS-syntax godkänd. Commits `52607a4088207cb3f1bc016e8050f88b4b107cfc`, `52501568ca5ea23ccfb74688a5e2185f90416793`, `1d242bacf4b3860b3a005187d6dcbc1f6e2e51df`. Modulversioner 6/15. Inkorg tom, inga verkliga användardata ändrade. Fullständigt start-/WebKit-ljudtest, verkligt tvåkontotest, fysisk mobil och Pages ej verifierade. Nästa MONSTER-INKORG-01.
+
+
+## 2026-12-01 – MONSTER-INKORG-01
+
+Ogiltigt nytt bildval under första bildavkodningen annullerar tidigare resultat och kräver giltigt val eller uttrycklig borttagning. Elva isolerade kontroller inklusive fördröjd avkodning, utebliven förhandsvisning och spärrat inskick godkända; fyra inline-script syntaxkontrollerade. Kodcommit `c45300102805b868748dbbe05cec22e1b156935d`. Inkorg tom. Direkt HTTP/Git blockerad av DNS i testmiljön; WebKit saknas. Verkligt inskick, visuell monstergranskning/integration, fullständigt start-/ljudtest och Pages ej verifierade. Nästa SPARKONTO-01.
