@@ -28,3 +28,5 @@ Preliminära avläsningar i 1408×1056 visningskoordinater (skala 1448/1408 för
 ## Integration 2026-12-01
 
 Originalbilden finns på main sedan `05acee0`, exakt Git-blob `d733c75a3c75d5616659393d0966a0ea4cf7d049` (980764 byte). Tidigare överföringsblockerare löst via förlustfri base64-textöverföring. Gång-/körnätet spårat i 1000×750 bildkoordinater i west-world.js och skalat med 1,448. Bil endast huvudväg, gång även på separata stigar till kyrka, grotta, by och brygga. Utanför spårat nät blockeras gång konservativt. Den förra reservkartan behålls om bilden inte är avkodad vid inträde; inga kollisionsbyten medan spelaren befinner sig i Ulrika. Isolerad kontroll av vägcentrum, hinder, sammanhängande gångnät och tur/retur godkänd. Verklig browser- och visuell genomspelning återstår.
+
+Browserverifiering: CI 46561827206 godkände originalbildritning och tur/retur med gång, bil och helikopter samt rutter och hindertester; WebKit-ljud godkänt. Pages 46561824662 godkänd. Visuell gångkantkontroll och fysisk mobil återstår.

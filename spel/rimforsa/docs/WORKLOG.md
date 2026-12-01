@@ -1244,3 +1244,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ### 2026-12-01 – KARTA-VÄST-01: originalkartan på main
 - Commit `05acee0`: originalets WebP (980764 byte, 1448×1086, Git-blob d733c75a3c75d5616659393d0966a0ea4cf7d049) hämtad från biblioteket; förlustfri textöverföring av bytes verifierad med blob-hash. `west-world.js` har faktisk bild, handspårad väg/stigar och samma geometri i minimap. Reservgeometri aktiveras separat vid inträde om art saknas. 
 - Isolerad syntax, 467 vägcentrumprov, 2473 sammanhängande gångceller, kyrka/grotta/brygga, hinder, portaler och bildanrop godkända. Ny browserkontroll för tre färdsätt och verklig bildritning tillagd. Fysisk iOS/visuell genomspelning återstår. Föregående start/WebKit och Pages godkända, tom inkorg.
+
+### 2026-12-01 – MONSTER-INKORG-01: avbrott och återförsök
+- Commit `a3d4b6e`: monsterformulärets POST använder AbortController med 15 sekunders tidsgräns och städar timer i finally. Timeout bevarar utkast och UUID, låser upp formuläret; 23505 hanteras som tidigare sparning. Inga ändrade DB-behörigheter eller rader. Isolerade fyra fall godkända: framgång, dubblett, HTTP-fel, timeout med städning. Browserprov för fördröjt svar, omladdning och identiskt UUID tillagt.
+- Föregående CI 46561827206: Ulrika originalbild i verklig browser tur/retur för gång, bil och helikopter; WebKit-ljud, Humpvind och Boba+Draken godkända. Pages 46561824662 godkänd. Inkorg tom. Ny CI inväntas. Nästa MONSTER-01.
