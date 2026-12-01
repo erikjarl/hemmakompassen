@@ -1,3 +1,7 @@
+## 2026-12-01 – KARTA-VÄST-01
+
+2026-12-01 – KARTA-VÄST-01: Originalillustrerad Ulrikakarta skapad i 1448×1086, WebP sparad i filbiblioteket /ulrika-karta.webp, file_00000000be2881f4b026888069411af0, libfile_0c8157ffeef08191a60067512eff1b09. Avsedd spelväg spel/rimforsa/ulrika-karta.webp. Bildöverföring blockerad av DNS i container; filverktyget ger bildpekare, inte binärdata till GitHub-anslutningen. Bildproduktion klar, integration/kollisionsgeometri kvar. Se docs/ULRIKA_ART.md. Föregående CI 46547611524 godkänd inklusive WebKit-ljud, sju hageplatser, Boba+Draken gemensam verklig hemgång och omladdning; Pages 46547609519 godkänd. Inga väntande inkorgsärenden. Nästa MONSTER-INKORG-01.
+
 ## 2026-12-01 – SPARKONTO-01
 
 2026-12-01 – SPARKONTO-01: Kontoavgränsad lokal återställningskopia med exakt väntande skrivsnapshot och revision; sparas före nätverksanrop och vid pagehide, kan erbjudas efter autentisering i ny flik, konflikt kräver uttryckligt val och andra flikars kopior skrivs inte över automatiskt. Ingen autentiseringsdata i kopian; befintlig sparnyckellista/RLS oförändrade. Isolerad syntax, ny flik, kontoseparering, nyckelvalidering och skrivägargrind godkända; nya mocktester inväntas. Föregående CI 46545470285: WebKit-ljud och hage godkända men drakansats saknade nåbar mark inom 125 px. Hypnosradie utökad till 280 px för draken på gångbar mark, ruttval använder samma radie; riktig karttest inväntas. Pages 46545468533 godkänd. Inga väntande inkorgsärenden. Nästa KARTA-VÄST-01.
