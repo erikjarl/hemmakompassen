@@ -45,3 +45,12 @@ test('account activation restores old keys and revision if a storage write fails
   assert.equal(storage.getItem('unrelated'),'safe');
  }
 });
+
+
+test('interrupted local activation remains guarded across reload and failed retry',()=>{
+ const source=fs.readFileSync(new URL('../spel/rimforsa/save-storage.js',import.meta.url),'utf8');
+ const id='11111111-1111-4111-8111-111111111111',a='rimforsa-car-fuel-v1',b='rimforsa-boat-fuel-v1',c='rimforsa-heli-fuel-v1',prefix='lage-cloud-slot:'+id+':';
+ const m=new Map();let failing=false;const storage={get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,removeItem:k=>m.delete(k),setItem(k,v){if(failing&&(k===prefix+c||k===prefix+a&&v==='42'))throw Error('quota');m.set(k,String(v));}};
+ const boot=()=>{const window={sessionStorage:storage,localStorage:storage};vm.runInNewContext(source,{window});return window.RimforsaCloudSlot;};
+ let slot=boot();slot.activate(id,2,{[a]:'42',[b]:'3'});slot=boot();assert.equal(slot.isUnsafe(),false);failing=true;assert.throws(()=>slot.activate(id,3,{[a]:'8',[c]:'7'}),e=>e.localRollbackFailed===true);slot=boot();assert.equal(slot.isUnsafe(),true);assert.throws(()=>slot.activate(id,3,{[a]:'8',[c]:'7'}),e=>e.localRollbackFailed===true);assert.equal(slot.isUnsafe(),true);failing=false;slot.activate(id,3,{[a]:'8',[c]:'7'});slot=boot();assert.equal(slot.isUnsafe(),false);assert.equal(slot.marker().revision,3);assert.equal(slot.snapshot()[c],'7');
+});

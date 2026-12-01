@@ -49,9 +49,24 @@ function replaceSlot(storage,p,markerKey,id,revision,next,old){
   throw error;
  }
 }
-function activate(id,revision,data){if(!uuid(id)||!Number.isSafeInteger(revision)||revision<0)throw Error('Invalid account');const next=clean(data),old=list(id);replaceSlot(root.sessionStorage,slot(id),markerKey,id,revision,next,old);}
-function deactivate(){const m=marker();if(m){for(const k of Object.keys(list(m.id)))root.sessionStorage.removeItem(slot(m.id)+k);}root.sessionStorage.removeItem(markerKey);}
+function unsafeError(){const error=Error('Local save activation incomplete');error.localRollbackFailed=true;return error;}
+function guardedReplace(storage,p,markerKey,id,revision,next,old){
+ const guard=p+'activation-in-progress';
+ const previouslyUnsafe=storage.getItem(guard)!==null;
+ // Set a durable per-tab guard BEFORE changing any progress. A closed or
+ // reloaded tab must never mistake an incomplete local slot for valid data.
+ storage.setItem(guard,'1');
+ try{replaceSlot(storage,p,markerKey,id,revision,next,old);}
+ catch(error){
+  if(error.localRollbackFailed||previouslyUnsafe)throw unsafeError();
+  try{storage.removeItem(guard);}catch{throw unsafeError();}
+  throw error;
+ }
+ try{storage.removeItem(guard);}catch{throw unsafeError();}
+}
+function activate(id,revision,data){if(!uuid(id)||!Number.isSafeInteger(revision)||revision<0)throw Error('Invalid account');const next=clean(data),old=list(id);guardedReplace(root.sessionStorage,slot(id),markerKey,id,revision,next,old);}
+function deactivate(){const m=marker();if(m){for(const k of Object.keys(list(m.id)))root.sessionStorage.removeItem(slot(m.id)+k);root.sessionStorage.removeItem(slot(m.id)+'activation-in-progress');}root.sessionStorage.removeItem(markerKey);}
 const storage=active?{getItem(k){return allowed(k)?root.sessionStorage.getItem(slot(active.id)+k):null;},setItem(k,v){if(allowed(k))root.sessionStorage.setItem(slot(active.id)+k,String(v));},removeItem(k){if(allowed(k))root.sessionStorage.removeItem(slot(active.id)+k);}}:root.localStorage;
 root.RimforsaSaveStorage=storage;
-root.RimforsaCloudSlot={active,marker,activate,deactivate,readRecovery,writeRecovery,clearRecovery,ownsRecovery:id=>readRecovery(id)?.owner===writerId(),snapshot:()=>active?clean(list(active.id)):{},advance(revision){if(active)root.sessionStorage.setItem(markerKey,JSON.stringify({id:active.id,revision}));}};
+root.RimforsaCloudSlot={active,marker,activate,deactivate,isUnsafe(){if(!active)return false;try{return root.sessionStorage.getItem(slot(active.id)+'activation-in-progress')!==null;}catch{return true;}},readRecovery,writeRecovery,clearRecovery,ownsRecovery:id=>readRecovery(id)?.owner===writerId(),snapshot:()=>active?clean(list(active.id)):{},advance(revision){if(active)root.sessionStorage.setItem(markerKey,JSON.stringify({id:active.id,revision}));}};
 })(window);

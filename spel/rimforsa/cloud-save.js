@@ -5,7 +5,7 @@ const slot=window.RimforsaCloudSlot;
 const status=document.getElementById('lageCloudStatus'),activate=document.getElementById('lageCloudActivate'),save=document.getElementById('lageCloudSave'),guest=document.getElementById('lageCloudGuest'),reload=document.getElementById('lageCloudReload');
 const loginForm=document.getElementById('lageCloudLogin'),emailField=document.getElementById('lageCloudEmail'),passwordField=document.getElementById('lageCloudPassword'),loginButton=document.getElementById('lageCloudLoginButton');
 const gateStatus=document.getElementById('lageAccountGateStatus'),gateRetry=document.getElementById('lageAccountRetry');
-let busy=false,blocked=false,verified=false,baseline=null,authEpoch=0,localStorageUnsafe=false;
+let busy=false,blocked=false,verified=false,baseline=null,authEpoch=0,localStorageUnsafe=slot.isUnsafe?.()===true;
 // JSONB may return keys in a different order than sessionStorage.
 const fingerprint=progress=>JSON.stringify(Object.fromEntries(Object.entries(progress).sort(([a],[b])=>a<b?-1:a>b?1:0)));
 let pendingWrite=null;
@@ -43,7 +43,7 @@ async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
  const confirmed=await user();if(!confirmed||confirmed.id!==u.id){say('Kontot ändrades under laddningen. Försök igen.');return;}
  let progress=row.progress,discardDraft=false,adoptDraft=false;
  const draft=slot.readRecovery?.(u.id);
- if(!slot.active&&draft){
+ if((!slot.active||localStorageUnsafe)&&draft){
   if(recoverable(row,draft)){
    if(fingerprint(draft.progress)!==fingerprint(row.progress)&&confirm('Det finns en lokal återställningskopia av dina spelframsteg. Vill du fortsätta från den?')){
     progress=draft.progress;
@@ -57,7 +57,7 @@ async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
  // Discard recovery only after storing the selected replacement successfully.
  slot.activate(u.id,row.revision,progress);
  if(adoptDraft)slot.writeRecovery?.(u.id,row.revision,progress,null,true);
- else if(discardDraft)slot.clearRecovery?.(u.id,!slot.active);
+ else if(discardDraft)slot.clearRecovery?.(u.id,!slot.active||localStorageUnsafe);
  window.location.reload();
  }catch(error){if(error?.localRollbackFailed){localStorageUnsafe=true;lockAccount('Webbläsarens lagring fungerar inte. Ladda inte om innan du har kontrollerat utrymmet.');say('Sparfilen kunde inte återställas helt lokalt. Molnets sparfil har inte ändrats.');}else say('Kunde inte ladda sparfilen. Försök igen när anslutningen och webbläsarens lagring fungerar.');}
  finally{busy=false;toggle();}
@@ -131,4 +131,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.activ
 gateRetry.addEventListener('click',()=>localStorageUnsafe?loadAccount():check());
 client.auth.onAuthStateChange((event,session)=>{if(!slot.active)return;if(event==='SIGNED_OUT'||session?.user?.id!==slot.active.id){authEpoch++;lockAccount('Kontot är inte aktivt. Logga in på samma konto igen eller välj gästläge.');toggle();}});
 window.addEventListener('focus',()=>{if(slot.active&&!busy)check();});
-toggle();check();
+toggle();if(localStorageUnsafe){lockAccount('En lokal sparfilsladdning avbröts. Välj Försök igen för att hämta en säker sparfil.');say('Molnets sparfil har inte ändrats av den avbrutna laddningen.');}else check();
