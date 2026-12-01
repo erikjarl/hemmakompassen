@@ -29,13 +29,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Säkra vägportaler.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-01 – Säker ankomst och fri spelplan.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; SKOGSVÄG-01 eller SKOGSVÄG-BILD-01 vid genomförbar verifiering.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 eller SKOGSVÄG-BILD-01 vid genomförbar verifiering.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KISA-BILD-01: Kisa–Helvetets portar-övergången begränsad till vägbanden (Kisa 21,5 px, södra kartan konservativt 20 px från vägcentrum), avvisar koordinater utanför kartan och kräver gång- och körbar ankomst i båda riktningar. Helvetets portars egen kod oförändrad. 53 isolerade kontroller och fyra inline-script syntaxgodkända; browserprov utökat men ej exekverat. Kodcommits 5b61020f, 84fa5b70, 42d04f8d. Originalbildens tidigare överföringshinder olöst; browser/WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: ankomst vid Ulrika–Skogsvägen kräver nu gång- och körbar destination i båda riktningarna. Reservkartans statusmeddelande ligger utanför spelplanen och försvinner när kartbilden är aktiv, även på övriga utomhuskartor. 43 isolerade kontroller och fyra inline-script syntaxgodkända; Ulrikas reservgeometri testad, inte originalbildens webbläsarväg. Kodcommits 20c42b50 och 53b4e3e8. Browser/WebKit/Pages ej verifierade; bildöverföringshindret kvarstår. Inkorg tom, dagens kartmål redan uppnått.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
