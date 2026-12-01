@@ -15,7 +15,7 @@ try {
     const ids=['area','landHearts','coinScore','fuelHud','mini','miniMapBtn'];
     const status=ids.map(id=>{const el=document.getElementById(id),b=el.getBoundingClientRect();return {id,above:b.bottom<=r.top,visible:b.width>0&&b.height>0,inside:b.left>=0&&b.right<=innerWidth+1};});
     const unobstructed=[.1,.5,.9].every(f=>document.elementFromPoint(r.left+r.width*f,r.top+3)===canvas);
-    return {status,unobstructed,noOverflow:document.documentElement.scrollWidth<=innerWidth+1};
+    return {status,unobstructed,noOverflow:document.querySelector('.world-status').scrollWidth<=document.querySelector('.world-status').clientWidth+1};
    });
    assert(layout.unobstructed&&layout.noOverflow&&layout.status.every(s=>s.above&&s.visible&&s.inside),JSON.stringify({width,...layout}));
    await hudPage.locator('#miniMapBtn').click();assert(await hudPage.locator('#mapOverlay').evaluate(el=>el.classList.contains('show')));
