@@ -31,8 +31,8 @@ function drive(x,y,dx,dy,dt){
 function crossing(region,x,y,dx,west){
  if(!west||![x,y,dx].every(Number.isFinite)||x<0||x>W||y<0||y>H)return null;
  const westHalfWidth=west.artworkReady?.()?12*W/1000:20;
- if(region==='west'&&dx<0&&x<=36&&Math.abs(y-west.roadY(x))<=westHalfWidth)return{region:'skogsvagen',x:W-54,y:roadY(W-54)};
- if(region==='skogsvagen'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5)return{region:'west',x:54,y:west.roadY(54)};
+ if(region==='west'&&dx<0&&x<=36&&Math.abs(y-west.roadY(x))<=westHalfWidth){const next={region:'skogsvagen',x:W-54,y:roadY(W-54)};return canStand(next.x,next.y)&&canDrive(next.x,next.y)?next:null;}
+ if(region==='skogsvagen'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const next={region:'west',x:54,y:west.roadY(54)};return west.canStand(next.x,next.y)&&west.canDrive(next.x,next.y)?next:null;}
  return null;
 }
 const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./skogsvagen-karta-v1.svg?v=3';
