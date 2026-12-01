@@ -54,6 +54,19 @@ try {
     });assert(trips.every(Boolean));console.log('SKOGSVAGEN SINGLE BUTTON ROAD BENDS OK');
    }
    if(mode==='walk'){await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goForest').textContent(),'Till Ulrika');assert(await forestPage.locator('#goForest').isVisible());await forestPage.locator('#closeMap').click();}
+   if(mode==='walk'){
+    for(const [id,key] of [['goForestCabin','cabin'],['goForestLake','lake']]){
+     await forestPage.locator('#miniMapBtn').click();
+     assert(await forestPage.locator('#'+id).isVisible());
+     const target=await forestPage.evaluate(key=>window.RimforsaForestWorld.landmarks[key],key);
+     await forestPage.locator('#'+id).click();
+     assert(await forestPage.evaluate(()=>!document.getElementById('mapOverlay').classList.contains('show')));
+     assert(await forestPage.evaluate(({x,y})=>{const t=window.__rimforsaTest;return t.pathTo(x,y).length>0||Math.hypot(t.state.x-x,t.state.y-y)<8;},target));
+    }
+    await forestPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld;t.moveTo(f.W-54,f.roadY(f.W-54));});
+    await forestPage.locator('#miniMapBtn').click();await forestPage.locator('#closeMap').click();
+    console.log('SKOGSVAGEN LANDMARK SHORTCUTS OK');
+   }
    await forestPage.keyboard.down('ArrowRight');
    try{await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='west',{},{timeout:5000});}finally{await forestPage.keyboard.up('ArrowRight');}
    const returned=await forestPage.evaluate(mode=>{const t=window.__rimforsaTest;return mode==='walk'||t.vehicleRegions()[mode]==='west';},mode);assert(returned);
