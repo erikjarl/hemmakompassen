@@ -41,6 +41,16 @@ try {
   await kisaPage.locator('#miniMapBtn').click();assert.equal(await kisaPage.locator('#goKisa').textContent(),'Till Helvetets portar');assert(await kisaPage.locator('#goKisa').isVisible());await kisaPage.locator('#closeMap').click();
   const back=await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(500,26);if(t.crossSouthPortal(-1))return false;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';});assert(back);
   console.log('KISA ARTWORK AND ROAD ROUNDTRIP',result,back);
+  for(const mode of ['car','heli']){
+   const ok=await kisaPage.evaluate(mode=>{
+    const t=window.__rimforsaTest,k=window.RimforsaKisaWorld,s=window.RimforsaSouthWorld;
+    t.reset({clearMoney:false});window.RimforsaFuel.car.fill();window.RimforsaFuel.heli.fill();t.moveTo(490,1060);
+    if(mode==='car'){t.carPos.x=490;t.carPos.y=1060;t.enterCar();}else{t.helicopter.position.x=490;t.helicopter.position.y=1060;t.enterHeli();}
+    if(!(mode==='car'?t.state.inCar:t.state.inHeli)||!t.crossSouthPortal(1))return false;
+    t.moveTo(s.roadX(1060),1060);if(!t.crossSouthPortal(1)||t.region()!=='kisa'||t.vehicleRegions()[mode]!=='kisa')return false;
+    t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south'&&t.vehicleRegions()[mode]==='south';
+   },mode);assert(ok,mode+' Kisa roundtrip');console.log('KISA VEHICLE ROUNDTRIP',mode);
+  }
  }finally{await kisaPage.close();}
  // Real image decoding, mobile form, failure/reload/idempotency. No live inbox pollution.
  const monsterPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
