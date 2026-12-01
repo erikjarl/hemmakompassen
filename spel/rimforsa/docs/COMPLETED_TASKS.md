@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **63 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 1 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **64 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 1 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (63)
+## Avslutade uppgifter (64)
+
+- [x] **KARTA-GÅNG-01 – Fri landgång i Rimforsa och Ulrika.** Gång i skog, gräs, åkrar, stränder och över stängsel; endast vatten, hus och stenar blockerar. Bilregler och Helvetets portar oförändrade. [Browser/WebKit 46676257625](https://github.com/erikjarl/hemmakompassen/actions/runs/46676257625) godkänd (34/80 ruttnoder, hinderprov, Ulrika tur/retur), [Pages 46676255405](https://github.com/erikjarl/hemmakompassen/actions/runs/46676255405) godkänd. Fysisk iOS ej testad. 25 tidigare spelkontraktsfel, inga nya.
 
 - [x] **MONSTER-06 – Brobroiljo.** Bildbaserad lila/blå figur med två ansikten, skogsplacering, kartknapp, förvarnad elattack, hypnos, följe, åttonde hagplats och separat sparnyckel. [CI 46655147286](https://github.com/erikjarl/hemmakompassen/actions/runs/46655147286): 101 gångruttsnoder, attack/undvikande, hypnos/följe/insamling/omladdning och WebKit-ljud godkända. PNG visuellt granskad, [Pages 46655164676](https://github.com/erikjarl/hemmakompassen/actions/runs/46655164676) godkänd. Fysisk iOS och direkt visuell kontroll i publicerat spel ej utförda. Inkorg e999ad3f-49f0-47b0-ae68-92ed2160a5e4.
 
