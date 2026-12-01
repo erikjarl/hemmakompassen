@@ -31,7 +31,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående kartregel (1 december 2026):** På alla befintliga och framtida utomhuskartor ska all landterräng vara gångbar till fots, även skog, träd, buskar, åkrar, gräs, strand och stängsel. Endast vatten, stenar och hus är fasta terränghinder (plus kartans yttergräns); inga extra osynliga väg- eller stigbegränsningar. Spåra hindren mot kartbilden, använd samma gångbarhet för manuell gång, pekrutt och landning, och behåll separata bilvägs- och båtregler. Helvetets portar är godkänt föredöme och ska inte ändras för denna beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KARTA-GÅNG-01: Rimforsa och Ulrika öppnade för fri landgång. Vattenmask och spårade hus/stenar; Ulrikas väg för bil bevarad. Helvetets portar oförändrad. 14 geometriprov och 10 Ulrika-/portal-/bilprov samt inline-JS-syntax godkända isolerat; riktiga browser-/WebKit- och Pages-kontroller återstår.
+**Senaste avslutningsnotis:** 2026-12-01 – KARTA-GÅNG-01 verifierad och avbockad. Rimforsa och Ulrika: faktisk browserkontroll 46676257625 godkänd (skog, åker, hus/sten/vatten, gångrutter 34/80 noder, bilspärr; Ulrika tur/retur till fots, bil och helikopter; WebKit-ljud OK). Pages 46676255405 godkänd. Helvetets portar oförändrad. Spelkontraktsjobbet har 25 tidigare fel, ett färre än föregående körning, inga nya. Fysisk iOS ej testad. Inga väntande inkorgsärenden.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
