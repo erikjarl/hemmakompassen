@@ -1370,3 +1370,8 @@ På användarens uttryckliga begäran avfördes de två återstående uppgiftern
 ## 2026-12-01 – MONSTER-06 Brobroiljo
 
 Godkänt monsterförslag e999ad3f-49f0-47b0-ae68-92ed2160a5e4. Ny originalbild 25×40 px inbäddad som PNG i monsters.js; lila/blå, två ansikten, två ben. Spawn vid (650,325) i södra kartans referensmått. Förvarnad elattack, kartknapp, hypnos, följe och åttonde individuell hagplats/sparnyckel. PR #546 sammanslagen (e2c5d35dab312699789b98b853b6c443249832e5); testuppdatering 96efbd137b6e22c456fa7cc98f598d74be968fd9. Isolerad gångbarhet, attack/undvikande, hypnos, övergång och omladdning godkända; JS-syntax godkänd. CI-anslutningen returnerade inga körningar/statusar. Full browser/WebKit-ljud, faktisk bildrendering och Pages ej verifierade; inkorg accepted, ej done.
+
+
+## 2026-12-01 – MONSTER-06 slutverifiering
+
+CI 46655147286 godkänd: Brobroiljo gångbar position, verklig kartväg 101 noder, isolerad träff/undvikande, hypnos/följe/insamling/omladdning; WebKit touch, ljudklocka, återhämtning och sparat ljudval OK. Inbäddad PNG avkodad och visuellt kontrollerad. Pages deployment 46655164676 godkänd; generell assetkontroll 46655165193 jämför inte spelfiler. Direkt publicerad sida ej åtkomlig från container (DNS). Spelkontraktsjobbet har exakt samma 26 fel som innan Brobroiljo (46632450993 jämfört med 46655165368); inga nya fel i det jobbet. Hemmakompassens separata visuella kontraktsjobb är också rött; ändras inte i spelpasset. Fysisk iOS ej testad. Uppgift avbockad, 63 färdiga, 0 aktiva; inga nya pending-ärenden.
