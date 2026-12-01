@@ -4,7 +4,7 @@ const client=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth
 const slot=window.RimforsaCloudSlot;
 const status=document.getElementById('lageCloudStatus'),activate=document.getElementById('lageCloudActivate'),save=document.getElementById('lageCloudSave'),guest=document.getElementById('lageCloudGuest'),reload=document.getElementById('lageCloudReload');
 const loginForm=document.getElementById('lageCloudLogin'),emailField=document.getElementById('lageCloudEmail'),passwordField=document.getElementById('lageCloudPassword'),loginButton=document.getElementById('lageCloudLoginButton');
-const gateStatus=document.getElementById('lageAccountGateStatus'),gateRetry=document.getElementById('lageAccountRetry');
+const gateStatus=document.getElementById('lageAccountGateStatus'),gateRetry=document.getElementById('lageAccountRetry'),gateLeave=document.getElementById('lageAccountLeave');
 let busy=false,blocked=false,verified=false,baseline=null,authEpoch=0,localStorageUnsafe=slot.isUnsafe?.()===true;
 // JSONB may return keys in a different order than sessionStorage.
 const fingerprint=progress=>JSON.stringify(Object.fromEntries(Object.entries(progress).sort(([a],[b])=>a<b?-1:a>b?1:0)));
@@ -43,7 +43,7 @@ function lockAccount(message){
 }
 function unlockAccount(){document.documentElement.classList.remove('lage-account-locked');}
 const say=s=>{status.textContent=s;};
-const toggle=()=>{activate.hidden=!!slot.active;save.hidden=guest.hidden=reload.hidden=!slot.active;activate.disabled=guest.disabled=reload.disabled=busy;save.disabled=busy||!verified||blocked;if(loginForm){loginForm.hidden=!!slot.active;emailField.disabled=passwordField.disabled=loginButton.disabled=busy;}};
+const toggle=()=>{activate.hidden=!!slot.active;save.hidden=guest.hidden=reload.hidden=!slot.active;activate.disabled=guest.disabled=reload.disabled=busy;gateRetry.disabled=gateLeave.disabled=busy||leavingPage;save.disabled=busy||!verified||blocked;if(loginForm){loginForm.hidden=!!slot.active;emailField.disabled=passwordField.disabled=loginButton.disabled=busy;}};
 async function user(){const {data,error}=await client.auth.getUser();if(error||!data?.user)return null;return data.user;}
 async function getRow(id){const {data,error}=await client.from('lage_game_saves').select('revision,progress').eq('user_id',id).maybeSingle();if(error)throw error;return data;}
 function reloadDecision(before, after, ask) {
@@ -194,6 +194,15 @@ async function leaveAccount(){
  slot.deactivate();leavingPage=true;window.location.reload();
 }
 guest.addEventListener('click',leaveAccount);
+// The locked gate must not bypass an in-flight load/check or save. Never
+// capture or upload an unverified account's game from this recovery screen.
+function leaveLockedAccount(){
+ if(busy||leavingPage)return false;
+ if(!confirm('Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.'))return false;
+ try{slot.deactivate();}catch{gateStatus.textContent='Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen.';return false;}
+ leavingPage=true;busy=true;toggle();window.location.reload();return true;
+}
+gateLeave.onclick=leaveLockedAccount;
 setInterval(()=>{if(slot.active){checkpointLatest();if(!verified&&!busy)check();else persist();}},10000);
 window.addEventListener('pagehide',()=>{checkpointLatest();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.active){checkpointLatest();persist();}});
