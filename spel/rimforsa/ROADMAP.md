@@ -29,15 +29,15 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **SENAST BEARBETAD HUVUDUPPGIFT: HUD-01 – Fri sikt över spelplanen.**
 
-**NÄSTA ROTATIONSPOSITION: HUD-01 – slutverifiering.**
+**NÄSTA ROTATIONSPOSITION: Inväntar nya godkända önskemål/monsterförslag.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – HUD-01: spelstatus, områdesnamn och minikarta flyttade till separat panel utanför huvudkartans canvas. Bränsle visas kompakt med procent och låg/tom-varning. Dubblerad ritad båtstatus borttagen eftersom den redan visas ovanför sjökartan. Inline-JS-syntax och unika ID:n kontrollerade; browserprov vid 320/390/780 px, WebKit-ljud och Pages återstår.
+**Senaste avslutningsnotis:** 2026-12-01 – HUD-01 verifierad och avbockad. Browser/WebKit 46680017398 godkänd: 320/390/780 px, alla sex statusobjekt ovanför canvas, fri överkant, ingen statusöverrinning, fungerande kartöversikt, WebKit-ljud OK. Pages 46680015396 godkänd. Ett nytt statiskt långtryckskontraktsfel berodde på utökad skyddad zon; testet uppdaterat i 9e3cfb95d132ab837c5748257055df0d94d96f47, alla fyra kontroller godkända isolerat. Full omkörning av spelkontrakt ännu ej verifierad; 25 tidigare fel kvarstår enligt senaste jämförelse. Fysisk iOS ej testad. Inga väntande inkorgsärenden.
 
-## Kvar att göra – aktiv arbetskö (1)
+## Kvar att göra – aktiv arbetskö (0)
 
-- [ ] **HUD-01 – Fri sikt över spelplanen.** Statuspanel utanför kartan implementerad. Kvar: browserprov, WebKit-ljud och Pages-verifiering.
+Inga aktiva uppgifter. Nästa `Jobb lage` kontrollerar i första hand Önskemål och Skapa monster i utvecklingsinkorgen.
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
@@ -47,7 +47,7 @@ Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; in
 
 ## Status
 
-64 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+65 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 
