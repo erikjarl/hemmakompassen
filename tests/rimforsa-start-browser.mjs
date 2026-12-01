@@ -49,6 +49,17 @@ try {
    try{await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='west',{},{timeout:5000});}finally{await forestPage.keyboard.up('ArrowRight');}
    const returned=await forestPage.evaluate(mode=>{const t=window.__rimforsaTest;return mode==='walk'||t.vehicleRegions()[mode]==='west';},mode);assert(returned);
    console.log('SKOGSVAGEN ROAD ROUNDTRIP',mode,checks);
+   if(mode==='walk'){
+    await forestPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaWestWorld;t.moveTo(24,w.roadY(24));});
+    await forestPage.locator('#miniMapBtn').click();
+    await forestPage.locator('#goForest').click();
+    await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='skogsvagen',{},{timeout:5000});
+    await forestPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld;t.moveTo(f.W-24,f.roadY(f.W-24));});
+    await forestPage.locator('#miniMapBtn').click();
+    await forestPage.locator('#goForest').click();
+    await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='west',{},{timeout:5000});
+    console.log('SKOGSVAGEN MAP BUTTON ROUNDTRIP AT PORTAL OK');
+   }
   }
  }finally{await forestPage.close();}
  // New region: actual image decoding, road-only transitions, walk/car/heli roundtrip.
