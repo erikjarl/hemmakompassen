@@ -1,3 +1,7 @@
+## 2026-12-02 – SKOGSVÄG-01
+
+2026-12-02 – SKOGSVÄG-01: rättat kartknappen Ulrika ↔ Rimforsa så att uttrycklig portalriktning används även när Lage redan står vid målet, vilket sluter kartkedjan Ängsbacken–Skogsvägen–Ulrika–Rimforsa. Tre isolerade målkontroller och fyra inline-script syntaxgodkända; webbläsartest utökat med Ängsbackens faktiska tangentstyrda tur-och-retur i tre färdsätt, hinder och kartknappar i båda riktningar samt Ulrikas kartknappar. Testfil syntaxgodkänd, browser/WebKit-körning 46772635285 pågår vid kontroll. Commits 2305c1ff, 12d77003. Pages resurskontroll 46772635377 godkänd, driftsättning av senaste spelkod ännu ej bekräftad. Ängsbacken är dagens första nya kartdel på main; slutlig bildgrafik separat köpunkt. Inkorg tom.
+
 ## 2026-12-01 – MONSTER-01
 
 2026-12-01 – MONSTER-01: Robbot slår endast om verklig landning når den förannonserade fasta 32px träffytans centrum; ogiltiga hopp avbryts, hopprörelse räcker till målet. Ny riktig karttest av skada, engångsträff och hoppundvikande. Humpvind: extra grindväg om direkt A* till hagens inre misslyckas; stall-diagnostik. Isolerad syntax/fäst mål/engångsträff godkänd. Föregående CI 46551568067: WebKit-ljud och monsterformulärets PNG/JPEG, nätfel, omladdning, samma UUID/rensning godkända; Humpvind timeout efter världsövergång, exakt orsak ej fastställd. Pages 46551566442 godkänd. Inga väntande inkorgsärenden. Nästa MONSTER-02.
