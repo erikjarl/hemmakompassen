@@ -109,10 +109,10 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(dudda.pose==='spray'){if(dudda.poseTime>=1.15){pose('idle');powerCooldown=5.5+random()*3;}return;}
   if(dudda.pose==='crouch'){if(dudda.poseTime>=.55){pose('hop');}return;}
   if(dudda.pose==='hop'){
-   if(wildGoal&&dudda.poseTime<.5)wildStep(wildGoal,dt,90);
+   if(wildGoal&&dudda.poseTime<.55)wildStep(wildGoal,dt,100);
    if(dudda.poseTime>=.55){
     // One impact per committed leap, only on the same accessible ground.
-    landedAttack=spec.id==='robot'&&!!wildGoal&&!riding&&Math.hypot(x-dudda.x,y-dudda.y)<=32&&safeSegment(dudda.x,dudda.y,x,y);
+    landedAttack=spec.id==='robot'&&!!wildGoal&&!riding&&Math.hypot(dudda.x-wildGoal.x,dudda.y-wildGoal.y)<=3&&Math.hypot(x-wildGoal.x,y-wildGoal.y)<=32&&safeSegment(dudda.x,dudda.y,x,y);
     pose('land');wildGoal=null;dudda.attackTarget=null;
    }return;
   }
@@ -123,6 +123,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    const target={x:dudda.x+dx/distance*step,y:dudda.y+dy/distance*step};
    wildGoal=Math.hypot(target.x-home.x,target.y-home.y)<=64&&safeSegment(dudda.x,dudda.y,target.x,target.y)?target:null;
    dudda.attackTarget=wildGoal?{...wildGoal}:null;
+   if(!wildGoal){powerCooldown=1;pose('idle');return;}
    dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');pose('crouch');return;
   }
   if(spec.id==='robot'&&!powerCooldown&&distance>=110){wildGoal=null;pose('stone');return;}
@@ -173,12 +174,12 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(headingHome){
    // A breadcrumb near the outside corner may be inaccessible from a follower's
    // exact foot position. Once Lage is inside, plan a new path via the real gate.
-   const target=penDestination(x,y);
+   const target=penDestination(x,y),gate={x:pen.x,y:pen.y+pen.h/2+14},innerGate={x:pen.x,y:pen.y+pen.h/2-14};
    if(!insideFence(dudda.x,dudda.y)||distance>28||!straight(dudda.x,dudda.y,x,y)){
     if(detour.length&&Math.hypot(detour[detour.length-1].x-target.x,detour[detour.length-1].y-target.y)>20){detour=[];retry=0;}
     if(detour.length)stepRoute(detour);
     else if(straight(dudda.x,dudda.y,target.x,target.y))moveTowards(target,dt);
-    else if(!retry){detour=findRoute({x:dudda.x,y:dudda.y},target)||[];retry=.45;}
+    else if(!retry){const from={x:dudda.x,y:dudda.y};detour=findRoute(from,target)||[];if(!detour.length&&!insideFence(dudda.x,dudda.y)&&canStand(gate.x,gate.y)&&canStand(innerGate.x,innerGate.y)){const toGate=straight(from.x,from.y,gate.x,gate.y)?[gate]:findRoute(from,gate)||[];if(toGate.length&&straight(gate.x,gate.y,innerGate.x,innerGate.y)&&straight(innerGate.x,innerGate.y,target.x,target.y))detour=[...toGate,innerGate,target];}retry=.45;}
    }
   }else if((distance>followGap||!straight(dudda.x,dudda.y,x,y))&&trail.length){
    if(detour.length)stepRoute(detour);

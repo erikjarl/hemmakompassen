@@ -201,7 +201,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./west-world.js?v=1"></script>
-<script src="./monsters.js?v=23"></script>
+<script src="./monsters.js?v=24"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -2596,7 +2596,7 @@ whole.addEventListener('pointerdown',ev=>{
  routeFromMap(place?place.x:x,place?place.y:y);
 });
 mini.addEventListener('click',openMap);overlay.addEventListener('click',e=>{if(e.target===overlay)closeMap()});
-window.__rimforsaTest={openFuelStation,monsters,region:()=>region,southReady:()=>southReady,southArtReady:()=>southArtReady,crossSouthPortal,enterHeli,landHeli,helicopter,vehicleRegions:()=>({car:carRegion,heli:heliRegion}),startJump,jumpHeight,advanceJump,cancelJump,swimGame:window.RimforsaSwimMinigame,slideGame:window.RimforsaSlideMinigame,openPizza,closePizza,renderPizza,PIZZA_PRICE,openIca,closeIca,renderIca,icePrices,dragon,bag,state,sites,npcSystem,game,poops:()=>poops.map(p=>({...p})),scatterPoops,checkPoops,showTreasureVictory,troll,nearTroll,visitTroll,carPos,carDrive,nearCar,enterCar,exitCar,canStand,pathTo,moveTo:(x,y)=>{state.x=x;state.y=y;updateMessage()},isReady:()=>maskLoaded&&imageLoaded,hasSprite:()=>spriteLoaded,frames:()=>frameCount,edgeClearance,edgeAssistedDirection,slideMove,coinCandidates:()=>coinCandidates.slice(),coins:()=>coins.map(c=>({...c})),coinCount:()=>coinCount,scatterCoins,collectCoins,reset,openBoatGame,closeBoatGame,boatState,boatHazards,boatReady:()=>boatChartLoaded,boatPixelWater,spawnBoatCoins};
+window.__rimforsaTest={openFuelStation,monsters,region:()=>region,southReady:()=>southReady,southArtReady:()=>southArtReady,crossSouthPortal,enterHeli,landHeli,helicopter,vehicleRegions:()=>({car:carRegion,heli:heliRegion}),startJump,jumpHeight,advanceJump,cancelJump,checkRobotAttack,swimGame:window.RimforsaSwimMinigame,slideGame:window.RimforsaSlideMinigame,openPizza,closePizza,renderPizza,PIZZA_PRICE,openIca,closeIca,renderIca,icePrices,dragon,bag,state,sites,npcSystem,game,poops:()=>poops.map(p=>({...p})),scatterPoops,checkPoops,showTreasureVictory,troll,nearTroll,visitTroll,carPos,carDrive,nearCar,enterCar,exitCar,canStand,pathTo,moveTo:(x,y)=>{state.x=x;state.y=y;updateMessage()},isReady:()=>maskLoaded&&imageLoaded,hasSprite:()=>spriteLoaded,frames:()=>frameCount,edgeClearance,edgeAssistedDirection,slideMove,coinCandidates:()=>coinCandidates.slice(),coins:()=>coins.map(c=>({...c})),coinCount:()=>coinCount,scatterCoins,collectCoins,reset,openBoatGame,closeBoatGame,boatState,boatHazards,boatReady:()=>boatChartLoaded,boatPixelWater,spawnBoatCoins};
 reset({clearMoney:false});
 southArt.src='./helvetets-portar.png?v=3';
 if(southArt.complete&&southArt.naturalWidth)southArt.onload();

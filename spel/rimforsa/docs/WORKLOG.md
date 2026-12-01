@@ -1,3 +1,7 @@
+## 2026-12-01 – MONSTER-01
+
+2026-12-01 – MONSTER-01: Robbot slår endast om verklig landning når den förannonserade fasta 32px träffytans centrum; ogiltiga hopp avbryts, hopprörelse räcker till målet. Ny riktig karttest av skada, engångsträff och hoppundvikande. Humpvind: extra grindväg om direkt A* till hagens inre misslyckas; stall-diagnostik. Isolerad syntax/fäst mål/engångsträff godkänd. Föregående CI 46551568067: WebKit-ljud och monsterformulärets PNG/JPEG, nätfel, omladdning, samma UUID/rensning godkända; Humpvind timeout efter världsövergång, exakt orsak ej fastställd. Pages 46551566442 godkänd. Inga väntande inkorgsärenden. Nästa MONSTER-02.
+
 ## 2026-12-01 – MONSTER-INKORG-01
 
 2026-12-01 – MONSTER-INKORG-01: Skapa monster sparar ett sessionsbegränsat utkast med namn, beskrivning, bearbetad JPEG och inskicknings-ID före POST, återställer efter omladdning och har Rensa utkast. Bekräftad sparning eller UUID-dublett rensar kopian; nätfel bevarar den. Bilden stannar i fliken och skickas endast till befintlig skrivskyddad inkorg, ej publikt repo. Inline-JS syntax godkänd; nytt Chromium-test med verklig PNG/JPEG-konvertering och mockat nätfel/omladdning/samma UUID inväntas. RLS kontrollerad: endast INSERT för anon/authenticated. Inga väntande inkorgsärenden. Nästa MONSTER-01.

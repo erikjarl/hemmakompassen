@@ -184,7 +184,34 @@ try {
    return {poses:poses.map(p=>[...p]),moved};
   });
   console.log('MONSTER ANIMATIONS',animation);assert(animation.moved.every(Boolean));assert(animation.poses[0].includes('spray'));for(const pose of ['stone','reveal','crouch','hop','land'])assert(animation.poses[1].includes(pose),pose);
-  const paddock=await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});const p=t.monsters.pen;return {area:p.w*p.h,gate:t.canStand(p.x,p.y+p.h/2),fence:!t.canStand(p.x-p.w/2,p.y),center:t.canStand(p.x,p.y),slots:[-42,42].every(dx=>t.canStand(p.x+dx,p.y)),route:t.pathTo(p.x,p.y).length};});console.log('PADDOCK',paddock);assert(paddock.area>=16000&&paddock.gate&&paddock.fence&&paddock.center&&paddock.slots&&paddock.route>0);
+  // Actual land collision and jump protection with the southern mask.
+   const robotImpact=await southPage.evaluate(()=>{
+    const t=window.__rimforsaTest,m=t.monsters;
+    function run(jump){
+     t.reset({clearMoney:false});t.game.heal(3);t.moveTo(490,1054);t.crossSouthPortal(1);
+     const r=m.robot;let target=null;
+     for(const a of [0,Math.PI,Math.PI/2,-Math.PI/2,Math.PI/4,-Math.PI/4,3*Math.PI/4,-3*Math.PI/4]){
+      const x=r.x+Math.cos(a)*60,y=r.y+Math.sin(a)*60;
+      if(Array.from({length:31},(_,k)=>t.canStand(r.x+(x-r.x)*k/30,r.y+(y-r.y)*k/30)).every(Boolean)){target={x,y};break;}
+     }
+     if(!target)throw Error('No safe robot test point');
+     t.moveTo(target.x,target.y);let warning=null;
+     for(let k=0;k<200;k++){m.update(.05,'south',target.x,target.y,false);if(r.attackTarget){warning={...r.attackTarget};break;}}
+     if(!warning)throw Error('No committed robot warning');
+     const before=t.game.snapshot().hearts;let started=false,damage=false,air=0;
+     for(let k=0;k<40;k++){
+      if(jump&&!started&&r.pose==='hop'&&r.poseTime>=.3)started=t.startJump();
+      t.advanceJump(.05);m.update(.05,'south',target.x,target.y,false);
+      if(r.pose==='land'){air=t.jumpHeight();damage=t.checkRobotAttack();break;}
+     }
+     return {before,after:t.game.snapshot().hearts,damage,air,started,repeat:t.checkRobotAttack(),landed:r.pose==='land',targetCleared:r.attackTarget===null};
+    }
+    return {ground:run(false),jump:run(true)};
+   });
+   console.log('ROBBOT LANDING AND JUMP',robotImpact);
+   assert(robotImpact.ground.landed&&robotImpact.ground.damage&&robotImpact.ground.after===robotImpact.ground.before-1&&!robotImpact.ground.repeat&&robotImpact.ground.targetCleared);
+   assert(robotImpact.jump.started&&robotImpact.jump.air>=5&&!robotImpact.jump.damage&&robotImpact.jump.after===robotImpact.jump.before);
+   const paddock=await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});const p=t.monsters.pen;return {area:p.w*p.h,gate:t.canStand(p.x,p.y+p.h/2),fence:!t.canStand(p.x-p.w/2,p.y),center:t.canStand(p.x,p.y),slots:[-42,42].every(dx=>t.canStand(p.x+dx,p.y)),route:t.pathTo(p.x,p.y).length};});console.log('PADDOCK',paddock);assert(paddock.area>=16000&&paddock.gate&&paddock.fence&&paddock.center&&paddock.slots&&paddock.route>0);
   const forest=await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);const h=t.monsters.humpvind,d=t.monsters.dudda;const origin={x:h.x,y:h.y};const routes=[h,d].map(m=>t.pathTo(m.x,m.y).length);t.monsters.update(.05,'south',h.x-80,h.y,false);return {hRegion:h.region,dRegion:d.region,landDuplicate:t.npcSystem.humpvind.p.ready,walkable:t.canStand(h.x,h.y)&&t.canStand(d.x,d.y),routes,separation:Math.hypot(d.x-h.x,d.y-h.y),flee:h.pose,moved:Math.hypot(h.x-origin.x,h.y-origin.y)};});console.log('FOREST MONSTERS',forest);assert.equal(forest.hRegion,'south');assert.equal(forest.dRegion,'south');assert.equal(forest.landDuplicate,false);assert(forest.walkable&&forest.routes.every(n=>n>0)&&forest.separation>400&&forest.flee==='flee'&&forest.moved>1);
   // Hypnosis UI, real sprite, follow across portal and collection persistence.
   await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.reset({clearMoney:false});t.moveTo(490,1054);t.crossSouthPortal(1);const d=t.monsters.dudda;t.moveTo(d.x-25,d.y);});
@@ -211,7 +238,7 @@ try {
   assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.humpvind.mode),'follow');
   await southPage.locator('#showMap').click();await southPage.locator('#goPenHome').click();
   await southPage.waitForFunction(()=>window.__rimforsaTest.region()==='rimforsa',{},{timeout:35000});
-  await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.humpvind.mode==='collected',{},{timeout:35000});
+  try{await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.humpvind.mode==='collected',{},{timeout:35000});}catch(err){console.log('HUMPVIND STALL',await southPage.evaluate(()=>{const t=window.__rimforsaTest,h=t.monsters.humpvind;return {region:t.region(),player:{x:t.state.x,y:t.state.y,path:t.state.path.length,walkable:t.canStand(t.state.x,t.state.y)},monster:{x:h.x,y:h.y,mode:h.mode,region:h.region,walkable:t.canStand(h.x,h.y)},message:document.getElementById('message').textContent,loss:!document.getElementById('lossOverlay').hidden};}));throw err;}
   assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-humpvind-v1')).humpvind),true);
   console.log('HUMPVIND ONE-CLICK HOME COLLECTED');
   await southPage.evaluate(()=>{const t=window.__rimforsaTest;t.game.heal(3);t.moveTo(1100,116);window.RimforsaFuel.boat.fill();t.openBoatGame();});
