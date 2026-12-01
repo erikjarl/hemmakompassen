@@ -31,18 +31,18 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-01 – Ny kartdel väster om Ulrika.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; SKOGSVÄG-01 slutverifiering, därefter bildförfining om filöverföring möjlig.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 vid fungerande filöverföring, annars SKOGSVÄG-BILD-01 eller kvarvarande kartverifiering.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: ny spelbar första kartdel väster om Ulrika, originalritad SVG med skog, sjö, stugor, åkrar och stigar. Vägportal från Ulrikas befintliga västra väg, retur, fri landgång, hus/sten/vatten som hinder, bilväg, kartöversikt, följare kan återvända via Ulrika. Tio isolerade geometri-/portalprov och inline-JS-syntax godkända; browser/WebKit/Pages återstår. SKOGSVÄG-BILD-01 kvar för slutlig bild. KISA-BILD-01 fortsatt blockerad av binäröverföring. Inkorg tom. Dagens kartmål tidigare uppnått med KISA-01.
+**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: vägporten mellan Ulrika och Skogsvägen följer nu respektive ritad vägbredd (ingen övergång strax utanför vägen); kartans returmarkör har mörk kontur. 14 isolerade JS-kontroller och syntax för fyra inline-script godkända. Browser/WebKit/Pages ej verifierade. Kisas exakta 1448×1086 originalbild återfunnen i filbiblioteket, men binäröverföring till GitHub kvarstår. Inkorg tom; dagens kartmål redan uppnått.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
-- [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Första spelbara SVG-versionen implementerad; browser/WebKit/Pages-verifiering kvar.
+- [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Browser/WebKit/Pages-verifiering av spelbar karta och justerad vägportal kvar.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Ersätt SVG-versionen med detaljrik bildgrafik som motsvarar Rimforsa/Ulrika, spåra verkliga hinder och vägar före aktivering.
 
-- [ ] **KISA-BILD-01 – Bildförfining Kisa.** Detaljbild skapad, geometri och integration förberedda på `lage-kisa-bild-20261201`; kvar: överför exakt original-PNG till `spel/rimforsa/kisa-karta-v2.png`, browser/WebKit/Pages och merge. Behåll fungerande SVG tills verifierat.
+- [ ] **KISA-BILD-01 – Bildförfining Kisa.** Exakt originalbild återfunnen i filbiblioteket; geometri och integration förberedda på `lage-kisa-bild-20261201`; kvar: överför exakt original-PNG till `spel/rimforsa/kisa-karta-v2.png`, browser/WebKit/Pages och merge. Behåll fungerande SVG tills verifierat.
 
 **Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Kisa är dagens första verifierade kartdel (1 december 2026); dagens kartmål uppnått.
 
