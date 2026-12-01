@@ -89,6 +89,14 @@ try {
   await kisaPage.locator('#miniMapBtn').click();assert.equal(await kisaPage.locator('#goKisa').textContent(),'Till Helvetets portar');assert(await kisaPage.locator('#goKisa').isVisible());await kisaPage.locator('#closeMap').click();
   const back=await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(500,26);if(t.crossSouthPortal(-1))return false;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';});assert(back);
   console.log('KISA ARTWORK AND ROAD ROUNDTRIP',result,back);
+  const kisaTrips=await kisaPage.evaluate(()=>{
+   const k=window.RimforsaKisaWorld;
+   return [-1,1].map(dy=>{let p={y:dy<0?1032:54,x:k.roadX(dy<0?1032:54)},valid=true,n=0;
+    while(n++<1500&&(dy<0?p.y>35:p.y<1050)){const q=k.drive(p.x,p.y,0,dy,.016);if(!q.moved)break;valid&&=k.canDrive(q.x,q.y);p=q;}
+    return valid&&(dy<0?p.y<=35:p.y>=1050);
+   });
+  });assert(kisaTrips.every(Boolean));console.log('KISA SINGLE BUTTON ROAD BENDS OK');
+
   // Explicit map buttons must cross even if Lage already stands on the
   // chosen target: no keyboard direction or nonempty walking path required.
   await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,s=window.RimforsaSouthWorld;t.moveTo(s.roadX(1062),1062);});
