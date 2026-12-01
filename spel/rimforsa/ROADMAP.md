@@ -29,15 +29,15 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **SENAST BEARBETAD HUVUDUPPGIFT: Ingen aktiv efter användarens rensning.**
 
-**NÄSTA ROTATIONSPOSITION: Inväntar nya godkända önskemål/monsterförslag.**
+**NÄSTA ROTATIONSPOSITION: MONSTER-06 – Brobroiljo.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
 **Senaste avslutningsnotis:** 2026-12-01 – Användaren har begärt att återstående arbetskö töms. SPARKONTO-01 och MONSTER-INKORG-01 avförda utan färdigmarkering; befintlig kod och formulär bevaras. Nästa Jobb lage börjar med inkorgskontroll för Önskemål och Skapa monster. Inga aktiva uppgifter.
 
-## Kvar att göra – aktiv arbetskö (0)
+## Kvar att göra – aktiv arbetskö (1)
 
-Inga aktiva uppgifter. Nästa `Jobb lage` kontrollerar i första hand Önskemål och Skapa monster i utvecklingsinkorgen.
+- [ ] **MONSTER-06 – Brobroiljo** (inkorg e999ad3f-49f0-47b0-ae68-92ed2160a5e4): integrera originalbildbaserad lila/blå figur med två ansikten (ett på magen), två ben, elektrisk attack, isolerad skogsplacering, hypnos, följe och individuell insamling/sparning. Verifiera och publicera enligt spelreglerna.
 
 **Stående ljudgrind (27 november 2026):** Vid varje framtida speländring ska WebKit-mobiltestet `tests/rimforsa-audio-webkit.mjs` och befintligt starttest köras. Kontrollera riktig touchstart av ljud, framåtgående AudioContext-klocka, återkomst efter avbrott och sparat av/på-val. Ändra inte ljudets cacheversion utan motsvarande kodändring; verifiera CI före påstående om fungerande ljud. WebKit på Linux är inte fysisk iOS Safari. Vid rött test: åtgärda före nästa leverans.
 
