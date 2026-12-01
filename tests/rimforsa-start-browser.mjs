@@ -27,12 +27,12 @@ try {
  const kisaPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   await kisaPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
-  await kisaPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaKisaWorld.artworkReady(),{},{timeout:25000});
+  await kisaPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaKisaWorld.artworkReady()&&window.RimforsaKisaWorld.detailReady(),{},{timeout:25000});
   const result=await kisaPage.evaluate(()=>{
    const t=window.__rimforsaTest,k=window.RimforsaKisaWorld,s=window.RimforsaSouthWorld;
    t.moveTo(490,1060);const south=t.crossSouthPortal(1);
    t.moveTo(450,1060);const offroad=!t.crossSouthPortal(1);
-   t.moveTo(s.roadX(1060),1060);const enter=t.crossSouthPortal(1)&&t.region()==='kisa';
+   t.moveTo(s.roadX(1060),1060);const enter=t.crossSouthPortal(1)&&t.region()==='kisa'&&k.detailActive();
    const checks=[t.canStand(500,100),!t.canStand(304,365),!t.canStand(800,300),!t.canStand(1240,188),k.canDrive(k.roadX(54),54),!k.canDrive(300,100)];
    const route=t.pathTo(850,150).length;
    return {south,offroad,enter,checks,route};
