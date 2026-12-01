@@ -45,3 +45,8 @@
 ## Spelstatus utan skymd spelplan
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
+
+
+## Daglig kartutbyggnad
+
+**NY PRIORITERINGSREGEL – 1 december 2026 (senaste uttryckliga användarbeslut, företräde framför tidigare tomköregel och rotation):** Vid varje `Jobb lage` kontrolleras först Önskemål och Skapa monster i privata utvecklingsinkorgen. Inkomna godtagna uppgifter där har alltid högsta prioritet. Om ingen sådan uppgift finns: skapa minst en ny spelbar kartdel per dag med utvecklingspass, utan att räkna samma kartdel två gånger. Prioritera bildbaserad grafik i samma detaljnivå som befintliga kartor; om den inte kan framställas/integreras direkt får en spelbar första version med annan grafik levereras, men lägg separat bildförfining i aktiv kö. Alla nya portar ska ligga exakt i anslutning till befintlig ritad väg, med vägkontinuitet, säker ankomst, dubbelriktad passage, vägbegränsad bilkörning, fri gång över land och kartöversikt. Kontrollera vägportal till fots, med bil och helikopter samt att terräng utanför vägen inte utlöser porten. Nya kartor får inte skymmas av HUD. Ingen automatisk schemaläggning skapas här; målet gäller arbetsdagar med pass. Om dagens kartdel redan finns kan nästa pass förfina den eller arbeta vidare med nästa kartdel. Inkorgens prioritet övertrumfar kartmålet. Äldre återkallade uppgifter återinförs inte.
