@@ -1945,6 +1945,9 @@ restoreMonsterDraft();
 for(const el of [monsterName,monsterBody])el.addEventListener('input',()=>{monsterRequestId=null;saveMonsterDraft();});
 monsterImage.addEventListener('change',()=>{
  const file=monsterImage.files?.[0];
+ // Cancelling the native file chooser must not discard an existing draft.
+ // Only the explicit Remove image action clears the selected reference.
+ if(!file)return;
  monsterRequestId=null;monsterEncoded=null;monsterNeedsImageChoice=!!file||monsterNeedsImageChoice;const version=++monsterImageVersion;clearMonsterPreview();saveMonsterDraft();monsterImageReady=file?prepareMonsterImage(file).then(data=>({data}),error=>({error})):null;
  if(monsterImageReady){monsterRemove.hidden=false;monsterStatus.textContent='Förbereder bilden…';monsterImageReady.then(result=>{
   if(version!==monsterImageVersion||monsterSending)return;if(result.error){monsterStatus.textContent=result.error.message;return;}
