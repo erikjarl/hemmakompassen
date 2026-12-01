@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **64 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 1 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **65 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 1 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (64)
+## Avslutade uppgifter (65)
+
+- [x] **HUD-01 – Fri sikt över spelplanen.** Statuspanel och minikarta utanför spelplanen, kompakta bränsleprocent, dubblerad båtstatus borttagen. [Browser/WebKit 46680017398](https://github.com/erikjarl/hemmakompassen/actions/runs/46680017398) godkänd vid 320/390/780 px; [Pages 46680015396](https://github.com/erikjarl/hemmakompassen/actions/runs/46680015396) godkänd. Långtryckstest uppdaterat och fyra isolerade prov godkända; full kontraktsomkörning ej verifierad. Fysisk iOS ej testad.
 
 - [x] **KARTA-GÅNG-01 – Fri landgång i Rimforsa och Ulrika.** Gång i skog, gräs, åkrar, stränder och över stängsel; endast vatten, hus och stenar blockerar. Bilregler och Helvetets portar oförändrade. [Browser/WebKit 46676257625](https://github.com/erikjarl/hemmakompassen/actions/runs/46676257625) godkänd (34/80 ruttnoder, hinderprov, Ulrika tur/retur), [Pages 46676255405](https://github.com/erikjarl/hemmakompassen/actions/runs/46676255405) godkänd. Fysisk iOS ej testad. 25 tidigare spelkontraktsfel, inga nya.
 
