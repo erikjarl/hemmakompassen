@@ -1991,7 +1991,11 @@ monsterImage.addEventListener('change',()=>{
    monsterStatus.textContent=message;
    return {error:Error(message)};
   }
-  monsterStatus.textContent=error.message;
+  // A failed initial decode must release the file input so that selecting
+  // the same file again triggers a new change event on mobile and desktop.
+  monsterImage.value='';monsterImageReady=null;
+  monsterNeedsImageChoice=true;monsterRemove.hidden=false;saveMonsterDraft();
+  monsterStatus.textContent=error.message+' Välj bilden igen eller tryck Ta bort bild.';
   return {error};
  });
 });
