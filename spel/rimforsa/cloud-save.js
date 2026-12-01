@@ -30,7 +30,16 @@ function checkpointLatest(){
 function recoverable(row,draft){
  return !!draft&&(row.revision===draft.revision||draft.pending&&row.revision===draft.revision+1&&fingerprint(row.progress)===draft.pending.serialized);
 }
-function lockAccount(message){if(!slot.active)return;document.documentElement.classList.add('lage-account-locked');gateStatus.textContent=message;verified=false;}
+function lockAccount(message){
+ if(!slot.active)return;
+ // Preserve only the previously verified account's local namespace before
+ // revoking access. No cloud write is attempted after an auth change.
+ if(verified&&!localStorageUnsafe){
+  const backed=checkpointLatest();
+  message+=' '+(backed?'Dina senaste lokala framsteg är säkerhetskopierade.':'Senaste lokala framsteg kunde inte säkerhetskopieras helt. Behåll gärna fliken öppen.');
+ }
+ verified=false;document.documentElement.classList.add('lage-account-locked');gateStatus.textContent=message;
+}
 function unlockAccount(){document.documentElement.classList.remove('lage-account-locked');}
 const say=s=>{status.textContent=s;};
 const toggle=()=>{activate.hidden=!!slot.active;save.hidden=guest.hidden=reload.hidden=!slot.active;activate.disabled=guest.disabled=reload.disabled=busy;save.disabled=busy||!verified||blocked;if(loginForm){loginForm.hidden=!!slot.active;emailField.disabled=passwordField.disabled=loginButton.disabled=busy;}};
