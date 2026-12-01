@@ -29,24 +29,24 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-01 – Ny kartdel på main.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-01 – Kartkedjans Ulrika–Rimforsa-knapp rättad; verkliga prov inväntas.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; ÄNGSBACKEN-BILD-01 eller browser/WebKit/Pages-verifiering av aktiva kartuppgifter.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; ÄNGSBACKEN-BILD-01, SKOGSVÄG-BILD-01 eller KISA-BILD-01; följ upp aktiva karttestresultat.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-01: ny fiktiv kartdel väster om Skogsvägen, 1448×1086, provisorisk SVG med sjö, två hus, stenpartier, fält och gångstigar. Väganslutning vid Skogsvägens västkant (y=750), dubbelriktad portal, karta/minikarta, kartknapp, bilstyrning och hemrutt för följande monster integrerade. 18 isolerade kontroller inklusive säker portalankomst och bilkörning i båda riktningarna, fyra inline-script syntaxgodkända; inte verklig browserkörning i de tre färdsätten. Commits 09cf2770, 5d7dc0c0, 7b799739. Dagens första nya kartdel på main; spelbarhet i browser och Pages ännu ej verifierad. Slutlig bildgrafik separat köpunkt. Inkorg tom.
+**Senaste avslutningsnotis:** 2026-12-02 – SKOGSVÄG-01: rättat kartknappen Ulrika ↔ Rimforsa så att uttrycklig portalriktning används även när Lage redan står vid målet, vilket sluter kartkedjan Ängsbacken–Skogsvägen–Ulrika–Rimforsa. Tre isolerade målkontroller och fyra inline-script syntaxgodkända; webbläsartest utökat med Ängsbackens faktiska tangentstyrda tur-och-retur i tre färdsätt, hinder och kartknappar i båda riktningar samt Ulrikas kartknappar. Testfil syntaxgodkänd, browser/WebKit-körning 46772635285 pågår vid kontroll. Commits 2305c1ff, 12d77003. Pages resurskontroll 46772635377 godkänd, driftsättning av senaste spelkod ännu ej bekräftad. Ängsbacken är dagens första nya kartdel på main; slutlig bildgrafik separat köpunkt. Inkorg tom.
 
-## Kvar att göra – aktiv arbetskö (3)
+## Kvar att göra – aktiv arbetskö (5)
 
-- [ ] **ÄNGSBACKEN-01 – Ny kartdel Ängsbacken.** Kod och provisorisk SVG på main; kvar browserstart, verkliga tur-och-returprov till fots, bil och helikopter, kartknapp, ljudgrind och Pages.
+- [ ] **ÄNGSBACKEN-01 – Ny kartdel Ängsbacken.** Kod och provisorisk SVG på main; browserprov för verkliga tur-och-returresor till fots, bil och helikopter samt kartknappar ingår nu i starttestet. Kvar: verifiera körresultat, ljudgrind och Pages.
 - [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Skapa detaljrik originalbild i Rimforsa-stil, 1448×1086, med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
-- [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Browser/WebKit/Pages-verifiering av karta, vägportar, kartknappar, landmärkesgenvägar och bilens nya kurvstyrning kvar.
+- [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Kvar: verifiera senaste browser/WebKit/Pages-resultat för vägportar, kartknappar inklusive rättad Ulrika–Rimforsa-länk, landmärkesgenvägar och bilens kurvstyrning.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Ersätt den förfinade SVG-versionen med detaljrik bildgrafik som motsvarar Rimforsa/Ulrika; spåra verkliga hinder och vägar före aktivering.
 
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Original-PNG verifierad i filbiblioteket; uppdaterad integration på `lage-kisa-original-integrering-v2` från aktuell main. Kvar: överför originalets exakta byte till `spel/rimforsa/kisa-karta-v2.png` på den nya grenen, kör start- och WebKit-prov, granska originalgrafik och portaler, merge endast bildrelaterade ändringar och verifiera Pages. Den gamla grenen `lage-kisa-bild-20261201` är inte längre arbetsbas.
 
-**Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Kisa är dagens första verifierade kartdel (1 december 2026); dagens kartmål uppnått.
+**Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Ängsbacken är första nya kartdelen på main den 2 december 2026; browser/WebKit/Pages-verifiering kvar.
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
