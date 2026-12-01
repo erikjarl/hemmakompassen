@@ -1400,3 +1400,8 @@ Direktbeställning: friare gång på Rimforsa och Ulrika och permanent regel fö
 ## 2026-12-01 – KISA-01
 
 2026-12-01 – KISA-01: spelbar första Kisa-etapp med egen SVG-pixelillustration (provisorisk, ej slutlig bildgenererad karta), väg 23 från Helvetets portar, retur på samma väg, fri landgång, hus/sten/vatten som hinder, bilväg och kartöversikt. Tio isolerade geometri- och portalprov samt inline-JS-syntax godkända. Riktiga browser-/WebKit- och Pages-kontroller återstår; bildförfining KISA-BILD-01 ligger kvar.
+
+
+## 2026-12-01 – KISA-01 slutverifiering
+
+2026-12-01 – KISA-01 verifierad och avbockad. Kisa första spelbara SVG-versionen har godkänd bildladdning, fri gång/hinder (6 kontroller), vägportal/retur, 31 ruttnoder och bil/helikopter tur/retur i browser/CI 46709934560; WebKit-ljud OK. Pages 46709931923 godkänd. 25 tidigare spelkontraktsfel, inga nya jämfört med baslinje; HUD-långtryckskontrakt åter grönt. Fysisk iOS ej testad. Dagens kartmål uppnått. KISA-BILD-01 kvar för slutlig bildgenererad karta. Inkorg tom.
