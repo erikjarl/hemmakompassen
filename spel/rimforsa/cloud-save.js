@@ -191,7 +191,8 @@ async function leaveAccount(){
   const message=backed?'Alla senaste framsteg är inte bekräftade i molnet, men de är säkerhetskopierade lokalt. Vill du ändå lämna kontots spelomgång?':'Molnsparning och en fullständig lokal säkerhetskopia kunde inte bekräftas. Framstegen kan försvinna. Vill du ändå lämna kontots spelomgång?';
   if(!confirm(message))return;
  }
- slot.deactivate();leavingPage=true;window.location.reload();
+ try{slot.deactivate();}catch{say('Kunde inte lämna kontot. Den lokala sparfilen är kvar. Kontrollera webbläsarens lagring och försök igen.');return;}
+ leavingPage=true;busy=true;toggle();window.location.reload();
 }
 guest.addEventListener('click',leaveAccount);
 // The locked gate must not bypass an in-flight load/check or save. Never
