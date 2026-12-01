@@ -195,13 +195,13 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  });
 })();
 </script>
-<script src="./save-storage.js?v=3"></script>
+<script src="./save-storage.js?v=4"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").addEventListener("click",()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){window.RimforsaCloudSlot.deactivate();location.reload()}});</script>
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./west-world.js?v=1"></script>
-<script src="./monsters.js?v=22"></script>
+<script src="./monsters.js?v=23"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -2484,14 +2484,14 @@ document.getElementById('closeMap').addEventListener('click',()=>closeMap());
 document.getElementById('goBeach').addEventListener('click',()=>routeFromMap(1220,740));
 // The flying dragon can hover over blocked forest. Route to reachable ground
 // within hypnosis range, never to the dragon's actual airborne position.
-function dragonApproach(d,player,reachable,nx,ny,step,stand){
+function dragonApproach(d,player,reachable,nx,ny,step,stand,radius=255){
  if(!d?.ready||!reachable)return null;
  const candidates=[];
- for(let gy=Math.max(0,Math.floor((d.y-128)/step));gy<Math.min(ny,Math.ceil((d.y+128)/step));gy++){
-  for(let gx=Math.max(0,Math.floor((d.x-128)/step));gx<Math.min(nx,Math.ceil((d.x+128)/step));gx++){
+ for(let gy=Math.max(0,Math.floor((d.y-radius)/step));gy<Math.min(ny,Math.ceil((d.y+radius)/step));gy++){
+  for(let gx=Math.max(0,Math.floor((d.x-radius)/step));gx<Math.min(nx,Math.ceil((d.x+radius)/step));gx++){
    if(!reachable[gy*nx+gx])continue;
    const x=(gx+.5)*step,y=(gy+.5)*step,dist=Math.hypot(x-d.x,y-d.y);
-   if(dist>125||!stand(x,y))continue;
+   if(dist>radius||!stand(x,y))continue;
    // Prefer an approach with a buffer for the moving dragon, but allow a
    // safe edge position if the accessible path is further from the forest.
    candidates.push({x,y,score:Math.hypot(x-player.x,y-player.y)+Math.max(0,dist-85)*4+Math.max(0,35-dist)*2});
@@ -2503,7 +2503,7 @@ function dragonApproach(d,player,reachable,nx,ny,step,stand){
 function chooseDragonRoute(){
  if(region!=='rimforsa'||state.inCar||state.inHeli||dragon.isAway())return null;
  syncWildNpcs();const d=monsters.dragon;
- return dragonApproach(d,state,humpvindReachable,NX,NY,STEP,canStand);
+ return dragonApproach(d,state,humpvindReachable,NX,NY,STEP,canStand,window.RimforsaMonsters.dragonHypnosisRadius-10);
 }
 document.getElementById('goDragon').addEventListener('click',()=>{
  const target=chooseDragonRoute();
@@ -2520,7 +2520,7 @@ function refreshBobaRoute(now){
   if(dragon.isAway()){clearPath();return;}
   if(monsters.canHypnotize('dragon',region,state.x,state.y)){clearPath();coinNoticeUntil=0;updateMessage();return;}
   if(now<bobaRoute.next)return;bobaRoute.next=now+800;
-  if(state.path.length&&Math.hypot(b.x-bobaRoute.x,b.y-bobaRoute.y)<125)return;
+  if(state.path.length&&Math.hypot(b.x-bobaRoute.x,b.y-bobaRoute.y)<window.RimforsaMonsters.dragonHypnosisRadius-5)return;
   const target=chooseDragonRoute(),route=target&&pathTo(target.x,target.y,true);
   if(!route?.length){clearPath();message.textContent='Ingen gångväg till Draken just nu. Försök igen.';return;}
   state.path=route;routeRetriesLeft=1;bobaRoute.x=target.x;bobaRoute.y=target.y;return;
@@ -2576,5 +2576,5 @@ if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
 
 </script>
 <script src="../../backend-config.js"></script>
-<script type="module" src="./cloud-save.js?v=4"></script>
+<script type="module" src="./cloud-save.js?v=5"></script>
 </body></html>

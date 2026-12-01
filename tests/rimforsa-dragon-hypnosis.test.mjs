@@ -7,14 +7,15 @@ test('dragon is an independently saved flying follower; wild boss remains active
  const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};
  const context={Image:class{},localStorage:storage};context.window=context;
  vm.runInNewContext(src('monsters.js'),context);vm.runInNewContext(src('dragon.js'),context);
- const canStand=(x,y)=>x>500;
+ const canStand=(x,y)=>x>150;
  const make=()=>context.RimforsaMonsters.create(storage,canStand,()=>.5,()=>[],()=>false);
  let m=make();const boss=context.RimforsaDragon.createDragon(()=>false,()=>m.dragon.mode!=='wild');
  let ds=boss.snapshot();assert.equal(ds.away,false);
  m.syncNpc('dragon',{...ds,ready:true,dir:'right',phase:0});
  assert.equal(m.canHypnotize('dragon','south',ds.x,ds.y),false);
- assert.equal(m.canHypnotize('dragon','rimforsa',ds.x+140,ds.y),false);
- assert.equal(m.canHypnotize('dragon','rimforsa',ds.x+95,ds.y),true);
+ assert.equal(m.canHypnotize('dragon','rimforsa',ds.x+281,ds.y),false);
+ assert.equal(m.canHypnotize('dragon','rimforsa',ds.x+200,ds.y),true);
+ assert.equal(m.canHypnotize('dragon','rimforsa',ds.x,ds.y),false,'No hypnosis from blocked forest');
  assert.equal(boss.hitIce().hits,1);
  assert(m.open('dragon'));
  for(let i=0;i<3;i++){for(let j=0;j<600;j++){m.advance(.02);if(Math.abs(m.game.position-.5)<.05&&m.game.elapsed-m.game.lastAttempt>=.49)break;}assert.equal(m.strike(),i===2?'won':'hit');}

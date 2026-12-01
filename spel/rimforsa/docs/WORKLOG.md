@@ -1,3 +1,7 @@
+## 2026-12-01 – SPARKONTO-01
+
+2026-12-01 – SPARKONTO-01: Kontoavgränsad lokal återställningskopia med exakt väntande skrivsnapshot och revision; sparas före nätverksanrop och vid pagehide, kan erbjudas efter autentisering i ny flik, konflikt kräver uttryckligt val och andra flikars kopior skrivs inte över automatiskt. Ingen autentiseringsdata i kopian; befintlig sparnyckellista/RLS oförändrade. Isolerad syntax, ny flik, kontoseparering, nyckelvalidering och skrivägargrind godkända; nya mocktester inväntas. Föregående CI 46545470285: WebKit-ljud och hage godkända men drakansats saknade nåbar mark inom 125 px. Hypnosradie utökad till 280 px för draken på gångbar mark, ruttval använder samma radie; riktig karttest inväntas. Pages 46545468533 godkänd. Inga väntande inkorgsärenden. Nästa KARTA-VÄST-01.
+
 ## 2026-12-01 – MONSTER-04
 
 2026-12-01 – MONSTER-04: Ny Gå till Draken-knapp väljer nåbar gångmark inom 125 px från flygande draken via huvudkartans reachability-grid, omplanerar vid flykt/patrull och behåller befintlig hypnosradie. Gemensam Ta hem-knapp även i Rimforsa. Isolerad syntax och nåbar/omöjlig drakansats godkända. Ny verklig browsersekvens Boba + Draken, gemensam hemgång och omladdning inväntas. Föregående CI 46543369368 godkänd inklusive sju sparade hageplatser, touch-lista, grind, Boba/Dudda/Humpvind/Slobido och WebKit-ljud; Pages 46543366733 godkänd. Inga väntande inkorgsärenden. Nästa SPARKONTO-01.
