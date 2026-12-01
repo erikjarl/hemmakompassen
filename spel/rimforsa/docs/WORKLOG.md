@@ -1345,3 +1345,8 @@ Gästbyte tar bort aktiv kontomarkör innan lokala spelnycklar rensas; misslycka
 ## 2026-12-01 – MONSTER-INKORG-01
 
 Ogiltigt nytt bildval under första bildavkodningen annullerar tidigare resultat och kräver giltigt val eller uttrycklig borttagning. Elva isolerade kontroller inklusive fördröjd avkodning, utebliven förhandsvisning och spärrat inskick godkända; fyra inline-script syntaxkontrollerade. Kodcommit `c45300102805b868748dbbe05cec22e1b156935d`. Inkorg tom. Direkt HTTP/Git blockerad av DNS i testmiljön; WebKit saknas. Verkligt inskick, visuell monstergranskning/integration, fullständigt start-/ljudtest och Pages ej verifierade. Nästa SPARKONTO-01.
+
+
+## 2026-12-01 – SPARKONTO-01
+
+Automatiska checkpoints samlar inte in liveframsteg i låsta, overifierade eller osäkra kontolägen eller under sidbyte. Vid kastat sparfel försöks omedelbar lokal backup och beskedet speglar faktiskt resultat. Nio isolerade kontroller och JS-syntax godkända. Kodcommit `296e7e004c4947cee35db87dcf205b78c0350e7d`, modulversion 16. Inkorg tom. Direkt Git blockerad av DNS, Playwright saknas; fullständigt start-/WebKit-ljudtest, tvåkontotest, fysisk mobil och Pages ej verifierade. Nästa MONSTER-INKORG-01.
