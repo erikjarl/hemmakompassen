@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-01 – HUD-01: spelstatus, områdesnamn och minikarta flyttade till separat panel utanför huvudkartans canvas. Bränsle visas kompakt med procent och låg/tom-varning. Dubblerad ritad båtstatus borttagen eftersom den redan visas ovanför sjökartan. Inline-JS-syntax och unika ID:n kontrollerade; browserprov vid 320/390/780 px, WebKit-ljud och Pages återstår.
+**Senaste avslutningsnotis:** 2026-12-01 – HUD-01 verifierad och avbockad. Browser/WebKit 46680017398 godkänd: 320/390/780 px, alla sex statusobjekt ovanför canvas, fri överkant, ingen statusöverrinning, fungerande kartöversikt, WebKit-ljud OK. Pages 46680015396 godkänd. Ett nytt statiskt långtryckskontraktsfel berodde på utökad skyddad zon; testet uppdaterat i 9e3cfb95d132ab837c5748257055df0d94d96f47, alla fyra kontroller godkända isolerat. Full omkörning av spelkontrakt ännu ej verifierad; 25 tidigare fel kvarstår enligt senaste jämförelse. Fysisk iOS ej testad. Inga väntande inkorgsärenden.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
