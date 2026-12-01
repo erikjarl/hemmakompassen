@@ -666,7 +666,7 @@ let homeTreasureBalance=0;
  renderBag();
 // NPC-systemet anropar canStand() vid skapandet. Proverna måste vara definierade redan här.
 // Two centerline foot samples give a little more usable width at narrow road edges.
-// Both samples still have to be inside the original walkability mask.
+// Both samples must be on walkable terrain.
 const WALK_FOOT_SAMPLES=[[0,0],[0,-1]];
 const monsters=window.RimforsaMonsters.create(gameStorage,canStand,Math.random,(from,to)=>pathTo(to.x,to.y,false,from),canWalkStraight);
 const hypnosis=document.createElement('div');hypnosis.hidden=true;hypnosis.setAttribute('role','dialog');hypnosis.setAttribute('aria-modal','true');hypnosis.setAttribute('aria-label','Hypnotisera Dudda');hypnosis.style.cssText='position:fixed;inset:0;z-index:1000;background:#11251dec;display:none;align-items:center;justify-content:center;padding:18px';
@@ -876,8 +876,8 @@ boatChart.addEventListener('load',()=>{
 boatChart.addEventListener('error',()=>{boatTip.textContent='Kunde inte ladda båtkartan. Ladda om sidan.';});
 for(const [image,label] of [[tiles,'kartan'],[maskImage,'gångbarhetskartan']])image.addEventListener('error',()=>{message.textContent='Kunde inte ladda '+label+'. Försök uppdatera sidan.'});
 function freePoint(x,y){if(!collision||x<8||y<8||x>=W-8||y>=H-8)return false;const px=Math.floor(x*maskW/W),py=Math.floor(y*maskH/H);const i=(py*maskW+px)*4;return collision[i]>200}
-// En smal fotlinje på två punkter i mitten ger bredare gångmarginal längs vägkanten.
-// Båda punkterna måste vara godkända i ORIGINALMASKEN: inget hus, vatten eller sten
+// En smal fotlinje på två punkter gör det lätt att röra sig på terrängen.
+// Båda punkterna måste vara godkända i gångmasken: inget hus, vatten eller sten
 // görs gångbart och kartans bild lämnas oförändrad.
 function canStand(x,y){
   if(region==="west")return west.canStand(x,y);
@@ -924,7 +924,7 @@ function edgeAssistedDirection(dx,dy,x=state.x,y=state.y){
  return len>.001?{x:ax/len,y:ay/len}:{x:dx,y:dy};
 }
 // Coins are generated ONLY on connected, walkable grid cells. The distance field
-// favours road edges, while a short exclusion radius avoids hiding coins in buildings
+// keeps coins away from solid obstacles, while a short exclusion radius avoids hiding coins in buildings
 // or on the exact starting position. Bushes are visual decorations, not new obstacles.
 function buildCoinCandidates(){
  coinCandidates=[];humpvindReachable=null;
@@ -937,7 +937,7 @@ function buildCoinCandidates(){
   const id=queue[head++],cx=id%NX,cy=Math.floor(id/NX);
   if(cx%2===0&&cy%2===0){
    const x=(cx+.5)*STEP,y=(cy+.5)*STEP,clearance=edgeClearance(x,y);
-   if(clearance>=7&&clearance<=37&&Math.hypot(x-360,y-335)>100&&
+   if(clearance>=7&&Math.hypot(x-360,y-335)>100&&
       sites.every(s=>Math.hypot(x-s.x,y-s.y)>43))coinCandidates.push({x,y});
   }
   for(const [dx,dy] of moves){
@@ -2210,7 +2210,7 @@ if(canStand(x,y)&&canWalkStraight(last.x,last.y,x,y)&&Math.hypot(last.x-x,last.y
 }
 return route;}
 // Ruttföljning får bara hoppa över rutnoder när HELA sträckan är gångbar.
- // Tät sampling behåller hus, stenar, skog och vatten som hinder även i snäva kurvor.
+ // Tät sampling behåller hus, stenar och vatten som hinder även i snäva kurvor.
 function canWalkStraight(x1,y1,x2,y2){
  const length=Math.hypot(x2-x1,y2-y1);
  if(!Number.isFinite(length)||length>90)return false;
