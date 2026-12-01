@@ -1431,3 +1431,7 @@ Kartknappar mellan Ulrika och Skogsvägen slutför vald vägövergång även vid
 ## 2026-12-01 – Kisa fasader
 
 Provisoriska SVG-kartan: biblioteket har egen bokskylt, fönster och entré; Café Colombia har annan takfärg, randig markis, fönster och caféskylt. Befintliga byggnadsytor bevarade. 12 isolerade kartkontroller, fyra inline-script och SVG-struktur kontrollerade. Kod/grafikcommits 9fd6dde419daaf67fb90436dca074bebb141ec79, 9379c820128fb3be4a4e9900c54bd969a1075577 och f8624cc6a5a4a7f08edfaa54323382539e07894b. Direkt GitHub-åtkomst från filcontainern misslyckades med DNS, original-PNG inte överförd. WebKit/Pages ej verifierade. Inkorg tom, kartmålet redan uppnått.
+
+## 2026-12-01 – Skogsvägen kurvstyrning
+
+Enkel vänster/högerstyrning följer vägkurvor, med befintliga kollisionskrav och manuell diagonal/vertikal styrning. Baslinjen stannade vid x≈1209; 24 fullständiga simulerade turer med olika stegtider och vägpositioner godkända, totalt 30 isolerade kontroller; fyra inline-script syntaxgodkända. Kod 35e699709f0591441760ac1d3748a2fbd9d9515f och 1beaa8fb94863c0fc675620dc586bba79d8ec8b3; browser-regressionstest dd54ef2e24fd1da527d5013b9c7513b20daad20c tillagt men ej exekverat. Lokal GitHub-DNS blockerad. WebKit/Pages och originalbildöverföring kvar. Inkorg tom, kartmålet redan uppnått.
