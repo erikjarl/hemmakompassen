@@ -1936,6 +1936,17 @@ monsterImage.addEventListener('change',()=>{
 });
 monsterRemove.addEventListener('click',()=>{if(monsterSending)return;monsterImageVersion++;monsterImage.value='';monsterImageReady=null;monsterEncoded=null;monsterRequestId=null;clearMonsterPreview();saveMonsterDraft();monsterStatus.textContent='Bilden är borttagen.';});
 monsterClear.addEventListener('click',()=>{if(monsterSending)return;resetMonsterDraft();monsterStatus.textContent='Utkastet är rensat.';monsterName.focus();});
+// A slow or lost response must release the form without changing its retry ID.
+async function sendMonsterRequest(payload,timeout=15000){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(taskEndpoint,{method:'POST',headers:{apikey:taskPublicKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(payload),signal:controller.signal});
+  if(response.status===409){const detail=await response.json().catch(()=>null);if(detail?.code==='23505')return 'duplicate';}
+  if(!response.ok)throw Error('Kunde inte bekräfta sparningen. Försök igen senare.');
+  return 'saved';
+ }catch(error){if(controller.signal.aborted)throw Error('Anslutningen tog för lång tid. Försök igen med samma utkast.');throw error;}
+ finally{clearTimeout(timer);}
+}
 async function prepareMonsterImage(file){
  if(!file)return null;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024||file.size<1)throw Error('Välj en JPEG-, PNG- eller WebP-bild på högst 12 MB.');
@@ -1967,10 +1978,8 @@ document.getElementById('lageMonsterForm').addEventListener('submit',async e=>{
  const file=monsterImage.files?.[0];monsterSending=true;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=monsterRemove.disabled=monsterClear.disabled=true;monsterStatus.textContent='Förbereder monstret…';
  try{
   const prepared=monsterImageReady?await monsterImageReady:{data:await prepareMonsterImage(file)};if(prepared.error)throw prepared.error;const reference_image=prepared.data;monsterEncoded=reference_image;monsterRequestId=monsterRequestId||crypto.randomUUID();saveMonsterDraft();monsterStatus.textContent='Sparar monsterförslaget…';
-  const response=await fetch(taskEndpoint,{method:'POST',headers:{apikey:taskPublicKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({...request,id:monsterRequestId,request_kind:'monster',reference_image})});
-  if(response.status===409){const detail=await response.json().catch(()=>null);if(detail?.code==='23505'){resetMonsterDraft();monsterStatus.textContent='Det här förslaget har troligen redan sparats vid ett tidigare försök. Inget nytt ärende skapades.';return;}}
-  if(!response.ok)throw Error('Kunde inte bekräfta sparningen. Försök igen senare.');
-  resetMonsterDraft();monsterStatus.textContent='Sparat! Ditt monster finns i utvecklingsinkorgen.';
+  const result=await sendMonsterRequest({...request,id:monsterRequestId,request_kind:'monster',reference_image});
+  resetMonsterDraft();monsterStatus.textContent=result==='duplicate'?'Det här förslaget har troligen redan sparats vid ett tidigare försök. Inget nytt ärende skapades.':'Sparat! Ditt monster finns i utvecklingsinkorgen.';
  }catch(error){monsterStatus.textContent=(error instanceof Error?error.message:'Kunde inte spara monstret.')+' Ditt formulär finns kvar.';}
  finally{monsterSending=false;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=monsterRemove.disabled=monsterClear.disabled=false;}
 });

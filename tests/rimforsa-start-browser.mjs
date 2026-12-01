@@ -5,10 +5,12 @@ try {
  // Real image decoding, mobile form, failure/reload/idempotency. No live inbox pollution.
  const monsterPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
+  // Accelerate only the 15 s form timeout, not game or browser timers.
+  await monsterPage.addInitScript(()=>{const original=window.setTimeout;window.setTimeout=function(fn,delay,...args){return original.call(this,fn,delay===15000?250:delay,...args);};});
   const submitted=[];await monsterPage.route('**/rest/v1/lage_development_requests',async route=>{
    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey,content-type,prefer'}});
    submitted.push(route.request().postDataJSON());
-   if(submitted.length===1)return route.abort('failed');
+   if(submitted.length===1){await new Promise(resolve=>setTimeout(resolve,700));return route.abort('failed').catch(()=>{});}
    return route.fulfill({status:201,headers:{'access-control-allow-origin':'*'},body:''});
   });
   await monsterPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
@@ -21,7 +23,7 @@ try {
   await monsterPage.waitForFunction(()=>!document.getElementById('lageMonsterPreview').hidden&&document.getElementById('lageMonsterPreview').naturalWidth>0);
   await monsterPage.locator('#lageMonsterSubmit').click();
   await monsterPage.waitForFunction(()=>document.getElementById('lageMonsterStatus').textContent.includes('Ditt formulär finns kvar'));
-  assert.equal(submitted.length,1);assert(submitted[0].reference_image.startsWith('/9j/'));
+  assert.equal(submitted.length,1);assert(submitted[0].reference_image.startsWith('/9j/'));assert.match(await monsterPage.locator('#lageMonsterStatus').textContent(),/för lång tid/);assert.equal(await monsterPage.locator('#lageMonsterSubmit').isDisabled(),false);
   await monsterPage.reload({waitUntil:'load'});
   await monsterPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
   await monsterPage.locator('#lageMonsterOpen').click();
@@ -34,7 +36,7 @@ try {
   await monsterPage.locator('#lageMonsterName').fill('Rensa detta');
   await monsterPage.locator('#lageMonsterClear').click();assert.equal(await monsterPage.locator('#lageMonsterName').inputValue(),'');
   assert.equal(await monsterPage.evaluate(()=>sessionStorage.getItem('rimforsa-monster-draft-v1')),null);
-  console.log('MONSTER PNG JPEG PREVIEW RELOAD SAME UUID AND DRAFT CLEAR OK');
+  console.log('MONSTER PNG JPEG TIMEOUT PREVIEW RELOAD SAME UUID AND DRAFT CLEAR OK');
  } finally {await monsterPage.close();}
  // Original Ulrika map: real image, all three vehicles/modes and matching geometry.
  const westPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
