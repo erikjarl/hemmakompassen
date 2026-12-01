@@ -1344,8 +1344,8 @@ function drawPoops(){
 }
 // Högst en omplanering per vald gångrutt, så ett omöjligt mål inte
 // orsakar oändliga A*-försök vid en blockerad vägkant.
-let routeRetriesLeft=0,bobaRoute=null,penReturnRoute=false;
- function clearPath(){state.path=[];routeRetriesLeft=0;bobaRoute=null;penReturnRoute=false;}
+let routeRetriesLeft=0,bobaRoute=null,penReturnRoute=false,kisaPortalRoute=null;
+ function clearPath(){state.path=[];routeRetriesLeft=0;bobaRoute=null;penReturnRoute=false;kisaPortalRoute=null;}
 function nearHeli(){return heliRegion===region&&!state.inCar&&!state.inHeli&&Math.hypot(state.x-helicopter.position.x,state.y-helicopter.position.y)<65;}
 function enterHeli(){cancelJump();if(heliFuel.snapshot().level<=0){message.textContent=bag.has('reservdunk')?'Helikoptern har tom tank. Öppna väskan och använd en reservdunk.':'Helikoptern har tom tank. Tanka på macken för 7 spelmynt.';if(audio.fuelEmpty)audio.fuelEmpty();return;}stop();state.inHeli=true;helicopter.setAirborne(true);audio.setHeliActive?.(true);state.x=helicopter.position.x;state.y=helicopter.position.y;state.nearKey=null;updateMessage();}
 function landHeli(emergency=false){if(heliCrashTime>0&&!emergency)return;if(region!=='rimforsa'&&!emergency&&!canStand(state.x,state.y)){message.textContent='Flyg till gångbar mark innan du landar!';return;}heliCrashTime=0;const exit=nearbyExit();if(!exit&&!emergency){message.textContent='Flyg till gångbar mark innan du landar!';return;}stop();state.inHeli=false;helicopter.setAirborne(false);audio.setHeliActive?.(false);if(exit){state.x=exit.x;state.y=exit.y;helicopter.position.x=exit.x;helicopter.position.y=exit.y;}else{helicopter.reset();state.x=360;state.y=335;}state.nearKey=null;coinNoticeUntil=0;updateMessage();}
@@ -2553,7 +2553,7 @@ function tick(now){
       }else state.phase=0;
     }else state.phase=0;
   }
-   if(crossSouthPortal(dy,dx))previousHeli=null;
+   if(crossSouthPortal(dy,dx)||finishKisaPortalRoute())previousHeli=null;
    if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli)){message.textContent=monsters.lastCollected+' är nu hemma i Monsterhagen!';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
    if(region==='south'){checkRobotAttack();checkBrobroiljoAttack();}
   }
@@ -2696,7 +2696,22 @@ function refreshBobaRoute(now){
 }
 document.getElementById('goWest').addEventListener('click',()=>{if(!west)return;if(region==='west')routeFromMap(W-24,west.roadY(W-24));else if(region==='rimforsa')routeFromMap(24,west.rimY(24));});
 document.getElementById('goForest').addEventListener('click',()=>{if(region==='west')routeFromMap(24,west.roadY(24));else if(region==='skogsvagen')routeFromMap(W-24,forest.roadY(W-24));});
-document.getElementById('goKisa').addEventListener('click',()=>{if(region==='south')routeFromMap(south.roadX(H-24),H-24);else if(region==='kisa')routeFromMap(kisa.roadX(26),26);});
+// A map shortcut can reach the portal from the side or already be at its
+// destination. Finish the explicit journey using the portal's travel direction,
+// not the last walking vector. Manual movement cancels the intent via clearPath.
+function routeToKisaPortal(){
+ const target=region==='south'?{region,x:south.roadX(H-24),y:H-24,dy:1}:region==='kisa'?{region,x:kisa.roadX(26),y:26,dy:-1}:null;
+ if(!target||!routeFromMap(target.x,target.y))return false;
+ kisaPortalRoute=target;return true;
+}
+function finishKisaPortalRoute(){
+ const p=kisaPortalRoute;if(!p)return false;
+ if(region!==p.region||state.inCar||state.inHeli){kisaPortalRoute=null;return false;}
+ if(Math.hypot(state.x-p.x,state.y-p.y)>8){if(!state.path.length)kisaPortalRoute=null;return false;}
+ kisaPortalRoute=null;
+ return crossSouthPortal(p.dy,0);
+}
+document.getElementById('goKisa').addEventListener('click',routeToKisaPortal);
 document.getElementById('goPortal').addEventListener('click',()=>{if(region==='south')routeFromMap(south.roadX(26),26);else routeFromMap(490,H-24);});
 document.getElementById('goPenHome').addEventListener('click',()=>{
  if(!monsters.all.some(m=>m.mode==='follow'&&m.region===region))return;
