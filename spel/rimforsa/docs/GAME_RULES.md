@@ -40,3 +40,8 @@
 ## Gångbarhet på alla världskartor
 
 **Stående kartregel (1 december 2026):** På alla befintliga och framtida utomhuskartor ska all landterräng vara gångbar till fots, även skog, träd, buskar, åkrar, gräs, strand och stängsel. Endast vatten, stenar och hus är fasta terränghinder (plus kartans yttergräns); inga extra osynliga väg- eller stigbegränsningar. Spåra hindren mot kartbilden, använd samma gångbarhet för manuell gång, pekrutt och landning, och behåll separata bilvägs- och båtregler. Helvetets portar är godkänt föredöme och ska inte ändras för denna beställning.
+
+
+## Spelstatus utan skymd spelplan
+
+**Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.

@@ -75,6 +75,19 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 .pizza-panel button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 :is(#lageTaskDialog,#lageMonsterDialog){width:min(490px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:18px;box-shadow:0 12px 36px #0009}:is(#lageTaskDialog,#lageMonsterDialog)::backdrop{background:#071b15e8}:is(#lageTaskDialog,#lageMonsterDialog) h2{margin:0 0 8px}:is(#lageTaskDialog,#lageMonsterDialog) p{font-size:13px;line-height:1.5}:is(#lageTaskDialog,#lageMonsterDialog) label{display:block;font-weight:700;margin:14px 0 5px}:is(#lageTaskDialog,#lageMonsterDialog) input,:is(#lageTaskDialog,#lageMonsterDialog) textarea{width:100%;border:1px solid #9db298;background:#102b25;color:#fff1ce;border-radius:6px;padding:10px;font:16px system-ui;user-select:text;-webkit-user-select:text;touch-action:auto}:is(#lageTaskDialog,#lageMonsterDialog) textarea{min-height:110px;resize:vertical}:is(#lageTaskDialog,#lageMonsterDialog) .task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}:is(#lageTaskDialog,#lageMonsterDialog) .task-actions button{white-space:normal;min-height:44px}:is(#lageTaskDialog,#lageMonsterDialog) a{color:#ffe5a7}:is(#lageTaskDialog,#lageMonsterDialog) .task-note{color:#d0dfc7}:is(#lageTaskStatus,#lageMonsterStatus){min-height:1.4em}:is(#lageTaskOpen,#lageMonsterOpen){font-size:12px;margin:6px auto 10px;display:block}
+/* Status has its own layout space, never covers a map pixel. */
+.world-status{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 0 7px;padding:5px 8px;border:2px solid #cda15e;border-radius:6px;background:#19362d;color:#fff3c5;font:700 12px/1.35 system-ui}
+.world-status-info{min-width:0;display:grid;gap:3px;align-content:center}
+.world-status .status-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.world-status .area{position:static;transform:none;max-width:100%;padding:0;border:0;background:none;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.world-status .heart{white-space:nowrap;letter-spacing:0;font-size:17px}
+.world-status .coinScore{display:block;white-space:normal;margin:0;overflow-wrap:anywhere}
+.world-status .fuel-hud{position:static;z-index:auto;padding:0;border:0;background:none;font:inherit;overflow-wrap:anywhere}
+.world-map-tools{display:grid;justify-items:center;gap:3px;align-self:center}
+.world-status .minimap{position:static;width:76px;height:57px;box-shadow:none}
+.world-status .mapBtn{position:static;font-size:10px;padding:3px 4px;line-height:1.2;white-space:nowrap;min-height:26px}
+@media(min-width:650px){.world-status{font-size:13px}.world-status .minimap{width:96px;height:72px}}
+@media(max-width:410px){.world-status{font-size:11px;gap:5px;padding:4px 6px}.world-status .minimap{width:64px;height:48px}.world-status .mapBtn{font-size:9px}}
 </style>
 <style>
 #lageAccountGate{display:none;position:fixed;inset:0;z-index:2147483647;background:#173c32;color:#fff1c9;padding:24px;align-items:center;justify-content:center;text-align:center;overflow:auto}html.lage-account-locked #lageAccountGate{display:flex}html.lage-account-locked body > :not(#lageAccountGate),html.lage-account-locked body > :not(#lageAccountGate) *{visibility:hidden!important;pointer-events:none!important}#lageAccountGate a{color:#ffe5a7}
@@ -85,11 +98,14 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <section id="lageAccountGate" aria-label="Kontokontroll"><div style="max-width:380px"><h2>Kontrollerar spelkontot</h2><p id="lageAccountGateStatus" role="status">Din sparfil visas först när kontot har kontrollerats.</p><p><a href="../../konto.html" target="_blank" rel="noopener">Logga in på samma konto i en ny flik</a></p><button class="smallBtn" type="button" id="lageAccountRetry">Kontrollera igen</button> <button class="smallBtn" type="button" id="lageAccountLeave">Spela som gäst</button></div></section>
 <main class="shell">
  <header class="head"><div><h1>🌲 Lage i Rimforsa</h1><p class="subtitle">Ett 16-bitars promenadäventyr genom Rimforsa</p></div><div class="head-actions"><button type="button" class="smallBtn sound-toggle" data-sound-toggle aria-label="Slå på spelljud" aria-pressed="false">🔈 Ljud på</button><button type="button" class="smallBtn" id="showBag">🎒 Väska <span id="bagCount">0</span></button><button class="smallBtn" id="showMap">🗺️ Karta</button></div></header>
+ <section class="world-status" aria-label="Spelstatus utanför kartan">
+  <div class="world-status-info"><div class="status-top"><div class="area" id="area">Rimforsa</div><span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span></div>
+  <span class="coinScore" id="coinScore" aria-label="Myntsaldo och insamlade guldmynt">🪙 0 · Hittade 0/20</span>
+  <div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div></div>
+  <div class="world-map-tools"><canvas id="mini" class="minimap" width="128" height="96" aria-label="Minikarta över Rimforsa" role="img"></canvas><button class="mapBtn" id="miniMapBtn">STOR KARTA</button></div>
+ </section>
  <section class="game-frame" aria-label="Spelplan: utforska Rimforsa till fots">
   <canvas id="world" width="384" height="316" aria-label="Karta över Rimforsa där Lage går omkring"></canvas>
-  <div class="hud">LAGE <span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span> <span class="coinScore" id="coinScore" aria-label="Myntsaldo och insamlade guldmynt">🪙 0 · Hittade 0/20</span></div><div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div class="area" id="area">Rimforsa</div>
-  <canvas id="mini" class="minimap" width="128" height="96" aria-label="Minikarta över Rimforsa" role="img"></canvas>
-  <button class="mapBtn" id="miniMapBtn">STOR KARTA</button>
   <div id="mapOverlay" role="dialog" aria-modal="true" aria-label="Karta över Rimforsa"><button class="smallBtn" id="closeMap">Stäng ✕</button><canvas id="wholeMap" width="640" height="480" aria-label="Översikt av hela spelkartan. Tryck på en plats för att gå dit."></canvas><button type="button" class="smallBtn" id="goBeach">🏖️ Gå till Åsundabadet</button><button type="button" class="smallBtn" id="goFarm">🥔 Potatisland 1</button><button type="button" class="smallBtn" id="goFarm2">🥔 Potatisland 2</button><button type="button" class="smallBtn" id="goFarm3">🥔 Potatisland 3</button><button type="button" class="smallBtn" id="goBoba">🪽 Gå till Boba</button><button type="button" class="smallBtn" id="goHumpvind">Gå till Humpvind</button><button type="button" class="smallBtn" id="goBrobroiljo" hidden>⚡ Gå till Brobroiljo</button><button type="button" class="smallBtn" id="goMonster">Monsterhagen</button><button type="button" class="smallBtn" id="goPenHome" hidden>Ta med monster till hagen</button><button type="button" class="smallBtn" id="goRobot" hidden>Gå till Robbot</button><button type="button" class="smallBtn" id="goDragon" hidden>Gå till Draken</button><button type="button" class="smallBtn" id="goPortal">Till Helvetets portar</button><button type="button" class="smallBtn" id="goWest">Till Ulrika</button><details id="penRoster" style="font-size:12px;width:min(100%,360px);max-height:105px;overflow:auto;flex-shrink:0;text-align:left;background:#193c30;border:1px solid #8a9e72;border-radius:8px;padding:5px 9px"><summary id="penRosterTitle" style="cursor:pointer;font-weight:bold">Monsterhagen</summary><p id="penRosterText" style="margin:4px 0;line-height:1.35"></p></details><p id="mapRouteHint" role="status" aria-live="polite" style="font-size:12px;margin:0;text-align:center">Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.</p></div>
 
   <div id="boatOverlay" class="boat-overlay" role="dialog" aria-modal="true" aria-label="Båtspel vid Kinda båtklubb" aria-hidden="true">
@@ -327,15 +343,11 @@ const carDrive=window.RimforsaCar;
 const carFuel=window.RimforsaFuel,boatFuel=carFuel.boat,heliFuel=carFuel.heli;
 const fuelHud=document.getElementById('fuelHud'),boatFuelLabel=document.getElementById('boatFuel');
 function updateFuelHud(){
- const car=carFuel.snapshot().percent,boat=boatFuel.snapshot().percent;
- // Kompakta 10-stegs mätare i gränssnittet; procenten finns kvar för tillgänglighet.
- const meter=value=>'▰'.repeat(Math.ceil(value/10))+'▱'.repeat(10-Math.ceil(value/10));
- const status=value=>value===0?'TOM':value<=20?'SNART TOM':'';
- fuelHud.textContent='⛽ Bil '+meter(car)+' '+car+'%'+(status(car)?' ('+status(car)+')':'')+
-   ' · Båt '+meter(boat)+' '+boat+'%'+(status(boat)?' ('+status(boat)+')':'');
- fuelHud.setAttribute('aria-label','Bensin: bil '+car+' procent, båt '+boat+' procent.');
- fuelHud.textContent+=' · 🚁 '+heliFuel.snapshot().percent+'%';
- boatFuelLabel.textContent=boat+'%'+(boat<=20?' – '+(boat===0?'TOM TANK':'LÅG NIVÅ'):'');
+ const car=carFuel.snapshot().percent,boat=boatFuel.snapshot().percent,heli=heliFuel.snapshot().percent;
+ const status=value=>value===0?' (tom)':value<=20?' (låg)':'';
+ fuelHud.textContent='⛽ Bil '+car+'%'+status(car)+' · Båt '+boat+'%'+status(boat)+' · 🚁 '+heli+'%'+status(heli);
+ fuelHud.setAttribute('aria-label','Bensin: bil '+car+' procent, båt '+boat+' procent, helikopter '+heli+' procent.');
+ boatFuelLabel.textContent=boat+'%'+(boat===0?' – TOM TANK':boat<=20?' – LÅG NIVÅ':'');
 }
 updateFuelHud();
 const carPos={x:carDrive.HOME.x,y:carDrive.HOME.y};
@@ -1101,7 +1113,7 @@ document.addEventListener('visibilitychange',()=>{
 // En annan redan synlig flik kan återfå fokus utan pageshow/visibilitychange.
 // Kontrollera förlustsignalen även när spelaren växlar tillbaka till fönstret.
 window.addEventListener('focus',refreshSharedCoinViews);
-function updateCoinScore(){homeTreasureBalance=totalMoney();coinScore.textContent='🪙 '+homeTreasureBalance+' · Hittade '+coinCount+'/'+(coinCount+coins.length)+' · Minispel '+rewardWallet.balance()+' (hittade '+rewardWallet.collectedCount()+'/18) · 🥔 '+farm.snapshot().balance}
+function updateCoinScore(){homeTreasureBalance=totalMoney();coinScore.textContent='🪙 '+homeTreasureBalance+' · Hittade '+coinCount+'/'+(coinCount+coins.length)+' · Minispel '+rewardWallet.balance()+' ('+rewardWallet.collectedCount()+'/18) · 🥔 '+farm.snapshot().balance}
 function showTreasureVictory(){
  audio.victory();stop();
  winCount.textContent=String(coinCount);
@@ -1652,8 +1664,8 @@ function drawBoatGame(){
    }
    boatCtx.restore();
  }
- // HUD on canvas
- boatCtx.fillStyle='rgba(8,27,21,.72)'; boatCtx.fillRect(8,8,170,40); boatCtx.strokeStyle='#dfbe80'; boatCtx.lineWidth=2; boatCtx.strokeRect(8,8,170,40); boatCtx.fillStyle='#ffe59b'; boatCtx.font='bold 14px ui-monospace, monospace'; boatCtx.fillText('♥ '+boatState.hearts+'   MYNT '+boatState.collected+'/'+BOAT_COIN_TARGET,18,33);
+ // Båtens status visas redan i den separata raden ovanför sjökartan.
+
 }
 document.getElementById('heliBoard').addEventListener('click',()=>{if(nearHeli())enterHeli();});
 // One interaction resolver for the displayed action and its activation.
@@ -2067,7 +2079,7 @@ document.getElementById('lageMonsterForm').addEventListener('submit',async e=>{
  finally{monsterSending=false;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=monsterRemove.disabled=monsterClear.disabled=false;}
 });
 function stop(){clearPath();for(const k of Object.keys(keys))keys[k]=false;for(const k of Object.keys(boatKeys))boatKeys[k]=false;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('held'));document.querySelectorAll('[data-bdir]').forEach(b=>b.classList.remove('held'))}
-for(const zone of [document.querySelector('.game-frame'),document.querySelector('.controls')]){
+for(const zone of [document.querySelector('.world-status'),document.querySelector('.game-frame'),document.querySelector('.controls')]){
  for(const type of ['contextmenu','selectstart','dragstart'])zone.addEventListener(type,event=>event.preventDefault());
 }
 for(const button of document.querySelectorAll('[data-dir]')){

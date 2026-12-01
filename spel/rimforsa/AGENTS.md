@@ -31,7 +31,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående kartregel (1 december 2026):** På alla befintliga och framtida utomhuskartor ska all landterräng vara gångbar till fots, även skog, träd, buskar, åkrar, gräs, strand och stängsel. Endast vatten, stenar och hus är fasta terränghinder (plus kartans yttergräns); inga extra osynliga väg- eller stigbegränsningar. Spåra hindren mot kartbilden, använd samma gångbarhet för manuell gång, pekrutt och landning, och behåll separata bilvägs- och båtregler. Helvetets portar är godkänt föredöme och ska inte ändras för denna beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KARTA-GÅNG-01 verifierad och avbockad. Rimforsa och Ulrika: faktisk browserkontroll 46676257625 godkänd (skog, åker, hus/sten/vatten, gångrutter 34/80 noder, bilspärr; Ulrika tur/retur till fots, bil och helikopter; WebKit-ljud OK). Pages 46676255405 godkänd. Helvetets portar oförändrad. Spelkontraktsjobbet har 25 tidigare fel, ett färre än föregående körning, inga nya. Fysisk iOS ej testad. Inga väntande inkorgsärenden.
+**Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
+
+**Senaste avslutningsnotis:** 2026-12-01 – HUD-01: spelstatus, områdesnamn och minikarta flyttade till separat panel utanför huvudkartans canvas. Bränsle visas kompakt med procent och låg/tom-varning. Dubblerad ritad båtstatus borttagen eftersom den redan visas ovanför sjökartan. Inline-JS-syntax och unika ID:n kontrollerade; browserprov vid 320/390/780 px, WebKit-ljud och Pages återstår.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
