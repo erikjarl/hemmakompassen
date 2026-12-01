@@ -29,13 +29,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Gångstigar till fyra landmärken.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-BILD-01 – Fasader och entréstigar.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; SKOGSVÄG-BILD-01 eller SKOGSVÄG-01 vid genomförbar verifiering.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 eller SKOGSVÄG-01 vid genomförbar verifiering.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KISA-BILD-01: provisoriska SVG-kartan har fyra synliga gångstigar från huvudvägen till biblioteket, Café Colombia, sjön och Cykelbacken. Cykelbacken har ny kartgenväg (1090,950); bilens körgeometri oförändrad. 3093 gångbarhetsprov längs stigarna, 12 isolerade kontroller och fyra inline-script syntaxgodkända. Kod/grafikcommits 74f5bc12, 033c4019, 70046880. Originalbildens tidigare överföringshinder kvarstår; inte slutlig bildgrafik. Browser/WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-BILD-01: provisoriska SVG-kartan har tre mer särskiljbara husfasader med tak, fönster, dörrar och skorstenar, samt gångstigar till Skogsgårdens framsida och östra stugan. Gårdens kartgenväg flyttad till entréytan (764,851); befintlig hinder- och bilgeometri bevarad. 1848 gångbarhetsprov, tio isolerade kontroller och fyra inline-script syntaxgodkända. Grafik/kodcommits d98094e9, 88097e69, a9f31fd9. Ingen slutlig bildgenererad karta; tidigare bildöverföringshinder olöst. Browser/WebKit/Pages och visuell rendering ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
