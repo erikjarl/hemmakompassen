@@ -59,7 +59,7 @@ async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
  if(adoptDraft)slot.writeRecovery?.(u.id,row.revision,progress,null,true);
  else if(discardDraft)slot.clearRecovery?.(u.id,!slot.active);
  window.location.reload();
- }catch{say('Kunde inte ladda sparfilen. Dina lokala uppgifter är inte avsiktligt ändrade.');}
+ }catch(error){if(error?.localRollbackFailed){lockAccount('Webbläsarens lagring fungerar inte. Ladda inte om innan du har kontrollerat utrymmet.');say('Sparfilen kunde inte återställas helt lokalt. Molnets sparfil har inte ändrats.');}else say('Kunde inte ladda sparfilen. Försök igen när anslutningen och webbläsarens lagring fungerar.');}
  finally{busy=false;toggle();}
 }
 async function check(){if(busy)return;if(!slot.active){say('Gästläge – logga in här eller använd ett redan inloggat konto.');toggle();return;}

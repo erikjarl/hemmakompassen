@@ -31,3 +31,17 @@ test('recovery storage survives a fresh tab, validates allowlist and isolates ac
 });
 
 test('revision conflict keeps subsequent in-tab edits in the original local recovery without writing to cloud',async()=>{const s=await setup('other');s.edit('3');assert.equal(await s.api.persist(true),false);s.edit('4');assert.equal(s.api.checkpoint(),true);assert.equal(s.draft().revision,0);assert.equal(s.draft().progress.a,'4');assert.equal(await s.api.persist(true),false);assert.equal(s.writes(),1);assert.equal(s.row().progress.a,'external');});
+
+
+test('account activation restores old keys and revision if a storage write fails',()=>{
+ const source=fs.readFileSync(new URL('../spel/rimforsa/save-storage.js',import.meta.url),'utf8');
+ const id='11111111-1111-4111-8111-111111111111',a='rimforsa-car-fuel-v1',b='rimforsa-boat-fuel-v1',c='rimforsa-heli-fuel-v1',prefix='lage-cloud-slot:'+id+':',marker='lage-cloud-active-v1';
+ for(const failingKey of [prefix+a,prefix+c,marker,null]){
+  const m=new Map();let fail=null;const storage={get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,removeItem:k=>m.delete(k),setItem(k,v){if(k===fail){fail=null;throw Error('quota');}m.set(k,String(v));}};
+  const window={sessionStorage:storage,localStorage:storage};vm.runInNewContext(source,{window});const slot=window.RimforsaCloudSlot;
+  slot.activate(id,2,{[a]:'42',[b]:'3'});storage.setItem('unrelated','safe');fail=failingKey;
+  if(failingKey){assert.throws(()=>slot.activate(id,3,{[a]:'8',[c]:'7'}),/quota/);assert.equal(slot.marker().revision,2);assert.equal(storage.getItem(prefix+a),'42');assert.equal(storage.getItem(prefix+b),'3');assert.equal(storage.getItem(prefix+c),null);}
+  else{slot.activate(id,3,{[a]:'8',[c]:'7'});assert.equal(slot.marker().revision,3);assert.equal(storage.getItem(prefix+a),'8');assert.equal(storage.getItem(prefix+b),null);assert.equal(storage.getItem(prefix+c),'7');}
+  assert.equal(storage.getItem('unrelated'),'safe');
+ }
+});

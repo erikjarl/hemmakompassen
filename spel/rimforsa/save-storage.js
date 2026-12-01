@@ -34,7 +34,22 @@ function writeRecovery(id,revision,progress,pending=null,adopt=false){
  root.localStorage.setItem(recoveryPrefix+id,JSON.stringify({owner,revision,progress:snapshot,pending}));return true;}catch{return false;}
 }
 function clearRecovery(id,adopt=false){try{const old=readRecovery(id);if(old&&(old.owner===writerId()||adopt))root.localStorage.removeItem(recoveryPrefix+id);}catch{}}
-function activate(id,revision,data){if(!uuid(id)||!Number.isSafeInteger(revision)||revision<0)throw Error('Invalid account');const next=clean(data),old=list(id);for(const k of Object.keys(old))root.sessionStorage.removeItem(slot(id)+k);for(const [k,v] of Object.entries(next))root.sessionStorage.setItem(slot(id)+k,v);root.sessionStorage.setItem(markerKey,JSON.stringify({id,revision}));}
+function replaceSlot(storage,p,markerKey,id,revision,next,old){
+ // Web Storage is atomic per key, not across keys. Keep the existing marker
+ // until all replacement keys are written; on quota failure restore old keys.
+ try{
+  for(const k of Object.keys(old))if(!Object.hasOwn(next,k))storage.removeItem(p+k);
+  for(const [k,v] of Object.entries(next))if(old[k]!==v)storage.setItem(p+k,v);
+  storage.setItem(markerKey,JSON.stringify({id,revision}));
+ }catch(error){
+  try{
+   for(const k of Object.keys(next))if(!Object.hasOwn(old,k))storage.removeItem(p+k);
+   for(const [k,v] of Object.entries(old))if(storage.getItem(p+k)!==v)storage.setItem(p+k,v);
+  }catch{const fatal=Error('Local save rollback failed');fatal.localRollbackFailed=true;throw fatal;}
+  throw error;
+ }
+}
+function activate(id,revision,data){if(!uuid(id)||!Number.isSafeInteger(revision)||revision<0)throw Error('Invalid account');const next=clean(data),old=list(id);replaceSlot(root.sessionStorage,slot(id),markerKey,id,revision,next,old);}
 function deactivate(){const m=marker();if(m){for(const k of Object.keys(list(m.id)))root.sessionStorage.removeItem(slot(m.id)+k);}root.sessionStorage.removeItem(markerKey);}
 const storage=active?{getItem(k){return allowed(k)?root.sessionStorage.getItem(slot(active.id)+k):null;},setItem(k,v){if(allowed(k))root.sessionStorage.setItem(slot(active.id)+k,String(v));},removeItem(k){if(allowed(k))root.sessionStorage.removeItem(slot(active.id)+k);}}:root.localStorage;
 root.RimforsaSaveStorage=storage;

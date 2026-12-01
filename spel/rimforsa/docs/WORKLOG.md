@@ -1256,3 +1256,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ### 2026-12-01 – MONSTER-02: gemensam markdjupordning
 - Commit `d408ed9`: även följande monster och parkerade fordon djupsorteras mot spelare, invånare och söderrail; rail sist vid lika y. Flygande helikopter ritas över marklagren. Hagens etiketter ritas separat så de inte skyms. Befintlig originalgrafik, kollisioner och sparnycklar bevarade. Syntax, isolerat sorteringsprov och bildlager/etikettprov godkända; browserprov tillagt. Fysisk visuell kontroll återstår.
 - Föregående CI 46565071052 godkände verklig Dudda+Robbot hemgång/omstart, Humpvind, Boba+Draken och WebKit-ljud. Pages 46565069154 godkänd. Inkorg tom. Ny CI inväntas. Nästa SPARKONTO-01.
+
+
+### 2026-12-01 – SPARKONTO-01
+- Skyddar den tidigare lokala sparfilen när sessionStorage-skrivning av ny sparfil misslyckas; revisionsmarkör skrivs sist. Vid även misslyckad återställning låses aktiv kontovy. Fyra isolerade prov på samma hjälpfunktion godkända; regressionstest tillagt. Inga verkliga användarkonton eller molnsparfiler ändrade. Ny browser-CI och Pages ej verifierade vid commit.
