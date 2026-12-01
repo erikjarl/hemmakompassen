@@ -78,6 +78,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 /* Status has its own layout space, never covers a map pixel. */
 .world-status{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 0 7px;padding:5px 8px;border:2px solid #cda15e;border-radius:6px;background:#19362d;color:#fff3c5;font:700 12px/1.35 system-ui}
 .world-status-info{min-width:0;display:grid;gap:3px;align-content:center}
+#mapArtNotice{font-size:11px;color:#ffe29a;line-height:1.2;overflow-wrap:anywhere}#mapArtNotice[hidden]{display:none}
 .world-status .status-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .world-status .area{position:static;transform:none;max-width:100%;padding:0;border:0;background:none;text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .world-status .heart{white-space:nowrap;letter-spacing:0;font-size:17px}
@@ -101,7 +102,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <section class="world-status" aria-label="Spelstatus utanför kartan">
   <div class="world-status-info"><div class="status-top"><div class="area" id="area">Rimforsa</div><span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span></div>
   <span class="coinScore" id="coinScore" aria-label="Myntsaldo och insamlade guldmynt">🪙 0 · Hittade 0/20</span>
-  <div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div></div>
+  <div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div id="mapArtNotice" role="status" hidden></div></div>
   <div class="world-map-tools"><canvas id="mini" class="minimap" width="128" height="96" aria-label="Minikarta över Rimforsa" role="img"></canvas><button class="mapBtn" id="miniMapBtn">STOR KARTA</button></div>
  </section>
  <section class="game-frame" aria-label="Spelplan: utforska Rimforsa till fots">
@@ -220,7 +221,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./terrain-collision.js?v=1"></script>
 <script src="./west-world.js?v=5"></script>
 <script src="./kisa-world.js?v=6"></script>
-<script src="./forest-world.js?v=7"></script>
+<script src="./forest-world.js?v=8"></script>
 <script src="./monsters.js?v=31"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
@@ -2383,11 +2384,19 @@ function drawLayer(name,fn){
  catch(err){if(!reportedDrawErrors.has(name)){reportedDrawErrors.add(name);console.warn('Rimforsa draw '+name,err);}}
  finally{ctx.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;}
 }
+const mapArtNotice=document.getElementById('mapArtNotice');
+function updateMapArtNotice(){
+ const waiting=region==='west'?!west.artworkReady():region==='kisa'?!kisa.artworkReady():region==='skogsvagen'?!forest.artworkReady():region==='south'?!southArtReady:false;
+ const label=waiting?'Tillfällig kartbild visas.':'';
+ if(mapArtNotice.textContent!==label)mapArtNotice.textContent=label;
+ if(mapArtNotice.hidden===waiting)mapArtNotice.hidden=!waiting;
+}
 function draw(){
+ updateMapArtNotice();
  const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#305d42';ctx.fillRect(0,0,w,h);
  if(region!=='rimforsa'){
    drawLayer('outer map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));if(region==='west')west.paint(ctx);else if(region==='kisa')kisa.paint(ctx);else if(region==='skogsvagen')forest.paint(ctx);else paintSouthBackground(ctx);});
-   if(region==='west'?!west.artworkReady():region==='kisa'?!kisa.artworkReady():region==='skogsvagen'?!forest.artworkReady():!southArtReady){ctx.save();ctx.fillStyle='#203b27';ctx.fillRect(8,8,Math.min(w-16,240),26);ctx.fillStyle='#fff4d0';ctx.font='bold 11px sans-serif';ctx.fillText(region==='west'?'Ulrika – testkarta':region==='kisa'?'Kisa – testkarta':region==='skogsvagen'?'Skogsvägen – testkarta':'Helvetets portar – testkarta',16,25);ctx.restore();}
+
    if(heliRegion===region)drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000));
    if(state.inCar)drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true));
    else{if(carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));if(!state.inHeli)drawLayer('player',drawPlayer);}
