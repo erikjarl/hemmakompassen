@@ -1264,3 +1264,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – KARTA-VÄST-01
 - Ulrikas bildbaserade gångnät får kontinuerlig kantgradient till befintlig mjuk tangentbords-/touchstyrning, i stället för konstant avstånd. Kollisionsvillkoren för gång och bil lämnas oförändrade. Isolerat prov av vägmitt, vägkant, stigmitt, stigkant, vatten och faktisk styrvektor godkänt. Browserkontroll tillagd; fysisk mobil/visuell genomspelning ej verifierad.
+
+
+### 2026-12-01 – MONSTER-INKORG-01
+- Avkodning av bifogad bild har 8 s tidsgräns, rensar timer och load/error-hanterare i alla utfall, och frigör formuläret vid fastnad avkodning. Bilden kan tas bort och textförslag skickas. Fyra isolerade prov av samma hjälpfunktion godkända, browserprov med avkodningsstopp tillagt. Tom inkorg; inga påhittade monsterförslag eller liveinskrivningar. Ny CI ej verifierad.

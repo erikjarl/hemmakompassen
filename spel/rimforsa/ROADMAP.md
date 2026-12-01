@@ -25,13 +25,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KARTA-VÄST-01 – Mjuk kantstyrning på bildkartan.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-INKORG-01 – Tidsgräns för bildavkodning.**
 
-**NÄSTA ROTATIONSPOSITION: MONSTER-INKORG-01.**
+**NÄSTA ROTATIONSPOSITION: MONSTER-01.**
 
 Rotation: MONSTER-01 → MONSTER-02 → SPARKONTO-01 → KARTA-VÄST-01 → MONSTER-INKORG-01. Om endast en uppgift återstår får den väljas igen. Stryk verifierat färdiga delmoment direkt, flytta färdiga uppgifter till färdigarkivet och uppdatera antalen. Behåll återkallade uppgifter utanför kön.
 
-**Senaste avslutningsnotis:** 2026-12-01 – KARTA-VÄST-01: mjuk kantstyrning på Ulrikas bildbaserade vägar och stigar via konservativt avståndsfält; befintlig kollisionsgräns oförändrad. Isolerad kontroll av vägmitt, vägkant, stig, vatten och styrvektor godkänd; browserprov tillagt. Föregående Pages 46570607572 och start-CI 46570608192 godkända, UI-CI 46570608154 röd. Ny CI ej verifierad. Inkorg tom. Nästa MONSTER-INKORG-01.
+**Senaste avslutningsnotis:** 2026-12-01 – MONSTER-INKORG-01: bildavkodning får 8 s tidsgräns med rensning av händelsehanterare/timer och begripligt felbesked; fastnad bild låser inte Skicka och kan tas bort. Fyra isolerade prov (load, error, timeout, src-fel) godkända; browserprov med fastnad bild och textinskickning tillagt. Föregående Pages 46574111188 och start-CI 46574113036 godkända, UI-CI 46574113023 röd. Ny CI ej verifierad. Inkorg tom. Nästa MONSTER-01.
 
 ## Kvar att göra – aktiv arbetskö (5)
 
@@ -39,7 +39,7 @@ Rotation: MONSTER-01 → MONSTER-02 → SPARKONTO-01 → KARTA-VÄST-01 → MONS
 - [ ] **MONSTER-02 – Större och vackrare monsterhage.** Hagen utökad 2,6×, bildstängsel med blommor, södergrind, sju separata sparplatser och vandringszoner; bildritning, sju sparade platser, touch-lista, grind och gångrutt godkända. CI 46547611524 verifierar samtidig hemgång av Boba och Draken. Markmonster, följare, parkerade fordon och spelare sorteras nu gemensamt; flygande helikopter över stängslet, entréskylt separat överst. Isolerad djup-/bildlagerkontroll godkänd, browserprov inväntas. Kvar: visuell kontroll av djupsortering och att övriga aktiviteter inte blockeras.
 - [ ] **SPARKONTO-01 – Spelkonto och molnsparning.** Ny kontoavgränsad återställningskopia för stängd flik; återställning erbjuds först efter autentisering och serverrevision kontrolleras. Sex tidigare isolerade mocktester godkända; fyra nya isolerade aktiveringsprov godkända vid lagringsfel/lyckad laddning, inklusive senare lokala framsteg vid revisionskonflikt utan överskrivning av molnet. Avböjd återställning lämnar kopian orörd; rensning först efter lyckad aktivering. Kvar: verklig tvåkontotestning (Tobbe och Fannyförälder, bekräfta om Fannyalexander avser annan användare), återladdning av faktiska speldata, revisionkonflikt på två enheter och verkligt avbrott/stängd flik, fysisk mobil. Direktinloggning, låst kontovy, ägar-RLS och begränsad sparnyckellista bevarade. Inga Hemmakompassen-data får kopieras in i spelprofilen.
 - [ ] **KARTA-VÄST-01 – Ulrika.** Originalbild (1448×1086) integrerad i `spel/rimforsa/ulrika-karta.webp`, hash matchar filbibliotekets original. Bildbaserad karta och spårad gång-/bilgeometri aktiveras samtidigt vid inträde; separat reservkarta vid bildfel. Isolerat godkända vägcentrum, sammanhängande stigar till kyrka/grotta/brygga och hinder. Tur/retur med gång/bil/helikopter och verklig bildritning godkända i CI 46561827206. Mjuk kantstyrning nu aktiv på bildkartan; isolerat godkänd kantgradient utan förändrade kollisionsgränser. Kvar: visuell kontroll av gångkanter och fysisk mobilvisning. [Bildspecifikation](docs/ULRIKA_ART.md). Inkorg: 700e04fd-6c42-4bea-9f13-cb06763f93bf.
-- [ ] **MONSTER-INKORG-01 – Skapa monster-formulär.** Privat bildfält, förhandsvisning, återförsök med samma ID, sessionsutkast med text/JPEG/UUID efter omladdning och Rensa utkast. CI 46551568067 godkände faktisk PNG/JPEG-konvertering, förhandsvisning, mockat nätfel, omladdning, identiskt inskicknings-ID och rensning. 15 s timeout med bevarat UUID, omladdning och återaktiverat formulär godkänd i CI 46563157205. Kvar: verklig bildinskickning, säker visuell granskning och fullständig integration av ett inskickat monster.
+- [ ] **MONSTER-INKORG-01 – Skapa monster-formulär.** Privat bildfält, förhandsvisning, återförsök med samma ID, sessionsutkast med text/JPEG/UUID efter omladdning och Rensa utkast. CI 46551568067 godkände faktisk PNG/JPEG-konvertering, förhandsvisning, mockat nätfel, omladdning, identiskt inskicknings-ID och rensning. 15 s timeout med bevarat UUID, omladdning och återaktiverat formulär godkänd i CI 46563157205. Bildavkodning har nu 8 s tidsgräns och tydlig återhämtning; fyra isolerade prov godkända. Kvar: verklig bildinskickning, säker visuell granskning och fullständig integration av ett inskickat monster.
 
 
 

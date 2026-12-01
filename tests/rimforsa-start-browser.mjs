@@ -6,7 +6,7 @@ try {
  const monsterPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   // Accelerate only the 15 s form timeout, not game or browser timers.
-  await monsterPage.addInitScript(()=>{const original=window.setTimeout;window.setTimeout=function(fn,delay,...args){return original.call(this,fn,delay===15000?250:delay,...args);};});
+  await monsterPage.addInitScript(()=>{const original=window.setTimeout;window.setTimeout=function(fn,delay,...args){return original.call(this,fn,delay===15000||delay===8000?250:delay,...args);};});
   const submitted=[];await monsterPage.route('**/rest/v1/lage_development_requests',async route=>{
    if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey,content-type,prefer'}});
    submitted.push(route.request().postDataJSON());
@@ -36,6 +36,19 @@ try {
   await monsterPage.locator('#lageMonsterName').fill('Rensa detta');
   await monsterPage.locator('#lageMonsterClear').click();assert.equal(await monsterPage.locator('#lageMonsterName').inputValue(),'');
   assert.equal(await monsterPage.evaluate(()=>sessionStorage.getItem('rimforsa-monster-draft-v1')),null);
+  // A decoder that never emits load/error must not lock submission indefinitely.
+  await monsterPage.evaluate(()=>{const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{...d,set(value){if(String(value).startsWith('blob:'))return;return d.set.call(this,value);}});});
+  await monsterPage.locator('#lageMonsterName').fill('Test utan bild');
+  await monsterPage.locator('#lageMonsterBody').fill('Grön och snäll.');
+  await monsterPage.locator('#lageMonsterImage').setInputFiles({name:'monster.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await monsterPage.locator('#lageMonsterSubmit').click();
+  await monsterPage.waitForFunction(()=>document.getElementById('lageMonsterStatus').textContent.includes('för lång tid att öppna')&&!document.getElementById('lageMonsterSubmit').disabled);
+  assert.equal(submitted.length,2);
+  await monsterPage.locator('#lageMonsterRemove').click();
+  await monsterPage.locator('#lageMonsterSubmit').click();
+  await monsterPage.waitForFunction(()=>document.getElementById('lageMonsterStatus').textContent.startsWith('Sparat!'));
+  assert.equal(submitted.length,3);assert.equal(submitted[2].reference_image,null);
+  console.log('MONSTER IMAGE DECODE TIMEOUT REMOVE AND TEXT SUBMISSION OK');
   console.log('MONSTER PNG JPEG TIMEOUT PREVIEW RELOAD SAME UUID AND DRAFT CLEAR OK');
  } finally {await monsterPage.close();}
  // Original Ulrika map: real image, all three vehicles/modes and matching geometry.
