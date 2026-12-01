@@ -102,6 +102,14 @@ try {
   await kisaPage.locator('#miniMapBtn').click();assert.equal(await kisaPage.locator('#goKisa').textContent(),'Till Helvetets portar');assert(await kisaPage.locator('#goKisa').isVisible());await kisaPage.locator('#closeMap').click();
   const back=await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(500,26);if(t.crossSouthPortal(-1))return false;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';});assert(back);
   console.log('KISA ARTWORK AND ROAD ROUNDTRIP',result,back);
+  const edgeCases=await kisaPage.evaluate(()=>{
+   const k=window.RimforsaKisaWorld,s=window.RimforsaSouthWorld;
+   const sx=s.roadX(1060),kx=k.roadX(26);
+   return [!!k.crossing('south',sx+17,1060,1,s),!!k.crossing('kisa',kx-18,26,-1,s),
+    !k.crossing('south',sx+21,1060,1,s),!k.crossing('kisa',kx+22,26,-1,s),
+    !k.crossing('south',sx,1087,1,s),!k.crossing('kisa',kx,-1,-1,s),
+    !k.crossing('south',sx,1060,-1,s),!k.crossing('kisa',kx,26,1,s)];
+  });assert(edgeCases.every(Boolean));console.log('KISA PORTALS ROAD EDGES OK');
   const kisaTrips=await kisaPage.evaluate(()=>{
    const k=window.RimforsaKisaWorld;
    return [-1,1].map(dy=>{let p={y:dy<0?1032:54,x:k.roadX(dy<0?1032:54)},valid=true,n=0;
