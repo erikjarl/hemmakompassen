@@ -1965,8 +1965,10 @@ monsterImage.addEventListener('change',()=>{
    monsterReplacementPending=true;saveMonsterDraft();
    monsterStatus.textContent=fileError+' Din tidigare bild är kvar. Välj en ny bild eller bekräfta den tidigare vid inskickning.';return;
   }
-  if(monsterImageReady){monsterStatus.textContent=fileError+' Ditt tidigare bildval är kvar.';return;}
-  monsterRequestId=null;monsterNeedsImageChoice=true;monsterRemove.hidden=false;saveMonsterDraft();
+  // No valid preview exists: a rejected newer choice must invalidate the
+  // earlier unfinished decode, not silently submit the superseded image.
+  monsterImageVersion++;monsterImageReady=null;
+  monsterRequestId=null;monsterNeedsImageChoice=true;monsterReplacementPending=false;monsterRemove.hidden=false;saveMonsterDraft();
   monsterStatus.textContent=fileError+' Välj en ny bild eller tryck Ta bort bild.';return;
  }
  // Retain a successfully prepared reference while decoding its replacement.
