@@ -1228,3 +1228,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-11-30 – MONSTER-02 bildgenererad hage
 
 2026-11-30 – MONSTER-02: Ny bildgenererad transparent SNES-stängselgrafik med blommor och grönska, integrerad som 96×62 PNG. Framstaketets två bilddelar anpassade till den befintliga 48 px-grinden; kollisionsmask, hagens yta och fem sparplatser oförändrade. Äldre grafik reserv vid bildfel. MONSTER-03: föregående CI 46448005960 godkände WebKit, Robbot-animationer, skogsplaceringar och Dudda-hemfärd; Slobido fastnade öster om stängslet trots att Lage kom in. Följeslagare väljer nu ny rutt via grinden när Lage kommit in i hagen, rensar blockerade delrutter och försöker aktuell spelposition. Isolerad reproduktion vid östra staketet, kollisionsrörelse, insamling och sparning godkända; ny bildritningskontroll och fullständigt omtest i Chromium tillagda. Ny CI/Pages ännu ej verifierad. Nästa MONSTER-03.
+
+### 2026-12-01 – MONSTER-02: djupordning i hagen
+- `index.html` commit `e8e8da9`: samlad djupsortering av insamlade monster, Lage/bil och främre stängslet; vilda och följande monster behåller tidigare ritflöde. Inga ändrade sparnycklar, ljud, kollisionsmasker eller bildresurser.
+- Fyra inline-script syntaxkontrollerade, isolerad ritordning godkänd. Visuell webbläsarkontroll och aktuell WebKit/CI inte verifierade vid commit. Tom Supabase-inkorg. Föregående Pages och starttest godkända; UI/contracts röda. Nästa MONSTER-04.
