@@ -27,17 +27,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: Ingen aktiv efter användarens rensning.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-06 – Brobroiljo.**
 
 **NÄSTA ROTATIONSPOSITION: MONSTER-06 – Brobroiljo.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – Användaren har begärt att återstående arbetskö töms. SPARKONTO-01 och MONSTER-INKORG-01 avförda utan färdigmarkering; befintlig kod och formulär bevaras. Nästa Jobb lage börjar med inkorgskontroll för Önskemål och Skapa monster. Inga aktiva uppgifter.
+**Senaste avslutningsnotis:** 2026-12-01 – MONSTER-06 Brobroiljo: bildbaserad figur, elattack, kartknapp, hypnos, följe och separat sparnyckel integrerade på main (PR #546). Isolerade funktionstester och syntax godkända. Starttest anpassat för åtta monster; fullständigt start-/WebKit-ljudtest, faktisk bildrendering i webbläsaren och Pages ej bekräftade. Uppgiften kvarstår enbart för verifiering; äldre avförda uppgifter återinförs inte.
 
 ## Kvar att göra – aktiv arbetskö (1)
 
-- [ ] **MONSTER-06 – Brobroiljo** (inkorg e999ad3f-49f0-47b0-ae68-92ed2160a5e4): integrera originalbildbaserad lila/blå figur med två ansikten (ett på magen), två ben, elektrisk attack, isolerad skogsplacering, hypnos, följe och individuell insamling/sparning. Verifiera och publicera enligt spelreglerna.
+- [ ] **MONSTER-06 – Brobroiljo** (inkorg e999ad3f-49f0-47b0-ae68-92ed2160a5e4): implementation på main (PR #546), bildsprite i monsters.js, 25×40 px; isolerad elattack/undvikande, hypnos/följe/hage/sparning godkända. Kvar: verifiera faktiskt browser-/WebKit-ljudtest, bildrendering, gångrutt och Pages. Först därefter avbockning och inkorg done.
 
 **Stående ljudgrind (27 november 2026):** Vid varje framtida speländring ska WebKit-mobiltestet `tests/rimforsa-audio-webkit.mjs` och befintligt starttest köras. Kontrollera riktig touchstart av ljud, framåtgående AudioContext-klocka, återkomst efter avbrott och sparat av/på-val. Ändra inte ljudets cacheversion utan motsvarande kodändring; verifiera CI före påstående om fungerande ljud. WebKit på Linux är inte fysisk iOS Safari. Vid rött test: åtgärda före nästa leverans.
 
