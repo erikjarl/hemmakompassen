@@ -8,11 +8,11 @@ const gateStatus=document.getElementById('lageAccountGateStatus'),gateRetry=docu
 let busy=false,blocked=false,verified=false,baseline=null,authEpoch=0,localStorageUnsafe=slot.isUnsafe?.()===true;
 // JSONB may return keys in a different order than sessionStorage.
 const fingerprint=progress=>JSON.stringify(Object.fromEntries(Object.entries(progress).sort(([a],[b])=>a<b?-1:a>b?1:0)));
-let pendingWrite=null;
+let pendingWrite=null,leavingPage=false;
 // Only write an account draft after the account was verified. The server
 // revision remains authoritative; never merge or overwrite a conflicting save.
 function checkpoint(){
- if(!slot.active||!verified||localStorageUnsafe)return false;
+ if(leavingPage||!slot.active||!verified||localStorageUnsafe)return false;
  try{const rev=slot.marker()?.revision,progress=slot.snapshot();
  // Conflict blocks cloud writes, not local backups at the original revision.
  if(blocked||pendingWrite||fingerprint(progress)!==baseline)return slot.writeRecovery?.(slot.active.id,rev,progress,pendingWrite)===true;
@@ -21,6 +21,7 @@ function checkpoint(){
 }
 // Capture the live play state before reporting a successful local backup.
 function checkpointLatest(){
+ if(leavingPage)return false;
  let captured=false;
  try{captured=window.RimforsaCaptureProgress?.()===true;}catch{}
  // Even if live capture failed, preserve whatever was already stored.
@@ -53,7 +54,7 @@ function currentReloadProgress(){
  // Capture changes in memory (not just the last autosave) before comparison.
  try{if(window.RimforsaCaptureProgress?.()!==true)return null;return fingerprint(slot.snapshot());}catch{return null;}
 }
-async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
+async function loadAccount(credentials=null){if(busy||leavingPage)return;busy=true;toggle();
  const epoch=authEpoch;
  try{
  const trackReload=!!slot.active&&verified&&!localStorageUnsafe;
@@ -94,13 +95,16 @@ async function loadAccount(credentials=null){if(busy)return;busy=true;toggle();
  }
  // Discard recovery only after storing the selected replacement successfully.
  slot.activate(u.id,row.revision,progress);
+ // The old game is still in memory until reload. Its pagehide/visibility
+ // callbacks must never overwrite the newly activated snapshot.
+ leavingPage=true;
  if(adoptDraft)slot.writeRecovery?.(u.id,row.revision,progress,null,true);
  else if(discardDraft)slot.clearRecovery?.(u.id,!slot.active||localStorageUnsafe);
  window.location.reload();
  }catch(error){if(error?.localRollbackFailed){localStorageUnsafe=true;lockAccount('Webbläsarens lagring fungerar inte. Ladda inte om innan du har kontrollerat utrymmet.');say('Sparfilen kunde inte återställas helt lokalt. Molnets sparfil har inte ändrats.');}else say('Kunde inte ladda sparfilen. Försök igen när anslutningen och webbläsarens lagring fungerar.');}
- finally{busy=false;toggle();}
+ finally{busy=leavingPage;toggle();}
 }
-async function check(){if(busy||localStorageUnsafe)return;if(!slot.active){say('Gästläge – logga in här eller använd ett redan inloggat konto.');toggle();return;}
+async function check(){if(leavingPage||busy||localStorageUnsafe)return;if(!slot.active){say('Gästläge – logga in här eller använd ett redan inloggat konto.');toggle();return;}
  busy=true;toggle();const epoch=authEpoch;
  try{const u=await user();if(epoch!==authEpoch)return;if(!u||u.id!==slot.active.id){lockAccount('Logga in på samma konto igen, eller välj gästläge. Den tidigare sparfilen visas inte.');return;}
  const row=await getRow(u.id);if(epoch!==authEpoch)return;
@@ -116,7 +120,7 @@ async function check(){if(busy||localStorageUnsafe)return;if(!slot.active){say('
  const backed=blocked?checkpointLatest():checkpoint();
  say(blocked?'En annan enhet har ändrat sparfilen. '+(backed?'Dina lokala framsteg är säkerhetskopierade. ':'Senaste framstegen kunde inte säkerhetskopieras helt; behåll fliken öppen. ')+'Ladda från molnet för att fortsätta därifrån.':'Kontot är aktivt. Framstegen sparas automatiskt.');
  }catch{if(epoch===authEpoch)lockAccount('Kunde inte kontrollera kontot. Försök igen när anslutningen fungerar.');}
- finally{busy=false;toggle();}
+ finally{busy=leavingPage;toggle();}
 }
 // A successful server response covers the submitted snapshot, not any
 // additional moves, coins or items obtained while that request was pending.
@@ -131,7 +135,7 @@ function finishConfirmedSave(revision,submitted){
  return false;
 }
 async function persist(manual=false){
- if(!slot.active||busy||blocked||!verified||localStorageUnsafe||!window.RimforsaCaptureProgress)return false;
+ if(leavingPage||!slot.active||busy||blocked||!verified||localStorageUnsafe||!window.RimforsaCaptureProgress)return false;
  busy=true;toggle();const epoch=authEpoch;
  try{const u=await user();if(epoch!==authEpoch)return false;if(!u||u.id!==slot.active.id){lockAccount('Kontot har ändrats. Logga in på samma konto igen eller välj gästläge.');return false;}
  if(!window.RimforsaCaptureProgress()){if(manual)say('Vänta tills kartan har laddats.');return false;}
@@ -161,7 +165,7 @@ async function persist(manual=false){
  }
  return finishConfirmedSave(data.revision,serialized);
  }catch{say('Molnsparning misslyckades. Försök igen; framstegen finns kvar i denna flik; en lokal återställningskopia sparas om webbläsaren tillåter det.');return false;}
- finally{busy=false;toggle();}
+ finally{busy=leavingPage;toggle();}
 }
 activate.addEventListener('click',()=>loadAccount());
 if(loginForm)loginForm.addEventListener('submit',event=>{
@@ -176,7 +180,7 @@ save.addEventListener('click',()=>persist(true));
 // Gameplay can continue while the network request is in flight. A confirmed
 // write covers the submitted snapshot, not automatically the latest state.
 async function leaveAccount(){
- if(busy)return;
+ if(busy||leavingPage)return;
  const ok=await persist();
  const backed=checkpointLatest();
  let currentConfirmed=false;
@@ -187,13 +191,13 @@ async function leaveAccount(){
   const message=backed?'Alla senaste framsteg är inte bekräftade i molnet, men de är säkerhetskopierade lokalt. Vill du ändå lämna kontots spelomgång?':'Molnsparning och en fullständig lokal säkerhetskopia kunde inte bekräftas. Framstegen kan försvinna. Vill du ändå lämna kontots spelomgång?';
   if(!confirm(message))return;
  }
- slot.deactivate();window.location.reload();
+ slot.deactivate();leavingPage=true;window.location.reload();
 }
 guest.addEventListener('click',leaveAccount);
 setInterval(()=>{if(slot.active){checkpointLatest();if(!verified&&!busy)check();else persist();}},10000);
 window.addEventListener('pagehide',()=>{checkpointLatest();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.active){checkpointLatest();persist();}});
 gateRetry.addEventListener('click',()=>localStorageUnsafe?loadAccount():check());
-client.auth.onAuthStateChange((event,session)=>{if(!slot.active)return;if(event==='SIGNED_OUT'||session?.user?.id!==slot.active.id){authEpoch++;lockAccount('Kontot är inte aktivt. Logga in på samma konto igen eller välj gästläge.');toggle();}});
+client.auth.onAuthStateChange((event,session)=>{if(leavingPage||!slot.active)return;if(event==='SIGNED_OUT'||session?.user?.id!==slot.active.id){authEpoch++;lockAccount('Kontot är inte aktivt. Logga in på samma konto igen eller välj gästläge.');toggle();}});
 window.addEventListener('focus',()=>{if(slot.active&&!busy)check();});
 toggle();if(localStorageUnsafe){lockAccount('En lokal sparfilsladdning avbröts. Välj Försök igen för att hämta en säker sparfil.');say('Molnets sparfil har inte ändrats av den avbrutna laddningen.');}else check();
