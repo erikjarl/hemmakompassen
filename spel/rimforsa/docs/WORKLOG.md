@@ -1380,3 +1380,8 @@ CI 46655147286 godkänd: Brobroiljo gångbar position, verklig kartväg 101 node
 ## 2026-12-01 – KARTA-GÅNG-01
 
 Direktbeställning: friare gång på Rimforsa och Ulrika och permanent regel för framtida utomhuskartor. Båda originalbilderna visuellt inspekterade. Rimforsa använder inverterad befintlig vattenmask + handspårade hus/stenar; Ulrika använder negativ hindergeometri i bildkoordinater i stället för enbart vägar/stigar. Stängsel är gångbart enligt nya regeln; bilens väggräns och Helvetets portar bevaras. 14 isolerade geometriprov, 10 Ulrika-/portal-/bilprov och inline-JS-syntax godkända; browserprov och tidigare väg-/stängselkontrakt uppdaterade enligt nya kravet. Full browser/WebKit-ljud och Pages ej ännu verifierade. Inga nya grafikresurser behövdes.
+
+
+## 2026-12-01 – KARTA-GÅNG-01 slutverifiering
+
+2026-12-01 – KARTA-GÅNG-01 verifierad och avbockad. Rimforsa och Ulrika: faktisk browserkontroll 46676257625 godkänd (skog, åker, hus/sten/vatten, gångrutter 34/80 noder, bilspärr; Ulrika tur/retur till fots, bil och helikopter; WebKit-ljud OK). Pages 46676255405 godkänd. Helvetets portar oförändrad. Spelkontraktsjobbet har 25 tidigare fel, ett färre än föregående körning, inga nya. Fysisk iOS ej testad. Inga väntande inkorgsärenden.
