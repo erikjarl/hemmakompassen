@@ -1,10 +1,10 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **58 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 30 november 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **62 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 1 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (58)
+## Avslutade uppgifter (62)
 
 - [x] **NPC-05 – Separata samtalszoner.** Alla tre personer på nåbar mark med korrigerade aktivitetsavstånd, separata samtalszoner, monsteravstånd och bevarad dialog. Verklig karttest med gångrutter (38/94/85 noder) och 600 vandringssteg godkänt i [CI 46539159406](https://github.com/erikjarl/hemmakompassen/actions/runs/46539159406). Fysisk iOS separat. Inkorg: b3581986-2e06-4c4d-ab85-33cb28117487.
 
@@ -99,3 +99,5 @@ Den 19 november 2026 avbockades sju äldre öppna uppgifter efter kodgranskning 
 - [x] **MONSTER-02 – Större och vackrare monsterhage.** Bildstängsel med blommor, 2,6× utökad yta, södergrind, sju separata boendeplatser, vandring och sparning. CI [46577763482](https://github.com/erikjarl/hemmakompassen/actions/runs/46577763482) godkände sju boende, roster, djupsortering, gemensam Boba+Draken-hemgång och övriga spelrutter. Boende uppmärksammar nu en närliggande besökare; nio isolerade gräns-/riktningsprov godkända, browserprov tillagt. Fysisk visuell kontroll separat.
 
 - [x] **KARTA-VÄST-01 – Ulrika.** Originalillustrerad WebP-karta 1448×1086, exakt bildfil, separat reservkarta, spårade gångstigar och huvudväg för bil, portaler för gång/bil/helikopter. CI [46581327700](https://github.com/erikjarl/hemmakompassen/actions/runs/46581327700) godkände bildritning, gång/körgränser, kantgradient och samtliga tre tur/retur-lägen. Återvägspil tillagd; fyra isolerade koordinatprov godkända, browserprov tillagt. Fysisk visuell kontroll separat. [Bildspecifikation](ULRIKA_ART.md). Inkorg 700e04fd-6c42-4bea-9f13-cb06763f93bf.
+
+- [x] **MONSTER-01 – Dudda, Robbot och monsterhage.** Tidigare CI 46565071052 godkände Dudda+Robbot hemgång och omstart, 46555559837 Robbots hopp/landning och Humpvinds hemgång, 46577763482 Boba+Draken och följloop. Originalatlas med 12 poser visuellt granskad; mjukare uppvaknande och landning med riktad slutpose, mindre kamouflageskugga och tydlig varning. Nio isolerade ritprov och JS-syntax godkända. Verklig uppspelning av senaste animationen samt fysisk mobil separat, ny CI ej verifierad.
