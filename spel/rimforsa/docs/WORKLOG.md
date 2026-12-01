@@ -1360,3 +1360,8 @@ Misslyckad första bildavkodning återställer filväljaren så att samma fil ka
 ## 2026-12-01 – SPARKONTO-01
 
 Vid kontroll av osäker tidigare molnsparning samlas aktuella framsteg in på nytt före nytt skrivförsök. Oförändrade framsteg undviker onödig revision; misslyckad insamling stoppar skrivningen. Om servern bekräftar oförändrad revision efter fel försöks aktuell lokal backup med sanningsenligt besked. Fjorton isolerade kontroller och JS-syntax godkända. Kodcommit `ddec0b4411b347c8f3d3ae96bc1bf0a2a4274a1f`, modulversion 17. Inkorg tom. PR-filtrerad CI-sökning gav inga körningar för commit; fullständigt start-/WebKit-ljudtest, tvåkontotest, fysisk mobil och Pages ej verifierade. Nästa MONSTER-INKORG-01.
+
+
+## 2026-12-01 – Rensad arbetskö och beredskap
+
+På användarens uttryckliga begäran avfördes de två återstående uppgifterna SPARKONTO-01 och MONSTER-INKORG-01 från aktiv kö, utan att räknas som verifierat färdiga. Tidigare implementation och historik bevaras; inga ändringar i spelkod, formulär, databastabeller eller befintliga inskickningar. 62 verifierat färdiga uppgifter enligt tidigare ROADMAP, 0 aktiva. Vid framtida Jobb lage kontrolleras Önskemål och Skapa monster i utvecklingsinkorgen först; endast godkända nya uppgifter eller direktbeställningar bearbetas. Tom kö innebär avslut utan oombedda kodändringar eller rutincommits. Äldre uppgifter återinförs inte utan nytt relevant önskemål. Ingen automatisk bakgrundskörning skapad.
