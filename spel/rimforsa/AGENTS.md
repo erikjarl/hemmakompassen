@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: Stenbacken (1038,215) och Skogsgården (764,737) har nya gånggenvägar, och alla fyra landmärken är markerade på den stora kartan utan att belasta minikartan. 21 isolerade kontroller och fyra inline-script syntaxgodkända; 22 036 nåbara rutnätsceller. Browserprovet utökat men ej exekverat. Kodcommits 2e347293, 6d9fba02 och 96fe4e82. Bildöverföringshindret kvarstår från tidigare pass; WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-01 – KISA-BILD-01: provisoriska SVG-kartan har fyra synliga gångstigar från huvudvägen till biblioteket, Café Colombia, sjön och Cykelbacken. Cykelbacken har ny kartgenväg (1090,950); bilens körgeometri oförändrad. 3093 gångbarhetsprov längs stigarna, 12 isolerade kontroller och fyra inline-script syntaxgodkända. Kod/grafikcommits 74f5bc12, 033c4019, 70046880. Originalbildens tidigare överföringshinder kvarstår; inte slutlig bildgrafik. Browser/WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
