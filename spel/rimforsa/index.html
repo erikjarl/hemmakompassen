@@ -1900,7 +1900,7 @@ document.getElementById('lageTaskForm').addEventListener('submit',async event=>{
 const monsterDialog=document.getElementById('lageMonsterDialog');
 const monsterName=document.getElementById('lageMonsterName'),monsterBody=document.getElementById('lageMonsterBody'),monsterImage=document.getElementById('lageMonsterImage'),monsterStatus=document.getElementById('lageMonsterStatus'),monsterSubmit=document.getElementById('lageMonsterSubmit'),monsterClose=document.getElementById('lageMonsterClose');
 const monsterPreview=document.getElementById('lageMonsterPreview'),monsterRemove=document.getElementById('lageMonsterRemove');
-let monsterSending=false,monsterImageVersion=0,monsterImageReady=null,monsterRequestId=null,monsterEncoded=null,monsterNeedsImageChoice=false;
+let monsterSending=false,monsterImageVersion=0,monsterImageReady=null,monsterRequestId=null,monsterEncoded=null,monsterNeedsImageChoice=false,monsterReplacementPending=false;
 const monsterDraftKey='rimforsa-monster-draft-v1',monsterClear=document.getElementById('lageMonsterClear'),monsterDraftWarning=document.getElementById('lageMonsterDraftWarning');
 function monsterFileError(file){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>12*1024*1024||file.size<1)return 'Välj en JPEG-, PNG- eller WebP-bild på högst 12 MB.';
@@ -1909,7 +1909,7 @@ function monsterFileError(file){
 function validMonsterEncoded(value){return typeof value==='string'&&value.length<=300000&&value.startsWith('/9j/')&&/^[A-Za-z0-9+/]+={0,2}$/.test(value);}
 function saveMonsterDraft(){
  const warn=message=>{monsterDraftWarning.textContent=message;monsterDraftWarning.hidden=!message;};
- const draft={name:monsterName.value.slice(0,100),body:monsterBody.value.slice(0,1000),image:monsterEncoded,id:monsterRequestId,imageOmitted:monsterNeedsImageChoice&&!monsterEncoded};
+ const draft={name:monsterName.value.slice(0,100),body:monsterBody.value.slice(0,1000),image:monsterEncoded,id:monsterRequestId,imageOmitted:monsterNeedsImageChoice&&!monsterEncoded,replacementPending:monsterReplacementPending};
  try{
   if(!draft.name&&!draft.body&&!draft.image&&!draft.id&&!draft.imageOmitted)sessionStorage.removeItem(monsterDraftKey);
   else sessionStorage.setItem(monsterDraftKey,JSON.stringify(draft));
@@ -1936,14 +1936,16 @@ function restoreMonsterDraft(){
   monsterEncoded=validMonsterEncoded(d.image)?d.image:null;
   monsterRequestId=typeof d.id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(d.id)?d.id:null;
   monsterNeedsImageChoice=!monsterEncoded&&(!!d.image||d.imageOmitted===true);
+  monsterReplacementPending=!!monsterEncoded&&d.replacementPending===true;
   if(monsterNeedsImageChoice){monsterRequestId=null;monsterRemove.hidden=false;}
   if(monsterEncoded){monsterImageReady=Promise.resolve({data:monsterEncoded});showMonsterPreview(monsterEncoded);}
   if(monsterNeedsImageChoice){monsterStatus.textContent='Texten är återställd, men bilden saknas. Välj bilden igen eller tryck Ta bort bild för att skicka utan den.';}
+  else if(monsterReplacementPending)monsterStatus.textContent='Den nya bilden hann inte sparas. Den tidigare bilden visas. Välj den nya bilden igen eller bekräfta den tidigare vid inskickning.';
   else if(monsterName.value||monsterBody.value||monsterEncoded)monsterStatus.textContent='Ditt tidigare utkast är återställt.';
  }catch{}
 }
 function resetMonsterDraft(){
- monsterName.value='';monsterBody.value='';monsterImage.value='';monsterRequestId=null;monsterImageReady=null;monsterEncoded=null;monsterNeedsImageChoice=false;monsterImageVersion++;clearMonsterPreview();saveMonsterDraft();
+ monsterName.value='';monsterBody.value='';monsterImage.value='';monsterRequestId=null;monsterImageReady=null;monsterEncoded=null;monsterNeedsImageChoice=false;monsterReplacementPending=false;monsterImageVersion++;clearMonsterPreview();saveMonsterDraft();
 }
 restoreMonsterDraft();
 for(const el of [monsterName,monsterBody])el.addEventListener('input',()=>{monsterRequestId=null;saveMonsterDraft();});
@@ -1963,11 +1965,12 @@ monsterImage.addEventListener('change',()=>{
  }
  // Retain a successfully prepared reference while decoding its replacement.
  const version=++monsterImageVersion;
+ monsterReplacementPending=!!monsterEncoded;
  if(!monsterEncoded){monsterRequestId=null;monsterNeedsImageChoice=true;clearMonsterPreview();}
  saveMonsterDraft();monsterRemove.hidden=false;monsterStatus.textContent='Förbereder bilden…';
  monsterImageReady=prepareMonsterImage(file).then(data=>{
   if(version!==monsterImageVersion)return {error:Error('Bildvalet har ändrats.')};
-  monsterEncoded=data;monsterRequestId=null;monsterNeedsImageChoice=false;
+  monsterEncoded=data;monsterRequestId=null;monsterNeedsImageChoice=false;monsterReplacementPending=false;
   showMonsterPreview(data);saveMonsterDraft();monsterStatus.textContent='Bilden är klar att skickas.';
   return {data};
  },error=>{
@@ -1975,6 +1978,7 @@ monsterImage.addEventListener('change',()=>{
   if(monsterEncoded){
    monsterImage.value='';
    monsterImageReady=Promise.resolve({data:monsterEncoded});
+   monsterReplacementPending=true;saveMonsterDraft();
    const message=error.message+' Din tidigare bild är kvar. Kontrollera bilden och skicka igen när du är nöjd.';
    monsterStatus.textContent=message;
    return {error:Error(message)};
@@ -1983,7 +1987,7 @@ monsterImage.addEventListener('change',()=>{
   return {error};
  });
 });
-monsterRemove.addEventListener('click',()=>{if(monsterSending)return;monsterImageVersion++;monsterImage.value='';monsterImageReady=null;monsterEncoded=null;monsterRequestId=null;monsterNeedsImageChoice=false;clearMonsterPreview();saveMonsterDraft();monsterStatus.textContent='Bilden är borttagen.';});
+monsterRemove.addEventListener('click',()=>{if(monsterSending)return;monsterImageVersion++;monsterImage.value='';monsterImageReady=null;monsterEncoded=null;monsterRequestId=null;monsterNeedsImageChoice=false;monsterReplacementPending=false;clearMonsterPreview();saveMonsterDraft();monsterStatus.textContent='Bilden är borttagen.';});
 monsterClear.addEventListener('click',()=>{if(monsterSending)return;resetMonsterDraft();monsterStatus.textContent='Utkastet är rensat.';monsterName.focus();});
 // A slow or lost response must release the form without changing its retry ID.
 async function sendMonsterRequest(payload,timeout=15000){
@@ -2040,7 +2044,12 @@ document.getElementById('lageMonsterForm').addEventListener('submit',async e=>{
  if(!request||!request.description){monsterStatus.textContent='Skriv monstrets namn och en beskrivning.';return;}
  const file=monsterImage.files?.[0];if(monsterNeedsImageChoice&&!monsterImageReady&&!file){monsterStatus.textContent='Välj bilden igen eller tryck Ta bort bild innan du skickar.';return;}monsterSending=true;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=monsterRemove.disabled=monsterClear.disabled=true;monsterStatus.textContent='Förbereder monstret…';
  try{
-  const prepared=monsterImageReady?await monsterImageReady:{data:await prepareMonsterImage(file)};if(prepared.error)throw prepared.error;const reference_image=prepared.data;monsterEncoded=reference_image;monsterNeedsImageChoice=false;if(reference_image)showMonsterPreview(reference_image);monsterRequestId=monsterRequestId||crypto.randomUUID();saveMonsterDraft();monsterStatus.textContent='Sparar monsterförslaget…';
+  const prepared=monsterImageReady?await monsterImageReady:{data:await prepareMonsterImage(file)};if(prepared.error)throw prepared.error;
+  if(monsterReplacementPending){
+   if(!confirm('Den nya bilden kunde inte återställas eller bearbetas. Vill du skicka monstret med den tidigare bilden som visas?')){monsterStatus.textContent='Inget skickades. Välj en ny bild eller behåll den tidigare.';return;}
+   monsterReplacementPending=false;
+  }
+  const reference_image=prepared.data;monsterEncoded=reference_image;monsterNeedsImageChoice=false;if(reference_image)showMonsterPreview(reference_image);monsterRequestId=monsterRequestId||crypto.randomUUID();saveMonsterDraft();monsterStatus.textContent='Sparar monsterförslaget…';
   const result=await sendMonsterRequest({...request,id:monsterRequestId,request_kind:'monster',reference_image});
   resetMonsterDraft();monsterStatus.textContent=result==='duplicate'?'Det här förslaget har troligen redan sparats vid ett tidigare försök. Inget nytt ärende skapades.':'Sparat! Ditt monster finns i utvecklingsinkorgen.';
  }catch(error){monsterStatus.textContent=(error instanceof Error?error.message:'Kunde inte spara monstret.')+' Ditt formulär finns kvar.';}
