@@ -67,6 +67,45 @@ try {
     await forestPage.locator('#miniMapBtn').click();await forestPage.locator('#closeMap').click();
     console.log('SKOGSVAGEN LANDMARK SHORTCUTS OK');
    }
+   // Ängsbacken: real keyboard movement, image decode, road-only transitions,
+   // safe terrain/vehicle arrival and return in all three modes.
+   await forestPage.waitForFunction(()=>window.RimforsaMeadowWorld.artworkReady(),{},{timeout:25000});
+   const meadowSetup=await forestPage.evaluate(mode=>{
+    const t=window.__rimforsaTest,f=window.RimforsaForestWorld;
+    t.moveTo(24,200);if(t.crossSouthPortal(0,-1))return false;
+    t.moveTo(54,f.roadY(54));
+    if(mode==='heli'){t.helicopter.position.x=t.state.x;t.helicopter.position.y=t.state.y;}
+    return true;
+   },mode);assert(meadowSetup,mode+' off-road forest edge');
+   await forestPage.keyboard.down('ArrowLeft');
+   try{await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='angsbacken',{},{timeout:5000});}finally{await forestPage.keyboard.up('ArrowLeft');}
+   const meadowChecks=await forestPage.evaluate(mode=>{
+    const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;
+    return {image:m.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='angsbacken',
+     field:m.canStand(500,100),water:!m.canStand(320,270),house:!m.canStand(680,340),rock:!m.canStand(1040,165),offroad:!m.canDrive(500,100)};
+   },mode);assert(Object.values(meadowChecks).every(Boolean),JSON.stringify(meadowChecks));
+   const meadowReturn=await forestPage.evaluate(mode=>{
+    const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;
+    t.moveTo(m.W-24,200);if(t.crossSouthPortal(0,1))return false;
+    t.moveTo(m.W-54,m.roadY(m.W-54));
+    if(mode==='heli'){t.helicopter.position.x=t.state.x;t.helicopter.position.y=t.state.y;}
+    return true;
+   },mode);assert(meadowReturn,mode+' off-road meadow edge');
+   await forestPage.keyboard.down('ArrowRight');
+   try{await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='skogsvagen',{},{timeout:5000});}finally{await forestPage.keyboard.up('ArrowRight');}
+   assert(await forestPage.evaluate(mode=>{const t=window.__rimforsaTest;return t.canStand(t.state.x,t.state.y)&&(mode==='walk'||t.vehicleRegions()[mode]==='skogsvagen');},mode));
+   if(mode==='walk'){
+    await forestPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld;t.moveTo(24,f.roadY(24));});
+    await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goMeadow').textContent(),'Till Ängsbacken');
+    await forestPage.locator('#goMeadow').click();
+    await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='angsbacken',{},{timeout:5000});
+    await forestPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;t.moveTo(m.W-24,m.roadY(m.W-24));});
+    await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goMeadow').textContent(),'Till Skogsvägen');
+    await forestPage.locator('#goMeadow').click();
+    await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='skogsvagen',{},{timeout:5000});
+   }
+   console.log('ANGSBACKEN ROAD ROUNDTRIP',mode,meadowChecks);
+   await forestPage.evaluate(mode=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld;t.moveTo(f.W-54,f.roadY(f.W-54));if(mode==='heli'){t.helicopter.position.x=t.state.x;t.helicopter.position.y=t.state.y;}},mode);
    await forestPage.keyboard.down('ArrowRight');
    try{await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='west',{},{timeout:5000});}finally{await forestPage.keyboard.up('ArrowRight');}
    const returned=await forestPage.evaluate(mode=>{const t=window.__rimforsaTest;return mode==='walk'||t.vehicleRegions()[mode]==='west';},mode);assert(returned);
@@ -81,6 +120,15 @@ try {
     await forestPage.locator('#goForest').click();
     await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='west',{},{timeout:5000});
     console.log('SKOGSVAGEN MAP BUTTON ROUNDTRIP AT PORTAL OK');
+    // The full westward chain must also be navigable back to Rimforsa when
+    // a map button is pressed while already standing on the portal target.
+    await forestPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaWestWorld;t.moveTo(w.W-24,w.roadY(w.W-24));});
+    await forestPage.locator('#miniMapBtn').click();await forestPage.locator('#goWest').click();
+    await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='rimforsa',{},{timeout:5000});
+    await forestPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaWestWorld;t.moveTo(24,w.rimY(24));});
+    await forestPage.locator('#miniMapBtn').click();await forestPage.locator('#goWest').click();
+    await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='west',{},{timeout:5000});
+    console.log('ULRIKA MAP BUTTON ROUNDTRIP AT PORTAL OK');
    }
   }
  }finally{await forestPage.close();}
