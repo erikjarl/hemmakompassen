@@ -21,7 +21,7 @@
 
 - **Ekonomi:** Låt myntplånboken som används till ICA och pizzerian ha en tydlig koppling till insamlade mynt. Samordna avdrag och återställning av mynt när hjärtan tar slut; undvik att räkna samma mynt två gånger.
 - **Ljud i webbläsaren:** Mobilwebbläsare kräver normalt en användargest innan ljud får starta. Starta ljud efter en faktisk spel-/knappinteraktion, och stoppa eller byt ljud vid miljöbyte. Använd originalskapade eller rättighetsklarerade ljud och musik.
-- **Kollisioner:** Bevara hinderreglerna i gångläget, förutom bilens egna körzoner (bilvägar, mindre vägkantstolerans, infarter och parkeringar; vatten alltid spärrat). Se till att en kollision inte tar flera hjärtan omedelbart genom samma kontakt.
+- **Kollisioner:** Gångläget följer den stående kartregeln nedan; bilens egna körzoner (bilvägar, mindre vägkantstolerans, infarter och parkeringar; vatten alltid spärrat) är separata. Se till att en kollision inte tar flera hjärtan omedelbart genom samma kontakt.
 - **Trygg och begriplig barnupplevelse:** Gör köp, hjärtförlust, myntförlust och omstart tydliga och lätta att förstå. Håll styrning och ljudnivå lämpliga för mobil.
 - **Verifiering:** Lägg till tester för respektive uppgift, spela igenom huvudflödet och kontrollera samma publicerade URL. Redovisa separat om fysisk iPhone/Safari inte har testats.
 
@@ -35,3 +35,8 @@
 **Obligatoriskt arbetsflöde:** Generera relevant originalbild med bildgenereringsverktyg när en aktuell uppgift behöver ny grafik. Spara den som beständig, återfinnbar fil i filbiblioteket eller projektet (inte enbart en tillfällig lokal sökväg). Dokumentera filens exakta namn, stabila referens/fil-ID när tillgängligt, avsedd GitHub-sökväg, mått, användningsområde och eventuella sprite-/kollisionskrav i ROADMAP.md eller länkad resursspecifikation. Om direkt integration inte är möjlig, skapa eller uppdatera en konkret öppen implementeringspunkt i ROADMAP.md. Vid senare Jobb lage hämtas samma bild, integreras och testas; först då får implementeringspunkten strykas. Kontrollera att sparandet faktiskt lyckats; påstå inte att bilden ligger i GitHub förrän det verifierats. Byt inte ut en redan godkänd bild mot ny generering enbart för att överföringen är blockerad.
 
 **Uttryckligt undantag från leveransgrinden:** Ett grafikförberedande Jobb lage får räknas som genomfört när en ny relevant bild faktiskt genererats, sparats beständigt och en konkret implementeringspunkt har skrivits och committats till ROADMAP.md, även om bilden inte integreras samma pass. Markera endast bildproduktionen som färdig, aldrig själva implementationen. Detta undantag gäller inte ren planering, bildidéer, osparade bilder eller dokumentationsarbete utan ny bild. I övrigt gäller ordinarie leveransgrind, rotation, ljudtest och befintlig avgränsning till aktuella önskemål. Ingen generell inventering av gamla sprites återinförs.
+
+
+## Gångbarhet på alla världskartor
+
+**Stående kartregel (1 december 2026):** På alla befintliga och framtida utomhuskartor ska all landterräng vara gångbar till fots, även skog, träd, buskar, åkrar, gräs, strand och stängsel. Endast vatten, stenar och hus är fasta terränghinder (plus kartans yttergräns); inga extra osynliga väg- eller stigbegränsningar. Spåra hindren mot kartbilden, använd samma gångbarhet för manuell gång, pekrutt och landning, och behåll separata bilvägs- och båtregler. Helvetets portar är godkänt föredöme och ska inte ändras för denna beställning.
