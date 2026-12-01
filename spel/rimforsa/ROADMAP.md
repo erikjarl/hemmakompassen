@@ -29,21 +29,21 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-06 – Brobroiljo.**
 
-**NÄSTA ROTATIONSPOSITION: MONSTER-06 – Brobroiljo.**
+**NÄSTA ROTATIONSPOSITION: Inväntar nya godkända önskemål/monsterförslag.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – MONSTER-06 Brobroiljo: bildbaserad figur, elattack, kartknapp, hypnos, följe och separat sparnyckel integrerade på main (PR #546). Isolerade funktionstester och syntax godkända. Starttest anpassat för åtta monster; fullständigt start-/WebKit-ljudtest, faktisk bildrendering i webbläsaren och Pages ej bekräftade. Uppgiften kvarstår enbart för verifiering; äldre avförda uppgifter återinförs inte.
+**Senaste avslutningsnotis:** 2026-12-01 – MONSTER-06 Brobroiljo verifierad och avbockad. Rimforsa start-/WebKit-ljudtest 46655147286 godkänt (101 gångruttsnoder, elträff/undvikande, hypnos, följe, insamling/omladdning). PNG avkodad och visuellt granskad. Pages deployment 46655164676 godkänd; separat generell assetkontroll omfattar inte spelfiler. Fysisk iOS ej testad. Samma 26 tidigare spelkontraktstestfel före och efter ändringen, inga nya. Inga nya inkorgsförslag; aktiv kö 0.
 
-## Kvar att göra – aktiv arbetskö (1)
+## Kvar att göra – aktiv arbetskö (0)
 
-- [ ] **MONSTER-06 – Brobroiljo** (inkorg e999ad3f-49f0-47b0-ae68-92ed2160a5e4): implementation på main (PR #546), bildsprite i monsters.js, 25×40 px; isolerad elattack/undvikande, hypnos/följe/hage/sparning godkända. Kvar: verifiera faktiskt browser-/WebKit-ljudtest, bildrendering, gångrutt och Pages. Först därefter avbockning och inkorg done.
+Inga aktiva uppgifter. Nästa `Jobb lage` kontrollerar i första hand Önskemål och Skapa monster i utvecklingsinkorgen.
 
 **Stående ljudgrind (27 november 2026):** Vid varje framtida speländring ska WebKit-mobiltestet `tests/rimforsa-audio-webkit.mjs` och befintligt starttest köras. Kontrollera riktig touchstart av ljud, framåtgående AudioContext-klocka, återkomst efter avbrott och sparat av/på-val. Ändra inte ljudets cacheversion utan motsvarande kodändring; verifiera CI före påstående om fungerande ljud. WebKit på Linux är inte fysisk iOS Safari. Vid rött test: åtgärda före nästa leverans.
 
 ## Status
 
-62 tidigare verifierat färdiga uppgifter (oförändrat antal) i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+63 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 
