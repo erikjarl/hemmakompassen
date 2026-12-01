@@ -7,7 +7,23 @@ function roadY(x){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=roa
 function blocked(x,y){return inside(x,y,lake)||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-8&&y>=8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([a,b])=>!blocked(x+a,y+b));}
 function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&Math.abs(y-roadY(x))<=18&&canStand(x,y);}
-function drive(x,y,dx,dy,dt){const len=Math.hypot(dx,dy);if(!len)return{x,y,moved:false};const distance=210*Math.max(0,Math.min(.05,dt)),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;for(let i=0;i<n;i++){if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;}return{x,y,moved};}
+function drive(x,y,dx,dy,dt){
+ const len=Math.hypot(dx,dy);if(!len||dt<=0||![x,y,dx,dy,dt].every(Number.isFinite))return{x,y,moved:false};
+ const distance=210*Math.min(.05,dt),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;
+ for(let i=0;i<n;i++){
+  // A single left/right button follows the bend, preserving the current
+  // road offset; explicit diagonal and vertical steering remain available.
+  if(vx&&!vy&&canDrive(x,y)){
+   const slope=(roadY(x+Math.sign(vx))-roadY(x))*Math.sign(vx);
+   const ax=vx/Math.hypot(1,slope),nx=x+ax,ny=y+roadY(nx)-roadY(x);
+   if(canDrive(nx,ny)){x=nx;y=ny;moved=true;continue;}
+  }
+  if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}
+  else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}
+  else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;
+ }
+ return{x,y,moved};
+}
 // Match the drawn road edges, not the wider old portal band. The Ulrika
 // illustration has a narrower road than the provisional forest map.
 function crossing(region,x,y,dx,west){
