@@ -1961,11 +1961,27 @@ monsterImage.addEventListener('change',()=>{
   monsterRequestId=null;monsterNeedsImageChoice=true;monsterRemove.hidden=false;saveMonsterDraft();
   monsterStatus.textContent=fileError+' Välj en ny bild eller tryck Ta bort bild.';return;
  }
- monsterRequestId=null;monsterEncoded=null;monsterNeedsImageChoice=!!file||monsterNeedsImageChoice;const version=++monsterImageVersion;clearMonsterPreview();saveMonsterDraft();monsterImageReady=file?prepareMonsterImage(file).then(data=>({data}),error=>({error})):null;
- if(monsterImageReady){monsterRemove.hidden=false;monsterStatus.textContent='Förbereder bilden…';monsterImageReady.then(result=>{
-  if(version!==monsterImageVersion||monsterSending)return;if(result.error){monsterStatus.textContent=result.error.message;return;}
-  monsterEncoded=result.data;monsterNeedsImageChoice=false;showMonsterPreview(monsterEncoded);saveMonsterDraft();monsterStatus.textContent='Bilden är klar att skickas.';
- });}else if(monsterNeedsImageChoice){monsterRemove.hidden=false;monsterStatus.textContent='Välj bilden igen eller tryck Ta bort bild.';}else monsterStatus.textContent='';
+ // Retain a successfully prepared reference while decoding its replacement.
+ const version=++monsterImageVersion;
+ if(!monsterEncoded){monsterRequestId=null;monsterNeedsImageChoice=true;clearMonsterPreview();}
+ saveMonsterDraft();monsterRemove.hidden=false;monsterStatus.textContent='Förbereder bilden…';
+ monsterImageReady=prepareMonsterImage(file).then(data=>{
+  if(version!==monsterImageVersion)return {error:Error('Bildvalet har ändrats.')};
+  monsterEncoded=data;monsterRequestId=null;monsterNeedsImageChoice=false;
+  showMonsterPreview(data);saveMonsterDraft();monsterStatus.textContent='Bilden är klar att skickas.';
+  return {data};
+ },error=>{
+  if(version!==monsterImageVersion)return {error};
+  if(monsterEncoded){
+   monsterImage.value='';
+   monsterImageReady=Promise.resolve({data:monsterEncoded});
+   const message=error.message+' Din tidigare bild är kvar. Kontrollera bilden och skicka igen när du är nöjd.';
+   monsterStatus.textContent=message;
+   return {error:Error(message)};
+  }
+  monsterStatus.textContent=error.message;
+  return {error};
+ });
 });
 monsterRemove.addEventListener('click',()=>{if(monsterSending)return;monsterImageVersion++;monsterImage.value='';monsterImageReady=null;monsterEncoded=null;monsterRequestId=null;monsterNeedsImageChoice=false;clearMonsterPreview();saveMonsterDraft();monsterStatus.textContent='Bilden är borttagen.';});
 monsterClear.addEventListener('click',()=>{if(monsterSending)return;resetMonsterDraft();monsterStatus.textContent='Utkastet är rensat.';monsterName.focus();});
