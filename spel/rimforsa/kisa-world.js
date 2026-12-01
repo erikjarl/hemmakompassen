@@ -27,7 +27,18 @@ function drive(x,y,dx,dy,dt){
  }
  return{x,y,moved};
 }
-function crossing(region,x,y,dy,south){if(!south||![x,y,dy].every(Number.isFinite))return null;if(region==='south'&&dy>0&&y>=H-36&&Math.abs(x-south.roadX(y))<=24)return{region:'kisa',x:roadX(54),y:54};if(region==='kisa'&&dy<0&&y<=36&&Math.abs(x-roadX(y))<=24)return{region:'south',x:south.roadX(H-54),y:H-54};return null;}
+function crossing(region,x,y,dy,south){
+ if(!south||![x,y,dy].every(Number.isFinite)||x<0||x>W||y<0||y>H)return null;
+ // The painted Kisa road is 43 pixels wide; the south road uses a
+ // conservative band of 20 pixels either side of its traced centre.
+ if(region==='south'&&dy>0&&y>=H-36&&Math.abs(x-south.roadX(y))<=20){
+  const next={region:'kisa',x:roadX(54),y:54};return canStand(next.x,next.y)&&canDrive(next.x,next.y)?next:null;
+ }
+ if(region==='kisa'&&dy<0&&y<=36&&Math.abs(x-roadX(y))<=21.5){
+  const next={region:'south',x:south.roadX(H-54),y:H-54};return south.canStand(next.x,next.y)&&south.canDrive(next.x,next.y)?next:null;
+ }
+ return null;
+}
 const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg?v=3';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);return;}
