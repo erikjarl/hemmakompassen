@@ -44,6 +44,15 @@ try {
    try{await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='skogsvagen',{},{timeout:5000});}finally{await forestPage.keyboard.up('ArrowLeft');}
    const checks=await forestPage.evaluate(mode=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld;return {art:f.artworkReady(),stand:f.canStand(500,100),water:!f.canStand(250,220),house:!f.canStand(570,450),rock:!f.canStand(1110,184),car:!f.canDrive(500,100),arrival:t.canStand(t.state.x,t.state.y),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='skogsvagen',route:mode!=='walk'||t.pathTo(1240,450).length>0};},mode);
    assert(Object.values(checks).every(Boolean),JSON.stringify(checks));
+   if(mode==='car'){
+    const trips=await forestPage.evaluate(()=>{
+     const f=window.RimforsaForestWorld;
+     return [-1,1].map(dx=>{let p={x:dx<0?1394:54,y:f.roadY(dx<0?1394:54)},valid=true,n=0;
+      while(n++<1500&&(dx<0?p.x>35:p.x<1413)){const q=f.drive(p.x,p.y,dx,0,.016);if(!q.moved)break;valid&&=f.canDrive(q.x,q.y);p=q;}
+      return valid&&(dx<0?p.x<=35:p.x>=1413);
+     });
+    });assert(trips.every(Boolean));console.log('SKOGSVAGEN SINGLE BUTTON ROAD BENDS OK');
+   }
    if(mode==='walk'){await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goForest').textContent(),'Till Ulrika');assert(await forestPage.locator('#goForest').isVisible());await forestPage.locator('#closeMap').click();}
    await forestPage.keyboard.down('ArrowRight');
    try{await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='west',{},{timeout:5000});}finally{await forestPage.keyboard.up('ArrowRight');}
