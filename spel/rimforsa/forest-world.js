@@ -3,7 +3,7 @@
 'use strict';
 const W=1448,H=1086,road=[[0,750],[100,750],[240,700],[350,630],[500,610],[690,650],[850,590],[1000,530],[1140,535],[1280,570],[1448,570]],lake=[[120,150],[185,110],[273,100],[363,130],[420,195],[435,275],[403,340],[333,386],[251,380],[180,350],[126,295],[96,228]],houses=[[520,423,110,83],[714,755,100,74],[1120,690,88,68]],rocks=[[1110,184,63,45],[1000,900,58,39],[355,910,45,30]];
 // Safe walking destinations on the existing paths, outside the water and buildings.
-const landmarks=Object.freeze({cabin:Object.freeze({x:574,y:523,label:'Skogsstugan'}),lake:Object.freeze({x:240,y:402,label:'Skogssjön'}),rocks:Object.freeze({x:1038,y:215,label:'Stenbacken'}),farm:Object.freeze({x:764,y:737,label:'Skogsgården'})});
+const landmarks=Object.freeze({cabin:Object.freeze({x:574,y:523,label:'Skogsstugan'}),lake:Object.freeze({x:240,y:402,label:'Skogssjön'}),rocks:Object.freeze({x:1038,y:215,label:'Stenbacken'}),farm:Object.freeze({x:764,y:851,label:'Skogsgården'})});
 function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
 function roadY(x){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(x<=c)return b+(d-b)*Math.max(0,(x-a)/(c-a));}return road.at(-1)[1];}
 function blocked(x,y){return inside(x,y,lake)||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
@@ -35,7 +35,7 @@ function crossing(region,x,y,dx,west){
  if(region==='skogsvagen'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5)return{region:'west',x:54,y:west.roadY(54)};
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./skogsvagen-karta-v1.svg?v=2';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./skogsvagen-karta-v1.svg?v=3';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);return;}
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();lake.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
