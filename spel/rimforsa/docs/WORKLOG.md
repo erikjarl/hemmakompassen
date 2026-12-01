@@ -1312,3 +1312,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – SPARKONTO-01
 - Kontolåsning vid auth-/anslutningsfel säkerhetskopierar tidigare verifierat lokalt tillstånd innan åtkomsten spärras, utan molnskrivning efter kontobyte. Fem isolerade prov och JS-syntax godkända. cloud-save.js v10. Verkligt Supabase-prov med två syntetiska konton: skilda sparfiler och exakt återläsning, gammal revision avvisad, korsvis läsning/skrivning nekad; testkonton, profiler och sparfiler återställda utan rest. Inkorg tom. Ingen verklig webbläsarinloggning med ägarens testkonton, stängd flik eller ny WebKit/Pages verifierad.
+
+
+### 2026-12-01 – MONSTER-INKORG-01
+- Avbrutet bildval med tomt change-event bevarar tidigare monsterbild, förhandsvisning, markering och UUID. Fyra isolerade prov (återställd bild, saknad bild, textåterförsök, tomt utkast) och inline-JS-syntax godkända; explicit borttagning kontrollerad. Inkorg tom. Direkt GitHub API otillgängligt (DNS); verkligt HTTP-inskick, ägarbild/monsterintegration och ny WebKit/Pages återstår.
