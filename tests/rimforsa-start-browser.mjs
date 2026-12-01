@@ -23,6 +23,34 @@ try {
    console.log('WORLD HUD OUTSIDE CANVAS',width,layout);
   }finally{await hudPage.close();}
  }
+ // Skogsvägen: real image, road-only transitions and all three transport modes.
+ const forestPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  await forestPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  await forestPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaForestWorld.artworkReady(),{},{timeout:25000});
+  for(const mode of ['walk','car','heli']){
+   const setup=await forestPage.evaluate(mode=>{
+    const t=window.__rimforsaTest,w=window.RimforsaWestWorld;
+    t.reset({clearMoney:false});window.RimforsaFuel.car.fill();window.RimforsaFuel.heli.fill();const x=54,y=w.rimY(x);t.moveTo(x,y);
+    if(mode==='car'){t.carPos.x=x;t.carPos.y=y;t.enterCar();}
+    if(mode==='heli'){t.helicopter.position.x=x;t.helicopter.position.y=y;t.enterHeli();}
+    t.moveTo(24,w.rimY(24));if(!t.crossSouthPortal(0,-1)||t.region()!=='west')return false;
+    t.moveTo(25,200);if(t.crossSouthPortal(0,-1))return false;
+    const px=54,py=w.roadY(px);t.moveTo(px,py);
+    if(mode==='heli'){t.helicopter.position.x=px;t.helicopter.position.y=py;}
+    return mode==='walk'||t.vehicleRegions()[mode]==='west';
+   },mode);assert(setup,mode+' forest setup');
+   await forestPage.keyboard.down('ArrowLeft');
+   try{await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='skogsvagen',{},{timeout:5000});}finally{await forestPage.keyboard.up('ArrowLeft');}
+   const checks=await forestPage.evaluate(mode=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld;return {art:f.artworkReady(),stand:f.canStand(500,100),water:!f.canStand(250,220),house:!f.canStand(570,450),rock:!f.canStand(1110,184),car:!f.canDrive(500,100),arrival:t.canStand(t.state.x,t.state.y),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='skogsvagen',route:mode!=='walk'||t.pathTo(1240,450).length>0};},mode);
+   assert(Object.values(checks).every(Boolean),JSON.stringify(checks));
+   if(mode==='walk'){await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goForest').textContent(),'Till Ulrika');assert(await forestPage.locator('#goForest').isVisible());await forestPage.locator('#closeMap').click();}
+   await forestPage.keyboard.down('ArrowRight');
+   try{await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='west',{},{timeout:5000});}finally{await forestPage.keyboard.up('ArrowRight');}
+   const returned=await forestPage.evaluate(mode=>{const t=window.__rimforsaTest;return mode==='walk'||t.vehicleRegions()[mode]==='west';},mode);assert(returned);
+   console.log('SKOGSVAGEN ROAD ROUNDTRIP',mode,checks);
+  }
+ }finally{await forestPage.close();}
  // New region: actual image decoding, road-only transitions, walk/car/heli roundtrip.
  const kisaPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
