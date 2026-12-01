@@ -1419,3 +1419,7 @@ Direktbeställning: friare gång på Rimforsa och Ulrika och permanent regel fö
 ## 2026-12-01 – Skogsvägen vägportal
 
 Vägövergång Ulrika–Skogsvägen begränsad till respektive ritad vägbredd, ogiltiga koordinater avvisas, returmarkör med mörk kontur. 14 isolerade JS-kontroller godkända; fyra inline-script syntaxkontrollerade. Kodcommits 6f2cf89ea och 0e41c7ba8. WebKit/browser/Pages ej verifierade: lokal git-nätåtkomst saknas, CI-resultat ej tillgängligt genom aktuella anrop. Kisas exakta genererade originalbild (1448×1086) återfunnen i filbiblioteket, ingen binäröverföring utförd. Inkorg tom. Ingen ny kartdel räknas för detta pass.
+
+## 2026-12-01 – Kisa kartknapp
+
+Explicit vald vägövergång slutförs vid ankomst till porten även från sidan eller redan på plats; manuell styrning avbryter. 20 isolerade kontroller och syntax för fyra inline-script godkända; browser-test av kartknappar i båda riktningar tillagt men ej exekverat. Kodcommit 8a89553fa3be054c78622db7d089f2079fc99d9e, testcommit d8708204021cfb6b8d3c83f0ee767d85922a1712. Original-PNG verifierad lokalt 1448×1086; direkt git blockerad av DNS, Playwright saknas lokalt, ingen överföring av originalbild. Inkorg tom, kartmålet redan uppnått.
