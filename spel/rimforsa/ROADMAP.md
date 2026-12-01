@@ -29,13 +29,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-01 – Genvägar till kartans landmärken.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Kartgenvägar och markörer under bildblockering.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 eller SKOGSVÄG-BILD-01 vid fungerande bildöverföring.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; SKOGSVÄG-BILD-01 eller SKOGSVÄG-01 vid genomförbar verifiering.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-01 – SKOGSVÄG-01: kartöversikten har två nya genvägar till Skogsstugan (574,523) och Skogssjön (240,402), båda på gångbar mark utanför hinder. Endast synliga på Skogsvägen. 13 isolerade kontroller och fyra inline-script syntaxgodkända; browser-test tillagt men ej exekverat. Tidigare bildöverföringshinder olöst; WebKit/Pages ej verifierade. Inkorg tom, dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-01 – KISA-BILD-01: spelbara Kisa-kartan har nu tre genvägar och kartmarkörer för biblioteket, Café Colombia och sjön. Målpunkterna kontrollerade mot både aktiv SVG-geometri och spårad originalgeometri, nåbara från entrén. 19 isolerade kontroller och fyra inline-script syntaxgodkända. Kodcommits 8969df3d och 6daf9e21. Originalbilden visuellt återfunnen men filverktyget ger endast en bildpekare, inte PNG-data; originalintegration, browser/WebKit/Pages kvar. Inkorg tom, dagens kartmål redan uppnått.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
