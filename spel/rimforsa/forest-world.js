@@ -2,6 +2,8 @@
 (function(root){
 'use strict';
 const W=1448,H=1086,road=[[0,750],[100,750],[240,700],[350,630],[500,610],[690,650],[850,590],[1000,530],[1140,535],[1280,570],[1448,570]],lake=[[120,150],[185,110],[273,100],[363,130],[420,195],[435,275],[403,340],[333,386],[251,380],[180,350],[126,295],[96,228]],houses=[[520,423,110,83],[714,755,100,74],[1120,690,88,68]],rocks=[[1110,184,63,45],[1000,900,58,39],[355,910,45,30]];
+// Safe walking destinations on the existing paths, outside the water and buildings.
+const landmarks=Object.freeze({cabin:Object.freeze({x:574,y:523}),lake:Object.freeze({x:240,y:402})});
 function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
 function roadY(x){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(x<=c)return b+(d-b)*Math.max(0,(x-a)/(c-a));}return road.at(-1)[1];}
 function blocked(x,y){return inside(x,y,lake)||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
@@ -41,5 +43,5 @@ g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeSty
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
 for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}}
 function paintMarker(g,w,h,full){const x=w-9,y=roadY(W-20)/H*h;g.save();g.strokeStyle='#183b30';g.lineWidth=2;g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x+6,y);g.lineTo(x-6,y-6);g.lineTo(x-6,y+6);g.closePath();g.fill();g.stroke();if(full){g.font='bold 12px sans-serif';g.textAlign='right';g.lineWidth=3;g.strokeText('Till Ulrika',x-11,y-10);g.fillText('Till Ulrika',x-11,y-10);}g.restore();}
-root.RimforsaForestWorld={W,H,roadY,blocked,canStand,canDrive,drive,crossing,paint,paintMarker,artworkReady,houses,rocks,lake};
+root.RimforsaForestWorld={W,H,roadY,blocked,canStand,canDrive,drive,crossing,paint,paintMarker,artworkReady,houses,rocks,lake,landmarks};
 })(typeof window!=='undefined'?window:globalThis);
