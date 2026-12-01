@@ -1316,3 +1316,5 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – MONSTER-INKORG-01
 - Avbrutet bildval med tomt change-event bevarar tidigare monsterbild, förhandsvisning, markering och UUID. Fyra isolerade prov (återställd bild, saknad bild, textåterförsök, tomt utkast) och inline-JS-syntax godkända; explicit borttagning kontrollerad. Inkorg tom. Direkt GitHub API otillgängligt (DNS); verkligt HTTP-inskick, ägarbild/monsterintegration och ny WebKit/Pages återstår.
+
+- 2026-12-01 – SPARKONTO-01: molnladdning fångar lokalt speltillstånd före och efter nätanropet; nya framsteg kräver en extra bekräftelse före ersättning. Avbruten laddning bevarar lokalt spel och försöker säkerhetskopiera. Ändrad auth-epok avbryter laddningen. Fyra isolerade laddningsprov och JS-syntax godkända; inkorg tom. Verkligt tvåkontotest, fysisk mobil och ny WebKit/Pages återstår. Nästa MONSTER-INKORG-01. Kodcommit `845fbbb8dfba071220d224c178de0a9eba7d6cd1`; modulversion 11. Inga verkliga användarsparfiler ändrade.
