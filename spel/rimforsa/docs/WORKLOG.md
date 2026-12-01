@@ -1395,3 +1395,8 @@ Direktbeställning: friare gång på Rimforsa och Ulrika och permanent regel fö
 ## 2026-12-01 – HUD-01 slutverifiering
 
 2026-12-01 – HUD-01 verifierad och avbockad. Browser/WebKit 46680017398 godkänd: 320/390/780 px, alla sex statusobjekt ovanför canvas, fri överkant, ingen statusöverrinning, fungerande kartöversikt, WebKit-ljud OK. Pages 46680015396 godkänd. Ett nytt statiskt långtryckskontraktsfel berodde på utökad skyddad zon; testet uppdaterat i 9e3cfb95d132ab837c5748257055df0d94d96f47, alla fyra kontroller godkända isolerat. Full omkörning av spelkontrakt ännu ej verifierad; 25 tidigare fel kvarstår enligt senaste jämförelse. Fysisk iOS ej testad. Inga väntande inkorgsärenden.
+
+
+## 2026-12-01 – KISA-01
+
+2026-12-01 – KISA-01: spelbar första Kisa-etapp med egen SVG-pixelillustration (provisorisk, ej slutlig bildgenererad karta), väg 23 från Helvetets portar, retur på samma väg, fri landgång, hus/sten/vatten som hinder, bilväg och kartöversikt. Tio isolerade geometri- och portalprov samt inline-JS-syntax godkända. Riktiga browser-/WebKit- och Pages-kontroller återstår; bildförfining KISA-BILD-01 ligger kvar.

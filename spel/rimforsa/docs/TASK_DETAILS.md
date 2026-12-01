@@ -390,3 +390,10 @@ Direktbeställning 1 december 2026: **Stående kartregel (1 december 2026):** P�
 #### HUD-01
 
 Direktbeställning 1 december: text, hjärtan, bränsle och andra statusindikatorer får inte skymma spelplanen, inklusive kartans överkant. **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag. Behåll befintliga funktioner och verifiera små mobiler och dator.
+
+
+#### KISA-01 / KISA-BILD-01
+
+**NY PRIORITERINGSREGEL – 1 december 2026 (senaste uttryckliga användarbeslut, företräde framför tidigare tomköregel och rotation):** Vid varje `Jobb lage` kontrolleras först Önskemål och Skapa monster i privata utvecklingsinkorgen. Inkomna godtagna uppgifter där har alltid högsta prioritet. Om ingen sådan uppgift finns: skapa minst en ny spelbar kartdel per dag med utvecklingspass, utan att räkna samma kartdel två gånger. Prioritera bildbaserad grafik i samma detaljnivå som befintliga kartor; om den inte kan framställas/integreras direkt får en spelbar första version med annan grafik levereras, men lägg separat bildförfining i aktiv kö. Alla nya portar ska ligga exakt i anslutning till befintlig ritad väg, med vägkontinuitet, säker ankomst, dubbelriktad passage, vägbegränsad bilkörning, fri gång över land och kartöversikt. Kontrollera vägportal till fots, med bil och helikopter samt att terräng utanför vägen inte utlöser porten. Nya kartor får inte skymmas av HUD. Ingen automatisk schemaläggning skapas här; målet gäller arbetsdagar med pass. Om dagens kartdel redan finns kan nästa pass förfina den eller arbeta vidare med nästa kartdel. Inkorgens prioritet övertrumfar kartmålet. Äldre återkallade uppgifter återinförs inte.
+
+Kisa: väg 23 från Helvetets portar södra kant; retur via norra vägen. Första illustrerade SVG-versionen har fiktiv, Kisa-inspirerad bebyggelse, bibliotek, Café Colombia och cykelbacken som motiv. Ingen exakt geografisk återgivning. Hinder och bilväg matchar geometrin; slutlig bildförfining återstår.
