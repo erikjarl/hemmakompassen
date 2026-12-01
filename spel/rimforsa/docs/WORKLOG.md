@@ -1300,3 +1300,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – MONSTER-INKORG-01
 - Saknad tidigare vald monsterbild markeras i utkast, även vid omladdning under bearbetning. Inskickning kräver nytt bildval eller uttrycklig borttagning. Giltig bild/UUID återställs; saknad bild nollställer UUID. Sex isolerade formulärprov (återställning, inskickningsspärr, redigering, borttagning, giltig bild, rensning) och inline-JS-syntax godkända. Inkorg tom. Ingen verklig bildinskickning, monsterintegration eller ny WebKit/Pages verifierad.
+
+
+### 2026-12-01 – SPARKONTO-01
+- Gästbyte fångar aktuellt speltillstånd efter avslutad molnsparning och kontrollerar mot den bekräftade versionen. Nyare framsteg säkerhetskopieras och utträde kräver uttrycklig bekräftelse; vid misslyckad säkerhetskopiering visas förlustvarning. Sju isolerade prov och JS-syntax godkända. cloud-save.js v9. Inkorg tom. Ingen ändring av verkliga användardata, ingen verklig tvåkontotestning eller ny WebKit/Pages verifierad.
