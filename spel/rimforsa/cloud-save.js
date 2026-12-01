@@ -21,7 +21,8 @@ function checkpoint(){
 }
 // Capture the live play state before reporting a successful local backup.
 function checkpointLatest(){
- if(leavingPage)return false;
+ // Capturing writes to the local game slot; do not touch an unverified or unsafe slot.
+ if(leavingPage||!slot.active||!verified||localStorageUnsafe)return false;
  let captured=false;
  try{captured=window.RimforsaCaptureProgress?.()===true;}catch{}
  // Even if live capture failed, preserve whatever was already stored.
@@ -164,7 +165,10 @@ async function persist(manual=false){
   else{blocked=true;const backed=checkpointLatest();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
  }
  return finishConfirmedSave(data.revision,serialized);
- }catch{say('Molnsparning misslyckades. Försök igen; framstegen finns kvar i denna flik; en lokal återställningskopia sparas om webbläsaren tillåter det.');return false;}
+ }catch{
+  const backed=checkpointLatest();
+  say('Molnsparning misslyckades. '+(backed?'Dina senaste framsteg är säkerhetskopierade lokalt. Försök igen.':'En fullständig lokal säkerhetskopia kunde inte bekräftas. Behåll fliken öppen och försök igen.'));return false;
+ }
  finally{busy=leavingPage;toggle();}
 }
 activate.addEventListener('click',()=>loadAccount());
