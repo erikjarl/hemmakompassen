@@ -6,8 +6,10 @@ const houses=[[770,275,74,63],[1005,342,80,62],[744,459,76,65],[955,530,93,67],[
 const rocks=[[1240,188,28,21],[280,710,38,27],[1160,970,35,23]];
 const lake={x:304,y:365,rx:173,ry:125};
 const landmarks=Object.freeze({library:Object.freeze({x:807,y:380,label:'Biblioteket'}),cafe:Object.freeze({x:1001,y:612,label:'Café Colombia'}),lake:Object.freeze({x:500,y:365,label:'Sjön'}),bike:Object.freeze({x:1090,y:950,label:'Cykelbacken'})});
-function roadX(y){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(y<=d)return a+(c-a)*Math.max(0,(y-b)/(d-b));}return road.at(-1)[0];}
-function blocked(x,y){return ((x-lake.x)/lake.rx)**2+((y-lake.y)/lake.ry)**2<=1||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
+const detailGeometry=root.RimforsaKisaArtGeometry;
+let detailActive=false;
+function roadX(y){if(detailActive)return detailGeometry.roadX(y);for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(y<=d)return a+(c-a)*Math.max(0,(y-b)/(d-b));}return road.at(-1)[0];}
+function blocked(x,y){if(detailActive)return detailGeometry.blocked(x,y);return ((x-lake.x)/lake.rx)**2+((y-lake.y)/lake.ry)**2<=1||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-8&&y>=8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([a,b])=>!blocked(x+a,y+b));}
 function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&Math.abs(x-roadX(y))<=18&&canStand(x,y);}
 function drive(x,y,dx,dy,dt){
@@ -32,20 +34,23 @@ function crossing(region,x,y,dy,south){
  // The painted Kisa road is 43 pixels wide; the south road uses a
  // conservative band of 20 pixels either side of its traced centre.
  if(region==='south'&&dy>0&&y>=H-36&&Math.abs(x-south.roadX(y))<=20){
-  const next={region:'kisa',x:roadX(54),y:54};return canStand(next.x,next.y)&&canDrive(next.x,next.y)?next:null;
+  const previous=detailActive;detailActive=detailReady();const next={region:'kisa',x:roadX(54),y:54};if(canStand(next.x,next.y)&&canDrive(next.x,next.y))return next;detailActive=previous;return null;
  }
- if(region==='kisa'&&dy<0&&y<=36&&Math.abs(x-roadX(y))<=21.5){
+ if(region==='kisa'&&dy<0&&y<=36&&Math.abs(x-roadX(y))<=(detailActive?18:21.5)){
   const next={region:'south',x:south.roadX(H-54),y:H-54};return south.canStand(next.x,next.y)&&south.canDrive(next.x,next.y)?next:null;
  }
  return null;
 }
 const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg?v=3';
-function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
-function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);return;}
+const detailArt=typeof root.Image==='function'&&detailGeometry?new root.Image():null;if(detailArt)detailArt.src='./kisa-karta-v2.png';
+function detailReady(){return !!(detailArt?.complete&&detailArt.naturalWidth===W&&detailArt.naturalHeight===H);}
+// Freeze the image and its geometry together for the entire visit.
+function artworkReady(){return detailActive?detailReady():!!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
+function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(detailActive?detailArt:art,0,0,W,H);return;}
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();g.ellipse(lake.x,lake.y,lake.rx,lake.ry,0,0,Math.PI*2);g.fill();
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=44;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
 for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}}
 function paintMarker(g,w,h,full){const x=roadX(18)/W*w,y=Math.max(7,18/H*h);g.save();g.fillStyle='#ffe29a';g.strokeStyle='#183b30';g.lineWidth=2;g.beginPath();g.moveTo(x,y-6);g.lineTo(x-6,y+5);g.lineTo(x+6,y+5);g.closePath();g.fill();g.stroke();if(full){g.font='bold 12px sans-serif';g.textAlign='right';g.lineWidth=3;g.strokeText('Till Helvetets portar',x-8,y+13);g.fillText('Till Helvetets portar',x-8,y+13);for(const p of Object.values(landmarks)){const px=p.x/W*w,py=p.y/H*h;g.lineWidth=2;g.beginPath();g.arc(px,py,4,0,Math.PI*2);g.fill();g.stroke();g.textAlign=p.x>W*.65?'right':'left';const tx=px+(p.x>W*.65?-7:7);g.lineWidth=3;g.strokeText(p.label,tx,py+4);g.fillText(p.label,tx,py+4);}}g.restore();}
-root.RimforsaKisaWorld={W,H,roadX,blocked,canStand,canDrive,drive,crossing,paint,paintMarker,artworkReady,houses,rocks,lake,landmarks};
+root.RimforsaKisaWorld={W,H,roadX,blocked,canStand,canDrive,drive,crossing,paint,paintMarker,artworkReady,detailReady,detailActive:()=>detailActive,houses,rocks,lake,landmarks};
 })(typeof window!=='undefined'?window:globalThis);
