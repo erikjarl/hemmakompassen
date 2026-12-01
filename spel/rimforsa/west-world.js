@@ -31,6 +31,22 @@ function activateArtwork(){artActive=artAvailable();return artActive;}
 function segmentDistance(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy);}
 function nearLine(x,y,line,radius){for(let i=1;i<line.length;i++)if(segmentDistance(x,y,line[i-1],line[i])<=radius)return true;return false;}
 function artWalk(x,y){return nearLine(x,y,artRoad,12*scale)||trails.some(line=>nearLine(x,y,line,6.5*scale));}
+function lineClearance(x,y,line,radius){
+ let best=-Infinity;
+ for(let i=1;i<line.length;i++)best=Math.max(best,radius-segmentDistance(x,y,line[i-1],line[i]));
+ return best;
+}
+function artClearance(x,y){
+ let best=lineClearance(x,y,artRoad,12*scale);
+ for(const line of trails)best=Math.max(best,lineClearance(x,y,line,6.5*scale));
+ return best;
+}
+function edgeClearance(x,y){
+ if(!artActive)return canStand(x,y)?30:0;
+ if(!Number.isFinite(x)||!Number.isFinite(y))return 0;
+ // Conservative interior distance: never use this to authorize a movement.
+ return Math.max(0,Math.min(x-8,W-8-x,y-8,H-8-y,artClearance(x,y),artClearance(x,y-1)));
+}
 const buildings=[[375,340,78,56],[505,375,70,62],[650,325,94,75],[741,527,85,58],[875,485,68,58]];
 const pond={x:390,y:775,rx:185,ry:112};
 function roadY(x){const road=artActive?artRoad:fallbackRoad;for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(x<=c)return b+(d-b)*Math.max(0,(x-a)/(c-a));}return road.at(-1)[1];}
@@ -50,5 +66,5 @@ function paint(g){
  for(const [x,y,w,h] of buildings){g.fillStyle='#40533a';g.fillRect(x+5,y+5,w,h);g.fillStyle='#a54b37';g.fillRect(x,y,w,h-12);g.fillStyle='#cf7856';g.fillRect(x+3,y+3,w-6,9);g.fillStyle='#653e30';g.fillRect(x,y+h-14,w,14);g.fillStyle='#e5c7a2';g.fillRect(x+12,y+h-11,13,9);}
  g.fillStyle='#254b35';g.font='bold 22px sans-serif';g.fillText('ULRIKA',600,450);g.fillText('Till Rimforsa →',W-190,roadY(W)-38);
 }
-root.RimforsaWestWorld={W,H,roadY,rimY,canStand,canDrive,drive,crossing,paint,buildings,pond,artworkReady:()=>artActive};
+root.RimforsaWestWorld={W,H,roadY,rimY,canStand,edgeClearance,canDrive,drive,crossing,paint,buildings,pond,artworkReady:()=>artActive};
 })(typeof window!=='undefined'?window:globalThis);

@@ -1260,3 +1260,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 
 ### 2026-12-01 – SPARKONTO-01
 - Skyddar den tidigare lokala sparfilen när sessionStorage-skrivning av ny sparfil misslyckas; revisionsmarkör skrivs sist. Vid även misslyckad återställning låses aktiv kontovy och automatiska spar-/kontrollförsök spärras; retry laddar molnfilen på nytt. Fyra isolerade prov på samma hjälpfunktion godkända; regressionstest tillagt. Inga verkliga användarkonton eller molnsparfiler ändrade. Ny browser-CI och Pages ej verifierade vid commit.
+
+
+### 2026-12-01 – KARTA-VÄST-01
+- Ulrikas bildbaserade gångnät får kontinuerlig kantgradient till befintlig mjuk tangentbords-/touchstyrning, i stället för konstant avstånd. Kollisionsvillkoren för gång och bil lämnas oförändrade. Isolerat prov av vägmitt, vägkant, stigmitt, stigkant, vatten och faktisk styrvektor godkänt. Browserkontroll tillagd; fysisk mobil/visuell genomspelning ej verifierad.
