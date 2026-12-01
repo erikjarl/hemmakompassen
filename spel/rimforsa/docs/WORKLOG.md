@@ -1232,3 +1232,7 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ### 2026-12-01 – MONSTER-02: djupordning i hagen
 - `index.html` commit `e8e8da9`: samlad djupsortering av insamlade monster, Lage/bil och främre stängslet; vilda och följande monster behåller tidigare ritflöde. Inga ändrade sparnycklar, ljud, kollisionsmasker eller bildresurser.
 - Fyra inline-script syntaxkontrollerade, isolerad ritordning godkänd. Visuell webbläsarkontroll och aktuell WebKit/CI inte verifierade vid commit. Tom Supabase-inkorg. Föregående Pages och starttest godkända; UI/contracts röda. Nästa MONSTER-04.
+
+### 2026-12-01 – MONSTER-04: monsterregister och drakritning
+- Commit `45e90ef`: monsterregister i `monsters.js`, dynamiskt ID-uppslag och regionbaserad följrutt i `index.html`, korrekt Canvas-ellipse i `dragon.js`. Vildmarkörer för troll/drake visas inte efter hypnos. Befintliga individuella sparnycklar, bossmekanik och molnets explicita allowlist bevarade.
+- Isolerad syntax, samtliga sju hypnos/insamling/omstart med syntetiskt gångbar mark, strikt Canvas-rittest (skugga och bild) godkända. Föregående riktiga karttest 46555559837 godkände Humpvind, Dudda, Slobido och Boba+Draken; WebKit-ljud godkänt, ritvarning för draken upptäckt och korrigerad. Ny visuell kontroll separat under MONSTER-02. Inga pending i inkorgen. Nästa SPARKONTO-01.

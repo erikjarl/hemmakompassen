@@ -93,3 +93,5 @@ Den 19 november 2026 avbockades sju äldre öppna uppgifter efter kodgranskning 
 - [x] **LJUD-SAFARI** – WebKit touch, framåtgående ljudklocka, återställning efter avbrott, sparat mute godkända i [CI 46006401346](https://github.com/erikjarl/hemmakompassen/actions/runs/46006401346). Fysisk iOS separat; stående ljudgrind kvar.
 
 - [x] **NPC-BOBA-FIX** – [CI 46020988444](https://github.com/erikjarl/hemmakompassen/actions/runs/46020988444): spawn, 71 ruttnoder, ankomst 31,41 px, 216 bildritningar; WebKit godkänt. Pages godkänd.
+
+- [x] **MONSTER-04 – Alla monster ska kunna hypnotiseras.** Sju registrerade monster med gemensamt ID-uppslag, hypnos, följning, separata sparnycklar och omstart. CI 46555559837 verifierar verklig Boba+Draken-hemgång, Humpvind, Dudda och Slobido; isolerat test av samtliga sju och strikt drakritt godkänt i commit `45e90ef`. Vid framtida monster krävs även rätt bildresurs och explicit sparallowlist; visuell kontroll i MONSTER-02.
