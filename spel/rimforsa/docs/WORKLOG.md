@@ -1335,3 +1335,8 @@ Körkorridorer och parkeringsytor definierade mot faktisk kartbild. Bilens centr
 ## 2026-12-01 – MONSTER-INKORG-01
 
 Ogiltigt ersättningsbildval med giltig tidigare JPEG stoppar äldre bildavkodningsresultat, bevarar tidigare referens och UUID, sparar bekräftelsekravet i sessionsutkastet och kräver uttryckligt val före inskickning. Sex isolerade tillståndskontroller samt två mockade inskick (avböj/godkänn) godkända. Fyra inline-script syntaxkontrollerade. Kodcommit `23937f7bbddd6b857f8e06a8e28f07a84c85cef0` återläst på main. Inkorg tom. Ingen ändring av Supabase-data. Verkligt HTTP-inskick, fullständigt start-/WebKit-ljudtest, fysisk mobil och Pages ej verifierade. Nästa SPARKONTO-01.
+
+
+## 2026-12-01 – SPARKONTO-01
+
+Gästbyte tar bort aktiv kontomarkör innan lokala spelnycklar rensas; misslyckad markörborttagning bevarar framsteg. Efter lyckad frånkoppling kan eventuella kvarvarande isolerade nycklar inte aktivera kontot. Normalt gästbyte hanterar frånkopplingsfel med synligt besked och spärrar callbacks/knappar före omladdning. 10 isolerade lagringskontroller och 8 kontroller av gästbyte godkända, JS-syntax godkänd. Commits `52607a4088207cb3f1bc016e8050f88b4b107cfc`, `52501568ca5ea23ccfb74688a5e2185f90416793`, `1d242bacf4b3860b3a005187d6dcbc1f6e2e51df`. Modulversioner 6/15. Inkorg tom, inga verkliga användardata ändrade. Fullständigt start-/WebKit-ljudtest, verkligt tvåkontotest, fysisk mobil och Pages ej verifierade. Nästa MONSTER-INKORG-01.
