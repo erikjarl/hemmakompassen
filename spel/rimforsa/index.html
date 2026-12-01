@@ -200,7 +200,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
-<script src="./west-world.js?v=1"></script>
+<script src="./west-world.js?v=2"></script>
 <script src="./monsters.js?v=25"></script>
 <script src="./inventory.js?v=5"></script>
 <script src="./item-art.js?v=1"></script>
@@ -2277,7 +2277,7 @@ function draw(){
  const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#305d42';ctx.fillRect(0,0,w,h);
  if(region!=='rimforsa'){
    drawLayer('outer map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));if(region==='west')west.paint(ctx);else paintSouthBackground(ctx);});
-   if(region==='west'||!southArtReady){ctx.save();ctx.fillStyle='#203b27';ctx.fillRect(8,8,Math.min(w-16,240),26);ctx.fillStyle='#fff4d0';ctx.font='bold 11px sans-serif';ctx.fillText(region==='west'?'Ulrika – testkarta':'Helvetets portar – testkarta',16,25);ctx.restore();}
+   if(region==='west'?!west.artworkReady():!southArtReady){ctx.save();ctx.fillStyle='#203b27';ctx.fillRect(8,8,Math.min(w-16,240),26);ctx.fillStyle='#fff4d0';ctx.font='bold 11px sans-serif';ctx.fillText(region==='west'?'Ulrika – testkarta':'Helvetets portar – testkarta',16,25);ctx.restore();}
    if(heliRegion===region)drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000));
    if(state.inCar)drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true));
    else{if(carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));if(!state.inHeli)drawLayer('player',drawPlayer);}
