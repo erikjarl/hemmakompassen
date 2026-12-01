@@ -11,7 +11,7 @@ function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-
 function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&Math.abs(x-roadX(y))<=18&&canStand(x,y);}
 function drive(x,y,dx,dy,dt){const len=Math.hypot(dx,dy);if(!len)return{x,y,moved:false};const distance=210*Math.max(0,Math.min(.05,dt)),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;for(let i=0;i<n;i++){if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;}return{x,y,moved};}
 function crossing(region,x,y,dy,south){if(!south||![x,y,dy].every(Number.isFinite))return null;if(region==='south'&&dy>0&&y>=H-36&&Math.abs(x-south.roadX(y))<=24)return{region:'kisa',x:roadX(54),y:54};if(region==='kisa'&&dy<0&&y<=36&&Math.abs(x-roadX(y))<=24)return{region:'south',x:south.roadX(H-54),y:H-54};return null;}
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg?v=2';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);return;}
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();g.ellipse(lake.x,lake.y,lake.rx,lake.ry,0,0,Math.PI*2);g.fill();
