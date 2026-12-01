@@ -304,10 +304,10 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
  let lift=0,sx=1,sy=1;
  if(robot){
   if(d.pose==='stone'){lift=0;}
-  else if(d.pose==='reveal'){lift=0;sy=.65+.35*Math.min(1,t/.35);}
+  else if(d.pose==='reveal'){const q=Math.min(1,t/.35);lift=0;sy=q<.3?1:.86+.14*Math.min(1,(q-.3)/.7);}
   else if(d.pose==='crouch'){sx=1.18;sy=.65;}
   else if(d.pose==='hop'){lift=30*Math.sin(Math.PI*Math.min(1,t/.55));sx=.9;sy=1.08;}
-  else if(d.pose==='land'){sx=1.12;sy=.8;}
+  else if(d.pose==='land'){const q=Math.min(1,t/.25);sx=1+.1*Math.sin(Math.PI*q);sy=1-.12*Math.sin(Math.PI*q);}
   else if(d.moving){lift=8*Math.abs(Math.sin(step*Math.PI));sx=1+.07*Math.sin(step*Math.PI*2);sy=1-.06*Math.sin(step*Math.PI*2);}
   else{sy=1+.025*Math.sin(d.clock*2.7);}
  }else{
@@ -320,19 +320,19 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
   const tx=Math.round(d.attackTarget.x-camX+w/2),ty=Math.round(d.attackTarget.y-camY+h/2);
   ctx.save();ctx.fillStyle=d.pose==='crouch'?'#ffbf4770':'#e8664966';ctx.beginPath();ctx.ellipse(tx,ty,32,32,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffedaf';ctx.fillRect(tx-6,ty-1,12,2);ctx.fillRect(tx-1,ty-6,2,12);ctx.restore();
  }
- ctx.save();ctx.fillStyle='#15352666';ctx.beginPath();ctx.ellipse(x,y-2,robot?17:13,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.save();ctx.fillStyle='#15352666';ctx.beginPath();ctx.ellipse(x,y-2,robot?(d.pose==='stone'?12:17-Math.min(6,lift*.2)):13,robot&&d.pose==='stone'?3:4,0,0,Math.PI*2);ctx.fill();ctx.restore();
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,Math.round(y-lift));ctx.scale(sx,sy);
  if(robot&&robotAtlas.complete&&robotAtlas.naturalWidth===288&&robotAtlas.naturalHeight===24){
   let frame=({right:0,down:1,up:2,left:3}[d.dir]??1),mirror=false;
   if(d.pose==='stone')frame=8;
-  else if(d.pose==='reveal')frame=t<.15?8:9;
+  else if(d.pose==='reveal'){if(t<.09)frame=8;else if(t<.23)frame=9;}
   else if(d.pose==='crouch')frame=9;
   else if(d.pose==='hop')frame=10;
-  else if(d.pose==='land')frame=11;
+  else if(d.pose==='land'&&t<.17)frame=11;
   else if(d.moving&&(d.dir==='right'||d.dir==='left')){frame=4+Math.floor(step)%4;mirror=d.dir==='left';}
   if(mirror||(frame>=9&&d.dir==='left'))ctx.scale(-1,1);
   // The atlas already has crouched and airborne body poses: do not flatten them again.
-  if(d.pose==='crouch'||d.pose==='hop'||d.pose==='land'){ctx.scale(1/sx,1/sy);}
+  if(d.pose==='crouch'||d.pose==='hop'||frame===8||frame===9){ctx.scale(1/sx,1/sy);}
   ctx.drawImage(robotAtlas,frame*24,0,24,24,-24,-48,48,48);
  }else if(robot&&robotArt.complete&&robotArt.naturalWidth){
   if(d.dir==='left')ctx.scale(-1,1);
@@ -349,7 +349,7 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
   const dir=d.dir==='left'?-1:1,vertical=d.dir==='up'||d.dir==='down',sign=d.dir==='up'?-1:1;
   for(let i=0;i<10;i++){const q=(t*1.9+i*.12)%1;const spread=(i%3-1)*7;const bx=x+(vertical?spread:dir*(15+q*65)),by=y-24+(vertical?sign*q*47:-Math.sin(q*Math.PI)*23+spread);ctx.fillStyle=i%2?'#a7edff':'#3498d9';ctx.fillRect(Math.round(bx),Math.round(by),i%2?5:7,i%2?4:6);}
  }
- if(robot&&(d.pose==='crouch'||d.pose==='reveal')){ctx.fillStyle='#ffe5a0';ctx.fillText('!',x,y-64);}
+ if(robot&&(d.pose==='crouch'||(d.pose==='reveal'&&t>=.09))){ctx.fillStyle='#ffe5a0';ctx.fillText('!',x,y-64);}
  if(robot&&d.pose==='land'){for(let i=0;i<6;i++){const a=i*Math.PI/3,rad=12+t*65;ctx.fillStyle='#d5bc8f';ctx.fillRect(Math.round(x+Math.cos(a)*rad),Math.round(y+Math.sin(a)*rad*.3),4,3);}}
 
  ctx.restore();
