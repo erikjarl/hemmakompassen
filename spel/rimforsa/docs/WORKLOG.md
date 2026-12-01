@@ -1,3 +1,7 @@
+## 2026-12-01 – MONSTER-04
+
+2026-12-01 – MONSTER-04: Ny Gå till Draken-knapp väljer nåbar gångmark inom 125 px från flygande draken via huvudkartans reachability-grid, omplanerar vid flykt/patrull och behåller befintlig hypnosradie. Gemensam Ta hem-knapp även i Rimforsa. Isolerad syntax och nåbar/omöjlig drakansats godkända. Ny verklig browsersekvens Boba + Draken, gemensam hemgång och omladdning inväntas. Föregående CI 46543369368 godkänd inklusive sju sparade hageplatser, touch-lista, grind, Boba/Dudda/Humpvind/Slobido och WebKit-ljud; Pages 46543366733 godkänd. Inga väntande inkorgsärenden. Nästa SPARKONTO-01.
+
 ## 2026-12-01 – MONSTER-02
 
 2026-12-01 – MONSTER-02: Befintligt bildstängsel delas i bakgrund och förgrund så monster och Lage bakom södra staketet inte ritas ovanpå det. Oförändrad grind/kollisionsmask. Kartan har utfällbar monsterlista med antal hemma och följare, anpassad för scroll på mobil. Isolerad JS-syntax, ritordning och 48px grind godkända; nytt verkligt karttest med sju sparade monster och touch-lista inväntas. Föregående CI 46541488200 godkänd inklusive WebKit-ljud, Boba-hypnos/insamling, Dudda/Humpvind/Slobido och hagens bildritning; Pages 46541486723 godkänd. Inga väntande inkorgsärenden. Nästa MONSTER-04.

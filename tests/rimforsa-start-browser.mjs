@@ -206,7 +206,19 @@ try {
  await page.waitForFunction(()=>{const t=window.__rimforsaTest;return !t.state.path.length&&t.monsters.canHypnotize('boba','rimforsa',t.state.x,t.state.y)&&t.state.nearKey==='boba'&&document.getElementById('interact').textContent==='Hypnotisera Boba'&&!document.getElementById('interact').hidden;},{},{timeout:25000});
  console.log('BOBA REACHED',await page.evaluate(()=>{const t=window.__rimforsaTest,p=t.npcSystem.boba.p;return Math.hypot(t.state.x-p.x,t.state.y-p.y);}));
  await page.locator('#interact').click();await page.locator('#hypHit').waitFor({state:'visible'});for(let i=0;i<3;i++){await page.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await page.locator('#hypHit').click();}assert.equal(await page.evaluate(()=>window.__rimforsaTest.monsters.boba.mode),'follow');
- await page.locator('#showMap').click();await page.locator('#goMonster').click();await page.waitForFunction(()=>window.__rimforsaTest.monsters.boba.mode==='collected',{},{timeout:35000});console.log('BOBA COLLECTED');
+ // A second real hypnosis while Boba follows. Route to the flying dragon from the map, then bring both home.
+ await page.locator('#showMap').click();await page.locator('#goDragon').click();
+ const dragonRoute=await page.evaluate(()=>{const t=window.__rimforsaTest;return {nodes:t.state.path.length,endpoint:t.state.path.at(-1),d:{x:t.monsters.dragon.x,y:t.monsters.dragon.y},hint:document.getElementById('mapRouteHint').textContent};});
+ console.log('DRAGON APPROACH',dragonRoute);assert(dragonRoute.nodes>0,'Dragon needs reachable approach');
+ await page.waitForFunction(()=>{const t=window.__rimforsaTest;return !t.state.path.length&&t.state.nearKey==='dragon'&&t.monsters.canHypnotize('dragon','rimforsa',t.state.x,t.state.y);},{},{timeout:40000});
+ await page.locator('#interact').tap();await page.locator('#hypHit').waitFor({state:'visible'});
+ for(let k=0;k<3;k++){await page.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await page.locator('#hypHit').tap();}
+ assert.deepEqual(await page.evaluate(()=>['boba','dragon'].map(id=>window.__rimforsaTest.monsters[id].mode)),['follow','follow']);
+ await page.locator('#showMap').tap();assert.match(await page.locator('#goPenHome').textContent(),/Boba.*Draken/);await page.locator('#goPenHome').tap();
+ await page.waitForFunction(()=>['boba','dragon'].every(id=>window.__rimforsaTest.monsters[id].mode==='collected'),{},{timeout:45000});
+ assert.deepEqual(await page.evaluate(()=>['boba','dragon'].map(id=>JSON.parse(localStorage.getItem('rimforsa-monsters-'+id+'-v1'))[id])),[true,true]);
+ console.log('BOBA COLLECTED');console.log('DRAGON AND BOBA HOME TOGETHER');
+ await page.reload({waitUntil:'load'});await page.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});assert.deepEqual(await page.evaluate(()=>['boba','dragon'].map(id=>window.__rimforsaTest.monsters[id].mode)),['collected','collected']);
  assert.equal(await page.evaluate(()=>window.__rimforsaTest.npcSystem.humpvind.p.ready),false,'No Humpvind on main map');
  assert.deepEqual(warnings,[]);assert.deepEqual(errors,[]);console.log('BOBA DRAW COUNT',await page.evaluate(()=>window.__bobaDraws));await page.screenshot({path:'rimforsa-start.png'});
 }finally{await browser.close();}

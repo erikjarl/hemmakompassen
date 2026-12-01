@@ -90,7 +90,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
   <div class="hud">LAGE <span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span> <span class="coinScore" id="coinScore" aria-label="Myntsaldo och insamlade guldmynt">🪙 0 · Hittade 0/20</span></div><div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div class="area" id="area">Rimforsa</div>
   <canvas id="mini" class="minimap" width="128" height="96" aria-label="Minikarta över Rimforsa" role="img"></canvas>
   <button class="mapBtn" id="miniMapBtn">STOR KARTA</button>
-  <div id="mapOverlay" role="dialog" aria-modal="true" aria-label="Karta över Rimforsa"><button class="smallBtn" id="closeMap">Stäng ✕</button><canvas id="wholeMap" width="640" height="480" aria-label="Översikt av hela spelkartan. Tryck på en plats för att gå dit."></canvas><button type="button" class="smallBtn" id="goBeach">🏖️ Gå till Åsundabadet</button><button type="button" class="smallBtn" id="goFarm">🥔 Potatisland 1</button><button type="button" class="smallBtn" id="goFarm2">🥔 Potatisland 2</button><button type="button" class="smallBtn" id="goFarm3">🥔 Potatisland 3</button><button type="button" class="smallBtn" id="goBoba">🪽 Gå till Boba</button><button type="button" class="smallBtn" id="goHumpvind">Gå till Humpvind</button><button type="button" class="smallBtn" id="goMonster">Monsterhagen</button><button type="button" class="smallBtn" id="goPenHome" hidden>Ta med monster till hagen</button><button type="button" class="smallBtn" id="goRobot" hidden>Gå till Robbot</button><button type="button" class="smallBtn" id="goPortal">Till Helvetets portar</button><button type="button" class="smallBtn" id="goWest">Till Ulrika</button><details id="penRoster" style="font-size:12px;width:min(100%,360px);max-height:105px;overflow:auto;flex-shrink:0;text-align:left;background:#193c30;border:1px solid #8a9e72;border-radius:8px;padding:5px 9px"><summary id="penRosterTitle" style="cursor:pointer;font-weight:bold">Monsterhagen</summary><p id="penRosterText" style="margin:4px 0;line-height:1.35"></p></details><p id="mapRouteHint" role="status" aria-live="polite" style="font-size:12px;margin:0;text-align:center">Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.</p></div>
+  <div id="mapOverlay" role="dialog" aria-modal="true" aria-label="Karta över Rimforsa"><button class="smallBtn" id="closeMap">Stäng ✕</button><canvas id="wholeMap" width="640" height="480" aria-label="Översikt av hela spelkartan. Tryck på en plats för att gå dit."></canvas><button type="button" class="smallBtn" id="goBeach">🏖️ Gå till Åsundabadet</button><button type="button" class="smallBtn" id="goFarm">🥔 Potatisland 1</button><button type="button" class="smallBtn" id="goFarm2">🥔 Potatisland 2</button><button type="button" class="smallBtn" id="goFarm3">🥔 Potatisland 3</button><button type="button" class="smallBtn" id="goBoba">🪽 Gå till Boba</button><button type="button" class="smallBtn" id="goHumpvind">Gå till Humpvind</button><button type="button" class="smallBtn" id="goMonster">Monsterhagen</button><button type="button" class="smallBtn" id="goPenHome" hidden>Ta med monster till hagen</button><button type="button" class="smallBtn" id="goRobot" hidden>Gå till Robbot</button><button type="button" class="smallBtn" id="goDragon" hidden>Gå till Draken</button><button type="button" class="smallBtn" id="goPortal">Till Helvetets portar</button><button type="button" class="smallBtn" id="goWest">Till Ulrika</button><details id="penRoster" style="font-size:12px;width:min(100%,360px);max-height:105px;overflow:auto;flex-shrink:0;text-align:left;background:#193c30;border:1px solid #8a9e72;border-radius:8px;padding:5px 9px"><summary id="penRosterTitle" style="cursor:pointer;font-weight:bold">Monsterhagen</summary><p id="penRosterText" style="margin:4px 0;line-height:1.35"></p></details><p id="mapRouteHint" role="status" aria-live="polite" style="font-size:12px;margin:0;text-align:center">Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.</p></div>
 
   <div id="boatOverlay" class="boat-overlay" role="dialog" aria-modal="true" aria-label="Båtspel vid Kinda båtklubb" aria-hidden="true">
     <div class="boat-panel">
@@ -2477,17 +2477,54 @@ function routeFromMap(x,y,homeConnected=false){
  return true;
 }
 function refreshPenRoster(){const residents=monsters.all.filter(m=>m.mode==='collected'),following=monsters.all.filter(m=>m.mode==='follow');document.getElementById('penRosterTitle').textContent='Monsterhagen – '+residents.length+'/'+monsters.all.length+' hemma';document.getElementById('penRosterText').textContent='Hemma: '+(residents.map(m=>m.name).join(', ')||'Inga ännu')+'. Följer Lage: '+(following.map(m=>m.name).join(', ')||'Inga')+'.';}
-function openMap(){refreshPenRoster();const goHome=document.getElementById('goPenHome'),following=monsters.all.filter(m=>m.region===region&&m.mode==='follow');goHome.hidden=region==='rimforsa'||!following.length;goHome.textContent='🏡 Ta hem '+following.map(m=>m.name).join(' och ');document.getElementById('goWest').hidden=!west||region==='south';document.getElementById('goWest').textContent=region==='west'?'Gå tillbaka till Rimforsa':'Gå till Ulrika';document.getElementById('goPortal').hidden=region==='west';document.getElementById('goRobot').hidden=region!=='south'||monsters.robot.mode!=='wild';document.getElementById('goPortal').textContent=region==='south'?'Gå tillbaka till Rimforsa':'Gå till Helvetets portar';document.getElementById('goMonster').textContent=region==='south'?'Gå till Dudda':'Gå till Monsterhagen ('+monsters.all.filter(m=>m.mode==='collected').length+'/'+monsters.all.length+')';document.getElementById('goMonster').hidden=region==='west'||region==='south'&&monsters.dudda.mode!=='wild';stop();overlay.classList.add('show');if(audio.mapOpen)audio.mapOpen();drawMap(wc,whole.width,whole.height,true);for(const id of ['goBeach','goFarm','goFarm2','goFarm3','goBoba'])document.getElementById(id).hidden=region!=='rimforsa';document.getElementById('goBoba').hidden=region!=='rimforsa'||monsters.boba.mode!=='wild';document.getElementById('goHumpvind').hidden=region!=='south'||monsters.humpvind.mode!=='wild';document.getElementById('mapRouteHint').textContent=region==='west'?'Följ vägen österut för att återvända till Rimforsa.':region==='south'?'Tryck på skogskartan för att välja en gångväg.':'Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.';document.getElementById('closeMap').focus()}
+function openMap(){refreshPenRoster();const goHome=document.getElementById('goPenHome'),following=monsters.all.filter(m=>m.region===region&&m.mode==='follow');goHome.hidden=!following.length;goHome.textContent='🏡 Ta hem '+following.map(m=>m.name).join(' och ');document.getElementById('goWest').hidden=!west||region==='south';document.getElementById('goWest').textContent=region==='west'?'Gå tillbaka till Rimforsa':'Gå till Ulrika';document.getElementById('goPortal').hidden=region==='west';document.getElementById('goRobot').hidden=region!=='south'||monsters.robot.mode!=='wild';document.getElementById('goDragon').hidden=region!=='rimforsa'||monsters.dragon.mode!=='wild'||dragon.isAway();document.getElementById('goPortal').textContent=region==='south'?'Gå tillbaka till Rimforsa':'Gå till Helvetets portar';document.getElementById('goMonster').textContent=region==='south'?'Gå till Dudda':'Gå till Monsterhagen ('+monsters.all.filter(m=>m.mode==='collected').length+'/'+monsters.all.length+')';document.getElementById('goMonster').hidden=region==='west'||region==='south'&&monsters.dudda.mode!=='wild';stop();overlay.classList.add('show');if(audio.mapOpen)audio.mapOpen();drawMap(wc,whole.width,whole.height,true);for(const id of ['goBeach','goFarm','goFarm2','goFarm3','goBoba'])document.getElementById(id).hidden=region!=='rimforsa';document.getElementById('goBoba').hidden=region!=='rimforsa'||monsters.boba.mode!=='wild';document.getElementById('goHumpvind').hidden=region!=='south'||monsters.humpvind.mode!=='wild';document.getElementById('mapRouteHint').textContent=region==='west'?'Följ vägen österut för att återvända till Rimforsa.':region==='south'?'Tryck på skogskartan för att välja en gångväg.':'Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.';document.getElementById('closeMap').focus()}
 function closeMap(silent=false){if(!overlay.classList.contains('show'))return;overlay.classList.remove('show');if(!silent&&audio.mapClose)audio.mapClose();}
 for(const id of ['showMap','miniMapBtn'])document.getElementById(id).addEventListener('click',openMap);
 document.getElementById('closeMap').addEventListener('click',()=>closeMap());
 document.getElementById('goBeach').addEventListener('click',()=>routeFromMap(1220,740));
+// The flying dragon can hover over blocked forest. Route to reachable ground
+// within hypnosis range, never to the dragon's actual airborne position.
+function dragonApproach(d,player,reachable,nx,ny,step,stand){
+ if(!d?.ready||!reachable)return null;
+ const candidates=[];
+ for(let gy=Math.max(0,Math.floor((d.y-128)/step));gy<Math.min(ny,Math.ceil((d.y+128)/step));gy++){
+  for(let gx=Math.max(0,Math.floor((d.x-128)/step));gx<Math.min(nx,Math.ceil((d.x+128)/step));gx++){
+   if(!reachable[gy*nx+gx])continue;
+   const x=(gx+.5)*step,y=(gy+.5)*step,dist=Math.hypot(x-d.x,y-d.y);
+   if(dist>125||!stand(x,y))continue;
+   // Prefer an approach with a buffer for the moving dragon, but allow a
+   // safe edge position if the accessible path is further from the forest.
+   candidates.push({x,y,score:Math.hypot(x-player.x,y-player.y)+Math.max(0,dist-85)*4+Math.max(0,35-dist)*2});
+  }
+ }
+ candidates.sort((a,b)=>a.score-b.score);
+ return candidates[0]||null;
+}
+function chooseDragonRoute(){
+ if(region!=='rimforsa'||state.inCar||state.inHeli||dragon.isAway())return null;
+ syncWildNpcs();const d=monsters.dragon;
+ return dragonApproach(d,state,humpvindReachable,NX,NY,STEP,canStand);
+}
+document.getElementById('goDragon').addEventListener('click',()=>{
+ const target=chooseDragonRoute();
+ if(!target){document.getElementById('mapRouteHint').textContent='Ingen nåbar plats nära Draken just nu. Försök igen.';return;}
+ if(routeFromMap(target.x,target.y,true))bobaRoute={id:'dragon',x:target.x,y:target.y,next:0};
+});
 function refreshBobaRoute(now){
  if(!bobaRoute)return;
  const id=bobaRoute.id||'boba',m=monsters[id];
  const b=id==='boba'?npcSystem.boba?.p:m;
- const targetRegion=id==='boba'?'rimforsa':'south';
+ const targetRegion=id==='boba'||id==='dragon'?'rimforsa':'south';
  if(region!==targetRegion||!b?.ready||m?.mode!=='wild'){clearPath();return;}
+ if(id==='dragon'){
+  if(dragon.isAway()){clearPath();return;}
+  if(monsters.canHypnotize('dragon',region,state.x,state.y)){clearPath();coinNoticeUntil=0;updateMessage();return;}
+  if(now<bobaRoute.next)return;bobaRoute.next=now+800;
+  if(state.path.length&&Math.hypot(b.x-bobaRoute.x,b.y-bobaRoute.y)<125)return;
+  const target=chooseDragonRoute(),route=target&&pathTo(target.x,target.y,true);
+  if(!route?.length){clearPath();message.textContent='Ingen gångväg till Draken just nu. Försök igen.';return;}
+  state.path=route;routeRetriesLeft=1;bobaRoute.x=target.x;bobaRoute.y=target.y;return;
+ }
  // Stop inside the hypnosis radius, before the fleeing monster can move again.
  const arrival=id==='humpvind'?50:id==='dudda'?48:id==='robot'?44:32;
  if(b.pose!=='stone'&&Math.hypot(state.x-b.x,state.y-b.y)<=arrival&&canWalkStraight(state.x,state.y,b.x,b.y)){
@@ -2504,6 +2541,7 @@ document.getElementById('goWest').addEventListener('click',()=>{if(!west)return;
 document.getElementById('goPortal').addEventListener('click',()=>{if(region==='south')routeFromMap(south.roadX(26),26);else routeFromMap(490,H-24);});
 document.getElementById('goPenHome').addEventListener('click',()=>{
  if(!monsters.all.some(m=>m.mode==='follow'&&m.region===region))return;
+ if(region==='rimforsa'){const p=monsters.pen;if(routeFromMap(p.x,p.y))message.textContent='Nu går vi hem tillsammans till Monsterhagen!';return;}
  const target=region==='south'?{x:south.roadX(26),y:26}:region==='west'?{x:W-24,y:west.roadY(W-24)}:null;
  if(target&&routeFromMap(target.x,target.y)){penReturnRoute=true;message.textContent='Vi går tillbaka till Rimforsa och vidare till Monsterhagen.';}
 });
