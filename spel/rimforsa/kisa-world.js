@@ -41,7 +41,22 @@ function crossing(region,x,y,dy,south){
 }
 const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg?v=8';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
-function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);return;}
+// Static composited SVG: rasterize once at native size, reuse for world/minimap.
+let raster=null,rasterAttempted=false;
+function rasterSource(){
+ if(raster)return raster;
+ if(!rasterAttempted&&artworkReady()){
+  rasterAttempted=true;
+  try{
+   const c=root.document?.createElement('canvas');
+   if(c){c.width=W;c.height=H;const ctx=c.getContext('2d',{alpha:false});
+    if(ctx){ctx.imageSmoothingEnabled=false;ctx.drawImage(art,0,0,W,H);raster=c;}
+   }
+  }catch(e){console.warn('Map raster cache unavailable',e);}
+ }
+ return raster||art;
+}
+function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(rasterSource(),0,0,W,H);return;}
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();g.ellipse(lake.x,lake.y,lake.rx,lake.ry,0,0,Math.PI*2);g.fill();
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=44;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
