@@ -141,7 +141,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  </div>
  <dialog id="echoChamber" aria-labelledby="echoTitle" style="width:min(580px,calc(100% - 24px));max-height:92dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:12px;box-sizing:border-box"><h2 id="echoTitle">Ekokammaren</h2><div id="echoScene" style="background:#25242f url('./cave-panorama.svg?v=1') center/cover;min-height:180px;padding:16px;border:2px solid #8e785b;border-radius:8px;display:grid;align-content:center;gap:12px"><p id="echoPattern" style="background:#13251eea;padding:10px;border-radius:6px;text-align:center;font-size:20px;letter-spacing:5px"></p><div id="echoPads" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px"><button type="button" class="smallBtn" data-echo="0" aria-label="Stjärna" style="min-height:54px;background:#d8b15b;color:#15261d;font-size:24px">★</button><button type="button" class="smallBtn" data-echo="1" aria-label="Måne" style="min-height:54px;background:#9bbbdc;color:#15261d;font-size:24px">☾</button><button type="button" class="smallBtn" data-echo="2" aria-label="Diamant" style="min-height:54px;background:#9bd1b2;color:#15261d;font-size:24px">◆</button><button type="button" class="smallBtn" data-echo="3" aria-label="Hjärta" style="min-height:54px;background:#e6a3a3;color:#15261d;font-size:24px">♥</button></div></div><p id="echoStatus" role="status" aria-live="polite"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="smallBtn" type="button" id="echoStart">Jag är redo!</button><button class="smallBtn" type="button" id="echoExit">Ut till Tallheden</button></div></dialog>
  <dialog id="monsterIndexDialog" aria-labelledby="monsterIndexHeading"><div class="index-top"><h2 id="monsterIndexHeading">Monsterindex</h2><button class="smallBtn" type="button" id="closeMonsterIndex">Tillbaka ✕</button></div><p id="monsterIndexSummary" role="status"></p><progress id="monsterIndexProgress" aria-label="Monster hemma i hagen" max="1" value="0"></progress><label class="monster-index-filter" for="monsterIndexFilter">Visa <select id="monsterIndexFilter"><option value="all">Alla monster</option><option value="wild">Inte fångade</option><option value="follow">Följer Lage</option><option value="collected">Hemma i hagen</option></select></label><p id="monsterIndexEmpty" hidden>Inga monster i den här gruppen.</p><ul id="monsterIndexList"></ul><p>Hypnotisera ett monster och ta det med hem till hagen för att samla det.</p></dialog>
- <div id="bagOverlay" class="bag-dialog" role="dialog" aria-modal="true" aria-label="Lages väska" hidden><div class="bag-panel"><h2>🎒 Lages väska</h2><p>Hitta saker och spara mat till när du behöver fler hjärtan.</p><p id="bagHealth" role="status" aria-live="polite" style="padding:8px 10px;background:#173c31;border:1px solid #6c8a66;border-radius:6px;margin:8px 0;font-weight:700"></p><ul class="bag-list" id="bagList"></ul><p id="bagDetail" class="bag-detail" role="status" aria-live="polite">Välj ett föremål i väskan för att titta närmare.</p><p class="bag-note" id="bagStatus"></p><div class="bag-actions"><button class="smallBtn" type="button" id="closeBag">Tillbaka till spelet</button><button class="smallBtn" type="button" id="clearBag">Töm väskan</button></div></div></div>
+ <div id="bagOverlay" class="bag-dialog" role="dialog" aria-modal="true" aria-label="Lages väska" hidden><div class="bag-panel"><h2>🎒 Lages väska</h2><p>Hitta saker och spara mat till när du behöver fler hjärtan.</p><p id="bagHealth" role="status" aria-live="polite" style="padding:8px 10px;background:#173c31;border:1px solid #6c8a66;border-radius:6px;margin:8px 0;font-weight:700"></p><section id="collectionShelf" aria-label="Samlarföremål"></section><ul class="bag-list" id="bagList"></ul><p id="bagDetail" class="bag-detail" role="status" aria-live="polite">Välj ett föremål i väskan för att titta närmare.</p><p class="bag-note" id="bagStatus"></p><div class="bag-actions"><button class="smallBtn" type="button" id="closeBag">Tillbaka till spelet</button><button class="smallBtn" type="button" id="clearBag">Töm väskan</button></div></div></div>
  <div class="tip" aria-live="polite"><span id="message"><strong>Nu börjar äventyret!</strong> Använd pilarna för att upptäcka Rimforsa.</span><button id="interact" class="action" hidden>Utforska ✨</button><button type="button" class="action" id="hypTroll" hidden>Hypnotisera trollet</button></div>
  <div class="controls"><div class="guide">Samla guldmynt! Vid hemmet står en vit bil – hoppa in med Kör bilen. Styr med pilar/WASD. Hoppa med mellanslag.</div><div class="dpad" aria-label="Styr Lage"><button type="button" data-dir="up" aria-label="Gå uppåt"></button><button type="button" data-dir="left" aria-label="Gå åt vänster"></button><button type="button" data-dir="down" aria-label="Gå nedåt"></button><button type="button" data-dir="right" aria-label="Gå åt höger"></button><button id="jumpBtn" type="button" aria-label="Hoppa över hinder">HOPP ↑</button></div><button class="smallBtn" id="heliBoard" type="button" hidden>Flyg 🚁</button><button class="smallBtn" id="iceBtn" type="button" hidden>Isboll ❄</button><button class="reset" id="reset">Börja om ↺</button></div>
 <button type="button" class="smallBtn" id="lageTaskOpen">📝 Att göra – utvecklingsönskemål</button>
@@ -229,7 +229,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./meadow-world.js?v=12"></script>
 <script src="./heath-world.js?v=2"></script>
 <script src="./monsters.js?v=31"></script>
-<script src="./inventory.js?v=5"></script>
+<script src="./inventory.js?v=6"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -638,13 +638,52 @@ let homeTreasureBalance=0;
   target.fill();captureLandProgress();updateFuelHud();bagCount.textContent=String(bag.size());(audio.fuelFill||audio.coin)();return true;
  }
  document.getElementById('boatReserve').addEventListener('click',walletAction(()=>{if(!boatState.active||boatState.done||monsters.game.active)return;if(useReserve(boatFuel)){updateBoatHud();boatTip.textContent='Båten är fulltankad! Fortsätt båtturen.';}}));
+
+ const collectibleSets=window.RimforsaInventory.sets;
+ let foundParts=new Set(bag.collectedParts()),lastPartSync=-Infinity;
+ function refreshParts(){foundParts=new Set(bag.collectedParts());}
+ function collectSetPart(id){
+  const result=bag.collectPart(id);refreshParts();
+  if(!result.added)return false;
+  bagCount.textContent=String(bag.size());(audio.itemFound||audio.coin)();
+  return true;
+ }
+ function findMapPart(){
+  if(state.inCar||state.inHeli)return;
+  for(const set of collectibleSets)for(const p of set.parts){
+   if(p.region!==region||foundParts.has(p.id)||Math.hypot(p.x-state.x,p.y-state.y)>16||!canStand(p.x,p.y))continue;
+   if(collectSetPart(p.id)){const n=bag.collections().find(s=>s.id===set.id).found.filter(Boolean).length;
+    message.textContent=n===set.parts.length?'Du har hittat hela '+set.name.toLowerCase()+'!':'Du hittade en kompassdel! '+n+'/'+set.parts.length+' i väskan.';coinNoticeUntil=performance.now()+3600;}
+  }
+ }
+ function paintMapParts(){
+  const w=canvas.width,h=canvas.height;
+  for(const set of collectibleSets)for(const p of set.parts){
+   if(p.region!==region||foundParts.has(p.id))continue;
+   const x=Math.round(p.x-state.camX+w/2),y=Math.round(p.y-state.camY+h/2);
+   if(x<0||y<0||x>w||y>h)continue;
+   ctx.fillStyle='#59452b';ctx.fillRect(x-4,y-4,9,7);ctx.fillStyle='#d3b86e';ctx.fillRect(x-3,y-5,6,6);ctx.fillStyle='#f7e4a0';ctx.fillRect(x-2,y-5,2,2);
+  }
+ }
+ function renderCollections(){
+  refreshParts();const shelf=document.getElementById('collectionShelf');shelf.replaceChildren();
+  for(const set of bag.collections()){
+   const n=set.found.filter(Boolean).length,section=document.createElement('section'),heading=document.createElement('strong'),summary=document.createElement('p'),art=document.createElement('img'),pieces=document.createElement('div');
+   section.style.cssText='background:#173c31;border:1px solid #6c8a66;padding:10px;border-radius:8px;margin:10px 0';
+   heading.textContent=set.name;summary.textContent=n+'/'+set.total+' delar hittade'+(n===set.total?' – komplett!':'');
+   art.src='./lost-compass.svg?v=1';art.alt='Den försvunna kompassens hela form';art.width=88;art.height=88;art.style.cssText='display:block;margin:6px auto;opacity:'+(n===set.total?'1':'.48');
+   pieces.style.cssText='display:grid;grid-template-columns:repeat('+set.total+',minmax(0,1fr));gap:4px';
+   set.found.forEach((found,i)=>{const tile=document.createElement('span');tile.textContent=found?'◆':'?';tile.setAttribute('aria-label','Del '+(i+1)+(found?' hittad':' saknas'));tile.style.cssText='text-align:center;padding:8px 0;border-radius:4px;background:'+(found?'#dabb76;color:#16382b':'#10261f;color:#c3bba4');pieces.append(tile);});
+   section.append(heading,art,summary,pieces);shelf.append(section);
+  }
+ }
  function renderBag(){
-  bagList.replaceChildren();
+  bagList.replaceChildren();renderCollections();
   const items=bag.items();bagCount.textContent=String(bag.size());
   const hearts=game.snapshot().hearts;
   document.getElementById('bagHealth').textContent='Hälsa: '+ '♥'.repeat(hearts)+'♡'.repeat(3-hearts)+' ('+hearts+'/3) – '+(hearts===3?'Full hälsa!':hearts===0?'Börja en ny omgång.':'Ät glass eller pizza för att få tillbaka hjärtan.');
   const detail=document.getElementById('bagDetail');
-  detail.textContent=items.length?'Välj ett föremål för att titta närmare. Ät mat när du saknar hjärtan.':'Väskan är tom. Utforska Rimforsa!';
+  detail.textContent=items.length?'Välj ett föremål för att titta närmare. Ät mat när du saknar hjärtan.':'Inga vanliga föremål ännu. Leta också efter dolda kompassdelar!';
   for(const item of items){
    const li=document.createElement('li'),button=document.createElement('button'),art=document.createElement('canvas'),label=document.createElement('span');
    button.type='button';button.className='bag-item';button.setAttribute('aria-pressed','false');
@@ -715,9 +754,10 @@ function renderEcho(){
 }
 function openEcho(){if(!worldIsPlaying()||!echoNear(region,state.x,state.y,state.inCar,state.inHeli))return false;stop();echoState=echoNew();renderEcho();echoDialog.showModal();document.getElementById('echoStart').focus();return true;}
 document.getElementById('echoStart').addEventListener('click',()=>{if(!echoDialog.open)return;echoState=echoState.phase==='won'?echoNew():echoStep(echoState,'start');renderEcho();if(echoState.phase==='play')echoDialog.querySelector('[data-echo]').focus();});
-for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('click',()=>{if(!echoDialog.open||echoState.phase!=='play')return;const old=echoState;echoState=echoStep(old,Number(b.dataset.echo));renderEcho();if(echoState.phase==='study'&&echoState.round===old.round)document.getElementById('echoStatus').textContent='Nästan! Titta på mönstret igen.';else audio.coin?.();if(echoState.phase!=='play')document.getElementById('echoStart').focus();});
-document.getElementById('echoExit').addEventListener('click',()=>echoDialog.close());
-echoDialog.addEventListener('close',()=>{stop();state.nearKey=null;updateMessage();interact.focus({preventScroll:true});});
+for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('click',()=>{if(!echoDialog.open||echoState.phase!=='play')return;const old=echoState;echoState=echoStep(old,Number(b.dataset.echo));renderEcho();if(echoState.phase==='study'&&echoState.round===old.round)document.getElementById('echoStatus').textContent='Nästan! Titta på mönstret igen.';else if(echoState.phase==='won'){const part=collectibleSets.flatMap(s=>s.parts).find(p=>p.region==='echo-chamber'&&!foundParts.has(p.id));if(part&&collectSetPart(part.id))document.getElementById('echoStatus').textContent+=' Du hittade en kompassdel!';else audio.coin?.();}else audio.coin?.();if(echoState.phase!=='play')document.getElementById('echoStart').focus();});
+function closeEcho(){if(!echoDialog.open)return;stop();echoDialog.close();state.nearKey=null;updateMessage();interact.focus({preventScroll:true});}
+document.getElementById('echoExit').addEventListener('click',closeEcho);
+echoDialog.addEventListener('cancel',e=>{e.preventDefault();closeEcho();});
 const monsterIndexDialog=document.getElementById('monsterIndexDialog');
 let monsterIndexSignature='',lastMonsterIndexRefresh=-Infinity;
 function monsterIndexSnapshot(all){
@@ -2484,6 +2524,7 @@ function draw(){
  if(region!=='rimforsa'){
    drawLayer('outer map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));if(region==='west')west.paint(ctx);else if(region==='kisa')kisa.paint(ctx);else if(region==='skogsvagen')forest.paint(ctx);else if(region==='angsbacken')meadow.paint(ctx);else if(region==='tallheden'){heath.paint(ctx);ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#182a26';ctx.beginPath();ctx.ellipse(325,286,13,9,0,Math.PI,0);ctx.fill();ctx.fillRect(312,286,26,8);ctx.strokeStyle='#9eae91';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(325,286,14,10,0,Math.PI,0);ctx.stroke();ctx.restore();}else paintSouthBackground(ctx);});
 
+   drawLayer('collectible parts',paintMapParts);
    if(heliRegion===region)drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000));
    if(state.inCar)drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true));
    else{if(carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));if(!state.inHeli)drawLayer('player',drawPlayer);}
@@ -2545,6 +2586,7 @@ function tick(now){
  requestAnimationFrame(tick);
  try{
  const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(now-lastPartSync>1000){lastPartSync=now;refreshParts();}
  if(now-lastMonsterIndexRefresh>500){lastMonsterIndexRefresh=now;refreshMonsterIndex();}
  if(document.documentElement.classList.contains('lage-account-locked')){stop();audio.setBoatSpeed(0);audio.setDragonNearby(false);return;}
  if(monsters.game.active&&!document.hidden){monsters.advance(dt);hypMarker.style.left=(monsters.game.position*100)+'%';}
@@ -2652,6 +2694,7 @@ function tick(now){
     }else state.phase=0;
   }
    if(crossSouthPortal(dy,dx)||finishMapPortalRoute())previousHeli=null;
+   findMapPart();
    if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli)){message.textContent=monsters.lastCollected+' är nu hemma i Monsterhagen!';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
    if(region==='south'){checkRobotAttack();checkBrobroiljoAttack();}
   }
