@@ -169,7 +169,7 @@ try {
    // Ängsbacken: real keyboard movement, image decode, road-only transitions,
    // safe terrain/vehicle arrival and return in all three modes.
    await forestPage.waitForFunction(()=>window.RimforsaMeadowWorld.artworkReady(),{},{timeout:25000});
-   if(mode==='walk')await verifyStaticRaster(forestPage,'RimforsaMeadowWorld','./angsbacken-karta-v1.svg?v=8','ANGSBACKEN');
+   if(mode==='walk')await verifyStaticRaster(forestPage,'RimforsaMeadowWorld','./angsbacken-karta-v1.svg?v=9','ANGSBACKEN');
    if(mode==='walk'){
     const texture=await forestPage.evaluate(()=>{
      const f=window.RimforsaMeadowWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
