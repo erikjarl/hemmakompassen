@@ -169,7 +169,7 @@ try {
    // Ängsbacken: real keyboard movement, image decode, road-only transitions,
    // safe terrain/vehicle arrival and return in all three modes.
    await forestPage.waitForFunction(()=>window.RimforsaMeadowWorld.artworkReady(),{},{timeout:25000});
-   if(mode==='walk')await verifyStaticRaster(forestPage,'RimforsaMeadowWorld','./angsbacken-karta-v1.svg?v=9','ANGSBACKEN');
+   if(mode==='walk')await verifyStaticRaster(forestPage,'RimforsaMeadowWorld','./angsbacken-karta-v1.svg?v=10','ANGSBACKEN');
    if(mode==='walk'){
     const texture=await forestPage.evaluate(()=>{
      const f=window.RimforsaMeadowWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
@@ -219,8 +219,16 @@ try {
     console.log('ANGSBACKEN LANDMARK SHORTCUTS OK');
     await forestPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;t.moveTo(m.W-24,m.roadY(m.W-24));});
     await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goMeadow').textContent(),'Till Skogsvägen');
-    await forestPage.locator('#goMeadow').click();
+    // Touch the actual east arrow inside the bordered canvas, not the shortcut button.
+    const arrow=await forestPage.locator('#wholeMap').evaluate(el=>{
+     const b=el.getBoundingClientRect(),s=getComputedStyle(el),l=parseFloat(s.borderLeftWidth),t=parseFloat(s.borderTopWidth);
+     const cw=b.width-l-parseFloat(s.borderRightWidth),ch=b.height-t-parseFloat(s.borderBottomWidth),scale=Math.min(cw/el.width,ch/el.height);
+     const w=el.width*scale,h=el.height*scale,m=window.RimforsaMeadowWorld;
+     return {x:b.left+l+(cw-w)/2+(el.width-9)*scale,y:b.top+t+(ch-h)/2+m.roadY(m.W-20)/m.H*h};
+    });
+    await forestPage.touchscreen.tap(arrow.x,arrow.y);
     await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='skogsvagen',{},{timeout:5000});
+    console.log('ANGSBACKEN MAP TOUCH EAST PORTAL OK');
    }
    console.log('ANGSBACKEN ROAD ROUNDTRIP',mode,meadowChecks);
    await forestPage.evaluate(mode=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld;t.moveTo(f.W-54,f.roadY(f.W-54));if(mode==='heli'){t.helicopter.position.x=t.state.x;t.helicopter.position.y=t.state.y;}},mode);
