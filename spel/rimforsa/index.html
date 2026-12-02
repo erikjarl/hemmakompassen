@@ -223,7 +223,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./cave-world.js?v=6"></script>
 <script src="./kisa-world.js?v=13"></script>
 <script src="./forest-world.js?v=17"></script>
-<script src="./meadow-world.js?v=11"></script>
+<script src="./meadow-world.js?v=12"></script>
 <script src="./heath-world.js?v=1"></script>
 <script src="./monsters.js?v=31"></script>
 <script src="./inventory.js?v=5"></script>
@@ -2823,12 +2823,18 @@ whole.addEventListener('pointerdown',ev=>{
   }
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
  }
- // On Ängsbacken, tapping a drawn portal marker starts the actual crossing.
+ // Ängsbacken: use the drawn markers and a constant CSS-pixel hit radius.
  if(region==='angsbacken'){
+  const sx=rect.width/W,sy=rect.height/H;
+  const leftX=9/whole.width*W,rightX=W-leftX;
   const leftY=meadow.roadY(20),rightY=meadow.roadY(W-20);
-  if(x<=42&&Math.abs(y-leftY)<=38){beginMapPortalRoute({region,x:24,y:meadow.roadY(24),dx:-1,dy:0});return;}
-  if(x>=W-42&&Math.abs(y-rightY)<=38){beginMapPortalRoute({region,x:W-24,y:meadow.roadY(W-24),dx:1,dy:0});return;}
-  const landmark=Object.values(meadow.landmarks).reduce((best,p)=>Math.hypot(p.x-x,p.y-y)<42&&(!best||Math.hypot(p.x-x,p.y-y)<Math.hypot(best.x-x,best.y-y))?p:best,null);
+  if(Math.hypot((x-leftX)*sx,(y-leftY)*sy)<=18){beginMapPortalRoute({region,x:24,y:meadow.roadY(24),dx:-1,dy:0});return;}
+  if(Math.hypot((x-rightX)*sx,(y-rightY)*sy)<=18){beginMapPortalRoute({region,x:W-24,y:meadow.roadY(W-24),dx:1,dy:0});return;}
+  let landmark=null,best=16;
+  for(const p of Object.values(meadow.landmarks)){
+   const distance=Math.hypot((p.x-x)*sx,(p.y-y)*sy);
+   if(distance<best){best=distance;landmark=p;}
+  }
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
  }
  // Snap to known destinations so their interaction buttons become reachable.
