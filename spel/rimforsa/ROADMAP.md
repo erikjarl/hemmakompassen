@@ -29,19 +29,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ULRIKA-GROTTA-01 – Touchstyrning och sparbesked.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-BILD-01 – Åkerkonturer och strand.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; kontrollera grottans nya start/WebKit och Pages, annars ÄNGSBACKEN-BILD-01.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; SKOGSVÄG-BILD-01, kontrollera även Ängsbackens nya start/WebKit/Pages.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – ULRIKA-GROTTA-01: startkörning 46912538755 godkänd (Chromium grottbild, tangentbord, touch, återgång och sparat guld; WebKit touch/audio clock/recovery/persistent mute). Rättade därefter touchstyrningen så att samtidiga pekare hanteras individuellt och sparfelstext återställs vid nytt besök eller lyckad sparning (d5e33bef); cachetagg v6 (ae1bd5b2). Isolerat JS-prov av rörelse, åtta guldfynd, två samtidiga touchpekare, cancel/blur och återöppning godkänt. Ny webbläsarkörning/Pages ännu ej bekräftade; 24 bredare spelkontraktsfel från tidigare körning ej samtliga utredda. Inkorg inga nya pending, grotta fortsatt accepted.
+**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: mjukare oregelbundna åkerkonturer med originalraster, strandövergång och djupskiftning i sjön (386bdd17). Väg, vattenpolygon, byggnader och stenhinder oförändrade; cachetaggar uppdaterade (7429e1be). Isolerade koordinatprov för vägportal, vattenhinder och sjöns landmärke godkända. Ny start/WebKit 46921380698 och Pages 46921380748 ännu ej bekräftade vid kontroll. Detta är fortsatt provisorisk rasterbaserad SVG, inte ny komplett originalbild. Grottan avbockad efter godkända start/WebKit 46918403210, tidigare Pages 46918403216 och kodgranskning; tidigare 24 bredare kontraktsfel avser andra funktioner och återinförs inte som grottkrav. Inkorg inga nya pending.
 
-## Kvar att göra – aktiv arbetskö (4)
+## Kvar att göra – aktiv arbetskö (3)
 
-- [ ] **ULRIKA-GROTTA-01 – Underjordisk sidovy.** Inkorg 00c8c5d7-f46a-40ef-9a12-48f4515564bf (accepted). Originalbild och kaninsprite integrerade; verkligt Chromium-grottprov och WebKit godkända 46912538755; touchförbättring och återställning av sparbesked på main med godkänt isolerat prov. Kvar: ny start/WebKit/Pages efter touchändringen, visuell kontroll och bedöm vilka tidigare kontraktsfel som faktiskt berör grottan före done.
-
-- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originaltexturer för gräs, vatten, åkrar, hus, 272 djupsorterade träd, stenpartier och huvudväg inbäddade i provisorisk SVG; träd över hinder borttagna och besöksytor öppnade. Tidigare rastertest godkänt 46785639138; senaste rastertest och mobilprestanda ej verifierade. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
+- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originalraster för terräng och 272 träd, förbättrade åkerkonturer och stranddjup. Föregående raster- och färdsättstest godkänt 46918403210; ny start/WebKit/Pages ej bekräftade. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Originalkartans gräs-, vatten- och åkerraster samt tre hus, tre stenutsnitt, 314 djupsorterade trädinstanser och huvudväg inbäddade i provisorisk SVG; överlappande träd borttagna, illustrerade näckrosor och blomgrupper tillagda. Tidigare vattenrastertest godkänt 46785639138; senaste rastertest ännu ej verifierat. Kvar: skapa och integrera fullständig detaljrik originalbild i Rimforsa/Ulrika-stil, spåra verkliga hinder/vägar före aktivering.
 
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Provisorisk SVG med originaltexturer, hus, 246 träd, stenpartier och huvudväg; överlappande träd borttagna; senaste rastertest och mobilprestanda ännu ej verifierade. Original-PNG verifierad i filbiblioteket; uppdaterad integration på `lage-kisa-original-integrering-v2` från aktuell main. Kvar: överför originalets exakta byte till `spel/rimforsa/kisa-karta-v2.png` på den nya grenen, kör start- och WebKit-prov, granska originalgrafik och portaler, merge endast bildrelaterade ändringar och verifiera Pages. Den gamla grenen `lage-kisa-bild-20261201` är inte längre arbetsbas.
@@ -56,7 +54,7 @@ Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; in
 
 ## Status
 
-68 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+69 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 
