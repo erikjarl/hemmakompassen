@@ -29,15 +29,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-BILD-01 – Blomsterängar och vass.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-01 – Ny kartdel väster om Ängsbacken.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; kontrollera rastercacheprov, fortsätt därefter med nästa kartdel eller kvarvarande Kisa-original om överföring möjlig.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; TALLHEDEN-01 start/WebKit/Pages och visuell verifiering, därefter övrig kartkö.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: 136 pixelillustrerade blommor i grupper och 18 vassgrupper vid sjön tillagda bakom träden (47924000). Blommor placerade på gångbar terräng, utanför huvudväg, stigar och trädkronor; befintliga 272 träd, hinder och vägportal y=750 bevarade. Engångsrastercache bibehållen, cachetaggar och browserprov synkroniserade (d341582d, 6abb8481). Åtta isolerade prov för hinder, landmärken, portal och bil genom kurvor godkända. Nya browser/WebKit/Pages och visuell slutkontroll ej bekräftade; inga rapporterade CI-körningar för de senaste cacheproven vid kontroll. Inkorg inga pending. Dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-02 – TALLHEDEN-01: ny kartdel väster om Ängsbacken, 1448×1086 sammansatt originaltexturgrafik med 285 djupsorterade träd, sjö, två hus, tre stenpartier och åkrar (21c9823c). Engångsrastercache, terräng, landmärken och vägportal med exakt gemensam vägmitt y=505 (5673b617). Integrerad i spel, kartöversikt, bil, helikopter, gång och återvägsknappar (1491e83a); nio isolerade geometriprov och indexsyntax godkända. Browserprov för tre färdsätt och rastercache tillagt (bab495f6); faktisk browser/WebKit/Pages och visuell slutkontroll ej bekräftade. Förstahandsval bildgenererad helbild inte integrerad; godkänd sammansatt metod används. Inkorg inga pending. Dagens tidigare kartmål redan uppnått med Ängsbacken; Tallheden ytterligare kartdel, ännu inte slutverifierad.
 
-## Kvar att göra – aktiv arbetskö (3)
+## Kvar att göra – aktiv arbetskö (4)
+
+- [ ] **TALLHEDEN-01 – Ny kartdel väster om Ängsbacken.** Sammansatt rastercachad grafik, 285 träd, Tallsjön, Tallstugan och Hedgården, exakt vägportal y=505, kartknappar och tre färdsätt. Nio isolerade prov godkända; kvar webbläsarprov för verklig passage i tre färdsätt, WebKit/Pages och visuell slutkontroll; bedöm grafik enligt godkänd alternativstandard.
 
 - [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originalraster för terräng och 272 träd, förbättrade åkerkonturer, stranddjup, 136 blommor och 18 vassgrupper; engångsrastercache. Åtta isolerade koordinatprov godkända, tidigare start/WebKit 46921380698 och Pages 46921380748 godkända före rastercache. Kvar: nya browser/WebKit/Pages, visuell slutkontroll och bedöm om sammansatt grafik uppfyller den godkända alternativstandarden; full originalbild fortsatt förstahandsval om möjlig. Vägände y=750 bevarad.
 - [ ] **SKOGSVÄG-PERF-01 – Lagg i Skogsvägen.** Användaren bekräftar förbättrad spelupplevelse efter rastercache och godkänner utseendet. Kvar: kontrollera gemensamt browserprov 44e12810 för bildlikhet/ritkostnad samt WebKit/Pages; vidare profilering enbart om konkret kvarstående lagg påvisas.
