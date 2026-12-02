@@ -1,3 +1,7 @@
+## 2026-12-02 – SKOGSVÄG-BILD-01
+
+2026-12-02 – SKOGSVÄG-BILD-01: huvudvägen har fått rastertextur från Rimforsas originalkarta, ljusa vägkanter och tydligare mittlinje. Exakt SVG-jämförelse utanför vägändringen och moduljämförelse utom cacheversion godkända; 16 isolerade gångbarhets-/bilkontroller samt åtta dubbelriktade portal- och avståndskontroller mot Ulrika och Ängsbacken godkända. Bild 2b0a34ae, modul b5e00b75, index d1ed3420; bildversion v8, modulversion v13. Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
+
 ## 2026-12-02 – KISA-BILD-01
 
 2026-12-02 – KISA-BILD-01: huvudvägen i provisoriska kartan har fått originalkartans rastertextur och ljusa vägkanter, med bibehållen bredd, mittlinje, vägdragning och oförändrad kollisionskod. Exakt SVG-jämförelse utanför vägändringen och moduljämförelse utom cacheversion godkända, resurser återlästa på main. Bild f337b69a, modul c48322db, index 45dd87d2; bildversion v7, modulversion v10. Original-PNG återhämtad från biblioteket (4371579 byte), direkt Git åter blockerat av DNS och biblioteksbildens visuella läsning ger endast en bildreferens, inte överförbara bytes i GitHub-anslutningen. Full originalintegration kvar. Inkorg tom, dagens kartmål redan uppnått. Visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
