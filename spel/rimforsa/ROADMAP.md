@@ -37,7 +37,9 @@ Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; in
 
 **Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: 11 av 283 trädinstanser borttagna för öppnare besöksytor kring Ängssjön, Ängsstugan och Ängsgården; 272 kvar, djupsorterade efter y. Övrig SVG och kollisionskod oförändrade. 6 statiska och 12 isolerade funktionskontroller godkända. Bild 4f1adf6c, modul b532cb10, index 16dc6045; bildversion v7, modulversion v8. Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (lokal DNS blockerad, inga workflowkörningar returnerades för spelcommiten).
 
-## Kvar att göra – aktiv arbetskö (3)
+## Kvar att göra – aktiv arbetskö (4)
+
+- [ ] **ULRIKA-GROTTA-01 – Underjordisk sidovy.** Inkorg 00c8c5d7-f46a-40ef-9a12-48f4515564bf. Gångentré vid grottan norr om Ulrikavägen, avlång tunnel med sidovänd Lage, guld i ordinarie sparad plånbok, hoppande kaniner, robotar och återgång till kartan. Originalillustration prioriteras; första spelbara version får återanvända befintliga bildresurser.
 
 - [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originaltexturer för gräs, vatten, åkrar, hus, 272 djupsorterade träd, stenpartier och huvudväg inbäddade i provisorisk SVG; träd över hinder borttagna och besöksytor öppnade. Tidigare rastertest godkänt 46785639138; senaste rastertest och mobilprestanda ej verifierade. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Originalkartans gräs-, vatten- och åkerraster samt tre hus, tre stenutsnitt, 314 trädinstanser och huvudväg inbäddade i provisorisk SVG; överlappande träd borttagna. Tidigare vattenrastertest godkänt 46785639138; senaste rastertest ännu ej verifierat. Kvar: skapa och integrera fullständig detaljrik originalbild i Rimforsa/Ulrika-stil, spåra verkliga hinder/vägar före aktivering.
