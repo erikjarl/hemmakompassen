@@ -29,13 +29,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-01 – Ny kartdel väster om Ängsbacken.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-BILD-01 – Kartförfining och direkt trycknavigation.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; TALLHEDEN-01 start/WebKit/Pages och visuell verifiering, därefter övrig kartkö.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; TALLHEDEN-01 verifiering, därefter övrig kartkö.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – TALLHEDEN-01: ny kartdel väster om Ängsbacken, 1448×1086 sammansatt originaltexturgrafik med 285 djupsorterade träd, sjö, två hus, tre stenpartier och åkrar (21c9823c). Engångsrastercache, terräng, landmärken och vägportal med exakt gemensam vägmitt y=505 (5673b617). Integrerad i spel, kartöversikt, bil, helikopter, gång och återvägsknappar (1491e83a); nio isolerade geometriprov och indexsyntax godkända. Browserprov för tre färdsätt och rastercache tillagt (bab495f6); faktisk browser/WebKit/Pages och visuell slutkontroll ej bekräftade. Förstahandsval bildgenererad helbild inte integrerad; godkänd sammansatt metod används. Inkorg inga pending. Dagens tidigare kartmål redan uppnått med Ängsbacken; Tallheden ytterligare kartdel, ännu inte slutverifierad.
+**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: kartans båda vägportaler är direkt tryckbara för gångrutt och faktisk passage; landmärken snäpper till säkra gångmål, västra kartetiketter får kontrastkontur (188d19bc). Inline-syntax och sex isolerade tryckprov godkända. Inkorg inga pending. Föregående Pages-kontroll 46926008062 och oberoende start 46925992654 godkända; bred UI-körning 46926008087 stannar före webbläsaren (24 spelkontraktsfel, 51 övriga kontraktsfel). Ny browser/WebKit/Pages och visuell kontroll ännu ej bekräftade; ingen ny bild eller geometri. Dagens kartmål redan uppnått.
 
 ## Kvar att göra – aktiv arbetskö (4)
 
