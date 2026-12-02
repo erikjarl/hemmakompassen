@@ -1595,3 +1595,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 ### 2026-12-02 – Ängsbackens blomsterängar och vass
 
 2026-12-02 – ÄNGSBACKEN-BILD-01: 136 pixelillustrerade blommor i grupper och 18 vassgrupper vid sjön tillagda bakom träden (47924000). Blommor placerade på gångbar terräng, utanför huvudväg, stigar och trädkronor; befintliga 272 träd, hinder och vägportal y=750 bevarade. Engångsrastercache bibehållen, cachetaggar och browserprov synkroniserade (d341582d, 6abb8481). Åtta isolerade prov för hinder, landmärken, portal och bil genom kurvor godkända. Nya browser/WebKit/Pages och visuell slutkontroll ej bekräftade; inga rapporterade CI-körningar för de senaste cacheproven vid kontroll. Inkorg inga pending. Dagens kartmål redan uppnått.
+
+
+### 2026-12-02 – Tallheden
+
+2026-12-02 – TALLHEDEN-01: ny kartdel väster om Ängsbacken, 1448×1086 sammansatt originaltexturgrafik med 285 djupsorterade träd, sjö, två hus, tre stenpartier och åkrar (21c9823c). Engångsrastercache, terräng, landmärken och vägportal med exakt gemensam vägmitt y=505 (5673b617). Integrerad i spel, kartöversikt, bil, helikopter, gång och återvägsknappar (1491e83a); nio isolerade geometriprov och indexsyntax godkända. Browserprov för tre färdsätt och rastercache tillagt (bab495f6); faktisk browser/WebKit/Pages och visuell slutkontroll ej bekräftade. Förstahandsval bildgenererad helbild inte integrerad; godkänd sammansatt metod används. Inkorg inga pending. Dagens tidigare kartmål redan uppnått med Ängsbacken; Tallheden ytterligare kartdel, ännu inte slutverifierad.
