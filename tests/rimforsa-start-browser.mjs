@@ -28,6 +28,18 @@ try {
  try{
   await forestPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await forestPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaForestWorld.artworkReady(),{},{timeout:25000});
+  // The actual original-map water texture must decode, not silently fall
+  // back to the old flat polygon. Sample inside the existing lake.
+  const texture=await forestPage.evaluate(()=>{
+   const f=window.RimforsaForestWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
+   const g=c.getContext('2d');f.paint(g);
+   const p=g.getImageData(230,205,32,32).data,colors=new Set();let blue=0;
+   for(let i=0;i<p.length;i+=4){colors.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);if(p[i+2]>p[i]+15&&p[i+2]>p[i+1])blue++;}
+   return {colors:colors.size,blueFraction:blue/(p.length/4)};
+  });
+  assert(texture.colors>20&&texture.blueFraction>.6,JSON.stringify(texture));
+  console.log('SKOGSVAGEN ORIGINAL RASTER WATER DECODED',texture);
+
   for(const mode of ['walk','car','heli']){
    const setup=await forestPage.evaluate(mode=>{
     const t=window.__rimforsaTest,w=window.RimforsaWestWorld;
