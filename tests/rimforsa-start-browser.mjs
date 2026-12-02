@@ -88,10 +88,10 @@ try {
      const f=window.RimforsaMeadowWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
      const g=c.getContext('2d');f.paint(g);
      const colors=(x,y)=>{const p=g.getImageData(x,y,32,32).data,s=new Set();let blue=0;for(let i=0;i<p.length;i+=4){s.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);if(p[i+2]>p[i]+15&&p[i+2]>p[i+1])blue++;}return {colors:s.size,blue:blue/(p.length/4)};};
-     return {water:colors(290,245),field:colors(680,130),houses:[colors(660,320),colors(1080,490)]};
+     return {water:colors(290,245),field:colors(680,130),houses:[colors(660,320),colors(1080,490)],trees:[colors(67,155),colors(459,855)],rocks:[colors(1024,149),colors(249,899),colors(1154,914)]};
     });
-    assert(texture.water.colors>20&&texture.water.blue>.6&&texture.field.colors>20&&texture.houses.every(h=>h.colors>20),JSON.stringify(texture));
-    console.log('ANGSBACKEN ORIGINAL RASTER WATER FIELD AND HOUSES DECODED',texture);
+    assert(texture.water.colors>20&&texture.water.blue>.6&&texture.field.colors>20&&[...texture.houses,...texture.trees,...texture.rocks].every(h=>h.colors>20),JSON.stringify(texture));
+    console.log('ANGSBACKEN ORIGINAL RASTER WATER FIELD HOUSES TREES ROCKS DECODED',texture);
    }
    const meadowSetup=await forestPage.evaluate(mode=>{
     const t=window.__rimforsaTest,f=window.RimforsaForestWorld;
