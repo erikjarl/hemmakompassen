@@ -37,7 +37,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: kartans båda vägportaler är direkt tryckbara för gångrutt och faktisk passage; landmärken snäpper till säkra gångmål, västra kartetiketter får kontrastkontur (188d19bc). Inline-syntax och sex isolerade tryckprov godkända. Inkorg inga pending. Föregående Pages-kontroll 46926008062 och oberoende start 46925992654 godkända; bred UI-körning 46926008087 stannar före webbläsaren (24 spelkontraktsfel, 51 övriga kontraktsfel). Ny browser/WebKit/Pages och visuell kontroll ännu ej bekräftade; ingen ny bild eller geometri. Dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-02 – TALLHEDEN-01: östra kartpilen och tre landmärken direkt tryckbara med skärmstorleksoberoende träffradie (f34382b8). 14 isolerade tryckprov vid 280/600 px med verklig kartgeometri och inline-syntax godkända. Inkorg inga pending. SKOGSVÄG-PERF-01 avslutad efter start/WebKit 46925992654 (1 SVG-ritning, 42 bitmapritningar, 0,158 % ändrade pixlar, tre färdsätt) och Pages 46926008062 samt tidigare användarbekräftelse. Tallhedens nya browser/WebKit/Pages och visuella kontroll ej bekräftade; bred UI-körning har tidigare kontraktsfel. Dagens kartmål redan uppnått.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
