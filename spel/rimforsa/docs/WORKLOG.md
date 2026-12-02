@@ -1,3 +1,7 @@
+## 2026-12-02 – TALLHEDEN-01
+
+2026-12-02 – TALLHEDEN-01: start/WebKit 46935304165 verifierar tre färdsätt tur/retur, vägkontinuitet, hinder, landmärken och rastercache (1 SVG-ritning, 42 bitmapritningar, 0,250 % ändrade pixlar); Pages 46935304160 godkänd före ny grafik. Tallsjön förfinad med två strandkonturer och 60 vattenreflexer klippta till befintlig sjöpolygon (738bb612); originalraster oförändrad, kollisioner oförändrade, cache och motsvarande browserprov v2. Alla 120 reflexändpunkter geometrikontrollerade och JS-syntax godkänd. Inkorg inga pending. Ny grafik inte visuellt renderad i detta pass; ny start/WebKit/Pages och slutlig visuell bedömning kvar. Dagens kartmål redan uppnått.
+
 ## 2026-12-02 – ÄNGSBACKEN-BILD-01
 
 2026-12-02 – ÄNGSBACKEN-BILD-01: västra vägänden skyltad mot Tallheden i kartbilden (4f4f81a6), ursprunglig rasterbild och kollisioner oförändrade; grafikcache v10/modul v12 (03dae7e1). Båda kartpilar och tre landmärken har nu skärmstorleksoberoende träffytor (cedb2bad); 20 isolerade tryckprov vid 280/600 px med verklig geometri och JS-syntax godkända. Inkorg inga pending. Tidigare start/WebKit 46932575250 och Pages 46932575285 godkända, även Ängsbackens rastercache och tre färdsätt i startloggen. Ny grafikskylt inte visuellt renderad i detta pass; direkt GitHub-DNS från lokal miljö saknas. Senaste webbläsar/Pages-verifiering och separat visuell bedömning kvar. Dagens kartmål redan uppnått.
