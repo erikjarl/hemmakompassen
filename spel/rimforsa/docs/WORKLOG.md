@@ -1,3 +1,7 @@
+## 2026-12-02 – KISA-BILD-01
+
+2026-12-02 – KISA-BILD-01: norra kartpilen och fyra landmärken direkt tryckbara med CSS-pixelbaserade träffytor (aaa43bf4). 16 isolerade tryckprov vid 280/600 px med verklig geometri samt inline-syntax godkända. Inkorg inga pending. Start/WebKit 46930551156 bekräftar Kisas rastercache (1 SVG-ritning, 42 bitmapritningar, 0,207 % ändrade pixlar), bildladdning, hinder och gång/bil/helikopter tur/retur; även Ängsbackens rastercache (0,088 % ändrade pixlar) och tre färdsätt godkända. Ingen ny helbild eller ändrad kollisionsgeometri. Separat visuell bedömning av alternativgrafiken och Pages/start/WebKit för senaste ändringen återstår. Dagens kartmål redan uppnått.
+
 ## 2026-12-02 – TALLHEDEN-01 och SKOGSVÄG-PERF-01
 
 2026-12-02 – TALLHEDEN-01: östra kartpilen och tre landmärken direkt tryckbara med skärmstorleksoberoende träffradie (f34382b8). 14 isolerade tryckprov vid 280/600 px med verklig kartgeometri och inline-syntax godkända. Inkorg inga pending. SKOGSVÄG-PERF-01 avslutad efter start/WebKit 46925992654 (1 SVG-ritning, 42 bitmapritningar, 0,158 % ändrade pixlar, tre färdsätt) och Pages 46926008062 samt tidigare användarbekräftelse. Tallhedens nya browser/WebKit/Pages och visuella kontroll ej bekräftade; bred UI-körning har tidigare kontraktsfel. Dagens kartmål redan uppnått.
