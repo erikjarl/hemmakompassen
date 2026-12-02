@@ -264,7 +264,7 @@ try {
  try{
   await heathPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await heathPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.RimforsaHeathWorld.artworkReady(),{},{timeout:25000});
-  await verifyStaticRaster(heathPage,'RimforsaHeathWorld','./tallheden-karta-v1.svg?v=2','TALLHEDEN');
+  await verifyStaticRaster(heathPage,'RimforsaHeathWorld','./tallheden-karta-v1.svg?v=3','TALLHEDEN');
   for(const mode of ['walk','car','heli']){
    const setup=await heathPage.evaluate(mode=>{
     const t=window.__rimforsaTest,w=window.RimforsaWestWorld,f=window.RimforsaForestWorld,m=window.RimforsaMeadowWorld;
