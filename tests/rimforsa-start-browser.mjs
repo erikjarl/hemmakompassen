@@ -172,10 +172,10 @@ try {
    const f=window.RimforsaKisaWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
    const g=c.getContext('2d');f.paint(g);
    const colors=(x,y)=>{const p=g.getImageData(x,y,32,32).data,s=new Set();let blue=0;for(let i=0;i<p.length;i+=4){s.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);if(p[i+2]>p[i]+15&&p[i+2]>p[i+1])blue++;}return {colors:s.size,blue:blue/(p.length/4)};};
-   return {water:colors(280,330),field:colors(105,760),houses:[colors(1025,355),colors(765,475),colors(695,610),colors(935,730),colors(625,775),colors(1055,870)]};
+   return {water:colors(280,330),field:colors(105,760),houses:[colors(1025,355),colors(765,475),colors(695,610),colors(935,730),colors(625,775),colors(1055,870)],trees:[colors(499,862),colors(349,719)],rocks:[colors(1224,172),colors(264,694),colors(1144,954)]};
   });
-  assert(texture.water.colors>20&&texture.water.blue>.6&&texture.field.colors>20&&texture.houses.every(h=>h.colors>20),JSON.stringify(texture));
-  console.log('KISA ORIGINAL RASTER WATER FIELD AND HOUSES DECODED',texture);
+  assert(texture.water.colors>20&&texture.water.blue>.6&&texture.field.colors>20&&[...texture.houses,...texture.trees,...texture.rocks].every(h=>h.colors>20),JSON.stringify(texture));
+  console.log('KISA ORIGINAL RASTER WATER FIELD HOUSES TREES ROCKS DECODED',texture);
   const result=await kisaPage.evaluate(()=>{
    const t=window.__rimforsaTest,k=window.RimforsaKisaWorld,s=window.RimforsaSouthWorld;
    t.moveTo(490,1060);const south=t.crossSouthPortal(1);
