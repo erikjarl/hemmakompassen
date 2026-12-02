@@ -220,6 +220,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./south-world.js?v=5"></script>
 <script src="./terrain-collision.js?v=1"></script>
 <script src="./west-world.js?v=5"></script>
+<script src="./cave-world.js?v=1"></script>
 <script src="./kisa-world.js?v=11"></script>
 <script src="./forest-world.js?v=14"></script>
 <script src="./meadow-world.js?v=8"></script>
@@ -380,12 +381,12 @@ let homeTreasureBalance=0;
  const rewardWallet=(()=>{
   const key='rimforsa-minigame-coins-v1';
   // Acceptera bara faktiska engångsbonusar från de fyra minispelen.
-  const validId=id=>typeof id==='string'&&/^(?:boat-[0-7]|swim-[0-4]|football-[0-2]|slide-[0-1]|dragon-treasure)$/.test(id);
+  const validId=id=>typeof id==='string'&&/^(?:boat-[0-7]|swim-[0-4]|football-[0-2]|slide-[0-1]|cave-[0-7]|dragon-treasure)$/.test(id);
   const earnedValue=()=>Object.keys(earned).reduce((sum,id)=>sum+(id==='dragon-treasure'?20:1),0);
   let earned=Object.create(null),spent=0,readEpoch=null;
   const epoch=()=>gameStorage.getItem('rimforsa-loss-reset-v1');
   const awardPrefix=key+':award:';
-  const ids=[...Array.from({length:8},(_,i)=>'boat-'+i),...Array.from({length:5},(_,i)=>'swim-'+i),...Array.from({length:3},(_,i)=>'football-'+i),...Array.from({length:2},(_,i)=>'slide-'+i),'dragon-treasure'];
+  const ids=[...Array.from({length:8},(_,i)=>'boat-'+i),...Array.from({length:5},(_,i)=>'swim-'+i),...Array.from({length:3},(_,i)=>'football-'+i),...Array.from({length:2},(_,i)=>'slide-'+i),...Array.from({length:8},(_,i)=>'cave-'+i),'dragon-treasure'];
   const awardKey=(id,generation)=>awardPrefix+encodeURIComponent(JSON.stringify(generation))+':'+id;
   // Läs samma sparade plånbok inför varje ändring så en äldre öppen
   // spelflik inte i onödan skriver över mynt från en nyare flik.
@@ -811,7 +812,7 @@ let coinCandidates=[],coins=[],coinCount=0,coinNoticeUntil=0;
 let poops=[],hurtUntil=0;
 const JUMP_DURATION=.46,JUMP_HEIGHT=24;
 let jumpTime=0,jumpCooldown=0;
-function worldIsPlaying(){return !document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen();}
+function worldIsPlaying(){return !document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen();}
 function jumpHeight(){return jumpTime>0?Math.round(JUMP_HEIGHT*Math.sin(Math.PI*(1-jumpTime/JUMP_DURATION))):0;}
 function startJump(){
  if(!worldIsPlaying()||state.inCar||state.inHeli||jumpTime>0||jumpCooldown>0)return false;
@@ -1109,7 +1110,7 @@ function refreshSharedCoinViews(){
  if(boatState.active)updateBoatHud();
  // Även ett redan öppet minispel måste visa den gemensamma plånboken
  // när andra flikar har tjänat eller spenderat mynt.
- for(const scene of [window.RimforsaSwimMinigame,window.RimforsaSlideMinigame,window.RimforsaFootball]){
+ for(const scene of [window.RimforsaSwimMinigame,window.RimforsaSlideMinigame,window.RimforsaFootball,window.RimforsaCave]){
   if(scene&&typeof scene.refreshWallet==='function')scene.refreshWallet();
  }
  if(!pizzaOverlay.hidden){renderPizza();drawPizzaScene();}
@@ -1123,7 +1124,7 @@ document.addEventListener('visibilitychange',()=>{
 // En annan redan synlig flik kan återfå fokus utan pageshow/visibilitychange.
 // Kontrollera förlustsignalen även när spelaren växlar tillbaka till fönstret.
 window.addEventListener('focus',refreshSharedCoinViews);
-function updateCoinScore(){homeTreasureBalance=totalMoney();coinScore.textContent='🪙 '+homeTreasureBalance+' · Hittade '+coinCount+'/'+(coinCount+coins.length)+' · Minispel '+rewardWallet.balance()+' ('+rewardWallet.collectedCount()+'/18) · 🥔 '+farm.snapshot().balance}
+function updateCoinScore(){homeTreasureBalance=totalMoney();coinScore.textContent='🪙 '+homeTreasureBalance+' · Hittade '+coinCount+'/'+(coinCount+coins.length)+' · Minispel '+rewardWallet.balance()+' ('+rewardWallet.collectedCount()+'/26) · 🥔 '+farm.snapshot().balance}
 function showTreasureVictory(){
  audio.victory();stop();
  winCount.textContent=String(coinCount);
@@ -1685,6 +1686,7 @@ function resolveMapInteraction(){
  if(state.inCar)return {key:'car-exit'};
  if(nearCar())return {key:'car-enter'};
  if(region==='rimforsa')syncWildNpcs();const nearbyMonster=monsters.nearby(region,state.x,state.y);if(nearbyMonster)return {key:nearbyMonster.id};
+ if(window.RimforsaCave.nearEntrance(region,state.x,state.y,state.inCar,state.inHeli))return {key:'ulrika-cave'};
  if(region!=='rimforsa')return {key:region};
  if(nearTroll())return {key:'troll-game'};
  const near=nearestSite();
@@ -1705,6 +1707,7 @@ function updateMessage(){
  const trollHere=key==='troll-game';
  if(monsterAction){const name=monsters[key].name;state.nearKey=key;interact.hidden=false;interact.textContent='Hypnotisera '+name;title.textContent=name;if(!noticeActive)message.textContent='Pricka mittlinjen tre gånger så följer '+name+' med dig!';return;}
  if(key===state.nearKey)return;
+ if(key==='ulrika-cave'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Gå in i grottan';title.textContent='Grottan i Ulrika';message.textContent='Utforska tunneln under berget och leta guld!';return;}
  state.near=(trollHere||npcHere)?null:near;state.nearKey=key;interact.hidden=!(carAction||trollHere||npcHere||near);state.messageLocked=false;
  if(carAction==='enter'){
    interact.textContent='Kör bilen 🚗';title.textContent='Vit bil vid hemmet';
@@ -1725,7 +1728,7 @@ function updateMessage(){
    title.textContent=near.name;
  }else{
    title.textContent=region==='west'?'Ulrika':region==='south'?'Helvetets portar':region==='kisa'?'Kisa':region==='skogsvagen'?'Skogsvägen':region==='angsbacken'?'Ängsbacken':'Rimforsa';
-    message.innerHTML=region==='west'?'<strong>Ulrika!</strong> Följ vägen österut till Rimforsa eller västerut till Skogsvägen.':region==='south'?'<strong>Helvetets portar!</strong> Utforska skogen. Följ väg 23 norrut till Rimforsa eller söderut till Kisa.':region==='kisa'?'<strong>Kisa!</strong> Följ väg 23 norrut tillbaka till Helvetets portar.':region==='skogsvagen'?'<strong>Skogsvägen!</strong> Utforska skogssjön och stugorna. Följ vägen österut till Ulrika eller västerut till Ängsbacken.':region==='angsbacken'?'<strong>Ängsbacken!</strong> Utforska ängarna och sjön. Följ vägen österut till Skogsvägen.':'<strong>På upptäcktsfärd!</strong> Gå fritt över land till nästa plats.';
+    message.innerHTML=region==='west'?'<strong>Ulrika!</strong> Följ vägen österut till Rimforsa eller västerut till Skogsvägen. Grottan finns norr om vägen.':region==='south'?'<strong>Helvetets portar!</strong> Utforska skogen. Följ väg 23 norrut till Rimforsa eller söderut till Kisa.':region==='kisa'?'<strong>Kisa!</strong> Följ väg 23 norrut tillbaka till Helvetets portar.':region==='skogsvagen'?'<strong>Skogsvägen!</strong> Utforska skogssjön och stugorna. Följ vägen österut till Ulrika eller västerut till Ängsbacken.':region==='angsbacken'?'<strong>Ängsbacken!</strong> Utforska ängarna och sjön. Följ vägen österut till Skogsvägen.':'<strong>På upptäcktsfärd!</strong> Gå fritt över land till nästa plats.';
  }
 }
 interact.addEventListener('click',()=>{
@@ -1741,6 +1744,7 @@ interact.addEventListener('click',()=>{
  if(action.key==='car-exit'){exitCar();return;}
  if(action.key==='car-enter'){enterCar();return;}
  if(action.key==='troll-game'){visitTroll();return;}
+ if(action.key==='ulrika-cave'){if(!worldIsPlaying())return;stop();window.RimforsaCave.start({onCoin:awardBonusResult,hasCoin:id=>rewardWallet.has(id),getWalletBalance:totalMoney,onSound:()=>audio.coin?.(),returnToMap:()=>{stop();state.nearKey=null;updateCoinScore();updateMessage();}});return;}
  if(monsters.all.some(m=>m.id===action.key)){startHypnosis(action.key);return;}
  const npcHere=action.npc;
  if(npcHere){
@@ -2108,7 +2112,7 @@ const iceBtn=document.getElementById('iceBtn');iceBtn.addEventListener('click',s
  jumpBtn.addEventListener("click",ev=>{if(ev.detail===0)startJump();});
  window.addEventListener("keydown",ev=>{if(ev.code!=="Space"||ev.repeat||!worldIsPlaying()||state.inCar||state.inHeli)return;if(["INPUT","TEXTAREA","SELECT","BUTTON"].includes(ev.target?.tagName))return;ev.preventDefault();startJump();});
 const inputMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};
-window.addEventListener('keydown',ev=>{if(taskDialog.open||monsterDialog.open||['INPUT','TEXTAREA','SELECT'].includes(ev.target?.tagName)||ev.target?.isContentEditable)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
+window.addEventListener('keydown',ev=>{if(taskDialog.open||monsterDialog.open||['INPUT','TEXTAREA','SELECT'].includes(ev.target?.tagName)||ev.target?.isContentEditable)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen()||window.RimforsaCave.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
 window.addEventListener('keyup',ev=>{let dir=inputMap[ev.key];if(!dir)return;if(isBoatOpen())boatKeys[dir]=false;else keys[dir]=false});
 function resize(){const r=canvas.getBoundingClientRect(),ratio=Math.min(1,450/Math.max(1,r.width));canvas.width=Math.round(Math.max(265,r.width*ratio));canvas.height=Math.round(Math.max(240,r.height*ratio));ctx.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);
 // A* makes tapping anywhere on a street route around buildings instead of trying to walk through them.
@@ -2246,7 +2250,7 @@ function canWalkStraight(x1,y1,x2,y2){
 // Ljudsignalen för blockerad rutt ska inte kunna staplas av många snabba tryck.
 let lastTapRouteFeedback=0;
 canvas.addEventListener('pointerdown',ev=>{
- if(!maskLoaded||overlay.classList.contains('show')||!icaOverlay.hidden||!pizzaOverlay.hidden||!bagOverlay.hidden||window.RimforsaSlideMinigame.isOpen()||window.RimforsaSwimMinigame.isOpen()||window.RimforsaTrollMinigame.isOpen()||window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen())return;
+ if(!maskLoaded||overlay.classList.contains('show')||!icaOverlay.hidden||!pizzaOverlay.hidden||!bagOverlay.hidden||window.RimforsaSlideMinigame.isOpen()||window.RimforsaSwimMinigame.isOpen()||window.RimforsaTrollMinigame.isOpen()||window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen()||window.RimforsaCave.isOpen())return;
  ev.preventDefault();if(state.inCar||state.inHeli)return;
  const r=canvas.getBoundingClientRect(),sx=(ev.clientX-r.left)*canvas.width/r.width,sy=(ev.clientY-r.top)*canvas.height/r.height;
  const x=state.camX-canvas.width/2+sx,y=state.camY-canvas.height/2+sy;
@@ -2640,7 +2644,7 @@ function routeFromMap(x,y,homeConnected=false){
  return true;
 }
 function refreshPenRoster(){const residents=monsters.all.filter(m=>m.mode==='collected'),following=monsters.all.filter(m=>m.mode==='follow');document.getElementById('penRosterTitle').textContent='Monsterhagen – '+residents.length+'/'+monsters.all.length+' hemma';document.getElementById('penRosterText').textContent='Hemma: '+(residents.map(m=>m.name).join(', ')||'Inga ännu')+'. Följer Lage: '+(following.map(m=>m.name).join(', ')||'Inga')+'.';}
-function openMap(){refreshPenRoster();const goHome=document.getElementById('goPenHome'),following=monsters.all.filter(m=>m.region===region&&m.mode==='follow');goHome.hidden=!following.length;goHome.textContent='🏡 Ta hem '+following.map(m=>m.name).join(' och ');document.getElementById('goWest').hidden=!west||!['rimforsa','west'].includes(region);document.getElementById('goWest').textContent=region==='west'?'Gå tillbaka till Rimforsa':'Gå till Ulrika';document.getElementById('goPortal').hidden=!['rimforsa','south'].includes(region);document.getElementById('goMeadow').hidden=!['skogsvagen','angsbacken'].includes(region);document.getElementById('goMeadow').textContent=region==='angsbacken'?'Till Skogsvägen':'Till Ängsbacken';document.getElementById('goForest').hidden=!['west','skogsvagen'].includes(region);document.getElementById('goForest').textContent=region==='skogsvagen'?'Till Ulrika':'Till Skogsvägen';for(const id of ['goMeadowLake','goMeadowCottage','goMeadowFarm'])document.getElementById(id).hidden=region!=='angsbacken';for(const id of ['goForestCabin','goForestLake','goForestRocks','goForestFarm'])document.getElementById(id).hidden=region!=='skogsvagen';for(const id of ['goKisaLibrary','goKisaCafe','goKisaLake','goKisaBike'])document.getElementById(id).hidden=region!=='kisa';document.getElementById('goKisa').hidden=!['south','kisa'].includes(region);document.getElementById('goKisa').textContent=region==='kisa'?'Till Helvetets portar':'Till Kisa';document.getElementById('goRobot').hidden=region!=='south'||monsters.robot.mode!=='wild';document.getElementById('goDragon').hidden=region!=='rimforsa'||monsters.dragon.mode!=='wild'||dragon.isAway();document.getElementById('goPortal').textContent=region==='south'?'Gå tillbaka till Rimforsa':'Gå till Helvetets portar';document.getElementById('goMonster').textContent=region==='south'?'Gå till Dudda':'Gå till Monsterhagen ('+monsters.all.filter(m=>m.mode==='collected').length+'/'+monsters.all.length+')';document.getElementById('goMonster').hidden=region==='west'||region==='kisa'||region==='skogsvagen'||region==='angsbacken'||region==='south'&&monsters.dudda.mode!=='wild';stop();overlay.classList.add('show');if(audio.mapOpen)audio.mapOpen();drawMap(wc,whole.width,whole.height,true);for(const id of ['goBeach','goFarm','goFarm2','goFarm3','goBoba'])document.getElementById(id).hidden=region!=='rimforsa';document.getElementById('goBoba').hidden=region!=='rimforsa'||monsters.boba.mode!=='wild';document.getElementById('goHumpvind').hidden=region!=='south'||monsters.humpvind.mode!=='wild';document.getElementById('goBrobroiljo').hidden=region!=='south'||monsters.brobroiljo.mode!=='wild';document.getElementById('mapRouteHint').textContent=region==='west'?'Följ vägen österut till Rimforsa eller västerut till Skogsvägen.':region==='south'?'Tryck på skogskartan för att välja en gångväg.':region==='kisa'?'Välj ett av Kisas fyra landmärken eller följ väg 23 norrut till Helvetets portar.':region==='skogsvagen'?'Välj ett av Skogsvägens fyra landmärken, tryck på kartan eller följ vägen till Ulrika eller Ängsbacken.':region==='angsbacken'?'Välj Ängssjön, Ängsstugan eller Ängsgården, eller följ vägen österut till Skogsvägen.':'Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.';document.getElementById('closeMap').focus()}
+function openMap(){refreshPenRoster();const goHome=document.getElementById('goPenHome'),following=monsters.all.filter(m=>m.region===region&&m.mode==='follow');goHome.hidden=!following.length;goHome.textContent='🏡 Ta hem '+following.map(m=>m.name).join(' och ');document.getElementById('goWest').hidden=!west||!['rimforsa','west'].includes(region);document.getElementById('goWest').textContent=region==='west'?'Gå tillbaka till Rimforsa':'Gå till Ulrika';document.getElementById('goPortal').hidden=!['rimforsa','south'].includes(region);document.getElementById('goMeadow').hidden=!['skogsvagen','angsbacken'].includes(region);document.getElementById('goMeadow').textContent=region==='angsbacken'?'Till Skogsvägen':'Till Ängsbacken';document.getElementById('goForest').hidden=!['west','skogsvagen'].includes(region);document.getElementById('goForest').textContent=region==='skogsvagen'?'Till Ulrika':'Till Skogsvägen';for(const id of ['goMeadowLake','goMeadowCottage','goMeadowFarm'])document.getElementById(id).hidden=region!=='angsbacken';for(const id of ['goForestCabin','goForestLake','goForestRocks','goForestFarm'])document.getElementById(id).hidden=region!=='skogsvagen';for(const id of ['goKisaLibrary','goKisaCafe','goKisaLake','goKisaBike'])document.getElementById(id).hidden=region!=='kisa';document.getElementById('goKisa').hidden=!['south','kisa'].includes(region);document.getElementById('goKisa').textContent=region==='kisa'?'Till Helvetets portar':'Till Kisa';document.getElementById('goRobot').hidden=region!=='south'||monsters.robot.mode!=='wild';document.getElementById('goDragon').hidden=region!=='rimforsa'||monsters.dragon.mode!=='wild'||dragon.isAway();document.getElementById('goPortal').textContent=region==='south'?'Gå tillbaka till Rimforsa':'Gå till Helvetets portar';document.getElementById('goMonster').textContent=region==='south'?'Gå till Dudda':'Gå till Monsterhagen ('+monsters.all.filter(m=>m.mode==='collected').length+'/'+monsters.all.length+')';document.getElementById('goMonster').hidden=region==='west'||region==='kisa'||region==='skogsvagen'||region==='angsbacken'||region==='south'&&monsters.dudda.mode!=='wild';stop();overlay.classList.add('show');if(audio.mapOpen)audio.mapOpen();drawMap(wc,whole.width,whole.height,true);for(const id of ['goBeach','goFarm','goFarm2','goFarm3','goBoba'])document.getElementById(id).hidden=region!=='rimforsa';document.getElementById('goBoba').hidden=region!=='rimforsa'||monsters.boba.mode!=='wild';document.getElementById('goHumpvind').hidden=region!=='south'||monsters.humpvind.mode!=='wild';document.getElementById('goBrobroiljo').hidden=region!=='south'||monsters.brobroiljo.mode!=='wild';document.getElementById('mapRouteHint').textContent=region==='west'?'Följ vägen österut till Rimforsa eller västerut till Skogsvägen. Grottan finns norr om vägen.':region==='south'?'Tryck på skogskartan för att välja en gångväg.':region==='kisa'?'Välj ett av Kisas fyra landmärken eller följ väg 23 norrut till Helvetets portar.':region==='skogsvagen'?'Välj ett av Skogsvägens fyra landmärken, tryck på kartan eller följ vägen till Ulrika eller Ängsbacken.':region==='angsbacken'?'Välj Ängssjön, Ängsstugan eller Ängsgården, eller följ vägen österut till Skogsvägen.':'Tryck på kartan eller välj badplatsen, ett potatisland eller Boba.';document.getElementById('closeMap').focus()}
 function closeMap(silent=false){if(!overlay.classList.contains('show'))return;overlay.classList.remove('show');if(!silent&&audio.mapClose)audio.mapClose();}
 for(const id of ['showMap','miniMapBtn'])document.getElementById(id).addEventListener('click',openMap);
 document.getElementById('closeMap').addEventListener('click',()=>closeMap());
