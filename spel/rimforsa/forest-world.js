@@ -35,7 +35,7 @@ function crossing(region,x,y,dx,west){
  if(region==='skogsvagen'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const next={region:'west',x:54,y:west.roadY(54)};return west.canStand(next.x,next.y)&&west.canDrive(next.x,next.y)?next:null;}
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./skogsvagen-karta-v1.svg?v=4';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./skogsvagen-karta-v1.svg?v=5';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);return;}
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();lake.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
