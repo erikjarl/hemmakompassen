@@ -1,3 +1,7 @@
+## 2026-12-02 – SKOGSVÄG-BILD-01
+
+350 trädinstanser bytte till två rasterutsnitt från originalkartan med tonade kanter. Identiska trädplaceringar och identisk SVG utanför symboldefinitionerna verifierades före commit; kartmått och kollisionskod oförändrade. Bild 80d1b8b3, modul c26155ae, index 569f25f9. Bildversion v7, modulversion v12. Inkorg tom. Start/WebKit, visuell kontroll och Pages inte verifierade; full originalillustration kvar.
+
 ## 2026-12-02 – KISA-BILD-01
 
 2026-12-02 – KISA-BILD-01: 259 befintliga trädinstanser använder två rasterutsnitt med tonade kanter från originalkartan; tre stenpartier använder originalraster inom oförändrade hinderellipser. Vägar, portaler, landmärken och kollisionskod bevarade. Spelcommit d7db758f, bildversion v6, modulversion v9; 19 isolerade gångbarhets-/bilkontroller godkända och resurser återlästa på main. Browser-test för träd och stenars rasterdetalj tillagt (ecb565b6); senaste start/WebKit, visuell kvalitet, mobilprestanda och Pages ännu ej verifierade (anslutningen returnerar inga körningar för commit). Direkt Git testat på nytt och blockerat av DNS. Original-PNG saknas fortfarande på integrationsgrenen; full originalillustration kvar. Inkorg tom, tre bildpunkter kvar; dagens kartmål redan uppnått.
