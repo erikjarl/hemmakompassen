@@ -1,5 +1,9 @@
 ## 2026-12-02 – ULRIKA-GROTTA-01
 
+2026-12-02 – ULRIKA-GROTTA-01: originalgenererad transparent kaninsprite beskuren och skalad till 40×39, integrerad som cave-rabbit.svg med inbäddad PNG. Samtliga fem kaniner använder bilden med spegling efter riktning och befintlig hopprörelse; tidigare pixelritning kvar som reserv. PNG-base64 verifierad mot lokal överföring (1080 tecken, FNV-1a e3475de4). 23 isolerade/stat. kontroller inklusive bildval, spegling och reservgrafik godkända, fyra inline-script syntaxgodkända. Bild c8d57ec7, modul 29796b87, index 18fae700; cache v5. Inga nya pending. Kvar: visuellt webbläsarprov, touch/tangentbord, start/WebKit och Pages; direkt DNS till GitHub blockerad. Inkorg accepted tills leveransgrind verifierats.
+
+## 2026-12-02 – ULRIKA-GROTTA-01
+
 2026-12-02 – ULRIKA-GROTTA-01: ny originalgenererad tunnelpanorama integrerad på main som cave-panorama.svg med inbäddad WebP 480×160, skalad till tre speglade 960×320 segment över hela tunnelns 2880×320. Gångyta kvar y=254, spelmekanik och guldpositioner oförändrade; tidigare grafik reserv vid bildfel. Överförd bild verifierad genom längd 7460 base64-tecken och FNV-1a 76c9bdf7; 31 statiska/isolerade kontroller inklusive bildsegment vid kameraförflyttning samt fyra inline-script syntaxgodkända. Bild a962e1df, modul bbd9061a, index 20dcb8d9; cache v4. Inga nya pending. Kaninsprite kvar (andra bildgenereringen gav fel motiv och användes inte). Start/WebKit, verklig visuell spelbarhet och Pages kvar; inga workflowkörningar returnerades, lokal DNS blockerad. Inkorg accepted, inte done.
 
 ## 2026-12-02 – SKOGSVÄG-BILD-01
