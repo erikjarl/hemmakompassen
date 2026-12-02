@@ -251,6 +251,33 @@ try {
   }
  }finally{await forestPage.close();}
  // New region: actual image decoding, road-only transitions, walk/car/heli roundtrip.
+ // Tallheden: all three travel modes, exact west/east road continuity and cached background.
+ const heathPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  await heathPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  await heathPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.RimforsaHeathWorld.artworkReady(),{},{timeout:25000});
+  await verifyStaticRaster(heathPage,'RimforsaHeathWorld','./tallheden-karta-v1.svg?v=1','TALLHEDEN');
+  for(const mode of ['walk','car','heli']){
+   const setup=await heathPage.evaluate(mode=>{
+    const t=window.__rimforsaTest,w=window.RimforsaWestWorld,f=window.RimforsaForestWorld,m=window.RimforsaMeadowWorld;
+    t.reset({clearMoney:false});window.RimforsaFuel.car.fill();window.RimforsaFuel.heli.fill();const x=54,y=w.rimY(x);t.moveTo(x,y);
+    if(mode==='car'){t.carPos.x=x;t.carPos.y=y;t.enterCar();}
+    if(mode==='heli'){t.helicopter.position.x=x;t.helicopter.position.y=y;t.enterHeli();}
+    t.moveTo(24,w.rimY(24));if(!t.crossSouthPortal(0,-1)||t.region()!=='west')return false;
+    t.moveTo(24,w.roadY(24));if(!t.crossSouthPortal(0,-1)||t.region()!=='skogsvagen')return false;
+    t.moveTo(24,f.roadY(24));if(!t.crossSouthPortal(0,-1)||t.region()!=='angsbacken')return false;
+    t.moveTo(24,200);if(t.crossSouthPortal(0,-1))return false;
+    t.moveTo(54,m.roadY(54));if(mode==='heli'){t.helicopter.position.x=54;t.helicopter.position.y=m.roadY(54);}
+    return true;
+   },mode);assert(setup,mode+' Tallheden setup');
+   await heathPage.keyboard.down('ArrowLeft');try{await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='tallheden',{},{timeout:5000});}finally{await heathPage.keyboard.up('ArrowLeft');}
+   const checks=await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld,m=window.RimforsaMeadowWorld;return {continuity:h.roadY(h.W)===m.roadY(0),art:h.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),water:!h.canStand(1100,810),rock:!h.canStand(325,250),house:!h.canStand(590,400),landmarks:Object.values(h.landmarks).every(p=>h.canStand(p.x,p.y)),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='tallheden'};},mode);
+   assert(Object.values(checks).every(Boolean),JSON.stringify(checks));
+   await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld;const x=h.W-54,y=h.roadY(x);t.moveTo(x,y);if(mode==='heli'){t.helicopter.position.x=x;t.helicopter.position.y=y;}},mode);
+   await heathPage.keyboard.down('ArrowRight');try{await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='angsbacken',{},{timeout:5000});}finally{await heathPage.keyboard.up('ArrowRight');}
+   console.log('TALLHEDEN ROAD ROUNDTRIP',mode,checks);
+  }
+ }finally{await heathPage.close();}
  const kisaPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   await kisaPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
