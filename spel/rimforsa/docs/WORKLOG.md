@@ -1,3 +1,7 @@
+## 2026-12-02 – Nya utvecklingsprioriteringar
+
+2026-12-02 – Ny uttrycklig beställning: hemsidans godtagna önskemål och monsterförslag har absolut företräde framför all sekundär utveckling. MONSTER-INDEX-01 prioriteras först när dessa är klara; därefter två nya kartdelar, en kreativ portal och en komplett samlaruppsättning per arbetsdag. Endast instruktioner och arbetskö ändrade, ingen spelkod implementerad i denna dokumentationsbeställning.
+
 ## 2026-12-02 – ÄNGSBACKEN-BILD-01
 
 2026-12-02 – ÄNGSBACKEN-BILD-01: gemensam karttryckning korrigerad för guldram och eventuellt tomrum vid object-fit:contain (cb54d90c); 24 isolerade koordinatprov vid fyra skärmformat och JS-syntax godkända. Nytt verkligt touchprov för Ängsbackens östra pil och rätt bildversion v10 i starttestet (777d70b0), ännu ej kört. Inkorg inga pending. Start/WebKit 46946972272 bekräftar Ängsbackens och Tallhedens rastercache och tur/retur i tre färdsätt efter tidigare ändringar. Ängsbackens Pages 46940907656, Kisas Pages 46948185724 godkända. Ingen ny bild eller geometri. Senaste browser/Pages samt visuell slutkontroll kvar; bred UI-körning har tidigare kontraktsfel. Dagens kartmål redan uppnått.
