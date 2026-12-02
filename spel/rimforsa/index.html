@@ -89,7 +89,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 .world-status .mapBtn{position:static;font-size:10px;padding:3px 4px;line-height:1.2;white-space:nowrap;min-height:26px}
 @media(min-width:650px){.world-status{font-size:13px}.world-status .minimap{width:96px;height:72px}}
 @media(max-width:410px){.world-status{font-size:11px;gap:5px;padding:4px 6px}.world-status .minimap{width:64px;height:48px}.world-status .mapBtn{font-size:9px}}
-#monsterIndexDialog{width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:14px;box-sizing:border-box}#monsterIndexDialog::backdrop{background:#091b16df}#monsterIndexDialog h2{margin:0 0 8px}#monsterIndexDialog .index-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#monsterIndexProgress{width:100%;accent-color:#e4c78b;height:12px}#monsterIndexList{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:0;list-style:none}#monsterIndexList li{border:1px solid #627e62;background:#172e28;border-radius:8px;padding:8px;text-align:center;min-width:0}#monsterIndexList canvas{display:block;width:100%;height:auto;max-width:176px;margin:auto;image-rendering:pixelated;background:#254437;border-radius:5px}#monsterIndexList strong,#monsterIndexList span{display:block;overflow-wrap:anywhere}#monsterIndexList span{font-size:12px;margin-top:3px}#monsterIndexList [data-mode="collected"]{border-color:#e4c78b}#monsterIndexList [data-mode="collected"] span{color:#c6e8ac}#monsterIndexList [data-mode="follow"] span{color:#ffe09a}
+#monsterIndexDialog{width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:14px;box-sizing:border-box}#monsterIndexDialog::backdrop{background:#091b16df}#monsterIndexDialog h2{margin:0 0 8px}#monsterIndexDialog .monster-index-filter{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:700}#monsterIndexFilter{min-height:44px;max-width:100%;font:inherit;color:#fff1ce;background:#172e28;border:1px solid #dabb76;border-radius:6px;padding:7px}#monsterIndexDialog .index-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#monsterIndexProgress{width:100%;accent-color:#e4c78b;height:12px}#monsterIndexList{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:0;list-style:none}#monsterIndexList li{border:1px solid #627e62;background:#172e28;border-radius:8px;padding:8px;text-align:center;min-width:0}#monsterIndexList canvas{display:block;width:100%;height:auto;max-width:176px;margin:auto;image-rendering:pixelated;background:#254437;border-radius:5px}#monsterIndexList strong,#monsterIndexList span{display:block;overflow-wrap:anywhere}#monsterIndexList span{font-size:12px;margin-top:3px}#monsterIndexList [data-mode="collected"]{border-color:#e4c78b}#monsterIndexList [data-mode="collected"] span{color:#c6e8ac}#monsterIndexList [data-mode="follow"] span{color:#ffe09a}
 </style>
 <style>
 #lageAccountGate{display:none;position:fixed;inset:0;z-index:2147483647;background:#173c32;color:#fff1c9;padding:24px;align-items:center;justify-content:center;text-align:center;overflow:auto}html.lage-account-locked #lageAccountGate{display:flex}html.lage-account-locked body > :not(#lageAccountGate),html.lage-account-locked body > :not(#lageAccountGate) *{visibility:hidden!important;pointer-events:none!important}#lageAccountGate a{color:#ffe5a7}
@@ -139,7 +139,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <p id="pizzaStatus" class="pizza-status" role="status" aria-live="polite">En nybakad pizzaslice väntar!</p>
  <button type="button" id="closePizza" class="smallBtn">Tillbaka till Rimforsa ✕</button></div>
  </div>
- <dialog id="monsterIndexDialog" aria-labelledby="monsterIndexHeading"><div class="index-top"><h2 id="monsterIndexHeading">Monsterindex</h2><button class="smallBtn" type="button" id="closeMonsterIndex">Tillbaka ✕</button></div><p id="monsterIndexSummary" role="status"></p><progress id="monsterIndexProgress" aria-label="Monster hemma i hagen" max="1" value="0"></progress><ul id="monsterIndexList"></ul><p>Hypnotisera ett monster och ta det med hem till hagen för att samla det.</p></dialog>
+ <dialog id="monsterIndexDialog" aria-labelledby="monsterIndexHeading"><div class="index-top"><h2 id="monsterIndexHeading">Monsterindex</h2><button class="smallBtn" type="button" id="closeMonsterIndex">Tillbaka ✕</button></div><p id="monsterIndexSummary" role="status"></p><progress id="monsterIndexProgress" aria-label="Monster hemma i hagen" max="1" value="0"></progress><label class="monster-index-filter" for="monsterIndexFilter">Visa <select id="monsterIndexFilter"><option value="all">Alla monster</option><option value="wild">Inte fångade</option><option value="follow">Följer Lage</option><option value="collected">Hemma i hagen</option></select></label><p id="monsterIndexEmpty" hidden>Inga monster i den här gruppen.</p><ul id="monsterIndexList"></ul><p>Hypnotisera ett monster och ta det med hem till hagen för att samla det.</p></dialog>
  <div id="bagOverlay" class="bag-dialog" role="dialog" aria-modal="true" aria-label="Lages väska" hidden><div class="bag-panel"><h2>🎒 Lages väska</h2><p>Hitta saker och spara mat till när du behöver fler hjärtan.</p><p id="bagHealth" role="status" aria-live="polite" style="padding:8px 10px;background:#173c31;border:1px solid #6c8a66;border-radius:6px;margin:8px 0;font-weight:700"></p><ul class="bag-list" id="bagList"></ul><p id="bagDetail" class="bag-detail" role="status" aria-live="polite">Välj ett föremål i väskan för att titta närmare.</p><p class="bag-note" id="bagStatus"></p><div class="bag-actions"><button class="smallBtn" type="button" id="closeBag">Tillbaka till spelet</button><button class="smallBtn" type="button" id="clearBag">Töm väskan</button></div></div></div>
  <div class="tip" aria-live="polite"><span id="message"><strong>Nu börjar äventyret!</strong> Använd pilarna för att upptäcka Rimforsa.</span><button id="interact" class="action" hidden>Utforska ✨</button><button type="button" class="action" id="hypTroll" hidden>Hypnotisera trollet</button></div>
  <div class="controls"><div class="guide">Samla guldmynt! Vid hemmet står en vit bil – hoppa in med Kör bilen. Styr med pilar/WASD. Hoppa med mellanslag.</div><div class="dpad" aria-label="Styr Lage"><button type="button" data-dir="up" aria-label="Gå uppåt"></button><button type="button" data-dir="left" aria-label="Gå åt vänster"></button><button type="button" data-dir="down" aria-label="Gå nedåt"></button><button type="button" data-dir="right" aria-label="Gå åt höger"></button><button id="jumpBtn" type="button" aria-label="Hoppa över hinder">HOPP ↑</button></div><button class="smallBtn" id="heliBoard" type="button" hidden>Flyg 🚁</button><button class="smallBtn" id="iceBtn" type="button" hidden>Isboll ❄</button><button class="reset" id="reset">Börja om ↺</button></div>
@@ -695,6 +695,7 @@ function monsterIndexSnapshot(all){
  const rows=all.map(m=>({id:m.id,name:m.name,mode:m.mode==='collected'?'collected':m.mode==='follow'?'follow':'wild'}));
  return {rows,home:rows.filter(m=>m.mode==='collected').length,following:rows.filter(m=>m.mode==='follow').length,total:rows.length};
 }
+function filterMonsterIndex(rows,filter){return filter==='all'?rows:rows.filter(m=>m.mode===filter);}
 function paintIndexPortrait(canvas,m){
  const g=canvas.getContext('2d');g.clearRect(0,0,canvas.width,canvas.height);g.imageSmoothingEnabled=false;
  const portrait={...m,x:0,y:0,region:'rimforsa',mode:'collected',ready:true,dir:'down',pose:'idle',poseTime:0,phase:0,clock:0,moving:false,attackTarget:null};
@@ -705,16 +706,19 @@ function paintIndexPortrait(canvas,m){
  else window.RimforsaMonsters.draw(g,{all:[portrait]},'rimforsa',0,cy,w,h,false);
 }
 function refreshMonsterIndex(){
- const snapshot=monsterIndexSnapshot(monsters.all),signature=JSON.stringify(snapshot.rows);
- document.getElementById('monsterIndexCount').textContent=snapshot.home+'/'+snapshot.total;
+ const snapshot=monsterIndexSnapshot(monsters.all),count=snapshot.home+'/'+snapshot.total;
+ const counter=document.getElementById('monsterIndexCount');if(counter.textContent!==count)counter.textContent=count;
  if(!monsterIndexDialog.open)return;
+ const filter=document.getElementById('monsterIndexFilter').value;
+ const visible=filterMonsterIndex(snapshot.rows,filter),signature=JSON.stringify([snapshot.rows,filter]);
  const list=document.getElementById('monsterIndexList');
  if(signature!==monsterIndexSignature){
   monsterIndexSignature=signature;
   document.getElementById('monsterIndexSummary').textContent=snapshot.home+' av '+snapshot.total+' hemma i hagen · '+snapshot.following+' följer Lage';
   const progress=document.getElementById('monsterIndexProgress');progress.max=Math.max(1,snapshot.total);progress.value=snapshot.home;
   list.replaceChildren();
-  for(const row of snapshot.rows){
+  document.getElementById('monsterIndexEmpty').hidden=visible.length!==0;
+  for(const row of visible){
    const li=document.createElement('li'),canvas=document.createElement('canvas'),name=document.createElement('strong'),status=document.createElement('span');
    li.dataset.monsterId=row.id;li.dataset.mode=row.mode;canvas.width=192;canvas.height=112;canvas.setAttribute('aria-hidden','true');
    name.textContent=row.name;status.textContent=({collected:'Hemma i hagen',follow:'Följer Lage',wild:'Inte fångat'})[row.mode];
@@ -724,6 +728,7 @@ function refreshMonsterIndex(){
  for(const li of list.children){const m=monsters.getMonster(li.dataset.monsterId);if(m)paintIndexPortrait(li.firstElementChild,m);}
 }
 document.getElementById('showMonsterIndex').addEventListener('click',()=>{if(!worldIsPlaying())return;stop();monsterIndexSignature='';monsterIndexDialog.showModal();refreshMonsterIndex();document.getElementById('closeMonsterIndex').focus();});
+document.getElementById('monsterIndexFilter').addEventListener('change',refreshMonsterIndex);
 document.getElementById('closeMonsterIndex').addEventListener('click',()=>monsterIndexDialog.close());
 monsterIndexDialog.addEventListener('close',()=>{stop();document.getElementById('showMonsterIndex').focus({preventScroll:true});});
 
