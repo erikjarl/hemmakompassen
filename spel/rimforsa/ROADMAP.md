@@ -29,17 +29,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ULRIKA-GROTTA-01 – Wallet- och webbläsarverifiering.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ULRIKA-GROTTA-01 – Touchstyrning och sparbesked.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; kontrollera grottans browserkörning 46912538755 och utred röda spelkontrakt innan ytterligare spelleverans.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; kontrollera grottans nya start/WebKit och Pages, annars ÄNGSBACKEN-BILD-01.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – ULRIKA-GROTTA-01: verifieringspass. Föregående main fb06dda4 hade godkänd oberoende startkörning 46909551623 inklusive WebKit touch/audio clock/recovery/persistent mute, godkänd Pages-kontroll 46909551453 samt lyckad Pages-deploy 46909547837. Den bredare spelkontraktskörningen hade 82/107 godkända. Rättade spartestets fixture till den faktiskt använda gameStorage och lade till test för grottans åtta guldfynd, fliksynk/spendering och omgångsnollställning. GitHub-körning 46912427341 visar 85/109 godkända, samtliga sex wallet-tester godkända; 24 andra spelkontraktsfel återstår (flera gamla kodförväntningar, ej samtliga utredda). Tillagt verkligt Chromium-grottprov med bildritning, tangentbord, touch, återgång och omladdning i befintliga starttestet (commit c17afa3c); körning 46912538755 pågår vid kontroll. Ingen spelkod/grafik ändrad detta pass. Inkorg inga nya pending, grotta fortsatt accepted. Fullt grottprov och övriga testfel kvar före stängning.
+**Senaste avslutningsnotis:** 2026-12-02 – ULRIKA-GROTTA-01: startkörning 46912538755 godkänd (Chromium grottbild, tangentbord, touch, återgång och sparat guld; WebKit touch/audio clock/recovery/persistent mute). Rättade därefter touchstyrningen så att samtidiga pekare hanteras individuellt och sparfelstext återställs vid nytt besök eller lyckad sparning (d5e33bef); cachetagg v6 (ae1bd5b2). Isolerat JS-prov av rörelse, åtta guldfynd, två samtidiga touchpekare, cancel/blur och återöppning godkänt. Ny webbläsarkörning/Pages ännu ej bekräftade; 24 bredare spelkontraktsfel från tidigare körning ej samtliga utredda. Inkorg inga nya pending, grotta fortsatt accepted.
 
 ## Kvar att göra – aktiv arbetskö (4)
 
-- [ ] **ULRIKA-GROTTA-01 – Underjordisk sidovy.** Inkorg 00c8c5d7-f46a-40ef-9a12-48f4515564bf (accepted). Originalgenererad tunnelpanorama och transparent originalillustrerad kaninsprite integrerade. Föregående main har godkänd start/WebKit och Pages; samtliga wallet-tester godkända i 46912427341. Kvar: kontrollera det nya verkliga grottprovet 46912538755, visuellt prov och utred övriga röda spelkontrakt före done.
+- [ ] **ULRIKA-GROTTA-01 – Underjordisk sidovy.** Inkorg 00c8c5d7-f46a-40ef-9a12-48f4515564bf (accepted). Originalbild och kaninsprite integrerade; verkligt Chromium-grottprov och WebKit godkända 46912538755; touchförbättring och återställning av sparbesked på main med godkänt isolerat prov. Kvar: ny start/WebKit/Pages efter touchändringen, visuell kontroll och bedöm vilka tidigare kontraktsfel som faktiskt berör grottan före done.
 
 - [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originaltexturer för gräs, vatten, åkrar, hus, 272 djupsorterade träd, stenpartier och huvudväg inbäddade i provisorisk SVG; träd över hinder borttagna och besöksytor öppnade. Tidigare rastertest godkänt 46785639138; senaste rastertest och mobilprestanda ej verifierade. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Originalkartans gräs-, vatten- och åkerraster samt tre hus, tre stenutsnitt, 314 djupsorterade trädinstanser och huvudväg inbäddade i provisorisk SVG; överlappande träd borttagna, illustrerade näckrosor och blomgrupper tillagda. Tidigare vattenrastertest godkänt 46785639138; senaste rastertest ännu ej verifierat. Kvar: skapa och integrera fullständig detaljrik originalbild i Rimforsa/Ulrika-stil, spåra verkliga hinder/vägar före aktivering.
