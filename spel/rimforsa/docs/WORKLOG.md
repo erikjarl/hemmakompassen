@@ -1,3 +1,7 @@
+## 2026-12-02 – ULRIKA-GROTTA-01
+
+2026-12-02 – ULRIKA-GROTTA-01: nytt godtaget inkorgsförslag, första spelbara sidovyn 2880×320 med entré vid (1005,169), kartmarkör, gång/hopp, åtta individuellt sparade guldfynd via befintlig plånbok, fem hoppande kaniner och tre patrullerande robotar. Robotarna är tills vidare fredliga; återgång till samma kartposition. Befintliga bildresurser för sten, Lage och robotar; kaniner provisoriskt pixelritade. 34 isolerade kontroller godkända, fyra inline-script syntaxgodkända; gångbar entré kontrollerad mot aktiv Ulrikageometri. Modul b089be39, index bae6c116; cache v3. Full originalillustration, visuellt prov, start/WebKit, fysisk mobil och Pages kvar (DNS blockerad, inga workflowkörningar returnerades). Inkorgens status accepted, inte done.
+
 ## 2026-12-02 – ÄNGSBACKEN-BILD-01
 
 2026-12-02 – ÄNGSBACKEN-BILD-01: 11 av 283 trädinstanser borttagna för öppnare besöksytor kring Ängssjön, Ängsstugan och Ängsgården; 272 kvar, djupsorterade efter y. Övrig SVG och kollisionskod oförändrade. 6 statiska och 12 isolerade funktionskontroller godkända. Bild 4f1adf6c, modul b532cb10, index 16dc6045; bildversion v7, modulversion v8. Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (lokal DNS blockerad, inga workflowkörningar returnerades för spelcommiten).
