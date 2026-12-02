@@ -1,3 +1,7 @@
+## 2026-12-02 – ÄNGSBACKEN-BILD-01
+
+2026-12-02 – ÄNGSBACKEN-BILD-01: två hus återanvänder detaljrik rastergrafik från originalkartan inom befintliga hinderrektanglar; tre åkrar har förstärkt originaltextur utan schematiska ränder. Oförändrade vägar, portaler och kollisionskod. Spelcommit d3bfa201, bildversion v3, modulversion v4. Åtta isolerade gångbarhets-/bilkontroller godkända; två husutsnitt, tre åkerytor och cachekedja återlästa på main. Browser-test för husens rasterdetalj tillagt (2b9c6f66); senaste start/WebKit och Pages ännu ej verifierade, anslutningen returnerar inga körningar för dessa main-commits. Full originalillustration kvar; inkorg tom, tre bildpunkter kvar, dagens kartmål redan uppnått.
+
 ## 2026-12-02 – SKOGSVÄG-BILD-01
 
 2026-12-02 – SKOGSVÄG-BILD-01: tre åkrar i Skogsvägen använder nu originalkartans rastertextur i stället för schematiska ränder. Gräs, vatten, vägar och hinder oförändrade. Bildversion v5, modulversion v10; spelcommit 6c14db7f och testcommit d28d8884. Tre rasterytor, oförändrad inbäddad bild och cachekedja kontrollerade genom återläsning på main. Browser-pixeltest för alla tre åkrar tillagt; körresultat för start/WebKit och Pages ännu inte tillgängliga via anslutningen, lokal Git/DNS blockerad. Full originalillustration kvar. Inkorg tom, tre bildpunkter kvar; dagens kartmål redan uppnått.
