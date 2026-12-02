@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-02 – SKOGSVÄG-BILD-01: 36 av 350 trädinstanser som enligt konservativ kontroll av bildytorna överlappade väg, vatten eller stenpartier togs bort för tydligare hinder och väg. 314 träd kvar; övrig SVG och kollisionskod oförändrade enligt jämförelse. 24 isolerade gångbarhets-, bil- och dubbelriktade portaltester godkända. Bild 750ddc1f, modul 450c1037, index ef038d85; bildversion v9, modulversion v14. Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
+**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: 11 av 283 trädinstanser borttagna för öppnare besöksytor kring Ängssjön, Ängsstugan och Ängsgården; 272 kvar, djupsorterade efter y. Övrig SVG och kollisionskod oförändrade. 6 statiska och 12 isolerade funktionskontroller godkända. Bild 4f1adf6c, modul b532cb10, index 16dc6045; bildversion v7, modulversion v8. Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (lokal DNS blockerad, inga workflowkörningar returnerades för spelcommiten).
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
