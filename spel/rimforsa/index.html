@@ -2792,9 +2792,17 @@ document.getElementById('goBoba').addEventListener('click',()=>{
 for(const p of farmSites){document.getElementById(p.plot===0?'goFarm':'goFarm'+(p.plot+1)).addEventListener('click',()=>routeFromMap(p.x,p.y));}
 whole.addEventListener('pointerdown',ev=>{
  ev.preventDefault();
- const rect=whole.getBoundingClientRect();
- if(!rect.width||!rect.height)return;
- const x=(ev.clientX-rect.left)/rect.width*W,y=(ev.clientY-rect.top)/rect.height*H;
+ // Convert from the actual painted canvas, excluding its decorative border
+ // and any letterboxing caused by object-fit:contain on short displays.
+ const bounds=whole.getBoundingClientRect(),style=getComputedStyle(whole);
+ const left=parseFloat(style.borderLeftWidth)||0,right=parseFloat(style.borderRightWidth)||0;
+ const top=parseFloat(style.borderTopWidth)||0,bottom=parseFloat(style.borderBottomWidth)||0;
+ const cw=bounds.width-left-right,ch=bounds.height-top-bottom;
+ if(cw<=0||ch<=0)return;
+ const scale=Math.min(cw/whole.width,ch/whole.height);
+ const width=whole.width*scale,height=whole.height*scale;
+ const rect={left:bounds.left+left+(cw-width)/2,top:bounds.top+top+(ch-height)/2,width,height};
+ const x=Math.max(0,Math.min(W,(ev.clientX-rect.left)/rect.width*W)),y=Math.max(0,Math.min(H,(ev.clientY-rect.top)/rect.height*H));
  // Kisa: tap the actual north arrow or one of four safe landmark markers.
  if(region==='kisa'){
   const sx=rect.width/W,sy=rect.height/H;
