@@ -12,7 +12,15 @@
   {id:'ananaspizza',site:'Bella Donna',name:'Pizzaslice med ananas',icon:'🍕'},
   {id:'reservdunk',site:'Bensinmacken',name:'Reservdunk',icon:'⛽'}
  ]);
- const known=new Map(ITEMS.map(item=>[item.id,item]));
+ // Collectible sets share the established inventory key and account allowlist.
+ const SETS=Object.freeze([{id:'lost-compass',name:'Den försvunna kompassen',parts:[
+  {region:'skogsvagen',x:1100,y:1020},{region:'skogsvagen',x:85,y:460},
+  {region:'angsbacken',x:1040,y:225},{region:'angsbacken',x:130,y:1010},
+  {region:'tallheden',x:735,y:960},{region:'kisa',x:1160,y:1035},
+  {region:'echo-chamber'}
+ ].map((p,i)=>Object.freeze({...p,id:'lost-compass-'+(i+1)}))}].map(s=>Object.freeze({...s,parts:Object.freeze(s.parts)})));
+ const parts=new Map(SETS.flatMap(s=>s.parts.map(p=>[p.id,p])));
+ const known=new Map([...ITEMS.map(item=>[item.id,item]),...parts]);
  const FOOD=Object.freeze({paronglass:1,vaniljglass:1,ananaspizza:2});
  const MAX_STACK=99;
  const isFood=id=>Object.prototype.hasOwnProperty.call(FOOD,id);
@@ -43,7 +51,10 @@
   }
   const findAt=site=>ITEMS.find(item=>item.site===site&&!stackable(item.id)&&!ids.includes(item.id))||null;
   return {
-   items(){sync();return [...new Set(ids)].map(id=>({...known.get(id),count:count(id),hearts:FOOD[id]||0}));},
+   items(){sync();return [...new Set(ids)].filter(id=>!parts.has(id)).map(id=>({...known.get(id),count:count(id),hearts:FOOD[id]||0}));},
+   collections(){sync();return SETS.map(s=>({id:s.id,name:s.name,total:s.parts.length,found:s.parts.map(p=>ids.includes(p.id))}));},
+   collectedParts(){sync();return ids.filter(id=>parts.has(id));},
+   collectPart(id){sync();if(!parts.has(id)||ids.includes(id))return {added:false,saved:available};ids.push(id);return {added:true,saved:save()};},
    available:()=>available,
    count(id){sync();return count(id);},
    size(){sync();return ids.length;},
@@ -69,5 +80,5 @@
    total:()=>ITEMS.length
   };
  }
- root.RimforsaInventory={createInventory,items:ITEMS,key:KEY};
+ root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY};
 })(typeof window!=='undefined'?window:globalThis);
