@@ -29,17 +29,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Åkerkonturer och sjödjup enligt godkänd alternativmetod.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-BILD-01 – Blomsterängar och vass.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; ÄNGSBACKEN-BILD-01, kontrollera även gemensamma cacheprov när CI-resultat finns.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; kontrollera rastercacheprov, fortsätt därefter med nästa kartdel eller kvarvarande Kisa-original om överföring möjlig.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – KISA-BILD-01: originalbilden kisa-karta-v2.png (1448×1086, 4 371 579 byte) återfunnen och visuellt granskad i filbiblioteket, men bildläsningen ger en ogenomskinlig bildreferens i stället för överförbara PNG-byte till GitHub. Ingen aktivering av originalbild/ändrad geometri utan filen. Godkända alternativmetoden använd: fyra oregelbundna åkerkonturer, rasterbaserat sjödjup och mjukare strand (530ae310). 246 träd, sjöns kollisionsellips, vägar och byggnader bevarade; engångsrastercache kvar. Åtta isolerade prov för väg, hinder, landmärken, portal och bil genom kurvor godkända. Cachetaggar och browserprov synkroniserade (839689fe, cc7b922c). Nya start/WebKit/Pages och cacheprov ännu ej bekräftade. Inkorg inga pending.
+**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: 136 pixelillustrerade blommor i grupper och 18 vassgrupper vid sjön tillagda bakom träden (47924000). Blommor placerade på gångbar terräng, utanför huvudväg, stigar och trädkronor; befintliga 272 träd, hinder och vägportal y=750 bevarade. Engångsrastercache bibehållen, cachetaggar och browserprov synkroniserade (d341582d, 6abb8481). Åtta isolerade prov för hinder, landmärken, portal och bil genom kurvor godkända. Nya browser/WebKit/Pages och visuell slutkontroll ej bekräftade; inga rapporterade CI-körningar för de senaste cacheproven vid kontroll. Inkorg inga pending. Dagens kartmål redan uppnått.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
-- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originalraster för terräng och 272 träd, förbättrade åkerkonturer och stranddjup. Föregående raster- och färdsättstest godkänt 46918403210; senaste Pages 46921380748 godkänd, start/WebKit 46921380698 godkänd före rastercache. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering. Engångsrastercache nu på main, isolerat prov godkänt; bedöm sammansatt grafik enligt nya godkända alternativet innan ytterligare bildarbete.
+- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originalraster för terräng och 272 träd, förbättrade åkerkonturer, stranddjup, 136 blommor och 18 vassgrupper; engångsrastercache. Åtta isolerade koordinatprov godkända, tidigare start/WebKit 46921380698 och Pages 46921380748 godkända före rastercache. Kvar: nya browser/WebKit/Pages, visuell slutkontroll och bedöm om sammansatt grafik uppfyller den godkända alternativstandarden; full originalbild fortsatt förstahandsval om möjlig. Vägände y=750 bevarad.
 - [ ] **SKOGSVÄG-PERF-01 – Lagg i Skogsvägen.** Användaren bekräftar förbättrad spelupplevelse efter rastercache och godkänner utseendet. Kvar: kontrollera gemensamt browserprov 44e12810 för bildlikhet/ritkostnad samt WebKit/Pages; vidare profilering enbart om konkret kvarstående lagg påvisas.
 
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Sammansatt rastergrafik med 246 träd, fyra mjukare åkrar, sjödjup och engångsrastercache på main. Åtta isolerade koordinatprov godkända; nya browser/WebKit/Pages ej bekräftade. Original-PNG återfunnen och visuellt granskad i biblioteket, men byteöverföring till GitHub ej möjlig med hittills tillgänglig bildreferens. Integrationsgren `lage-kisa-original-integrering-v2` har separat spårad geometri, inte aktiverad. Förstahandsvalet originalbild kvar om överföring kan lösas; annars bedöm nuvarande grafik och prestanda enligt godkänd alternativmetod. Ingen ändring av kollisioner innan bild och geometri kan verifieras tillsammans.
