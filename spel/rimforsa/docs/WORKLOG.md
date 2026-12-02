@@ -1590,3 +1590,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 ### 2026-12-02 – Kisas kartförfining
 
 2026-12-02 – KISA-BILD-01: originalbilden kisa-karta-v2.png (1448×1086, 4 371 579 byte) återfunnen och visuellt granskad i filbiblioteket, men bildläsningen ger en ogenomskinlig bildreferens i stället för överförbara PNG-byte till GitHub. Ingen aktivering av originalbild/ändrad geometri utan filen. Godkända alternativmetoden använd: fyra oregelbundna åkerkonturer, rasterbaserat sjödjup och mjukare strand (530ae310). 246 träd, sjöns kollisionsellips, vägar och byggnader bevarade; engångsrastercache kvar. Åtta isolerade prov för väg, hinder, landmärken, portal och bil genom kurvor godkända. Cachetaggar och browserprov synkroniserade (839689fe, cc7b922c). Nya start/WebKit/Pages och cacheprov ännu ej bekräftade. Inkorg inga pending.
+
+
+### 2026-12-02 – Ängsbackens blomsterängar och vass
+
+2026-12-02 – ÄNGSBACKEN-BILD-01: 136 pixelillustrerade blommor i grupper och 18 vassgrupper vid sjön tillagda bakom träden (47924000). Blommor placerade på gångbar terräng, utanför huvudväg, stigar och trädkronor; befintliga 272 träd, hinder och vägportal y=750 bevarade. Engångsrastercache bibehållen, cachetaggar och browserprov synkroniserade (d341582d, 6abb8481). Åtta isolerade prov för hinder, landmärken, portal och bil genom kurvor godkända. Nya browser/WebKit/Pages och visuell slutkontroll ej bekräftade; inga rapporterade CI-körningar för de senaste cacheproven vid kontroll. Inkorg inga pending. Dagens kartmål redan uppnått.
