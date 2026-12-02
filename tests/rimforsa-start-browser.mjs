@@ -472,6 +472,11 @@ try {
   await open();assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'follow');await close();
   assert(await indexPage.evaluate(()=>{const t=window.__rimforsaTest,m=t.monsters,p=m.pen;t.moveTo(p.x,p.y);m.cross('rimforsa',p.x,p.y);for(let i=0;i<30&&m.dudda.mode!=='collected';i++)m.update(.05,'rimforsa',p.x,p.y);return m.dudda.mode==='collected';}));
   await open();assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 8/);
+  await indexPage.locator('#monsterIndexFilter').selectOption('collected');assert.equal(await indexPage.locator('#monsterIndexList li').count(),1);
+  await indexPage.locator('#monsterIndexFilter').selectOption('wild');assert.equal(await indexPage.locator('#monsterIndexList li').count(),7);
+  await indexPage.locator('#monsterIndexFilter').selectOption('follow');assert.equal(await indexPage.locator('#monsterIndexList li').count(),0);assert(await indexPage.locator('#monsterIndexEmpty').isVisible());
+  await indexPage.locator('#monsterIndexFilter').selectOption('all');assert.equal(await indexPage.locator('#monsterIndexList li').count(),8);assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 8/);
+  console.log('MONSTER INDEX FILTER OK');
   await close();await indexPage.reload({waitUntil:'load'});await ready();await open();
   assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');
   assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 8/);
