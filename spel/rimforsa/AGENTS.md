@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: originalkartans rastertexturer inbäddade i provisoriska SVG-gräs-, vatten- och tre åkerytor. Felmärkt stuga rättad och sjö/gård märkta. Oförändrade vägar och hinder. Spelcommit db40e586; nio isolerade gångbarhetskontroller och fyra inline-script samt modul/testsyntax godkända. Ny Chromium-pixelkontroll tillagd. Full originalillustration och senaste test/publicering kvar. Skogsvägens föregående speltest 46783503653 och Pages 46783646885 godkända; särskilt rastertest 46783648946 pågår. Inkorg tom. Ingen ny kartdel räknad; dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-02 – KISA-BILD-01: originalkartans befintliga gräs-, vatten- och fyra åkertexturer inbäddade i provisorisk Kisa-SVG, sjön namnmärkt. Oförändrade vägar och hinder. Nio isolerade gångbarhetskontroller och fyra inline-script samt modul/testsyntax godkända. Chromium-pixelkontroll tillagd. Nytt fulltest och Pages ännu ej verifierade; den separata original-PNG:n är fortfarande inte överförd. Föregående browser/WebKit 46785639138 bekräftar Ängsbackens och Skogsvägens verkliga rasterrendering, portaler och ljud; Pages 46785637091 godkänd. Inkorg tom, tre bildpunkter kvar.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 

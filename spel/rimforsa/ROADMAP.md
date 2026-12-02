@@ -29,20 +29,20 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-BILD-01 – Originaltexturer som mellanlösning och korrekta platsnamn.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Originaltexturer som mellanlösning.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01 eller full originalillustration för Skogsvägen/Ängsbacken. Följ upp rastertest.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; full originalillustration för Skogsvägen/Ängsbacken eller Kisas original-PNG. Följ upp Kisas rastertest.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: originalkartans rastertexturer inbäddade i provisoriska SVG-gräs-, vatten- och tre åkerytor. Felmärkt stuga rättad och sjö/gård märkta. Oförändrade vägar och hinder. Spelcommit db40e586; nio isolerade gångbarhetskontroller och fyra inline-script samt modul/testsyntax godkända. Ny Chromium-pixelkontroll tillagd. Full originalillustration och senaste test/publicering kvar. Skogsvägens föregående speltest 46783503653 och Pages 46783646885 godkända; särskilt rastertest 46783648946 pågår. Inkorg tom. Ingen ny kartdel räknad; dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-02 – KISA-BILD-01: originalkartans befintliga gräs-, vatten- och fyra åkertexturer inbäddade i provisorisk Kisa-SVG, sjön namnmärkt. Oförändrade vägar och hinder. Nio isolerade gångbarhetskontroller och fyra inline-script samt modul/testsyntax godkända. Chromium-pixelkontroll tillagd. Nytt fulltest och Pages ännu ej verifierade; den separata original-PNG:n är fortfarande inte överförd. Föregående browser/WebKit 46785639138 bekräftar Ängsbackens och Skogsvägens verkliga rasterrendering, portaler och ljud; Pages 46785637091 godkänd. Inkorg tom, tre bildpunkter kvar.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
-- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originaltexturer inbäddade i provisorisk SVG för gräs, vatten och åkrar; platsnamn rättade. Kvar: rastertest och full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
-- [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Originalkartans gräs-/vattenraster inbäddat i provisorisk SVG. Kvar: verifiera rasterrendering, skapa och integrera fullständig detaljrik originalbild i Rimforsa/Ulrika-stil, spåra verkliga hinder/vägar före aktivering.
+- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originaltexturer inbäddade i provisorisk SVG för gräs, vatten och åkrar; platsnamn rättade. Rastertest godkänt 46785639138. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
+- [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Originalkartans gräs-/vattenraster inbäddat i provisorisk SVG. Rastertest godkänt 46785639138. Kvar: skapa och integrera fullständig detaljrik originalbild i Rimforsa/Ulrika-stil, spåra verkliga hinder/vägar före aktivering.
 
-- [ ] **KISA-BILD-01 – Bildförfining Kisa.** Original-PNG verifierad i filbiblioteket; uppdaterad integration på `lage-kisa-original-integrering-v2` från aktuell main. Kvar: överför originalets exakta byte till `spel/rimforsa/kisa-karta-v2.png` på den nya grenen, kör start- och WebKit-prov, granska originalgrafik och portaler, merge endast bildrelaterade ändringar och verifiera Pages. Den gamla grenen `lage-kisa-bild-20261201` är inte längre arbetsbas.
+- [ ] **KISA-BILD-01 – Bildförfining Kisa.** Provisorisk SVG förbättrad med originaltexturer, nytt rastertest tillagt. Original-PNG verifierad i filbiblioteket; uppdaterad integration på `lage-kisa-original-integrering-v2` från aktuell main. Kvar: överför originalets exakta byte till `spel/rimforsa/kisa-karta-v2.png` på den nya grenen, kör start- och WebKit-prov, granska originalgrafik och portaler, merge endast bildrelaterade ändringar och verifiera Pages. Den gamla grenen `lage-kisa-bild-20261201` är inte längre arbetsbas.
 
 **Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Ängsbacken är första nya kartdelen den 2 december 2026; basversionens browser/WebKit och Pages verifierade. Dagens kartmål uppnått.
 
