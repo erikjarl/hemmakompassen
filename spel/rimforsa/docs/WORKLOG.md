@@ -1,3 +1,7 @@
+## 2026-12-02 – ÄNGSBACKEN-BILD-01
+
+2026-12-02 – ÄNGSBACKEN-BILD-01: 27 av 310 trädinstanser som överlappade hus, stenpartier, vatten eller väg enligt konservativ kontroll av bildytorna togs bort för tydligare hinder och öppnare ängar. 283 träd kvar; övrig SVG och kollisionskod oförändrade enligt jämförelse. 18 isolerade gångbarhets-, bil- och portaltester godkända. Bild 0b58263a, modul ef093a26, index fa2b784d; bildversion v6, modulversion v7. Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
+
 ## 2026-12-02 – SKOGSVÄG-BILD-01
 
 2026-12-02 – SKOGSVÄG-BILD-01: huvudvägen har fått rastertextur från Rimforsas originalkarta, ljusa vägkanter och tydligare mittlinje. Exakt SVG-jämförelse utanför vägändringen och moduljämförelse utom cacheversion godkända; 16 isolerade gångbarhets-/bilkontroller samt åtta dubbelriktade portal- och avståndskontroller mot Ulrika och Ängsbacken godkända. Bild 2b0a34ae, modul b5e00b75, index d1ed3420; bildversion v8, modulversion v13. Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
