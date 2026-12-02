@@ -3,7 +3,7 @@
 'use strict';
 const W=1448,H=1086,road=[[0,505],[160,510],[350,580],[540,615],[720,665],[940,690],[1120,730],[1280,750],[1448,750]],lake=[[190,210],[245,170],[335,160],[405,185],[465,240],[460,320],[415,360],[325,375],[240,345],[185,300]],houses=[[630,310,100,78],[1050,480,100,76]],rocks=[[1040,165,54,38],[265,915,60,38],[1170,930,45,33]];
 // Safe walking destinations on the existing paths, outside the water and buildings.
-const landmarks=Object.freeze({});
+const landmarks=Object.freeze({lake:Object.freeze({x:340,y:392,label:'Ängssjön'}),cottage:Object.freeze({x:680,y:410,label:'Ängsstugan'}),farm:Object.freeze({x:1100,y:575,label:'Ängsgården'})});
 function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
 function roadY(x){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(x<=c)return b+(d-b)*Math.max(0,(x-a)/(c-a));}return road.at(-1)[1];}
 function blocked(x,y){return inside(x,y,lake)||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}

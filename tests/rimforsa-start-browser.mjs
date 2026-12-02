@@ -99,6 +99,14 @@ try {
     await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goMeadow').textContent(),'Till Ängsbacken');
     await forestPage.locator('#goMeadow').click();
     await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='angsbacken',{},{timeout:5000});
+    for(const [button,key] of [['goMeadowLake','lake'],['goMeadowCottage','cottage'],['goMeadowFarm','farm']]){
+     await forestPage.locator('#miniMapBtn').click();
+     assert(await forestPage.locator('#'+button).isVisible());
+     await forestPage.locator('#'+button).click();
+     assert(!await forestPage.locator('#mapOverlay').evaluate(el=>el.classList.contains('show')));
+     assert(await forestPage.evaluate(key=>{const t=window.__rimforsaTest,p=window.RimforsaMeadowWorld.landmarks[key];return t.state.path.length>0||Math.hypot(t.state.x-p.x,t.state.y-p.y)<8;},key));
+    }
+    console.log('ANGSBACKEN LANDMARK SHORTCUTS OK');
     await forestPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;t.moveTo(m.W-24,m.roadY(m.W-24));});
     await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goMeadow').textContent(),'Till Skogsvägen');
     await forestPage.locator('#goMeadow').click();
