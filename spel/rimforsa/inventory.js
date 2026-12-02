@@ -13,7 +13,7 @@
   {id:'reservdunk',site:'Bensinmacken',name:'Reservdunk',icon:'⛽'}
  ]);
  // Collectible sets share the established inventory key and account allowlist.
- const SETS=Object.freeze([{id:'lost-compass',name:'Den försvunna kompassen',parts:[
+ const SETS=Object.freeze([{id:'lost-compass',name:'Den försvunna kompassen',partName:'kompassdel',art:'./lost-compass.svg?v=1',parts:[
   {region:'skogsvagen',x:1100,y:1020},{region:'skogsvagen',x:85,y:460},
   {region:'angsbacken',x:1040,y:225},{region:'angsbacken',x:130,y:1010},
   {region:'tallheden',x:735,y:960},{region:'kisa',x:1160,y:1035},
@@ -52,9 +52,9 @@
   const findAt=site=>ITEMS.find(item=>item.site===site&&!stackable(item.id)&&!ids.includes(item.id))||null;
   return {
    items(){sync();return [...new Set(ids)].filter(id=>!parts.has(id)).map(id=>({...known.get(id),count:count(id),hearts:FOOD[id]||0}));},
-   collections(){sync();return SETS.map(s=>({id:s.id,name:s.name,total:s.parts.length,found:s.parts.map(p=>ids.includes(p.id))}));},
+   collections(){sync();return SETS.map(s=>({id:s.id,name:s.name,partName:s.partName,art:s.art,total:s.parts.length,found:s.parts.map(p=>ids.includes(p.id))}));},
    collectedParts(){sync();return ids.filter(id=>parts.has(id));},
-   collectPart(id){sync();if(!parts.has(id)||ids.includes(id))return {added:false,saved:available};ids.push(id);return {added:true,saved:save()};},
+   collectPart(id){sync();if(!available||!parts.has(id)||ids.includes(id))return {added:false,saved:available};ids.push(id);if(save())return {added:true,saved:true};ids.pop();return {added:false,saved:false};},
    available:()=>available,
    count(id){sync();return count(id);},
    size(){sync();return ids.length;},
