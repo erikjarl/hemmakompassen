@@ -1,3 +1,7 @@
+## 2026-12-02 – SKOGSVÄG-BILD-01
+
+2026-12-02 – SKOGSVÄG-BILD-01: tre hus och tre stenpartier återanvänder originalkartans rasterutsnitt inom befintliga hinderrektanglar och ellipser. Vägar, portaler och kollisionskod bevarade. Spelcommit a45d0475, bildversion v6, modulversion v11; 15 isolerade gångbarhets-/bilkontroller godkända och resurser återlästa på main. Browser-test för husens och stenarnas rasterdetalj tillagt (0e59685e); senaste start/WebKit och Pages ännu ej verifierade (anslutningen returnerar inga körningar för commit). Visuell slutgranskning och full originalillustration kvar. Inkorg tom, tre bildpunkter kvar; dagens kartmål redan uppnått.
+
 ## 2026-12-02 – KISA-BILD-01
 
 2026-12-02 – KISA-BILD-01: sex bostadshus återanvänder originalkartans rasterutsnitt inom befintliga hinderrektanglar och fyra åkrar har förstärkt originaltextur utan schematiska ränder. Bibliotekets och Café Colombias grafik samt vägar, portaler och kollisionskod bevarade. Spelcommit d2f8f94e, bildversion v5, modulversion v8; 16 isolerade gångbarhets-/bilkontroller godkända och resurser återlästa på main. Browser-test för sex hus tillagt (3a024265); senaste start/WebKit och Pages ännu ej verifierade (anslutningen returnerar inga körningar för commit). Original-PNG finns i biblioteket (1448×1086, 4371579 byte), saknas på integrationsgrenen; bildläsning ger endast ogenomskinlig pekare, ej överförbara bytes. Full originalillustration kvar; inkorg tom, tre bildpunkter kvar, dagens kartmål redan uppnått.
