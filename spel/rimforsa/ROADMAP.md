@@ -29,18 +29,18 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 / ÄNGSBACKEN-BILD-01 – Rastercache enligt ny stående regel.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-PERF-01 / ÄNGSBACKEN-BILD-01 / KISA-BILD-01 – Gemensamt cacheprov.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; kontrollera nya rastercacheproven, därefter kvarvarande bildarbete.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01, kontrollera även gemensamma cacheprov när CI-resultat finns.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – Kartgrafik/prestanda: användaren bekräftar att Skogsvägen fungerar bättre efter engångsrasterisering och beslutar om stående grafikregel. Bildgenererad bakgrund först; detaljrik sammansatt rastercache som godkänt alternativ. Samma cache implementerad för Ängsbacken (1faf63ac) och Kisa (0b933904), aktiverad i index (4bf9c275); 240 ritningar per karta med endast en rasterisering i isolerade prov. Oförändrade bildfiler och kollisioner. Ny browser/WebKit/Pages och faktiska FPS-mätningar ej bekräftade. Inkorg kontrollerad, inga pending.
+**Senaste avslutningsnotis:** 2026-12-02 – Rastercache: gemensamt Chromium-prov för Skogsvägen, Ängsbacken och Kisa med 42 ritningar per karta, kontroll av högst en SVG-rasterisering, pixeljämförelse och mätning av rå/cachad ritkostnad tillagt (44e12810). Syntaxkontroll godkänd; isolerade felprov för alla tre visar att cache väntar på bildladdning och att SVG-reserven fungerar efter ett misslyckat cacheförsök. Tidigare kartversioner före rastercache godkända i start/WebKit 46923666788 och 46921380698, Pages 46923667376/46921380748. Nya CI-resultat för rastercache ej rapporterade; lokal fullständig körning blockerad av nätverksåtkomst till GitHub. Ingen ny FPS-vinst uppmätt. Inkorg inga pending. Användaren har redan bekräftat förbättring i Skogsvägen; ingen ny fullbild där krävs.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
-- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originalraster för terräng och 272 träd, förbättrade åkerkonturer och stranddjup. Föregående raster- och färdsättstest godkänt 46918403210; senaste Pages 46921380748 godkänd, start/WebKit 46921380698 ännu ej bekräftad. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering. Engångsrastercache nu på main, isolerat prov godkänt; bedöm sammansatt grafik enligt nya godkända alternativet innan ytterligare bildarbete.
-- [ ] **SKOGSVÄG-PERF-01 – Lagg i Skogsvägen.** Användaren bekräftar förbättrad spelupplevelse efter rastercache och godkänner utseendet. Kvar: kontrollera redan tillagt browserprov för bildlikhet/ritkostnad samt WebKit/Pages; vidare profilering enbart om konkret kvarstående lagg påvisas.
+- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originalraster för terräng och 272 träd, förbättrade åkerkonturer och stranddjup. Föregående raster- och färdsättstest godkänt 46918403210; senaste Pages 46921380748 godkänd, start/WebKit 46921380698 godkänd före rastercache. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering. Engångsrastercache nu på main, isolerat prov godkänt; bedöm sammansatt grafik enligt nya godkända alternativet innan ytterligare bildarbete.
+- [ ] **SKOGSVÄG-PERF-01 – Lagg i Skogsvägen.** Användaren bekräftar förbättrad spelupplevelse efter rastercache och godkänner utseendet. Kvar: kontrollera gemensamt browserprov 44e12810 för bildlikhet/ritkostnad samt WebKit/Pages; vidare profilering enbart om konkret kvarstående lagg påvisas.
 
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Provisorisk SVG med originaltexturer, hus, 246 träd, stenpartier och huvudväg; överlappande träd borttagna; senaste rastertest och mobilprestanda ännu ej verifierade. Original-PNG verifierad i filbiblioteket; uppdaterad integration på `lage-kisa-original-integrering-v2` från aktuell main. Kvar: överför originalets exakta byte till `spel/rimforsa/kisa-karta-v2.png` på den nya grenen, kör start- och WebKit-prov, granska originalgrafik och portaler, merge endast bildrelaterade ändringar och verifiera Pages. Den gamla grenen `lage-kisa-bild-20261201` är inte längre arbetsbas. Engångsrastercache nu på main för befintlig karta, isolerat prov godkänt; originalbild fortsatt förstahandsval.
 
