@@ -1,3 +1,7 @@
+## 2026-12-02 – ÄNGSBACKEN-BILD-01
+
+2026-12-02 – ÄNGSBACKEN-BILD-01: inkorg inga pending/accepted. Föregående Kisa start/WebKit 46977684492 och Pages 46977684631 godkända; äldre generella kontraktstestfel kvar. Ny sammanhängande gångstig mellan Ängsstugan och Ängsgården, 1 435 koordinatprov mot vatten/hus/sten godkända; fyra träd flyttade, alla 272 bevarade. Oförändrad väg- och kollisionsgeometri, statisk grafik i befintlig engångsrastercache (e2e33367, 3026689a, 5e5243fc); cache v11/script v13. Dagens mål fortsatt 2/2 kartor, 1/1 portal, 1/1 samlaruppsättning. Visuell slutbedömning, senaste start/WebKit/Pages återstår; fysisk mobil ej testad. Nästa rotation Tallheden efter inkorg och dagsmål.
+
 ## 2026-12-02 – KISA-BILD-01
 
 2026-12-02 – KISA-BILD-01: inkorg inga pending/accepted. Ny promenadstig längs sjön från befintlig väganslutning, 1 025 prov mot vattenytan godkända; ett träd flyttat, alla 246 bevarade. Statisk SVG ingår i befintlig engångsrastercache, oförändrad väg- och kollisionsgeometri (9873693f, f66ccd9f, edc1a202). Cache v11/script v15. Dagens mål fortsatt 2/2 kartor, 1/1 portal, 1/1 samlaruppsättning; ingen ny dagsleverans räknad. Visuell bedömning, senaste start/WebKit och Pages ännu ej verifierade; fysisk mobil ej testad. Nästa rotation Ängsbacken, efter inkorg och dagsmål.
