@@ -1,3 +1,7 @@
+## 2026-12-02 – KISA-BILD-01
+
+2026-12-02 – KISA-BILD-01: Cykelbacken har fått en sammanhängande illustrerad terrängslinga runt befintlig sten (1e9f11bb); 204 geometriska gångprov godkända. Tre träd flyttade för synlig stig, totalt 246 bevarade; originalraster och kollisionsgeometri oförändrade. Grafikcache v10/modul v14 och browserprov synkroniserade; JS-syntax godkänd. Inkorg inga pending. Ängsbackens föregående ändringar har Pages 46940907656 godkänd. Kisas nya slinga är en gångbar miljödetalj, inte ett cykelminispel. Ny visuell renderingskontroll och browser/WebKit/Pages återstår; ingen ny helbild integrerad. Dagens kartmål redan uppnått.
+
 ## 2026-12-02 – TALLHEDEN-01
 
 2026-12-02 – TALLHEDEN-01: start/WebKit 46935304165 verifierar tre färdsätt tur/retur, vägkontinuitet, hinder, landmärken och rastercache (1 SVG-ritning, 42 bitmapritningar, 0,250 % ändrade pixlar); Pages 46935304160 godkänd före ny grafik. Tallsjön förfinad med två strandkonturer och 60 vattenreflexer klippta till befintlig sjöpolygon (738bb612); originalraster oförändrad, kollisioner oförändrade, cache och motsvarande browserprov v2. Alla 120 reflexändpunkter geometrikontrollerade och JS-syntax godkänd. Inkorg inga pending. Ny grafik inte visuellt renderad i detta pass; ny start/WebKit/Pages och slutlig visuell bedömning kvar. Dagens kartmål redan uppnått.
