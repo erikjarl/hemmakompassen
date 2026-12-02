@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **69 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 2 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **70 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 2 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (69)
+## Avslutade uppgifter (70)
+
+- [x] **SKOGSVÄG-PERF-01 – Lagg i Skogsvägen.** Engångsrastercache med återanvändning i huvudvy och minikarta. Användaren bekräftade bättre spelupplevelse och godkände grafiken. [Start/WebKit 46925992654](https://github.com/erikjarl/hemmakompassen/actions/runs/46925992654) verifierade en SVG-ritning, 42 bitmapritningar, 0,158 % ändrade pixlar vid jämförelse, landmärken och tre färdsätt tur/retur. [Pages 46926008062](https://github.com/erikjarl/hemmakompassen/actions/runs/46926008062) godkänd. Ingen uppmätt fysisk mobil-FPS.
 
 - [x] **ULRIKA-GROTTA-01 – Underjordisk sidovy.** Avlång illustrerad grotta norr om vägen, åtta individuellt sparade guldfynd i gemensam plånbok, hoppande kaniner och robotar. [Start/WebKit 46918403210](https://github.com/erikjarl/hemmakompassen/actions/runs/46918403210) godkände bildritning, tangentbord, touch, återgång, sparning och ljud. [Pages 46918403216](https://github.com/erikjarl/hemmakompassen/actions/runs/46918403216) godkänd. Fysisk mobil och manuell visuell granskning ej utförda; andra kontraktsfel inte grottans acceptanskrav. Inkorg 00c8c5d7-f46a-40ef-9a12-48f4515564bf.
 
