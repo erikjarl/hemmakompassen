@@ -29,24 +29,22 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-01 – Kartkedjans Ulrika–Rimforsa-knapp rättad; verkliga prov inväntas.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-01 – Tre nya landmärkesgenvägar; basuppgift verifierad.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; ÄNGSBACKEN-BILD-01, SKOGSVÄG-BILD-01 eller KISA-BILD-01; följ upp aktiva karttestresultat.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; SKOGSVÄG-BILD-01, ÄNGSBACKEN-BILD-01 eller KISA-BILD-01. Följ upp senaste browser/WebKit/Pages.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – SKOGSVÄG-01: rättat kartknappen Ulrika ↔ Rimforsa så att uttrycklig portalriktning används även när Lage redan står vid målet, vilket sluter kartkedjan Ängsbacken–Skogsvägen–Ulrika–Rimforsa. Tre isolerade målkontroller och fyra inline-script syntaxgodkända; webbläsartest utökat med Ängsbackens faktiska tangentstyrda tur-och-retur i tre färdsätt, hinder och kartknappar i båda riktningar samt Ulrikas kartknappar. Testfil syntaxgodkänd, browser/WebKit-körning 46772635285 pågår vid kontroll. Commits 2305c1ff, 12d77003. Pages resurskontroll 46772635377 godkänd, driftsättning av senaste spelkod ännu ej bekräftad. Ängsbacken är dagens första nya kartdel på main; slutlig bildgrafik separat köpunkt. Inkorg tom.
+**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-01: tre kartgenvägar och markörer till Ängssjön, Ängsstugan och Ängsgården på befintliga stigar; regiongrind och gångbarhet. 20 isolerade kontroller och fyra inline-script syntaxgodkända; nytt browsertest tillagt, körresultat ännu ej bekräftat. Spelcommit c4734ee4 på main. Tidigare browser/WebKit 46772743242 bekräftar Ängsbacken/Skogsvägen tur/retur i alla tre färdsätt, kartknappar, hinder, kurvstyrning, Skogsvägens landmärken och ljud; Pages 46772751425 samt resursprov 46772751178 godkända för föregående version. Basuppgifterna arkiverade; tre bildpunkter kvar. Kisas original-PNG materialiserad men direkt Git/DNS blockerad och bildverktyget ger endast en ogenomskinlig bildpekare. Ingen ny originalbild aktiverad. Inkorg tom. Ny Pages och browser/WebKit återstår att bekräfta.
 
-## Kvar att göra – aktiv arbetskö (5)
+## Kvar att göra – aktiv arbetskö (3)
 
-- [ ] **ÄNGSBACKEN-01 – Ny kartdel Ängsbacken.** Kod och provisorisk SVG på main; browserprov för verkliga tur-och-returresor till fots, bil och helikopter samt kartknappar ingår nu i starttestet. Kvar: verifiera körresultat, ljudgrind och Pages.
 - [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Skapa detaljrik originalbild i Rimforsa-stil, 1448×1086, med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
-- [ ] **SKOGSVÄG-01 – Ny kartdel Skogsvägen.** Kvar: verifiera senaste browser/WebKit/Pages-resultat för vägportar, kartknappar inklusive rättad Ulrika–Rimforsa-länk, landmärkesgenvägar och bilens kurvstyrning.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Ersätt den förfinade SVG-versionen med detaljrik bildgrafik som motsvarar Rimforsa/Ulrika; spåra verkliga hinder och vägar före aktivering.
 
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Original-PNG verifierad i filbiblioteket; uppdaterad integration på `lage-kisa-original-integrering-v2` från aktuell main. Kvar: överför originalets exakta byte till `spel/rimforsa/kisa-karta-v2.png` på den nya grenen, kör start- och WebKit-prov, granska originalgrafik och portaler, merge endast bildrelaterade ändringar och verifiera Pages. Den gamla grenen `lage-kisa-bild-20261201` är inte längre arbetsbas.
 
-**Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Ängsbacken är första nya kartdelen på main den 2 december 2026; browser/WebKit/Pages-verifiering kvar.
+**Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Ängsbacken är första nya kartdelen den 2 december 2026; basversionens browser/WebKit och Pages verifierade. Dagens kartmål uppnått.
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
@@ -56,7 +54,7 @@ Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; in
 
 ## Status
 
-66 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+68 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 

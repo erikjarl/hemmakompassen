@@ -1,10 +1,14 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **66 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 1 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **68 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 2 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (66)
+## Avslutade uppgifter (68)
+
+- [x] **ÄNGSBACKEN-01 – Första spelbara kartdelen.** Provisorisk SVG, vägportal, gång/bil/helikopter tur/retur, hinder och kartknappar verifierade i [Browser/WebKit 46772743242](https://github.com/erikjarl/hemmakompassen/actions/runs/46772743242), [Pages 46772751425](https://github.com/erikjarl/hemmakompassen/actions/runs/46772751425). Slutlig bild separat. Tre nya genvägar tillagda med 20 isolerade kontroller; ny browserkörning ej bekräftad vid avbockning av basuppgiften.
+
+- [x] **SKOGSVÄG-01 – Första spelbara kartdelen.** Verklig tur/retur i tre färdsätt, hinder, kurvstyrning, landmärkesknappar och Ulrika–Rimforsa-kartknappar godkända i [Browser/WebKit 46772743242](https://github.com/erikjarl/hemmakompassen/actions/runs/46772743242); [Pages 46772751425](https://github.com/erikjarl/hemmakompassen/actions/runs/46772751425) godkänd. Slutlig bild separat.
 
 - [x] **KISA-01 – Ny kartdel Kisa, första spelbara versionen.** SVG-pixelgrafik, vägportal söder om Helvetets portar, retur, fri landgång, hus/sten/vatten, separat bilväg och kartöversikt. [Browser/WebKit 46709934560](https://github.com/erikjarl/hemmakompassen/actions/runs/46709934560) godkänd (bildladdning, vägportal, 6 hinderprov, 31 ruttnoder, bil och helikopter tur/retur); [Pages 46709931923](https://github.com/erikjarl/hemmakompassen/actions/runs/46709931923) godkänd. KISA-BILD-01 kvar för slutlig bild. Fysisk iOS ej testad. 25 äldre spelkontraktsfel, inga nya.
 
