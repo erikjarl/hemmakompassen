@@ -1570,3 +1570,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 ### 2026-12-02 – Skogsvägens strand och åkerkonturer
 
 2026-12-02 – SKOGSVÄG-BILD-01: Skogssjön fick rasterbaserad strandövergång och djupskiftning; tre åkrar fick oregelbundna kantlinjer med originaltextur (ffefcb73). 314 träd, hinderpolygoner och vägkoordinater bevarade; cachetaggar uppdaterade (e9e7bd35). Nio isolerade prov godkända: vatten, hus, sten, landmärken, båda vägändar, korrekt/avvisad portal och bil genom kurvor. Ny start/WebKit och Pages ännu ej bekräftade; Ängsbackens föregående Pages 46921380748 godkänd, browser 46921380698 ännu pågående vid kontroll. Båda kartorna kvar som provisoriska rasterbaserade SVG, fullständig originalillustration saknas. Inkorg inga nya pending.
+
+
+### 2026-12-02 – Skogsvägens prestanda
+
+2026-12-02 – SKOGSVÄG-PERF-01: användaren godkänner nuvarande rasterbaserade SVG-utseende som alternativ till ny originalbild men rapporterar lagg. Kodgranskning visar att komplex SVG med 314 träd ritas både i spelplan och minikarta varje bildruta, till skillnad från Ulrikas WebP. Engångsrasterisering till 1448×1086 canvas med återanvändning i båda vyer, oförändrad originalgrafik och reserv vid cachefel (4871b33e, aktiverad 398a122e). Isolerat prov: 240 ritningar, en SVG-rasterisering. Nytt Chromium-prov för pixeljämförelse, cacheanrop och rå/cachad ritkostnad tillagt (970ca21d). Ingen uppmätt FPS-vinst eller fysisk mobilkontroll ännu; invänta verifieringsresultat innan prestandaärendet stängs. Prioritera prestanda framför ny bild.
