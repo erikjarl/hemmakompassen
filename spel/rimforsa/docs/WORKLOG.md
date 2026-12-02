@@ -1,3 +1,7 @@
+## 2026-12-02 – SKOGSVÄG-BILD-01
+
+2026-12-02 – SKOGSVÄG-BILD-01: 36 av 350 trädinstanser som enligt konservativ kontroll av bildytorna överlappade väg, vatten eller stenpartier togs bort för tydligare hinder och väg. 314 träd kvar; övrig SVG och kollisionskod oförändrade enligt jämförelse. 24 isolerade gångbarhets-, bil- och dubbelriktade portaltester godkända. Bild 750ddc1f, modul 450c1037, index ef038d85; bildversion v9, modulversion v14. Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
+
 ## 2026-12-02 – KISA-BILD-01
 
 2026-12-02 – KISA-BILD-01: 13 av 259 trädinstanser som enligt konservativ kontroll av bildytorna överlappade stenpartier togs bort för tydligare hinder. 246 träd kvar; övrig SVG och kollisionskod oförändrade enligt jämförelse. 21 isolerade gångbarhets- och bilkontroller godkända. Bild e5ee23e3, modul d78ca048, index 48bd2214; bildversion v8, modulversion v11. Original-PNG saknas fortfarande på integrationsgrenen (404 vid kontroll). Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
