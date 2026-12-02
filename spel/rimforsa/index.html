@@ -227,7 +227,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./kisa-world.js?v=14"></script>
 <script src="./forest-world.js?v=17"></script>
 <script src="./meadow-world.js?v=12"></script>
-<script src="./heath-world.js?v=2"></script>
+<script src="./heath-world.js?v=3"></script>
 <script src="./monsters.js?v=31"></script>
 <script src="./inventory.js?v=7"></script>
 <script src="./item-art.js?v=1"></script>
@@ -2523,7 +2523,7 @@ function draw(){
  updateMapArtNotice();
  const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#305d42';ctx.fillRect(0,0,w,h);
  if(region!=='rimforsa'){
-   drawLayer('outer map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));if(region==='west')west.paint(ctx);else if(region==='kisa')kisa.paint(ctx);else if(region==='skogsvagen')forest.paint(ctx);else if(region==='angsbacken')meadow.paint(ctx);else if(region==='tallheden'){heath.paint(ctx);ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#182a26';ctx.beginPath();ctx.ellipse(325,286,13,9,0,Math.PI,0);ctx.fill();ctx.fillRect(312,286,26,8);ctx.strokeStyle='#9eae91';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(325,286,14,10,0,Math.PI,0);ctx.stroke();ctx.restore();}else paintSouthBackground(ctx);});
+   drawLayer('outer map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));if(region==='west')west.paint(ctx);else if(region==='kisa')kisa.paint(ctx);else if(region==='skogsvagen')forest.paint(ctx);else if(region==='angsbacken')meadow.paint(ctx);else if(region==='tallheden')heath.paint(ctx);else paintSouthBackground(ctx);});
 
    drawLayer('collectible parts',paintMapParts);
    if(heliRegion===region)drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000));
