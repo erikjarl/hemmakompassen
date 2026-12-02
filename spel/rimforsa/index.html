@@ -229,7 +229,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./meadow-world.js?v=12"></script>
 <script src="./heath-world.js?v=2"></script>
 <script src="./monsters.js?v=31"></script>
-<script src="./inventory.js?v=6"></script>
+<script src="./inventory.js?v=7"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -644,16 +644,17 @@ let homeTreasureBalance=0;
  function refreshParts(){foundParts=new Set(bag.collectedParts());}
  function collectSetPart(id){
   const result=bag.collectPart(id);refreshParts();
+  if(!result.saved){message.textContent='Fyndet kunde inte sparas. Kontrollera webbläsarens lagring och försök efter omladdning.';coinNoticeUntil=performance.now()+3600;return false;}
   if(!result.added)return false;
   bagCount.textContent=String(bag.size());(audio.itemFound||audio.coin)();
   return true;
  }
  function findMapPart(){
-  if(state.inCar||state.inHeli)return;
+  if(state.inCar||state.inHeli||!bag.available())return;
   for(const set of collectibleSets)for(const p of set.parts){
    if(p.region!==region||foundParts.has(p.id)||Math.hypot(p.x-state.x,p.y-state.y)>16||!canStand(p.x,p.y))continue;
    if(collectSetPart(p.id)){const n=bag.collections().find(s=>s.id===set.id).found.filter(Boolean).length;
-    message.textContent=n===set.parts.length?'Du har hittat hela '+set.name.toLowerCase()+'!':'Du hittade en kompassdel! '+n+'/'+set.parts.length+' i väskan.';coinNoticeUntil=performance.now()+3600;}
+    message.textContent=n===set.parts.length?'Du har hittat hela '+set.name.toLowerCase()+'!':'Du hittade en '+set.partName+'! '+n+'/'+set.parts.length+' i väskan.';coinNoticeUntil=performance.now()+3600;}
   }
  }
  function paintMapParts(){
@@ -671,7 +672,7 @@ let homeTreasureBalance=0;
    const n=set.found.filter(Boolean).length,section=document.createElement('section'),heading=document.createElement('strong'),summary=document.createElement('p'),art=document.createElement('img'),pieces=document.createElement('div');
    section.style.cssText='background:#173c31;border:1px solid #6c8a66;padding:10px;border-radius:8px;margin:10px 0';
    heading.textContent=set.name;summary.textContent=n+'/'+set.total+' delar hittade'+(n===set.total?' – komplett!':'');
-   art.src='./lost-compass.svg?v=1';art.alt='Den försvunna kompassens hela form';art.width=88;art.height=88;art.style.cssText='display:block;margin:6px auto;opacity:'+(n===set.total?'1':'.48');
+   art.src=set.art;art.alt=set.name+' – hela föremålet';art.width=88;art.height=88;art.style.cssText='display:block;margin:6px auto;opacity:'+(n===set.total?'1':'.48');
    pieces.style.cssText='display:grid;grid-template-columns:repeat('+set.total+',minmax(0,1fr));gap:4px';
    set.found.forEach((found,i)=>{const tile=document.createElement('span');tile.textContent=found?'◆':'?';tile.setAttribute('aria-label','Del '+(i+1)+(found?' hittad':' saknas'));tile.style.cssText='text-align:center;padding:8px 0;border-radius:4px;background:'+(found?'#dabb76;color:#16382b':'#10261f;color:#c3bba4');pieces.append(tile);});
    section.append(heading,art,summary,pieces);shelf.append(section);
@@ -683,7 +684,7 @@ let homeTreasureBalance=0;
   const hearts=game.snapshot().hearts;
   document.getElementById('bagHealth').textContent='Hälsa: '+ '♥'.repeat(hearts)+'♡'.repeat(3-hearts)+' ('+hearts+'/3) – '+(hearts===3?'Full hälsa!':hearts===0?'Börja en ny omgång.':'Ät glass eller pizza för att få tillbaka hjärtan.');
   const detail=document.getElementById('bagDetail');
-  detail.textContent=items.length?'Välj ett föremål för att titta närmare. Ät mat när du saknar hjärtan.':'Inga vanliga föremål ännu. Leta också efter dolda kompassdelar!';
+  detail.textContent=items.length?'Välj ett föremål för att titta närmare. Ät mat när du saknar hjärtan.':'Inga vanliga föremål ännu. Leta också efter dolda samlarföremål!';
   for(const item of items){
    const li=document.createElement('li'),button=document.createElement('button'),art=document.createElement('canvas'),label=document.createElement('span');
    button.type='button';button.className='bag-item';button.setAttribute('aria-pressed','false');
@@ -754,7 +755,7 @@ function renderEcho(){
 }
 function openEcho(){if(!worldIsPlaying()||!echoNear(region,state.x,state.y,state.inCar,state.inHeli))return false;stop();echoState=echoNew();renderEcho();echoDialog.showModal();document.getElementById('echoStart').focus();return true;}
 document.getElementById('echoStart').addEventListener('click',()=>{if(!echoDialog.open)return;echoState=echoState.phase==='won'?echoNew():echoStep(echoState,'start');renderEcho();if(echoState.phase==='play')echoDialog.querySelector('[data-echo]').focus();});
-for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('click',()=>{if(!echoDialog.open||echoState.phase!=='play')return;const old=echoState;echoState=echoStep(old,Number(b.dataset.echo));renderEcho();if(echoState.phase==='study'&&echoState.round===old.round)document.getElementById('echoStatus').textContent='Nästan! Titta på mönstret igen.';else if(echoState.phase==='won'){const part=collectibleSets.flatMap(s=>s.parts).find(p=>p.region==='echo-chamber'&&!foundParts.has(p.id));if(part&&collectSetPart(part.id))document.getElementById('echoStatus').textContent+=' Du hittade en kompassdel!';else audio.coin?.();}else audio.coin?.();if(echoState.phase!=='play')document.getElementById('echoStart').focus();});
+for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('click',()=>{if(!echoDialog.open||echoState.phase!=='play')return;const old=echoState;echoState=echoStep(old,Number(b.dataset.echo));renderEcho();if(echoState.phase==='study'&&echoState.round===old.round)document.getElementById('echoStatus').textContent='Nästan! Titta på mönstret igen.';else if(echoState.phase==='won'){const part=collectibleSets.flatMap(s=>s.parts).find(p=>p.region==='echo-chamber'&&!foundParts.has(p.id));if(part){const set=collectibleSets.find(s=>s.parts.includes(part));if(collectSetPart(part.id))document.getElementById('echoStatus').textContent+=' Du hittade en '+set.partName+'!';else if(!bag.available())document.getElementById('echoStatus').textContent+=' Belöningen kunde inte sparas. Försök igen efter omladdning.';}else audio.coin?.();}else audio.coin?.();if(echoState.phase!=='play')document.getElementById('echoStart').focus();});
 function closeEcho(){if(!echoDialog.open)return;stop();echoDialog.close();state.nearKey=null;updateMessage();interact.focus({preventScroll:true});}
 document.getElementById('echoExit').addEventListener('click',closeEcho);
 echoDialog.addEventListener('cancel',e=>{e.preventDefault();closeEcho();});
