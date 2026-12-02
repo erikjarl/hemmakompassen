@@ -82,6 +82,16 @@ try {
    // Ängsbacken: real keyboard movement, image decode, road-only transitions,
    // safe terrain/vehicle arrival and return in all three modes.
    await forestPage.waitForFunction(()=>window.RimforsaMeadowWorld.artworkReady(),{},{timeout:25000});
+   if(mode==='walk'){
+    const texture=await forestPage.evaluate(()=>{
+     const f=window.RimforsaMeadowWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
+     const g=c.getContext('2d');f.paint(g);
+     const colors=(x,y)=>{const p=g.getImageData(x,y,32,32).data,s=new Set();let blue=0;for(let i=0;i<p.length;i+=4){s.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);if(p[i+2]>p[i]+15&&p[i+2]>p[i+1])blue++;}return {colors:s.size,blue:blue/(p.length/4)};};
+     return {water:colors(290,245),field:colors(680,130)};
+    });
+    assert(texture.water.colors>20&&texture.water.blue>.6&&texture.field.colors>20,JSON.stringify(texture));
+    console.log('ANGSBACKEN ORIGINAL RASTER DECODED',texture);
+   }
    const meadowSetup=await forestPage.evaluate(mode=>{
     const t=window.__rimforsaTest,f=window.RimforsaForestWorld;
     t.moveTo(24,200);if(t.crossSouthPortal(0,-1))return false;
