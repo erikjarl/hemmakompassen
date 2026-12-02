@@ -1,0 +1,43 @@
+/* Ulrikas grotta: scrollande sidovy. Befintliga illustrerade resurser återanvänds i första versionen. */
+(function(root){
+'use strict';
+const W=2880,H=320,FLOOR=254,VIEW=640,entrance={x:1005,y:169,radius:34};
+const gold=[230,550,850,1190,1510,1870,2230,2670].map((x,i)=>({x,id:'cave-'+i,y:FLOOR-25}));
+function nearEntrance(region,x,y,inCar,inHeli){return region==='west'&&!inCar&&!inHeli&&Math.hypot(x-entrance.x,y-entrance.y)<=entrance.radius;}
+function step(p,dt,direction,jump){dt=Math.max(0,Math.min(.05,dt));if(jump&&p.y>=FLOOR){p.vy=-340;}p.x=Math.max(24,Math.min(W-24,p.x+direction*175*dt));p.vy+=850*dt;p.y=Math.min(FLOOR,p.y+p.vy*dt);if(p.y===FLOOR)p.vy=0;if(direction)p.dir=direction;return p;}
+function nearbyGold(p){return gold.filter(c=>Math.abs(p.x-c.x)<24&&Math.abs(p.y-22-c.y)<25);}
+let dialog,canvas,g,opts,p,active=false,last=0,clock=0,raf=0,held=new Set(),jump=false,focusBefore=null;
+const img=src=>{const i=new root.Image();i.src=src;return i;};
+const loaded=i=>i.complete&&i.naturalWidth>0;
+let terrain,sprite,robot,rockPattern;
+function mount(){if(dialog)return;
+ dialog=document.createElement('dialog');dialog.id='ulrikaCave';dialog.setAttribute('aria-label','Grottan i Ulrika');dialog.style.cssText='width:min(94vw,800px);max-height:92dvh;overflow:auto;background:#182528;color:#fff4d8;border:2px solid #827057;border-radius:12px;padding:12px;box-sizing:border-box;touch-action:manipulation;';
+ dialog.innerHTML='<header style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>Grottan i Ulrika</strong><span data-cave-wallet></span><button type="button" data-cave-exit>Ut till Ulrika</button></header><canvas width="640" height="320" aria-label="Avlång grotta med guld, kaniner och robotar" style="display:block;width:100%;height:auto;image-rendering:pixelated;background:#24232a;margin:8px 0"></canvas><div style="display:flex;justify-content:center;gap:14px;touch-action:none"><button type="button" data-cave-dir="-1" aria-label="Gå vänster" style="min-width:64px;min-height:48px;touch-action:none">◀</button><button type="button" data-cave-dir="1" aria-label="Gå höger" style="min-width:64px;min-height:48px;touch-action:none">▶</button><button type="button" data-cave-jump style="min-width:78px;min-height:48px;touch-action:none">Hoppa ↑</button></div><p data-cave-tip style="margin:8px 0">Gå åt sidorna, samla guld och hälsa på grottans djur och robotar. Piltangenter och mellanslag fungerar också.</p>';
+ document.body.append(dialog);canvas=dialog.querySelector('canvas');g=canvas.getContext('2d');terrain=img('./ulrika-karta.webp?v=1');sprite=img('./lage-sprites.png');robot=img('./robbot-atlas.png?v=1');
+ dialog.querySelector('[data-cave-exit]').onclick=close;
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+ dialog.addEventListener('close',()=>{if(active)close();});
+ for(const b of dialog.querySelectorAll('[data-cave-dir]')){const d=Number(b.dataset.caveDir);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);held.add('p'+d);});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,()=>held.delete('p'+d));}
+ dialog.querySelector('[data-cave-jump]').addEventListener('pointerdown',e=>{e.preventDefault();jump=true;});
+ dialog.querySelector('[data-cave-jump]').addEventListener('click',e=>{if(e.detail===0)jump=true;});
+ root.addEventListener('keydown',e=>{if(!active)return;const d=e.key==='ArrowLeft'||e.key==='a'?-1:e.key==='ArrowRight'||e.key==='d'?1:0;if(d){e.preventDefault();e.stopImmediatePropagation();held.add('k'+d);}else if(e.key===' '||e.key==='ArrowUp'){if(e.target?.tagName==='BUTTON'&&e.key===' ')return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)jump=true;}},true);
+ root.addEventListener('keyup',e=>{if(!active)return;const d=e.key==='ArrowLeft'||e.key==='a'?-1:e.key==='ArrowRight'||e.key==='d'?1:0;if(d){held.delete('k'+d);e.preventDefault();e.stopImmediatePropagation();}},true);
+ const release=()=>{held.clear();jump=false;};root.addEventListener('blur',release);document.addEventListener('visibilitychange',release);
+}
+function refreshWallet(){if(active)dialog.querySelector('[data-cave-wallet]').textContent='🪙 '+opts.getWalletBalance()+' · Guld '+gold.filter(c=>opts.hasCoin(c.id)).length+'/'+gold.length;}
+function start(options){if(active||!options)return false;mount();opts=options;p={x:45,y:FLOOR,vy:0,dir:1};clock=0;last=0;held.clear();jump=false;focusBefore=document.activeElement;dialog.showModal();active=true;refreshWallet();raf=root.requestAnimationFrame(frame);return true;}
+function close(){if(!active)return;active=false;root.cancelAnimationFrame(raf);held.clear();jump=false;const cb=opts.returnToMap;opts=null;if(dialog.open)dialog.close();cb?.();focusBefore?.focus?.();}
+function rockTile(){if(!rockPattern&&loaded(terrain)){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.drawImage(terrain,930,72,64,64,0,0,64,64);x.fillStyle='rgba(36,29,39,.32)';x.fillRect(0,0,64,64);rockPattern=g.createPattern(c,'repeat');}return rockPattern||'#4b4848';}
+function rabbit(x,y,flip){g.save();g.translate(Math.round(x),Math.round(y));g.scale(flip,1);const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};rect(-13,-12,23,11,'#81756f');rect(-11,-15,19,12,'#e1d3c4');rect(-14,-11,6,6,'#fff2dc');rect(3,-22,13,14,'#efe0ce');rect(5,-32,4,13,'#c7b4ab');rect(11,-34,4,15,'#efe0ce');rect(12,-31,2,9,'#d58f96');rect(11,-19,3,3,'#302831');rect(15,-13,3,2,'#d58f96');rect(-8,-4,8,4,'#b3a198');rect(7,-4,10,4,'#d8c8b7');g.restore();}
+function paint(){let cam=Math.max(0,Math.min(W-VIEW,p.x-VIEW/2));g.imageSmoothingEnabled=false;g.fillStyle='#25242f';g.fillRect(0,0,VIEW,H);g.save();g.translate(-Math.round(cam),0);
+ for(let x=Math.floor(cam/64)*64;x<cam+VIEW+64;x+=64){g.fillStyle=rockTile();g.fillRect(x,0,64,64+(Math.sin(x*.021)*10|0));g.fillRect(x,FLOOR,64,H-FLOOR);g.fillStyle='#66584e';g.fillRect(x,FLOOR,64,4);}
+ for(let i=0;i<18;i++){const x=i*168+75;if(x<cam-90||x>cam+VIEW+90)continue;g.fillStyle='#3c3841';g.fillRect(x,65,20,20+i%3*12);g.fillStyle='#4b4547';g.fillRect(x+4,65,12,16+i%3*12);g.fillStyle='#56514c';g.fillRect(x+3,FLOOR-5,25,5);}
+ for(const c of gold){if(opts.hasCoin(c.id))continue;g.fillStyle='#5e401c';g.fillRect(c.x-8,c.y-7,16,14);g.fillStyle='#d59a2c';g.fillRect(c.x-7,c.y-8,14,13);g.fillStyle='#ffda65';g.fillRect(c.x-4,c.y-8,7,10);g.fillStyle='#fff4ae';g.fillRect(c.x-3,c.y-6,3,3);}
+ for(let i=0;i<5;i++){const x=340+i*495+Math.sin(clock*.75+i)*45,y=FLOOR-Math.abs(Math.sin(clock*3+i))*22;rabbit(x,y,Math.cos(clock*.75+i)>0?1:-1);}
+ for(let i=0;i<3;i++){const x=710+i*760+Math.sin(clock*.65+i)*75;if(loaded(robot)){const f=(Math.floor(clock*6)+i)%4+(Math.cos(clock*.65+i)>0?4:8);g.drawImage(robot,f*24,0,24,24,Math.round(x)-24,FLOOR-48,48,48);}else{g.fillStyle='#8c969c';g.fillRect(x-13,FLOOR-32,26,32);g.fillStyle='#8be4dd';g.fillRect(x-8,FLOOR-25,16,5);}}
+ g.fillStyle='#12131b';g.fillRect(0,72,28,FLOOR-72);g.fillStyle='#d9bf85';g.font='12px sans-serif';g.fillText('← Ut',10,95);g.fillText('Tunnelns slut',W-96,95);
+ if(loaded(sprite)){const row=p.dir<0?1:2,f=held.size?Math.floor(clock*8)%4:0;g.drawImage(sprite,f*56,row*56,56,56,Math.round(p.x)-28,Math.round(p.y)-56,56,56);}else{g.fillStyle='#e7c39b';g.fillRect(p.x-8,p.y-40,16,18);g.fillStyle='#c84f53';g.fillRect(p.x-9,p.y-22,18,22);}
+ g.restore();}
+function frame(now){if(!active)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!document.hidden){clock+=dt;const dir=Number(held.has('p1')||held.has('k1'))-Number(held.has('p-1')||held.has('k-1'));step(p,dt,dir,jump);jump=false;for(const c of nearbyGold(p)){if(opts.hasCoin(c.id))continue;const result=opts.onCoin(c.id);if(result==='earned'||result==='already'){refreshWallet();if(result==='earned')opts.onSound?.();}else dialog.querySelector('[data-cave-tip]').textContent='Guldet kunde inte sparas. Prova igen.';}paint();}if(active)raf=root.requestAnimationFrame(frame);}
+root.RimforsaCave={start,close,isOpen:()=>active,refreshWallet,nearEntrance,step,nearbyGold,gold,entrance,W,H,FLOOR};
+})(typeof window!=='undefined'?window:globalThis);
