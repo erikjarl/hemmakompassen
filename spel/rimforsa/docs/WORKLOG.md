@@ -1,3 +1,7 @@
+## 2026-12-02 – ÄNGSBACKEN-BILD-01
+
+2026-12-02 – ÄNGSBACKEN-BILD-01: västra vägänden skyltad mot Tallheden i kartbilden (4f4f81a6), ursprunglig rasterbild och kollisioner oförändrade; grafikcache v10/modul v12 (03dae7e1). Båda kartpilar och tre landmärken har nu skärmstorleksoberoende träffytor (cedb2bad); 20 isolerade tryckprov vid 280/600 px med verklig geometri och JS-syntax godkända. Inkorg inga pending. Tidigare start/WebKit 46932575250 och Pages 46932575285 godkända, även Ängsbackens rastercache och tre färdsätt i startloggen. Ny grafikskylt inte visuellt renderad i detta pass; direkt GitHub-DNS från lokal miljö saknas. Senaste webbläsar/Pages-verifiering och separat visuell bedömning kvar. Dagens kartmål redan uppnått.
+
 ## 2026-12-02 – KISA-BILD-01
 
 2026-12-02 – KISA-BILD-01: norra kartpilen och fyra landmärken direkt tryckbara med CSS-pixelbaserade träffytor (aaa43bf4). 16 isolerade tryckprov vid 280/600 px med verklig geometri samt inline-syntax godkända. Inkorg inga pending. Start/WebKit 46930551156 bekräftar Kisas rastercache (1 SVG-ritning, 42 bitmapritningar, 0,207 % ändrade pixlar), bildladdning, hinder och gång/bil/helikopter tur/retur; även Ängsbackens rastercache (0,088 % ändrade pixlar) och tre färdsätt godkända. Ingen ny helbild eller ändrad kollisionsgeometri. Separat visuell bedömning av alternativgrafiken och Pages/start/WebKit för senaste ändringen återstår. Dagens kartmål redan uppnått.
