@@ -282,7 +282,7 @@ try {
  try{
   await kisaPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await kisaPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaKisaWorld.artworkReady(),{},{timeout:25000});
-  await verifyStaticRaster(kisaPage,'RimforsaKisaWorld','./kisa-karta-v1.svg?v=9','KISA');
+  await verifyStaticRaster(kisaPage,'RimforsaKisaWorld','./kisa-karta-v1.svg?v=10','KISA');
   const texture=await kisaPage.evaluate(()=>{
    const f=window.RimforsaKisaWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
    const g=c.getContext('2d');f.paint(g);
