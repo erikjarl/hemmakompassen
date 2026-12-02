@@ -39,7 +39,7 @@ function crossing(region,x,y,dy,south){
  }
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg?v=7';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg?v=8';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);return;}
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();g.ellipse(lake.x,lake.y,lake.rx,lake.ry,0,0,Math.PI*2);g.fill();
