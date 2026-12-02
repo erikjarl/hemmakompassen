@@ -1575,3 +1575,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 ### 2026-12-02 – Skogsvägens prestanda
 
 2026-12-02 – SKOGSVÄG-PERF-01: användaren godkänner nuvarande rasterbaserade SVG-utseende som alternativ till ny originalbild men rapporterar lagg. Kodgranskning visar att komplex SVG med 314 träd ritas både i spelplan och minikarta varje bildruta, till skillnad från Ulrikas WebP. Engångsrasterisering till 1448×1086 canvas med återanvändning i båda vyer, oförändrad originalgrafik och reserv vid cachefel (4871b33e, aktiverad 398a122e). Isolerat prov: 240 ritningar, en SVG-rasterisering. Nytt Chromium-prov för pixeljämförelse, cacheanrop och rå/cachad ritkostnad tillagt (970ca21d). Ingen uppmätt FPS-vinst eller fysisk mobilkontroll ännu; invänta verifieringsresultat innan prestandaärendet stängs. Prioritera prestanda framför ny bild.
+
+
+### 2026-12-02 – Godkänt grafikalternativ och återanvänd rastercache
+
+2026-12-02 – Kartgrafik/prestanda: användaren bekräftar att Skogsvägen fungerar bättre efter engångsrasterisering och beslutar om stående grafikregel. Bildgenererad bakgrund först; detaljrik sammansatt rastercache som godkänt alternativ. Samma cache implementerad för Ängsbacken (1faf63ac) och Kisa (0b933904), aktiverad i index (4bf9c275); 240 ritningar per karta med endast en rasterisering i isolerade prov. Oförändrade bildfiler och kollisioner. Ny browser/WebKit/Pages och faktiska FPS-mätningar ej bekräftade. Inkorg kontrollerad, inga pending.
