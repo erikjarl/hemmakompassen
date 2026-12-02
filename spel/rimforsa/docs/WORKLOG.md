@@ -1,3 +1,7 @@
+## 2026-12-02 – KISA-BILD-01
+
+2026-12-02 – KISA-BILD-01: huvudvägen i provisoriska kartan har fått originalkartans rastertextur och ljusa vägkanter, med bibehållen bredd, mittlinje, vägdragning och oförändrad kollisionskod. Exakt SVG-jämförelse utanför vägändringen och moduljämförelse utom cacheversion godkända, resurser återlästa på main. Bild f337b69a, modul c48322db, index 45dd87d2; bildversion v7, modulversion v10. Original-PNG återhämtad från biblioteket (4371579 byte), direkt Git åter blockerat av DNS och biblioteksbildens visuella läsning ger endast en bildreferens, inte överförbara bytes i GitHub-anslutningen. Full originalintegration kvar. Inkorg tom, dagens kartmål redan uppnått. Visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
+
 ## 2026-12-02 – ÄNGSBACKEN-BILD-01
 
 2026-12-02 – ÄNGSBACKEN-BILD-01: huvudvägen har fått rastertextur från Rimforsas originalväg och ljusa vägkanter inom befintlig vägyta. Kartmått 1448×1086, östportal y=750, hinder och körlogik oförändrade; exakt SVG-jämförelse utanför vägändringen och moduljämförelse utom cacheversion godkända, resurser återlästa på main. Bild 32690329, modul 5a34724b, index a8c83dcb; bildversion v5, modulversion v6. Inkorg tom, dagens kartmål uppnått tidigare. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
