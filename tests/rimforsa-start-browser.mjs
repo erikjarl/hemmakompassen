@@ -23,6 +23,58 @@ try {
    console.log('WORLD HUD OUTSIDE CANVAS',width,layout);
   }finally{await hudPage.close();}
  }
+
+ // Ulrika cave: enter through the real interaction, draw both images,
+ // collect gold with keyboard and real Chromium touch, and verify persistence.
+ const cavePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  const errors=[];cavePage.on('pageerror',err=>errors.push(err.message));
+  await cavePage.addInitScript(()=>{
+   window.__caveDraws={panorama:0,rabbit:0};
+   const draw=CanvasRenderingContext2D.prototype.drawImage;
+   CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+    const src=image?.src||'';
+    if(src.includes('cave-panorama.svg'))window.__caveDraws.panorama++;
+    if(src.includes('cave-rabbit.svg'))window.__caveDraws.rabbit++;
+    return draw.call(this,image,...args);
+   };
+  });
+  const ready=()=>cavePage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  const enter=async()=>{
+   const atEntrance=await cavePage.evaluate(()=>{
+    const t=window.__rimforsaTest,w=window.RimforsaWestWorld,c=window.RimforsaCave;
+    if(t.region()!=='west'){t.reset({clearMoney:false});t.moveTo(24,w.rimY(24));if(!t.crossSouthPortal(0,-1))return false;}
+    t.moveTo(c.entrance.x,c.entrance.y);
+    return t.region()==='west'&&t.canStand(t.state.x,t.state.y);
+   });
+   assert(atEntrance,'Ulrika cave approach is walkable');
+   await cavePage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i grottan'&&!document.getElementById('interact').hidden);
+   await cavePage.locator('#interact').tap();
+   await cavePage.locator('#ulrikaCave[open]').waitFor({state:'visible'});
+  };
+  await cavePage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});await ready();await enter();
+  await cavePage.waitForFunction(()=>window.__caveDraws.panorama>0&&window.__caveDraws.rabbit>0,{},{timeout:15000});
+  const wallet=cavePage.locator('[data-cave-wallet]');
+  assert.match(await wallet.textContent(),/Guld 0\/8/);
+  await cavePage.keyboard.down('ArrowRight');
+  try{await cavePage.waitForFunction(()=>document.querySelector('[data-cave-wallet]').textContent.includes('Guld 1/8'),{},{timeout:5000});}finally{await cavePage.keyboard.up('ArrowRight');}
+  const touch=await cavePage.context().newCDPSession(cavePage);
+  const rect=await cavePage.locator('[data-cave-dir="1"]').boundingBox();
+  assert(rect,'visible mobile movement control');
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:rect.x+rect.width/2,y:rect.y+rect.height/2}]});
+  try{await cavePage.waitForFunction(()=>document.querySelector('[data-cave-wallet]').textContent.includes('Guld 2/8'),{},{timeout:6000});}
+  finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
+  await cavePage.locator('[data-cave-exit]').tap();
+  assert(await cavePage.evaluate(()=>!window.RimforsaCave.isOpen()&&window.__rimforsaTest.region()==='west'&&window.RimforsaCave.nearEntrance('west',window.__rimforsaTest.state.x,window.__rimforsaTest.state.y,false,false)));
+  assert.match(await cavePage.locator('#coinScore').textContent(),/Minispel 2\s*\(2\/26\)/);
+  await cavePage.reload({waitUntil:'load'});await ready();await enter();
+  assert.match(await wallet.textContent(),/Guld 2\/8/);
+  await cavePage.keyboard.down('ArrowRight');
+  try{await cavePage.waitForTimeout(1400);}finally{await cavePage.keyboard.up('ArrowRight');}
+  assert.match(await wallet.textContent(),/Guld 2\/8/);
+  assert.deepEqual(errors,[]);
+  console.log('ULRIKA CAVE ART, KEYBOARD, TOUCH, EXIT, GOLD PERSISTENCE OK');
+ }finally{await cavePage.close();}
  // Skogsvägen: real image, road-only transitions and all three transport modes.
  const forestPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
