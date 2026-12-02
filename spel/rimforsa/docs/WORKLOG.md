@@ -1,3 +1,7 @@
+## 2026-12-02 – MONSTER-INDEX-01
+
+2026-12-02 – MONSTER-INDEX-01: en äldre accepterad kartbeställning matchades mot verifierat färdigarkiv KARTA-VÄST-01 och godkänd CI 46581327700; status ändrad till done i privata inkorgen, återläsning visar inga pending/accepted. Monsterindex med alla åtta registermonster, originalporträtt, tre statusar, progress och mobil dialog på main (b44524b0), utan separat sparlista. Sju isolerade kontroller godkända: tre snapshotprov samt fyra med verkligt monsterregister (initialt, hypnos, hage, återskapad sparfil). Inline-syntax godkänd. Nytt Chromium-touchprov med porträtt, rörelsepaus, status och omstart tillagt (8070fcf8), ännu ej verifierat i browser/WebKit/Pages. Kontoladdning och visuell kontroll kvar; ingen ändring av sparformat. MONSTER-INDEX-01 behålls högst sekundärt tills verifierat.
+
 ## 2026-12-02 – Nya utvecklingsprioriteringar
 
 2026-12-02 – Ny uttrycklig beställning: hemsidans godtagna önskemål och monsterförslag har absolut företräde framför all sekundär utveckling. MONSTER-INDEX-01 prioriteras först när dessa är klara; därefter två nya kartdelar, en kreativ portal och en komplett samlaruppsättning per arbetsdag. Endast instruktioner och arbetskö ändrade, ingen spelkod implementerad i denna dokumentationsbeställning.
