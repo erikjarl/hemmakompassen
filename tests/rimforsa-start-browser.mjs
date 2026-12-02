@@ -452,6 +452,31 @@ try {
   assert.deepEqual(result.names,['Maja','Oliver','Saga']);
   console.log('NPC REACHABLE AND SEPARATED',result);
  } finally {await npcPage.close();}
+ // Monster index: real touch dialog, actual registry transitions and saved resident reload.
+ const indexPage=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});
+ try{
+  await indexPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  const ready=()=>indexPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  await ready();
+  const open=()=>indexPage.locator('#showMonsterIndex').tap();
+  const close=()=>indexPage.locator('#closeMonsterIndex').tap();
+  await open();
+  assert.equal(await indexPage.locator('#monsterIndexList li').count(),8);
+  assert.equal(await indexPage.locator('#monsterIndexList [data-mode="wild"]').count(),8);
+  await indexPage.waitForFunction(()=>[...document.querySelectorAll('#monsterIndexList canvas')].every(c=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return a.some((v,i)=>i%4===3&&v>0);}),{},{timeout:15000});
+  assert(await indexPage.locator('#monsterIndexDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
+  const position=await indexPage.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y}));
+  await indexPage.keyboard.press('ArrowRight');assert.deepEqual(await indexPage.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y})),position);
+  await close();
+  assert(await indexPage.evaluate(()=>{const m=window.__rimforsaTest.monsters;m.open('dudda');for(let i=0;i<3;i++){m.game.elapsed=i+1;m.game.position=.5;m.strike();}return m.dudda.mode==='follow';}));
+  await open();assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'follow');await close();
+  assert(await indexPage.evaluate(()=>{const t=window.__rimforsaTest,m=t.monsters,p=m.pen;t.moveTo(p.x,p.y);m.cross('rimforsa',p.x,p.y);for(let i=0;i<30&&m.dudda.mode!=='collected';i++)m.update(.05,'rimforsa',p.x,p.y);return m.dudda.mode==='collected';}));
+  await open();assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 8/);
+  await close();await indexPage.reload({waitUntil:'load'});await ready();await open();
+  assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');
+  assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 8/);
+  console.log('MONSTER INDEX TOUCH PORTRAITS REGISTRY AND RELOAD OK');
+ }finally{await indexPage.close();}
  // All eight saved residents on the real map: separate locations, roster, and unchanged fence/gate.
  const penPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
