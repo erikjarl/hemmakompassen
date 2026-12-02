@@ -29,20 +29,22 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-BILD-01 – Skogssjön och åkerkonturer.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-PERF-01 – Rastercache.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; KISA-BILD-01. Kontrollera även senaste kartornas start/WebKit/Pages.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; SKOGSVÄG-PERF-01 verifiering prioriteras, därefter KISA-BILD-01.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – SKOGSVÄG-BILD-01: Skogssjön fick rasterbaserad strandövergång och djupskiftning; tre åkrar fick oregelbundna kantlinjer med originaltextur (ffefcb73). 314 träd, hinderpolygoner och vägkoordinater bevarade; cachetaggar uppdaterade (e9e7bd35). Nio isolerade prov godkända: vatten, hus, sten, landmärken, båda vägändar, korrekt/avvisad portal och bil genom kurvor. Ny start/WebKit och Pages ännu ej bekräftade; Ängsbackens föregående Pages 46921380748 godkänd, browser 46921380698 ännu pågående vid kontroll. Båda kartorna kvar som provisoriska rasterbaserade SVG, fullständig originalillustration saknas. Inkorg inga nya pending.
+**Senaste avslutningsnotis:** 2026-12-02 – SKOGSVÄG-PERF-01: användaren godkänner nuvarande rasterbaserade SVG-utseende som alternativ till ny originalbild men rapporterar lagg. Kodgranskning visar att komplex SVG med 314 träd ritas både i spelplan och minikarta varje bildruta, till skillnad från Ulrikas WebP. Engångsrasterisering till 1448×1086 canvas med återanvändning i båda vyer, oförändrad originalgrafik och reserv vid cachefel (4871b33e, aktiverad 398a122e). Isolerat prov: 240 ritningar, en SVG-rasterisering. Nytt Chromium-prov för pixeljämförelse, cacheanrop och rå/cachad ritkostnad tillagt (970ca21d). Ingen uppmätt FPS-vinst eller fysisk mobilkontroll ännu; invänta verifieringsresultat innan prestandaärendet stängs. Prioritera prestanda framför ny bild.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
 - [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originalraster för terräng och 272 träd, förbättrade åkerkonturer och stranddjup. Föregående raster- och färdsättstest godkänt 46918403210; senaste Pages 46921380748 godkänd, start/WebKit 46921380698 ännu ej bekräftad. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
-- [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Originalraster för terräng, hus, stenar och 314 träd; näckrosor, blomgrupper, stranddjup och oregelbundna åkerkonturer. Nio isolerade koordinatprov godkända; senaste start/WebKit/Pages ej bekräftade. Kvar: skapa och integrera fullständig detaljrik originalbild i Rimforsa/Ulrika-stil, spåra verkliga hinder/vägar före aktivering.
+- [ ] **SKOGSVÄG-PERF-01 – Lagg i Skogsvägen (direkt användarönskemål 2 december).** Befintlig grafik accepterad som alternativ till ny originalbild; ersätter SKOGSVÄG-BILD-01. Engångsrastercache på main, isolerat prov godkänt. Kvar: verifiera verklig bildlikhet, ritkostnad och start/WebKit/Pages; vid fortsatt lagg profilera vidare.
 
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Provisorisk SVG med originaltexturer, hus, 246 träd, stenpartier och huvudväg; överlappande träd borttagna; senaste rastertest och mobilprestanda ännu ej verifierade. Original-PNG verifierad i filbiblioteket; uppdaterad integration på `lage-kisa-original-integrering-v2` från aktuell main. Kvar: överför originalets exakta byte till `spel/rimforsa/kisa-karta-v2.png` på den nya grenen, kör start- och WebKit-prov, granska originalgrafik och portaler, merge endast bildrelaterade ändringar och verifiera Pages. Den gamla grenen `lage-kisa-bild-20261201` är inte längre arbetsbas.
+
+**Grafikalternativ (2 december):** Användaren godkänner Skogsvägens typ av rasterbaserad sammansatt grafik som alternativ till en ny originalbild, förutsatt tillräcklig prestanda. Behåll utseende och optimera rendering; ingen ny bild krävs just för Skogsvägen.
 
 **Återkommande kartmål:** minst en ny kartdel varje dag med utvecklingspass när inga högre prioriterade önskemål eller monsterförslag finns. Ängsbacken är första nya kartdelen den 2 december 2026; basversionens browser/WebKit och Pages verifierade. Dagens kartmål uppnått.
 
