@@ -35,10 +35,11 @@ try {
    const g=c.getContext('2d');f.paint(g);
    const p=g.getImageData(230,205,32,32).data,colors=new Set();let blue=0;
    for(let i=0;i<p.length;i+=4){colors.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);if(p[i+2]>p[i]+15&&p[i+2]>p[i+1])blue++;}
-   return {colors:colors.size,blueFraction:blue/(p.length/4)};
+   const fields=[[550,260],[1100,385],[790,900]].map(([x,y])=>{const p=g.getImageData(x,y,32,32).data,colors=new Set();for(let i=0;i<p.length;i+=4)colors.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);return colors.size;});
+   return {colors:colors.size,blueFraction:blue/(p.length/4),fields};
   });
-  assert(texture.colors>20&&texture.blueFraction>.6,JSON.stringify(texture));
-  console.log('SKOGSVAGEN ORIGINAL RASTER WATER DECODED',texture);
+  assert(texture.colors>20&&texture.blueFraction>.6&&texture.fields.every(n=>n>20),JSON.stringify(texture));
+  console.log('SKOGSVAGEN ORIGINAL RASTER WATER AND FIELDS DECODED',texture);
 
   for(const mode of ['walk','car','heli']){
    const setup=await forestPage.evaluate(mode=>{
