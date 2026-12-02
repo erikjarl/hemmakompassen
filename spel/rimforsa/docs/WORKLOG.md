@@ -1,3 +1,7 @@
+## 2026-12-02 – SKOGSVÄG-BILD-01
+
+2026-12-02 – SKOGSVÄG-BILD-01: Skogssjön fick sju bildbaserade näckrosgrupper klippta inom vattenpolygonen och ett strandnära färgskikt; fyra blomgrupper från Rimforsas originalbild tillkom på gångbar mark. 314 befintliga träd djupsorterade. Kollisions- och portalmodul oförändrad utom bildversion; 23 statiska/isol. kontroller och inline-scriptens syntax godkända. Bild 54cc8238, modul 108105b4, index 0edd5174; bildversion v10, modulversion v15. Inkorg utan nya pending; grottan kvar som accepted. Kisas originalbild finns men Files ger bildpekare, inte överförbara PNG-byte; lokal DNS till GitHub/Pages misslyckades. Full originalillustration för Skogsvägen, visuellt prov, start/WebKit och Pages återstår (inga workflowkörningar returnerades).
+
 ## 2026-12-02 – ULRIKA-GROTTA-01
 
 2026-12-02 – ULRIKA-GROTTA-01: nytt godtaget inkorgsförslag, första spelbara sidovyn 2880×320 med entré vid (1005,169), kartmarkör, gång/hopp, åtta individuellt sparade guldfynd via befintlig plånbok, fem hoppande kaniner och tre patrullerande robotar. Robotarna är tills vidare fredliga; återgång till samma kartposition. Befintliga bildresurser för sten, Lage och robotar; kaniner provisoriskt pixelritade. 34 isolerade kontroller godkända, fyra inline-script syntaxgodkända; gångbar entré kontrollerad mot aktiv Ulrikageometri. Modul b089be39, index bae6c116; cache v3. Full originalillustration, visuellt prov, start/WebKit, fysisk mobil och Pages kvar (DNS blockerad, inga workflowkörningar returnerades). Inkorgens status accepted, inte done.
