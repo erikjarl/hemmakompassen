@@ -29,17 +29,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOGSVÄG-BILD-01 – Originaltexturer på tre åkrar.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-BILD-01 – Originalgrafik för två hus och tre åkrar.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först; Ängsbackens fulla originalillustration eller Kisas original-PNG. Följ upp senaste rastertest.**
+**NÄSTA ROTATIONSPOSITION: Inkorg först; Kisas original-PNG eller Skogsvägens fulla originalillustration. Följ upp senaste rastertest.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – SKOGSVÄG-BILD-01: tre åkrar i Skogsvägen använder nu originalkartans rastertextur i stället för schematiska ränder. Gräs, vatten, vägar och hinder oförändrade. Bildversion v5, modulversion v10; spelcommit 6c14db7f och testcommit d28d8884. Tre rasterytor, oförändrad inbäddad bild och cachekedja kontrollerade genom återläsning på main. Browser-pixeltest för alla tre åkrar tillagt; körresultat för start/WebKit och Pages ännu inte tillgängliga via anslutningen, lokal Git/DNS blockerad. Full originalillustration kvar. Inkorg tom, tre bildpunkter kvar; dagens kartmål redan uppnått.
+**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: två hus återanvänder detaljrik rastergrafik från originalkartan inom befintliga hinderrektanglar; tre åkrar har förstärkt originaltextur utan schematiska ränder. Oförändrade vägar, portaler och kollisionskod. Spelcommit d3bfa201, bildversion v3, modulversion v4. Åtta isolerade gångbarhets-/bilkontroller godkända; två husutsnitt, tre åkerytor och cachekedja återlästa på main. Browser-test för husens rasterdetalj tillagt (2b9c6f66); senaste start/WebKit och Pages ännu ej verifierade, anslutningen returnerar inga körningar för dessa main-commits. Full originalillustration kvar; inkorg tom, tre bildpunkter kvar, dagens kartmål redan uppnått.
 
 ## Kvar att göra – aktiv arbetskö (3)
 
-- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originaltexturer inbäddade i provisorisk SVG för gräs, vatten och åkrar; platsnamn rättade. Rastertest godkänt 46785639138. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
+- [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originaltexturer för gräs, vatten och tre åkrar samt två husutsnitt inbäddade i provisorisk SVG. Tidigare rastertest godkänt 46785639138; senaste husrastertest ej verifierat. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Originalkartans gräs-, vatten- och tre åkerraster inbäddade i provisorisk SVG. Tidigare vattenrastertest godkänt 46785639138; nytt åkerrastertest ännu ej verifierat. Kvar: skapa och integrera fullständig detaljrik originalbild i Rimforsa/Ulrika-stil, spåra verkliga hinder/vägar före aktivering.
 
 - [ ] **KISA-BILD-01 – Bildförfining Kisa.** Provisorisk SVG förbättrad med originaltexturer, nytt rastertest tillagt. Original-PNG verifierad i filbiblioteket; uppdaterad integration på `lage-kisa-original-integrering-v2` från aktuell main. Kvar: överför originalets exakta byte till `spel/rimforsa/kisa-karta-v2.png` på den nya grenen, kör start- och WebKit-prov, granska originalgrafik och portaler, merge endast bildrelaterade ändringar och verifiera Pages. Den gamla grenen `lage-kisa-bild-20261201` är inte längre arbetsbas.
