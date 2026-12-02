@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **70 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 2 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **71 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 2 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (70)
+## Avslutade uppgifter (71)
+
+- [x] **MONSTER-INDEX-01 – Monsterindex synkat med monsterhagen.** Alla åtta registermonster, originalporträtt, tre statusar, filter och hemma/total. Direkt monsters.all utan separat sparlista. [Start/WebKit 46961376077](https://github.com/erikjarl/hemmakompassen/actions/runs/46961376077) bekräftar touch, porträtt, fångst/hage/omstart och filter; [Pages 46961376107](https://github.com/erikjarl/hemmakompassen/actions/runs/46961376107) godkänd. Sju isolerade kontoslotprov med verkliga moduler och simulerad lagring godkända. Ingen fysisk mobil eller verklig serverinloggning testad.
 
 - [x] **SKOGSVÄG-PERF-01 – Lagg i Skogsvägen.** Engångsrastercache med återanvändning i huvudvy och minikarta. Användaren bekräftade bättre spelupplevelse och godkände grafiken. [Start/WebKit 46925992654](https://github.com/erikjarl/hemmakompassen/actions/runs/46925992654) verifierade en SVG-ritning, 42 bitmapritningar, 0,158 % ändrade pixlar vid jämförelse, landmärken och tre färdsätt tur/retur. [Pages 46926008062](https://github.com/erikjarl/hemmakompassen/actions/runs/46926008062) godkänd. Ingen uppmätt fysisk mobil-FPS.
 
