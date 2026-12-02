@@ -1,3 +1,7 @@
+## 2026-12-02 – KISA-BILD-01
+
+2026-12-02 – KISA-BILD-01: 13 av 259 trädinstanser som enligt konservativ kontroll av bildytorna överlappade stenpartier togs bort för tydligare hinder. 246 träd kvar; övrig SVG och kollisionskod oförändrade enligt jämförelse. 21 isolerade gångbarhets- och bilkontroller godkända. Bild e5ee23e3, modul d78ca048, index 48bd2214; bildversion v8, modulversion v11. Original-PNG saknas fortfarande på integrationsgrenen (404 vid kontroll). Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
+
 ## 2026-12-02 – ÄNGSBACKEN-BILD-01
 
 2026-12-02 – ÄNGSBACKEN-BILD-01: 27 av 310 trädinstanser som överlappade hus, stenpartier, vatten eller väg enligt konservativ kontroll av bildytorna togs bort för tydligare hinder och öppnare ängar. 283 träd kvar; övrig SVG och kollisionskod oförändrade enligt jämförelse. 18 isolerade gångbarhets-, bil- och portaltester godkända. Bild 0b58263a, modul ef093a26, index fa2b784d; bildversion v6, modulversion v7. Inkorg tom, dagens kartmål redan uppnått. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
