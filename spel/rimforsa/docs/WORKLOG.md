@@ -1,3 +1,7 @@
+## 2026-12-02 – KISA-BILD-01
+
+2026-12-02 – KISA-BILD-01: 259 befintliga trädinstanser använder två rasterutsnitt med tonade kanter från originalkartan; tre stenpartier använder originalraster inom oförändrade hinderellipser. Vägar, portaler, landmärken och kollisionskod bevarade. Spelcommit d7db758f, bildversion v6, modulversion v9; 19 isolerade gångbarhets-/bilkontroller godkända och resurser återlästa på main. Browser-test för träd och stenars rasterdetalj tillagt (ecb565b6); senaste start/WebKit, visuell kvalitet, mobilprestanda och Pages ännu ej verifierade (anslutningen returnerar inga körningar för commit). Direkt Git testat på nytt och blockerat av DNS. Original-PNG saknas fortfarande på integrationsgrenen; full originalillustration kvar. Inkorg tom, tre bildpunkter kvar; dagens kartmål redan uppnått.
+
 ## 2026-12-02 – ÄNGSBACKEN-BILD-01
 
 2026-12-02 – ÄNGSBACKEN-BILD-01: 310 befintliga trädinstanser använder två illustrerade rasterutsnitt med tonade kanter från originalkartan; tre stenpartier använder originalraster inom oförändrade hinderellipser. Vägar, portaler och kollisionskod bevarade. Spelcommit e2d31c7d, bildversion v4, modulversion v5; 12 isolerade gångbarhets-/bilkontroller godkända och resurser återlästa på main. Browser-test för träd och stenars rasterdetalj tillagt (023f1945); senaste start/WebKit, visuell kvalitet, mobilprestanda och Pages ännu ej verifierade (anslutningen returnerar inga körningar för commit, lokal DNS saknas). Full originalillustration kvar. Inkorg tom, tre bildpunkter kvar; dagens kartmål redan uppnått.
