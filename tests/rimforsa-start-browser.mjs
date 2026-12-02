@@ -1,5 +1,38 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+  // Static SVG must be rasterized once, then reused for both world and minimap.
+async function verifyStaticRaster(page,worldName,asset,label){
+  const cache=await page.evaluate(async({worldName,asset})=>{
+   const f=window[worldName],raw=new Image();
+   raw.src=asset;await raw.decode();
+   const make=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{alpha:false});};
+   const world=make(450,600),mini=make(128,96),original=make(450,600);
+   const draw=CanvasRenderingContext2D.prototype.drawImage;let svg=0,bitmap=0;
+   CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
+    if(src instanceof HTMLImageElement&&src.src.includes(asset.split('?')[0].replace('./','')))svg++;
+    if(src instanceof HTMLCanvasElement&&src.width===f.W&&src.height===f.H)bitmap++;
+    return draw.call(this,src,...args);
+   };
+   try{
+    world.translate(-320,-100);mini.scale(128/f.W,96/f.H);
+    f.paint(world);f.paint(mini);for(let i=0;i<20;i++){f.paint(world);f.paint(mini);}
+    const counts={svg,bitmap};
+    original.translate(-320,-100);original.imageSmoothingEnabled=false;draw.call(original,raw,0,0,f.W,f.H);
+    const a=world.getImageData(0,0,450,600).data,b=original.getImageData(0,0,450,600).data;
+    let diff=0;for(let i=0;i<a.length;i+=4)if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>3)diff++;
+    function bench(useCache){const t=performance.now();for(let i=0;i<12;i++){
+      if(useCache){f.paint(world);f.paint(mini);}
+      else{draw.call(world,raw,0,0,f.W,f.H);draw.call(mini,raw,0,0,f.W,f.H);}
+      world.getImageData(0,0,1,1);mini.getImageData(0,0,1,1);
+     }return (performance.now()-t)/12;}
+    const rawMs=bench(false),cachedMs=bench(true);
+    return {...counts,changedPixels:diff/(a.length/4),rawMs,cachedMs};
+   }finally{CanvasRenderingContext2D.prototype.drawImage=draw;}
+  },{worldName,asset});
+  assert(cache.svg<=1&&cache.bitmap===42&&cache.changedPixels<.01,JSON.stringify(cache));
+  console.log(label+' STATIC RASTER CACHE',cache);
+}
+
 const browser=await chromium.launch({headless:true});
 try {
  // The entire world canvas must remain uncovered on phone and desktop, even at its north edge.
@@ -80,36 +113,7 @@ try {
  try{
   await forestPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await forestPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaForestWorld.artworkReady(),{},{timeout:25000});
-  // Static SVG must be rasterized once, then reused for both world and minimap.
-  const cache=await forestPage.evaluate(async()=>{
-   const f=window.RimforsaForestWorld,raw=new Image();
-   raw.src='./skogsvagen-karta-v1.svg?v=11';await raw.decode();
-   const make=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{alpha:false});};
-   const world=make(450,600),mini=make(128,96),original=make(450,600);
-   const draw=CanvasRenderingContext2D.prototype.drawImage;let svg=0,bitmap=0;
-   CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
-    if(src instanceof HTMLImageElement&&src.src.includes('skogsvagen-karta-v1.svg'))svg++;
-    if(src instanceof HTMLCanvasElement&&src.width===f.W&&src.height===f.H)bitmap++;
-    return draw.call(this,src,...args);
-   };
-   try{
-    world.translate(-320,-100);mini.scale(128/f.W,96/f.H);
-    f.paint(world);f.paint(mini);for(let i=0;i<20;i++){f.paint(world);f.paint(mini);}
-    const counts={svg,bitmap};
-    original.translate(-320,-100);original.imageSmoothingEnabled=false;draw.call(original,raw,0,0,f.W,f.H);
-    const a=world.getImageData(0,0,450,600).data,b=original.getImageData(0,0,450,600).data;
-    let diff=0;for(let i=0;i<a.length;i+=4)if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>3)diff++;
-    function bench(useCache){const t=performance.now();for(let i=0;i<12;i++){
-      if(useCache){f.paint(world);f.paint(mini);}
-      else{draw.call(world,raw,0,0,f.W,f.H);draw.call(mini,raw,0,0,f.W,f.H);}
-      world.getImageData(0,0,1,1);mini.getImageData(0,0,1,1);
-     }return (performance.now()-t)/12;}
-    const rawMs=bench(false),cachedMs=bench(true);
-    return {...counts,changedPixels:diff/(a.length/4),rawMs,cachedMs};
-   }finally{CanvasRenderingContext2D.prototype.drawImage=draw;}
-  });
-  assert(cache.svg<=1&&cache.bitmap===42&&cache.changedPixels<.01,JSON.stringify(cache));
-  console.log('SKOGSVAGEN STATIC RASTER CACHE',cache);
+  await verifyStaticRaster(forestPage,'RimforsaForestWorld','./skogsvagen-karta-v1.svg?v=11','SKOGSVAGEN');
   // The actual original-map water texture must decode, not silently fall
   // back to the old flat polygon. Sample inside the existing lake.
   const texture=await forestPage.evaluate(()=>{
@@ -165,6 +169,7 @@ try {
    // Ängsbacken: real keyboard movement, image decode, road-only transitions,
    // safe terrain/vehicle arrival and return in all three modes.
    await forestPage.waitForFunction(()=>window.RimforsaMeadowWorld.artworkReady(),{},{timeout:25000});
+   if(mode==='walk')await verifyStaticRaster(forestPage,'RimforsaMeadowWorld','./angsbacken-karta-v1.svg?v=8','ANGSBACKEN');
    if(mode==='walk'){
     const texture=await forestPage.evaluate(()=>{
      const f=window.RimforsaMeadowWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
@@ -250,6 +255,7 @@ try {
  try{
   await kisaPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await kisaPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaKisaWorld.artworkReady(),{},{timeout:25000});
+  await verifyStaticRaster(kisaPage,'RimforsaKisaWorld','./kisa-karta-v1.svg?v=8','KISA');
   const texture=await kisaPage.evaluate(()=>{
    const f=window.RimforsaKisaWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
    const g=c.getContext('2d');f.paint(g);
