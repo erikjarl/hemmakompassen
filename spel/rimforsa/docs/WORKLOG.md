@@ -1,3 +1,7 @@
+## 2026-12-02 – ÄNGSBACKEN-BILD-01
+
+2026-12-02 – ÄNGSBACKEN-BILD-01: originalkartans rastertexturer inbäddade i provisoriska SVG-gräs-, vatten- och tre åkerytor. Felmärkt stuga rättad och sjö/gård märkta. Oförändrade vägar och hinder. Spelcommit db40e586; nio isolerade gångbarhetskontroller och fyra inline-script samt modul/testsyntax godkända. Ny Chromium-pixelkontroll tillagd. Full originalillustration och senaste test/publicering kvar. Skogsvägens föregående speltest 46783503653 och Pages 46783646885 godkända; särskilt rastertest 46783648946 pågår. Inkorg tom. Ingen ny kartdel räknad; dagens kartmål redan uppnått.
+
 ## 2026-12-02 – SKOGSVÄG-BILD-01
 
 2026-12-02 – SKOGSVÄG-BILD-01: Skogsvägens SVG har nu inbäddade rastertexturer från befintlig originalkarta Rimforsa (gräs och vatten), samma väg- och hindergeometri som tidigare. Ny bildversion v4 och modulversion v9; spelcommit a48d7823. Sex isolerade gångbarhetskontroller samt modul/inline-JS och nytt testscript syntaxgodkända. Ny Chromium-kontroll av vattenytans rasterfärger och fortsatt start/WebKit väntar på körresultat. Detta är en mellanlösning, inte slutlig originalillustration; bildpunkten kvar. Föregående genvägar/start/WebKit 46781496777 samt Pages 46781494835 och resursprov 46781496860 godkända. Separat UI-svit fortfarande röd. Inkorg tom. Ingen ny karta räknad; dagens kartmål redan uppnått.
