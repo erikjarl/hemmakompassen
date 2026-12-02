@@ -7,7 +7,11 @@ function nearEntrance(region,x,y,inCar,inHeli){return region==='west'&&!inCar&&!
 function step(p,dt,direction,jump){dt=Math.max(0,Math.min(.05,dt));if(jump&&p.y>=FLOOR){p.vy=-340;}p.x=Math.max(24,Math.min(W-24,p.x+direction*175*dt));p.vy+=850*dt;p.y=Math.min(FLOOR,p.y+p.vy*dt);if(p.y===FLOOR)p.vy=0;if(direction)p.dir=direction;return p;}
 function nearbyGold(p){return gold.filter(c=>Math.abs(p.x-c.x)<24&&Math.abs(p.y-22-c.y)<25);}
 let collected=new Set();
-let dialog,canvas,g,opts,p,active=false,last=0,clock=0,raf=0,held=new Set(),jump=false,focusBefore=null;
+const caveTip='Gå åt sidorna, samla guld och hälsa på grottans djur och robotar. Piltangenter och mellanslag fungerar också.';
+let dialog,canvas,g,opts,p,active=false,last=0,clock=0,raf=0,held=new Set(),pointers=new Map(),jump=false,focusBefore=null;
+function directionHeld(d){return held.has('k'+d)||Array.from(pointers.values()).includes(d);}
+function releaseInput(){held.clear();pointers.clear();jump=false;}
+function resetTip(){dialog.querySelector('[data-cave-tip]').textContent=caveTip;}
 const img=src=>{const i=new root.Image();i.src=src;return i;};
 const loaded=i=>i.complete&&i.naturalWidth>0;
 let terrain,sprite,robot,rockPattern,panorama,rabbitArt;
@@ -18,16 +22,16 @@ function mount(){if(dialog)return;
  dialog.querySelector('[data-cave-exit]').onclick=close;
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
  dialog.addEventListener('close',()=>{if(active)close();});
- for(const b of dialog.querySelectorAll('[data-cave-dir]')){const d=Number(b.dataset.caveDir);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);held.add('p'+d);});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,()=>held.delete('p'+d));}
+ for(const b of dialog.querySelectorAll('[data-cave-dir]')){const d=Number(b.dataset.caveDir);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,d);});for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>pointers.delete(e.pointerId));}
  dialog.querySelector('[data-cave-jump]').addEventListener('pointerdown',e=>{e.preventDefault();jump=true;});
  dialog.querySelector('[data-cave-jump]').addEventListener('click',e=>{if(e.detail===0)jump=true;});
  root.addEventListener('keydown',e=>{if(!active)return;const d=e.key==='ArrowLeft'||e.key==='a'?-1:e.key==='ArrowRight'||e.key==='d'?1:0;if(d){e.preventDefault();e.stopImmediatePropagation();held.add('k'+d);}else if(e.key===' '||e.key==='ArrowUp'){if(e.target?.tagName==='BUTTON'&&e.key===' ')return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)jump=true;}},true);
  root.addEventListener('keyup',e=>{if(!active)return;const d=e.key==='ArrowLeft'||e.key==='a'?-1:e.key==='ArrowRight'||e.key==='d'?1:0;if(d){held.delete('k'+d);e.preventDefault();e.stopImmediatePropagation();}},true);
- const release=()=>{held.clear();jump=false;};root.addEventListener('blur',release);document.addEventListener('visibilitychange',release);
+ root.addEventListener('blur',releaseInput);document.addEventListener('visibilitychange',releaseInput);
 }
 function refreshWallet(){if(active){collected=new Set(gold.filter(c=>opts.hasCoin(c.id)).map(c=>c.id));dialog.querySelector('[data-cave-wallet]').textContent='🪙 '+opts.getWalletBalance()+' · Guld '+collected.size+'/'+gold.length;}}
-function start(options){if(active||!options)return false;mount();opts=options;p={x:45,y:FLOOR,vy:0,dir:1};clock=0;last=0;held.clear();jump=false;focusBefore=document.activeElement;dialog.showModal();active=true;canvas.focus();refreshWallet();raf=root.requestAnimationFrame(frame);return true;}
-function close(){if(!active)return;active=false;root.cancelAnimationFrame(raf);held.clear();jump=false;const cb=opts.returnToMap;opts=null;if(dialog.open)dialog.close();cb?.();focusBefore?.focus?.();}
+function start(options){if(active||!options)return false;mount();opts=options;p={x:45,y:FLOOR,vy:0,dir:1};clock=0;last=0;releaseInput();resetTip();focusBefore=document.activeElement;dialog.showModal();active=true;canvas.focus();refreshWallet();raf=root.requestAnimationFrame(frame);return true;}
+function close(){if(!active)return;active=false;root.cancelAnimationFrame(raf);releaseInput();const cb=opts.returnToMap;opts=null;if(dialog.open)dialog.close();cb?.();focusBefore?.focus?.();}
 function rockTile(){if(!rockPattern&&loaded(terrain)){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.drawImage(terrain,930,72,64,64,0,0,64,64);x.fillStyle='rgba(36,29,39,.32)';x.fillRect(0,0,64,64);rockPattern=g.createPattern(c,'repeat');}return rockPattern||'#4b4848';}
 function rabbit(x,y,flip){g.save();g.translate(Math.round(x),Math.round(y));g.scale(flip,1);if(rabbitArt&&loaded(rabbitArt)&&rabbitArt.naturalWidth===40&&rabbitArt.naturalHeight===39){g.imageSmoothingEnabled=false;g.drawImage(rabbitArt,-20,-39,40,39);g.restore();return;}const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};rect(-13,-12,23,11,'#81756f');rect(-11,-15,19,12,'#e1d3c4');rect(-14,-11,6,6,'#fff2dc');rect(3,-22,13,14,'#efe0ce');rect(5,-32,4,13,'#c7b4ab');rect(11,-34,4,15,'#efe0ce');rect(12,-31,2,9,'#d58f96');rect(11,-19,3,3,'#302831');rect(15,-13,3,2,'#d58f96');rect(-8,-4,8,4,'#b3a198');rect(7,-4,10,4,'#d8c8b7');g.restore();}
 function paintPanorama(cam){if(!panorama||!loaded(panorama)||panorama.naturalWidth!==480||panorama.naturalHeight!==160)return false;const tile=960;for(let i=Math.floor(cam/tile);i<=Math.floor((cam+VIEW)/tile);i++){if(i<0||i>=3)continue;g.save();g.translate(i*tile,0);if(i%2){g.translate(tile,0);g.scale(-1,1);}g.drawImage(panorama,0,0,tile,H);g.restore();}return true;}
@@ -40,8 +44,8 @@ function paint(){let cam=Math.max(0,Math.min(W-VIEW,p.x-VIEW/2));g.imageSmoothin
  for(let i=0;i<5;i++){const x=340+i*495+Math.sin(clock*.75+i)*45,y=FLOOR-Math.abs(Math.sin(clock*3+i))*22;rabbit(x,y,Math.cos(clock*.75+i)>0?1:-1);}
  for(let i=0;i<3;i++){const x=710+i*760+Math.sin(clock*.65+i)*75;if(loaded(robot)){const f=4+(Math.floor(clock*6)+i)%4;g.save();g.translate(Math.round(x),FLOOR);if(Math.cos(clock*.65+i)<0)g.scale(-1,1);g.drawImage(robot,f*24,0,24,24,-24,-48,48,48);g.restore();}else{g.fillStyle='#8c969c';g.fillRect(x-13,FLOOR-32,26,32);g.fillStyle='#8be4dd';g.fillRect(x-8,FLOOR-25,16,5);}}
  g.fillStyle='#161824dd';g.fillRect(12,82,60,22);g.fillRect(W-112,82,100,22);g.fillStyle='#f3dfb2';g.font='bold 12px sans-serif';g.fillText('← Ut',20,97);g.fillText('Tunnelns slut',W-105,97);
- if(loaded(sprite)){const row=p.dir<0?1:2,f=held.size?Math.floor(clock*8)%4:0;g.drawImage(sprite,f*56,row*56,56,56,Math.round(p.x)-28,Math.round(p.y)-56,56,56);}else{g.fillStyle='#e7c39b';g.fillRect(p.x-8,p.y-40,16,18);g.fillStyle='#c84f53';g.fillRect(p.x-9,p.y-22,18,22);}
+ if(loaded(sprite)){const row=p.dir<0?1:2,f=(held.size||pointers.size)?Math.floor(clock*8)%4:0;g.drawImage(sprite,f*56,row*56,56,56,Math.round(p.x)-28,Math.round(p.y)-56,56,56);}else{g.fillStyle='#e7c39b';g.fillRect(p.x-8,p.y-40,16,18);g.fillStyle='#c84f53';g.fillRect(p.x-9,p.y-22,18,22);}
  g.restore();}
-function frame(now){if(!active)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!document.hidden){clock+=dt;const dir=Number(held.has('p1')||held.has('k1'))-Number(held.has('p-1')||held.has('k-1'));step(p,dt,dir,jump);jump=false;for(const c of nearbyGold(p)){if(collected.has(c.id))continue;const result=opts.onCoin(c.id);if(result==='earned'||result==='already'){refreshWallet();if(result==='earned')opts.onSound?.();}else dialog.querySelector('[data-cave-tip]').textContent='Guldet kunde inte sparas. Prova igen.';}paint();}if(active)raf=root.requestAnimationFrame(frame);}
+function frame(now){if(!active)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!document.hidden){clock+=dt;const dir=Number(directionHeld(1))-Number(directionHeld(-1));step(p,dt,dir,jump);jump=false;for(const c of nearbyGold(p)){if(collected.has(c.id))continue;const result=opts.onCoin(c.id);if(result==='earned'||result==='already'){refreshWallet();resetTip();if(result==='earned')opts.onSound?.();}else dialog.querySelector('[data-cave-tip]').textContent='Guldet kunde inte sparas. Prova igen.';}paint();}if(active)raf=root.requestAnimationFrame(frame);}
 root.RimforsaCave={start,close,isOpen:()=>active,refreshWallet,nearEntrance,step,nearbyGold,gold,entrance,W,H,FLOOR};
 })(typeof window!=='undefined'?window:globalThis);
