@@ -281,6 +281,17 @@ try {
    await heathPage.keyboard.down('ArrowLeft');try{await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='tallheden',{},{timeout:5000});}finally{await heathPage.keyboard.up('ArrowLeft');}
    const checks=await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld,m=window.RimforsaMeadowWorld;return {continuity:h.roadY(h.W)===m.roadY(0),art:h.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),water:!h.canStand(1100,810),rock:!h.canStand(325,250),house:!h.canStand(590,400),landmarks:Object.values(h.landmarks).every(p=>h.canStand(p.x,p.y)),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='tallheden'};},mode);
    assert(Object.values(checks).every(Boolean),JSON.stringify(checks));
+   if(mode==='walk'){
+    const before=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(325,305);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};});
+    await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i ekokammaren'&&!document.getElementById('interact').hidden);
+    await heathPage.locator('#interact').tap();await heathPage.locator('#echoChamber[open]').waitFor({state:'visible'});
+    const pattern=()=>heathPage.locator('#echoPattern').textContent();
+    for(let i=0;i<3;i++){const symbols=(await pattern()).trim().split(/\s+/);assert.equal(symbols.length,i+3);await heathPage.locator('#echoStart').tap();if(i===0){await heathPage.locator('[data-echo="'+((['★','☾','◆','♥'].indexOf(symbols[0])+1)%4)+'"]').tap();assert.match(await heathPage.locator('#echoStatus').textContent(),/Nästan/);await heathPage.locator('#echoStart').tap();}for(const symbol of symbols)await heathPage.locator('[data-echo="'+['★','☾','◆','♥'].indexOf(symbol)+'"]').tap();}
+    assert.match(await heathPage.locator('#echoStatus').textContent(),/löste alla tre/);
+    await heathPage.locator('#echoExit').tap();
+    assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};}),before);
+    console.log('TALLHEDEN ECHO CHAMBER TOUCH RETRY WIN SAFE RETURN OK');
+   }
    await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld;const x=h.W-54,y=h.roadY(x);t.moveTo(x,y);if(mode==='heli'){t.helicopter.position.x=x;t.helicopter.position.y=y;}},mode);
    await heathPage.keyboard.down('ArrowRight');try{await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='angsbacken',{},{timeout:5000});}finally{await heathPage.keyboard.up('ArrowRight');}
    console.log('TALLHEDEN ROAD ROUNDTRIP',mode,checks);
