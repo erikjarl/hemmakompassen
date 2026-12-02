@@ -29,17 +29,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ULRIKA-GROTTA-01 – Originalillustrerad tunnelpanorama.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ULRIKA-GROTTA-01 – Originalillustrerade kaniner.**
 
 **NÄSTA ROTATIONSPOSITION: Inkorg först; Ängsbackens originalbild eller Kisas bildöverföring.**
 
 Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – ULRIKA-GROTTA-01: ny originalgenererad tunnelpanorama integrerad på main som cave-panorama.svg med inbäddad WebP 480×160, skalad till tre speglade 960×320 segment över hela tunnelns 2880×320. Gångyta kvar y=254, spelmekanik och guldpositioner oförändrade; tidigare grafik reserv vid bildfel. Överförd bild verifierad genom längd 7460 base64-tecken och FNV-1a 76c9bdf7; 31 statiska/isolerade kontroller inklusive bildsegment vid kameraförflyttning samt fyra inline-script syntaxgodkända. Bild a962e1df, modul bbd9061a, index 20dcb8d9; cache v4. Inga nya pending. Kaninsprite kvar (andra bildgenereringen gav fel motiv och användes inte). Start/WebKit, verklig visuell spelbarhet och Pages kvar; inga workflowkörningar returnerades, lokal DNS blockerad. Inkorg accepted, inte done.
+**Senaste avslutningsnotis:** 2026-12-02 – ULRIKA-GROTTA-01: originalgenererad transparent kaninsprite beskuren och skalad till 40×39, integrerad som cave-rabbit.svg med inbäddad PNG. Samtliga fem kaniner använder bilden med spegling efter riktning och befintlig hopprörelse; tidigare pixelritning kvar som reserv. PNG-base64 verifierad mot lokal överföring (1080 tecken, FNV-1a e3475de4). 23 isolerade/stat. kontroller inklusive bildval, spegling och reservgrafik godkända, fyra inline-script syntaxgodkända. Bild c8d57ec7, modul 29796b87, index 18fae700; cache v5. Inga nya pending. Kvar: visuellt webbläsarprov, touch/tangentbord, start/WebKit och Pages; direkt DNS till GitHub blockerad. Inkorg accepted tills leveransgrind verifierats.
 
 ## Kvar att göra – aktiv arbetskö (4)
 
-- [ ] **ULRIKA-GROTTA-01 – Underjordisk sidovy.** Inkorg 00c8c5d7-f46a-40ef-9a12-48f4515564bf (accepted). Originalgenererad tunnelpanorama integrerad. Kvar: originalillustrerade kaninsprites, verifiera visuell spelbarhet, touch/tangentbord, start/WebKit och publicering; därefter markera ärendet done.
+- [ ] **ULRIKA-GROTTA-01 – Underjordisk sidovy.** Inkorg 00c8c5d7-f46a-40ef-9a12-48f4515564bf (accepted). Originalgenererad tunnelpanorama och transparent originalillustrerad kaninsprite integrerade. Kvar: verifiera visuell spelbarhet, touch/tangentbord, start/WebKit och publicering; därefter markera ärendet done.
 
 - [ ] **ÄNGSBACKEN-BILD-01 – Bildförfining Ängsbacken.** Originaltexturer för gräs, vatten, åkrar, hus, 272 djupsorterade träd, stenpartier och huvudväg inbäddade i provisorisk SVG; träd över hinder borttagna och besöksytor öppnade. Tidigare rastertest godkänt 46785639138; senaste rastertest och mobilprestanda ej verifierade. Kvar: full detaljrik originalbild i Rimforsa-stil, 1448×1086 med östlig vägände exakt y=750. Spara, integrera, spåra verkliga hinder och verifiera innan aktivering.
 - [ ] **SKOGSVÄG-BILD-01 – Bildförfining Skogsvägen.** Originalkartans gräs-, vatten- och åkerraster samt tre hus, tre stenutsnitt, 314 djupsorterade trädinstanser och huvudväg inbäddade i provisorisk SVG; överlappande träd borttagna, illustrerade näckrosor och blomgrupper tillagda. Tidigare vattenrastertest godkänt 46785639138; senaste rastertest ännu ej verifierat. Kvar: skapa och integrera fullständig detaljrik originalbild i Rimforsa/Ulrika-stil, spåra verkliga hinder/vägar före aktivering.
