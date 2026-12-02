@@ -1,3 +1,7 @@
+## 2026-12-02 – ÄNGSBACKEN-BILD-01
+
+2026-12-02 – ÄNGSBACKEN-BILD-01: huvudvägen har fått rastertextur från Rimforsas originalväg och ljusa vägkanter inom befintlig vägyta. Kartmått 1448×1086, östportal y=750, hinder och körlogik oförändrade; exakt SVG-jämförelse utanför vägändringen och moduljämförelse utom cacheversion godkända, resurser återlästa på main. Bild 32690329, modul 5a34724b, index a8c83dcb; bildversion v5, modulversion v6. Inkorg tom, dagens kartmål uppnått tidigare. Full originalillustration kvar; visuellt prov, start/WebKit och Pages inte verifierade (inga körningar returnerades för commit).
+
 ## 2026-12-02 – SKOGSVÄG-BILD-01
 
 350 trädinstanser bytte till två rasterutsnitt från originalkartan med tonade kanter. Identiska trädplaceringar och identisk SVG utanför symboldefinitionerna verifierades före commit; kartmått och kollisionskod oförändrade. Bild 80d1b8b3, modul c26155ae, index 569f25f9. Bildversion v7, modulversion v12. Inkorg tom. Start/WebKit, visuell kontroll och Pages inte verifierade; full originalillustration kvar.
