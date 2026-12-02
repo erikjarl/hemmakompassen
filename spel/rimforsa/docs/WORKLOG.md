@@ -1580,3 +1580,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 ### 2026-12-02 – Godkänt grafikalternativ och återanvänd rastercache
 
 2026-12-02 – Kartgrafik/prestanda: användaren bekräftar att Skogsvägen fungerar bättre efter engångsrasterisering och beslutar om stående grafikregel. Bildgenererad bakgrund först; detaljrik sammansatt rastercache som godkänt alternativ. Samma cache implementerad för Ängsbacken (1faf63ac) och Kisa (0b933904), aktiverad i index (4bf9c275); 240 ritningar per karta med endast en rasterisering i isolerade prov. Oförändrade bildfiler och kollisioner. Ny browser/WebKit/Pages och faktiska FPS-mätningar ej bekräftade. Inkorg kontrollerad, inga pending.
+
+
+### 2026-12-02 – Gemensam rastercacheverifiering
+
+2026-12-02 – Rastercache: gemensamt Chromium-prov för Skogsvägen, Ängsbacken och Kisa med 42 ritningar per karta, kontroll av högst en SVG-rasterisering, pixeljämförelse och mätning av rå/cachad ritkostnad tillagt (44e12810). Syntaxkontroll godkänd; isolerade felprov för alla tre visar att cache väntar på bildladdning och att SVG-reserven fungerar efter ett misslyckat cacheförsök. Tidigare kartversioner före rastercache godkända i start/WebKit 46923666788 och 46921380698, Pages 46923667376/46921380748. Nya CI-resultat för rastercache ej rapporterade; lokal fullständig körning blockerad av nätverksåtkomst till GitHub. Ingen ny FPS-vinst uppmätt. Inkorg inga pending. Användaren har redan bekräftat förbättring i Skogsvägen; ingen ny fullbild där krävs.
