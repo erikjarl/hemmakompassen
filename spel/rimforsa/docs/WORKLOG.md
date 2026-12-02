@@ -1565,3 +1565,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 ### 2026-12-02 – Ängsbackens strand och åkrar
 
 2026-12-02 – ÄNGSBACKEN-BILD-01: mjukare oregelbundna åkerkonturer med originalraster, strandövergång och djupskiftning i sjön (386bdd17). Väg, vattenpolygon, byggnader och stenhinder oförändrade; cachetaggar uppdaterade (7429e1be). Isolerade koordinatprov för vägportal, vattenhinder och sjöns landmärke godkända. Ny start/WebKit 46921380698 och Pages 46921380748 ännu ej bekräftade vid kontroll. Detta är fortsatt provisorisk rasterbaserad SVG, inte ny komplett originalbild. Grottan avbockad efter godkända start/WebKit 46918403210, tidigare Pages 46918403216 och kodgranskning; tidigare 24 bredare kontraktsfel avser andra funktioner och återinförs inte som grottkrav. Inkorg inga nya pending.
+
+
+### 2026-12-02 – Skogsvägens strand och åkerkonturer
+
+2026-12-02 – SKOGSVÄG-BILD-01: Skogssjön fick rasterbaserad strandövergång och djupskiftning; tre åkrar fick oregelbundna kantlinjer med originaltextur (ffefcb73). 314 träd, hinderpolygoner och vägkoordinater bevarade; cachetaggar uppdaterade (e9e7bd35). Nio isolerade prov godkända: vatten, hus, sten, landmärken, båda vägändar, korrekt/avvisad portal och bil genom kurvor. Ny start/WebKit och Pages ännu ej bekräftade; Ängsbackens föregående Pages 46921380748 godkänd, browser 46921380698 ännu pågående vid kontroll. Båda kartorna kvar som provisoriska rasterbaserade SVG, fullständig originalillustration saknas. Inkorg inga nya pending.
