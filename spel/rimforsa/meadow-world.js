@@ -34,7 +34,7 @@ function crossing(region,x,y,dx,forest){
  if(region==='angsbacken'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const p={region:'skogsvagen',x:54,y:forest.roadY(54)};return forest.canStand(p.x,p.y)&&forest.canDrive(p.x,p.y)?p:null;}
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./angsbacken-karta-v1.svg?v=7';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./angsbacken-karta-v1.svg?v=8';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);return;}
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();lake.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
