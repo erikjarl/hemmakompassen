@@ -1,3 +1,7 @@
+## 2026-12-03 – SAMLAR-DAG-01 / Skogens lykta
+
+2026-12-03 – SAMLAR-DAG-01/LYKTA-20261203-01: privat inkorg inga pending/accepted. Ny komplett samlaruppsättning Skogens lykta med sex unika delar i Skogsvägen, Ängsbacken, Tallheden och Kisa. Egen handritad pixel-SVG och turkos fyndgrafik; befintlig kompass, mat, kontonyckel och övriga föremål bevarade. 19 isolerade register-/spar-/dubblett-/kvotprov samt sex gångbarhets- och räckviddsprov (56 719 nåbara nätpunkter på fyra kartor) och inline-syntax godkända. Browserprov för båda uppsättningarna, 13 delar, bildladdning och omstart uppdaterat; senaste CI/Pages ännu ej verifierat. Föregående Robbot start/WebKit 47067609741 och Pages 47067609923 godkända, generellt UI-test 47067609913 rött. Dagsmål: 0/2 nya kartor, 0/1 portal, 1/1 samlaruppsättning implementerad, browserverifiering återstår.
+
 ## 2026-12-03 – ROBBOT-MACK-01
 
 2026-12-03 – ROBBOT-MACK-01: privat inkorg inga pending/accepted. En andra Robbot på huvudkartan söder om bensinmacken (394,775), originalet i Helvetets portar bevarat. Samma spriteatlas, kamouflage, hoppattack, hypnos och följning; egen hageplats, separat sparnyckel och kontoallowlist, kartmarkör och rutt. 11 isolerade register-, attack-, hypnos-, spar-, geometriprov och syntax godkända, inklusive en verklig attackpuls i simulerad monsterloop. Browserprov för verklig gångmask, rutt, nio indexporträtt och nio hageplatser uppdaterat; start/WebKit/Pages och fysisk mobil ännu ej verifierade. Dagsmål 3 december: 0/2 kartor, 0/1 portal, 0/1 samlaruppsättning; direkt beställning prioriterad.

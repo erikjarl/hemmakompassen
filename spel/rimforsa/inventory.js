@@ -18,7 +18,13 @@
   {region:'angsbacken',x:1040,y:225},{region:'angsbacken',x:130,y:1010},
   {region:'tallheden',x:735,y:960},{region:'kisa',x:1160,y:1035},
   {region:'echo-chamber'}
- ].map((p,i)=>Object.freeze({...p,id:'lost-compass-'+(i+1)}))}].map(s=>Object.freeze({...s,parts:Object.freeze(s.parts)})));
+ ].map((p,i)=>Object.freeze({...p,id:'lost-compass-'+(i+1)}))},
+ {id:'forest-lantern',name:'Skogens lykta',partName:'lyktdel',art:'./forest-lantern.svg?v=1',parts:[
+  {region:'skogsvagen',x:1050,y:935},{region:'skogsvagen',x:450,y:125},
+  {region:'angsbacken',x:215,y:965},{region:'tallheden',x:280,y:307},
+  {region:'tallheden',x:1295,y:280},{region:'kisa',x:225,y:760}
+ ].map((p,i)=>Object.freeze({...p,id:'forest-lantern-'+(i+1)}))}
+ ].map(s=>Object.freeze({...s,parts:Object.freeze(s.parts)})));
  const parts=new Map(SETS.flatMap(s=>s.parts.map(p=>[p.id,p])));
  const known=new Map([...ITEMS.map(item=>[item.id,item]),...parts]);
  const FOOD=Object.freeze({paronglass:1,vaniljglass:1,ananaspizza:2});

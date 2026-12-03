@@ -294,24 +294,24 @@ try {
     await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/1\/7 delar hittade/);
     await heathPage.locator('#closeBag').tap();
     console.log('TALLHEDEN ECHO CHAMBER TOUCH RETRY WIN SAFE RETURN OK');
-    const parts=await heathPage.evaluate(()=>window.RimforsaInventory.sets[0].parts);
+    const parts=await heathPage.evaluate(()=>window.RimforsaInventory.sets.flatMap(s=>s.parts));
     const collect=async(p)=>{await heathPage.evaluate(p=>window.__rimforsaTest.moveTo(p.x,p.y),p);await heathPage.waitForFunction(id=>window.__rimforsaTest.bag.has(id),p.id);};
     for(const p of parts.filter(p=>p.region==='tallheden'))await collect(p);
    }
    await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld;const x=h.W-54,y=h.roadY(x);t.moveTo(x,y);if(mode==='heli'){t.helicopter.position.x=x;t.helicopter.position.y=y;}},mode);
    await heathPage.keyboard.down('ArrowRight');try{await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='angsbacken',{},{timeout:5000});}finally{await heathPage.keyboard.up('ArrowRight');}
    if(mode==='walk'){
-    const parts=await heathPage.evaluate(()=>window.RimforsaInventory.sets[0].parts);
+    const parts=await heathPage.evaluate(()=>window.RimforsaInventory.sets.flatMap(s=>s.parts));
     const collect=async(p)=>{await heathPage.evaluate(p=>window.__rimforsaTest.moveTo(p.x,p.y),p);await heathPage.waitForFunction(id=>window.__rimforsaTest.bag.has(id),p.id);};
     for(const p of parts.filter(p=>p.region==='angsbacken'))await collect(p);
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;t.moveTo(m.W-24,m.roadY(m.W-24));return t.crossSouthPortal(0,1)&&t.region()==='skogsvagen';}));
     for(const p of parts.filter(p=>p.region==='skogsvagen'))await collect(p);
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld,w=window.RimforsaWestWorld;t.moveTo(f.W-24,f.roadY(f.W-24));if(!t.crossSouthPortal(0,1))return false;t.moveTo(w.W-24,w.roadY(w.W-24));if(!t.crossSouthPortal(0,1))return false;t.moveTo(490,1062);if(!t.crossSouthPortal(1,0))return false;const s=window.RimforsaSouthWorld;t.moveTo(s.roadX(s.H-24),s.H-24);return t.crossSouthPortal(1,0)&&t.region()==='kisa';}));
     for(const p of parts.filter(p=>p.region==='kisa'))await collect(p);
-    await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/7\/7 delar hittade – komplett/);
+    await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/7\/7 delar hittade – komplett/);assert.match(await heathPage.locator('#collectionShelf').textContent(),/6\/6 delar hittade – komplett/);await heathPage.waitForFunction(()=>[...document.querySelectorAll('#collectionShelf img')].every(i=>i.complete&&i.naturalWidth>0));
     await heathPage.locator('#closeBag').tap();await heathPage.reload({waitUntil:'load'});await heathPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
-    assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collectedParts().length),7);
-    console.log('COMPASS SEVEN PARTS ALL MAPS ECHO AND RELOAD OK');
+    assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collectedParts().length),13);assert(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collections().every(s=>s.found.every(Boolean))));
+    console.log('COMPASS AND LANTERN THIRTEEN PARTS ALL MAPS ECHO AND RELOAD OK');
    }
    console.log('TALLHEDEN ROAD ROUNDTRIP',mode,checks);
   }
