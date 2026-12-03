@@ -1,3 +1,7 @@
+## 2026-12-04 – SAMLAR-DAG-01 / Månstenen
+
+2026-12-04 – SAMLAR-DAG-01 / MANSTEN-20261204-01: privat inkorg inga pending/accepted. Ny Månstenen med sex unika skärvor i fem världar, egen pixel-SVG i väskan och blåviolett fyndmarkör. Samma befintliga sparnyckel och kontoallowlist. Sex fyndpunkter verifierade nåbara via geometrisk fyrvägssökning på 10-pixelnät; inga befintliga fynd flyttade. Lagerprov och browserprov för 19 delar/omstart uppdaterade, ännu inte verifierade i CI. Spelcommit 90996324; start/WebKit 47228470599, Pages 47228470662, generellt UI 47228470578 väntar. Mossdalen fortfarande ej integrerad efter föregående blockerade skrivning; ingen ny karta räknad. Fysisk visuell kontroll och faktisk serverinloggning ej verifierade. Nästa: hemsideinkorg, därefter dagens kartor eller kreativa portal.
+
 ## 2026-12-04 – KARTA-DAG-02 / blockerat pass
 
 2026-12-04 – KARTA-DAG-02: privat inkorg inga pending/accepted. Förberedde ny kartdel Mossdalen väster om Rävängen med 260 träd, fyra landmärken och 6835 isolerade geometriprov. GitHub-skrivningen blockerades; kontroll av main bekräftar att inga Mossdalen-filer publicerats. Ingen ny kartdel räknas som levererad, rotation oförändrad. Föregående Tallheden start/WebKit 47220996583 och Pages 47220996647 godkända, generellt UI 47220996671 rött. Äldre testloggar visar bland annat gamla parameterkrav och separat Hemmakompassen-testfel; hela felbilden är inte utredd. Dagsmål 4 december: 0/2 kartor, 0/1 portal, 0/1 samlaruppsättning. Fortsatt prioritet: hemsideinkorg, sedan dagens nya kartdelar.

@@ -29,13 +29,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-01 – Hedängen.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SAMLAR-DAG-01 – Månstenen.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars ÄNGSBACKEN-BILD-01 efter CI-kontroll.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars dagens kartor eller PORT-DAG-01 om kartintegration är blockerad.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-04 – KARTA-DAG-02: privat inkorg inga pending/accepted. Förberedde ny kartdel Mossdalen väster om Rävängen med 260 träd, fyra landmärken och 6835 isolerade geometriprov. GitHub-skrivningen blockerades; kontroll av main bekräftar att inga Mossdalen-filer publicerats. Ingen ny kartdel räknas som levererad, rotation oförändrad. Föregående Tallheden start/WebKit 47220996583 och Pages 47220996647 godkända, generellt UI 47220996671 rött. Äldre testloggar visar bland annat gamla parameterkrav och separat Hemmakompassen-testfel; hela felbilden är inte utredd. Dagsmål 4 december: 0/2 kartor, 0/1 portal, 0/1 samlaruppsättning. Fortsatt prioritet: hemsideinkorg, sedan dagens nya kartdelar.
+**Senaste avslutningsnotis:** 2026-12-04 – SAMLAR-DAG-01 / MANSTEN-20261204-01: privat inkorg inga pending/accepted. Ny Månstenen med sex unika skärvor i fem världar, egen pixel-SVG i väskan och blåviolett fyndmarkör. Samma befintliga sparnyckel och kontoallowlist. Sex fyndpunkter verifierade nåbara via geometrisk fyrvägssökning på 10-pixelnät; inga befintliga fynd flyttade. Lagerprov och browserprov för 19 delar/omstart uppdaterade, ännu inte verifierade i CI. Spelcommit 90996324; start/WebKit 47228470599, Pages 47228470662, generellt UI 47228470578 väntar. Mossdalen fortfarande ej integrerad efter föregående blockerade skrivning; ingen ny karta räknad. Fysisk visuell kontroll och faktisk serverinloggning ej verifierade. Nästa: hemsideinkorg, därefter dagens kartor eller kreativa portal.
 
 ## Kvar att göra – aktiv arbetskö (6)
 
@@ -52,7 +52,7 @@ Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när 
 
 **Bindande kartgrafik- och prestandaregel (2 december 2026, uttryckligt användarbeslut; företräde vid konflikt med äldre grafikregler):** Förstahandsvalet är alltid en färdig detaljrik bildgenererad kartbakgrund (PNG/WebP i Rimforsa/Ulrika-stil). När den inte kan framställas eller integreras är Skogsvägens sammansatta detaljrika grafik med originaltexturer, illustrerade träd, hus, vatten och terräng ett godkänt alternativ, även som slutlig grafik om utseende och prestanda är tillräckliga. Komplex statisk SVG får inte ritas direkt i varje spelbildruta: rasterisera en gång i kartans naturliga upplösning till en separat canvas eller färdig PNG/WebP och återanvänd samma pixelbild för spelplan och minikarta. Initiera cache först när bilden är laddad; behåll reservbild vid fel, ändra inte kollisionsgeometri eller vägportaler vid rasterisering och bevara pixelgrafikens skärpa. Testa cacheanrop, bildlikhet, färdsätt och start/WebKit; kontrollera upplevd mobilprestanda, redovisa uppmätt FPS bara om faktiskt mätt. Förebild: Skogsvägen, forest-world.js, commit 4871b33e; användaren bekräftade att spelet fungerar bättre efter denna ändring. Samma metod ska användas för alla framtida sammansatta statiska kartbakgrunder. Undvik att skapa ny fullbild enbart för att ersätta en redan godkänd sammansatt karta.
 
-**Dagsuppföljning (4 december 2026):** 0/2 kartor, 0/1 portal, 0/1 samlaruppsättning. Mossdalen förberedd men ej integrerad; skrivning blockerad.
+**Dagsuppföljning (4 december 2026):** 0/2 kartor, 0/1 portal, 1/1 samlaruppsättning implementerad (MANSTEN-20261204-01, spelcommit 90996324, sex nåbarhetsprov godkända, CI kvar). Mossdalen förberedd men ej integrerad; skrivning blockerad.
 
 **Dagsuppföljning (3 december 2026):** 2/2 kartor implementerade (BJORK-20261203-01, 0867efcc; start/WebKit 47079383443 och Pages 47079383541 godkända; RAV-20261203-02, a2b07cf9, start/WebKit 47089451674 och Pages 47089449242 godkända), 1/1 kreativ portal implementerad (STEN-20261203-01, 09d8af76; 355 isolerade prov godkända; komplett browserprov tillagt i oberoende starttest, 13 lösningssteg isolerat godkända; senare oberoende start 47136758805 godkänd), 1/1 samlaruppsättning verifierad (LYKTA-20261203-01, start/WebKit 47069746659 och Pages 47069746706).
 
