@@ -1,3 +1,7 @@
+## 2026-12-03 – KISA-BILD-01 / Norra sjöstranden
+
+2026-12-03 – KISA-BILD-01: privat inkorg inga pending/accepted. Befintlig sjöpromenad kompletterad till sammanhängande vandringsslinga runt hela sjön; ny kartmarkör och navigeringsknapp Norra sjöstranden (304,200). Nio träd flyttade, 246 bevarade. Vatten, hus, stenar, bilväg och vägportaler oförändrade; cache v14/script v18 samt reservslinga. 4550 isolerade gångbarhetsprov och åtta statiska återläsningskontroller godkända. Spelcommit e2a2e3e2; ny Pages 47202213098, start/WebKit 47202213219 och UI 47202213395 ännu ej färdiga vid kontroll. Föregående Ängsbacken start/WebKit 47199669846 och Pages 47199669859 godkända, generellt UI 47199669438 rött. Ingen fysisk visuell kontroll. Nästa TALLHEDEN-01 efter inkorg och verifiering.
+
 ## 2026-12-03 – ÄNGSBACKEN-BILD-01 / Stenbacken
 
 2026-12-03 – ÄNGSBACKEN-BILD-01: privat inkorg inga pending/accepted. Ny illustrerad gångstig från Ängsstugan till Stenbacken (1040,230) med rastbänk, kartmarkör och navigeringsknapp; tre träd flyttade, 272 bevarade. Vatten, hus, stenar, bilväg och vägportaler oförändrade; cache v14/script v16 och reservstig. 2255 isolerade geometriprov och åtta statiska återläsningskontroller godkända. Spelcommit 11b42855, Pages-kontroll 47199669859 success; ny start/WebKit 47199669846 och UI 47199669438 pågående vid kontroll. Föregående start 47136758805 och Pages 47136758884 godkända, generellt UI 47136758641 rött. Ingen fysisk visuell kontroll. Nästa KISA-BILD-01 efter inkorg och verifiering.
