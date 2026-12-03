@@ -3,7 +3,7 @@
 'use strict';
 const W=1448,H=1086,road=[[0,610],[180,610],[365,665],[510,640],[680,560],[870,490],[1050,455],[1240,505],[1448,505]],lake=[[960,750],[1020,707],[1125,698],[1210,730],[1260,810],[1240,887],[1160,936],[1050,927],[974,875],[935,810]],houses=[[540,365,100,78],[240,820,100,76]],rocks=[[325,250,70,43],[1270,220,45,33],[735,900,60,38]];
 // Safe walking destinations on the existing paths, outside the water and buildings.
-const landmarks=Object.freeze({lake:Object.freeze({x:1100,y:680,label:'Tallsjön'}),cottage:Object.freeze({x:590,y:465,label:'Tallstugan'}),farm:Object.freeze({x:290,y:804,label:'Hedgården'}),viewpoint:Object.freeze({x:1300,y:740,label:'Utsikten'}),southShore:Object.freeze({x:1110,y:977,label:'Södra stranden'})});
+const landmarks=Object.freeze({lake:Object.freeze({x:1100,y:680,label:'Tallsjön'}),cottage:Object.freeze({x:590,y:465,label:'Tallstugan'}),farm:Object.freeze({x:290,y:804,label:'Hedgården'}),viewpoint:Object.freeze({x:1300,y:740,label:'Utsikten'}),southShore:Object.freeze({x:1110,y:977,label:'Södra stranden'}),echoCave:Object.freeze({x:325,y:305,label:'Ekokammaren'})});
 function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
 function roadY(x){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(x<=c)return b+(d-b)*Math.max(0,(x-a)/(c-a));}return road.at(-1)[1];}
 function blocked(x,y){return inside(x,y,lake)||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}

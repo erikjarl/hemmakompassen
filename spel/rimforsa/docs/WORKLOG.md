@@ -1,3 +1,7 @@
+## 2026-12-03 – TALLHEDEN-01 / Ekokammarens kartrutt och stenstigsprov
+
+2026-12-03 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ekokammaren får kartmarkör och navigeringsknapp vid befintlig gångbar ingång (325,305), script v6; grafiken och hindren oförändrade. Statisk kontroll av knapp/markör/entré godkänd. Oberoende starttest utökat med verklig kartrutt till Ekokammaren samt Björkdalenportalens touch, tangentbord, omstart, tre kristaller, vinst, oförändrad ekonomi/inventarium och säker retur. 13 lagliga lösningssteg och tre kristaller isolerat verifierade; nya browserprov ännu ej körda klart. Kisa start/WebKit 47133593297 och Pages 47133593398/47133590060 godkända, generellt UI 47133593373 rött. Nästa ÄNGSBACKEN-BILD-01 efter inkorg och verifiering.
+
 ## 2026-12-03 – KISA-BILD-01 / Skogsstenen
 
 2026-12-03 – KISA-BILD-01: privat inkorg inga pending/accepted. Ny illustrerad skogsslinga från norra bilvägen runt befintligt stenparti, kartmarkör och knapp Skogsstenen (1240,248). 8 träd flyttade, 246 bevarade. Vatten, hus, stenar, bilväg och vägportaler oförändrade; cache v13/script v17 samt reservstig. 3438 isolerade gångbarhetsprov samt statisk kontroll av knapp och kartmarkör godkända. Ängsbacken start/WebKit 47130778879 och Pages 47130778816/47130775512 godkända, generellt UI 47130778943 rött. Ny CI, visuell kontroll och originalbildsöverföring kvar. Nästa TALLHEDEN-01 efter inkorg.

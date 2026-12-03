@@ -282,6 +282,13 @@ try {
    const checks=await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld,m=window.RimforsaMeadowWorld;return {continuity:h.roadY(h.W)===m.roadY(0),art:h.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),water:!h.canStand(1100,810),rock:!h.canStand(325,250),house:!h.canStand(590,400),landmarks:Object.values(h.landmarks).every(p=>h.canStand(p.x,p.y)),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='tallheden'};},mode);
    assert(Object.values(checks).every(Boolean),JSON.stringify(checks));
    if(mode==='walk'){
+    // Real map route to the existing cave, rather than a teleport into its trigger.
+    await heathPage.evaluate(()=>window.__rimforsaTest.moveTo(365,360));
+    await heathPage.locator('#miniMapBtn').tap();
+    assert(await heathPage.locator('#goHeathEcho').isVisible());
+    await heathPage.locator('#goHeathEcho').tap();
+    await heathPage.waitForFunction(()=>{const t=window.__rimforsaTest;return Math.hypot(t.state.x-325,t.state.y-305)<12;},{},{timeout:10000});
+    console.log('TALLHEDEN ECHO MAP ROUTE OK');
     const before=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(325,305);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};});
     await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i ekokammaren'&&!document.getElementById('interact').hidden);
     await heathPage.locator('#interact').tap();await heathPage.locator('#echoChamber[open]').waitFor({state:'visible'});
@@ -297,6 +304,25 @@ try {
     const parts=await heathPage.evaluate(()=>window.RimforsaInventory.sets.flatMap(s=>s.parts));
     const collect=async(p)=>{await heathPage.evaluate(p=>window.__rimforsaTest.moveTo(p.x,p.y),p);await heathPage.waitForFunction(id=>window.__rimforsaTest.bag.has(id),p.id);};
     for(const p of parts.filter(p=>p.region==='tallheden'))await collect(p);
+    // Visit today's creative portal in the actual game, touch controls and keyboard.
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld;t.moveTo(24,h.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='bjorkdalen';}));
+    await heathPage.waitForFunction(()=>window.RimforsaBirchWorld.artworkReady());
+    const stoneBefore=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(330,410);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};});
+    await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Utforska stenstigen'&&!document.getElementById('interact').hidden);
+    await heathPage.locator('#interact').tap();await heathPage.locator('#stoneTrail[open]').waitFor({state:'visible'});
+    const stoneAt=i=>heathPage.locator('[data-stone="'+i+'"]');
+    assert(await stoneAt(0).isDisabled());
+    await stoneAt(5).tap();assert.match(await stoneAt(24).getAttribute('aria-label'),/^Lage,/);
+    await heathPage.keyboard.press('ArrowLeft');assert.match(await stoneAt(24).getAttribute('aria-label'),/^Lage,/);
+    await heathPage.keyboard.press('ArrowRight');assert.match(await stoneAt(25).getAttribute('aria-label'),/^Lage,/);
+    await heathPage.locator('#stoneRestart').tap();assert.match(await stoneAt(24).getAttribute('aria-label'),/^Lage,/);
+    for(const i of [25,26,27,21,15,14,13,14,15,16,10,4,5])await stoneAt(i).tap();
+    assert.match(await heathPage.locator('#stoneStatus').textContent(),/alla tre kristaller/);
+    await heathPage.locator('#stoneExit').tap();
+    assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};}),stoneBefore);
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,b=window.RimforsaBirchWorld;t.moveTo(b.W-24,b.roadY(b.W-24));return t.crossSouthPortal(0,1)&&t.region()==='tallheden';}));
+    console.log('BJORKDALEN STONE TRAIL TOUCH KEYBOARD RESTART WIN SAFE RETURN OK');
+
    }
    await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld;const x=h.W-54,y=h.roadY(x);t.moveTo(x,y);if(mode==='heli'){t.helicopter.position.x=x;t.helicopter.position.y=y;}},mode);
    await heathPage.keyboard.down('ArrowRight');try{await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='angsbacken',{},{timeout:5000});}finally{await heathPage.keyboard.up('ArrowRight');}
