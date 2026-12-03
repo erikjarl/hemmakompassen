@@ -3,7 +3,7 @@
 'use strict';
 const W=1448,H=1086,road=[[0,610],[180,610],[365,665],[510,640],[680,560],[870,490],[1050,455],[1240,505],[1448,505]],lake=[[960,750],[1020,707],[1125,698],[1210,730],[1260,810],[1240,887],[1160,936],[1050,927],[974,875],[935,810]],houses=[[540,365,100,78],[240,820,100,76]],rocks=[[325,250,70,43],[1270,220,45,33],[735,900,60,38]];
 // Safe walking destinations on the existing paths, outside the water and buildings.
-const landmarks=Object.freeze({lake:Object.freeze({x:1100,y:680,label:'Tallsjön'}),cottage:Object.freeze({x:590,y:465,label:'Tallstugan'}),farm:Object.freeze({x:290,y:804,label:'Hedgården'}),viewpoint:Object.freeze({x:1300,y:740,label:'Utsikten'}),southShore:Object.freeze({x:1110,y:977,label:'Södra stranden'}),echoCave:Object.freeze({x:325,y:305,label:'Ekokammaren'})});
+const landmarks=Object.freeze({lake:Object.freeze({x:1100,y:680,label:'Tallsjön'}),cottage:Object.freeze({x:590,y:465,label:'Tallstugan'}),farm:Object.freeze({x:290,y:804,label:'Hedgården'}),viewpoint:Object.freeze({x:1300,y:740,label:'Utsikten'}),southShore:Object.freeze({x:1110,y:977,label:'Södra stranden'}),echoCave:Object.freeze({x:325,y:305,label:'Ekokammaren'}),farmTrail:Object.freeze({x:420,y:744,label:'Hedstigen'})});
 function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
 function roadY(x){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(x<=c)return b+(d-b)*Math.max(0,(x-a)/(c-a));}return road.at(-1)[1];}
 function blocked(x,y){return inside(x,y,lake)||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
@@ -34,7 +34,7 @@ function crossing(region,x,y,dx,meadow){
  if(region==='tallheden'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const p={region:'angsbacken',x:54,y:meadow.roadY(54)};return meadow.canStand(p.x,p.y)&&meadow.canDrive(p.x,p.y)?p:null;}
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./tallheden-karta-v1.svg?v=5';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./tallheden-karta-v1.svg?v=6';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 // Static composited SVG: rasterize once at native size, reuse for world/minimap.
 let raster=null,rasterAttempted=false;
@@ -56,6 +56,7 @@ g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();la
 g.beginPath();[[365,665],[390,590],[410,515],[400,435],[375,390],[348,350],[325,305]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();[[1100,680],[1140,664],[1185,665],[1220,690],[1260,715],[1300,740]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();[[1300,740],[1320,800],[1300,890],[1255,945],[1190,974],[1110,977],[1020,965],[950,925],[900,860],[900,780],[940,713],[1010,675],[1100,680]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
+g.beginPath();[[590,465],[590,515],[560,555],[510,640],[470,690],[420,744],[355,785],[290,804]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=44;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
 for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}g.fillStyle='#192923';g.fillRect(313,279,24,14);}
