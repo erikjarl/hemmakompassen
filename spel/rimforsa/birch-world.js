@@ -34,7 +34,7 @@ function crossing(region,x,y,dx,heath){
  if(region==='bjorkdalen'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const p={region:'tallheden',x:54,y:heath.roadY(54)};return heath.canStand(p.x,p.y)&&heath.canDrive(p.x,p.y)?p:null;}
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./bjorkdalen-karta-v1.svg?v=1';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./bjorkdalen-karta-v1.svg?v=2';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 // Static composited SVG: rasterize once at native size, reuse for world/minimap.
 let raster=null,rasterAttempted=false;

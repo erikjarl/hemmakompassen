@@ -139,6 +139,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <p id="pizzaStatus" class="pizza-status" role="status" aria-live="polite">En nybakad pizzaslice väntar!</p>
  <button type="button" id="closePizza" class="smallBtn">Tillbaka till Rimforsa ✕</button></div>
  </div>
+ <dialog id="stoneTrail" aria-labelledby="stoneTitle" style="width:min(560px,calc(100% - 16px));max-height:92dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:8px;box-sizing:border-box"><h2 id="stoneTitle" style="margin:3px 0">Björksjöns stenstig</h2><p id="stoneStatus" role="status" aria-live="polite" style="margin:6px 0"></p><div id="stoneBoard" role="group" aria-label="Stenstig över sjön" style="position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));aspect-ratio:6/5;background:#326c84 url('./stone-trail-scene.svg?v=1') center/100% 100% no-repeat;border:2px solid #819a79;image-rendering:pixelated;overflow:hidden"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button type="button" class="smallBtn" id="stoneRestart">Börja om</button><button type="button" class="smallBtn" id="stoneExit">Till Björksjön</button></div><p style="font-size:13px;margin:6px 0">Tryck på en sten bredvid Lage eller använd piltangenterna. Samla alla tre kristaller och nå stranden längst upp till höger.</p></dialog>
  <dialog id="echoChamber" aria-labelledby="echoTitle" style="width:min(580px,calc(100% - 24px));max-height:92dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:12px;box-sizing:border-box"><h2 id="echoTitle">Ekokammaren</h2><div id="echoScene" style="background:#25242f url('./cave-panorama.svg?v=1') center/cover;min-height:180px;padding:16px;border:2px solid #8e785b;border-radius:8px;display:grid;align-content:center;gap:12px"><p id="echoPattern" style="background:#13251eea;padding:10px;border-radius:6px;text-align:center;font-size:20px;letter-spacing:5px"></p><div id="echoPads" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px"><button type="button" class="smallBtn" data-echo="0" aria-label="Stjärna" style="min-height:54px;background:#d8b15b;color:#15261d;font-size:24px">★</button><button type="button" class="smallBtn" data-echo="1" aria-label="Måne" style="min-height:54px;background:#9bbbdc;color:#15261d;font-size:24px">☾</button><button type="button" class="smallBtn" data-echo="2" aria-label="Diamant" style="min-height:54px;background:#9bd1b2;color:#15261d;font-size:24px">◆</button><button type="button" class="smallBtn" data-echo="3" aria-label="Hjärta" style="min-height:54px;background:#e6a3a3;color:#15261d;font-size:24px">♥</button></div></div><p id="echoStatus" role="status" aria-live="polite"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button class="smallBtn" type="button" id="echoStart">Jag är redo!</button><button class="smallBtn" type="button" id="echoExit">Ut till Tallheden</button></div></dialog>
  <dialog id="monsterIndexDialog" aria-labelledby="monsterIndexHeading"><div class="index-top"><h2 id="monsterIndexHeading">Monsterindex</h2><button class="smallBtn" type="button" id="closeMonsterIndex">Tillbaka ✕</button></div><p id="monsterIndexSummary" role="status"></p><progress id="monsterIndexProgress" aria-label="Monster hemma i hagen" max="1" value="0"></progress><label class="monster-index-filter" for="monsterIndexFilter">Visa <select id="monsterIndexFilter"><option value="all">Alla monster</option><option value="wild">Inte fångade</option><option value="follow">Följer Lage</option><option value="collected">Hemma i hagen</option></select></label><p id="monsterIndexEmpty" hidden>Inga monster i den här gruppen.</p><ul id="monsterIndexList"></ul><p>Hypnotisera ett monster och ta det med hem till hagen för att samla det.</p></dialog>
  <div id="bagOverlay" class="bag-dialog" role="dialog" aria-modal="true" aria-label="Lages väska" hidden><div class="bag-panel"><h2>🎒 Lages väska</h2><p>Hitta saker och spara mat till när du behöver fler hjärtan.</p><p id="bagHealth" role="status" aria-live="polite" style="padding:8px 10px;background:#173c31;border:1px solid #6c8a66;border-radius:6px;margin:8px 0;font-weight:700"></p><section id="collectionShelf" aria-label="Samlarföremål"></section><ul class="bag-list" id="bagList"></ul><p id="bagDetail" class="bag-detail" role="status" aria-live="polite">Välj ett föremål i väskan för att titta närmare.</p><p class="bag-note" id="bagStatus"></p><div class="bag-actions"><button class="smallBtn" type="button" id="closeBag">Tillbaka till spelet</button><button class="smallBtn" type="button" id="clearBag">Töm väskan</button></div></div></div>
@@ -228,7 +229,8 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./forest-world.js?v=17"></script>
 <script src="./meadow-world.js?v=13"></script>
 <script src="./heath-world.js?v=3"></script>
-<script src="./birch-world.js?v=1"></script>
+<script src="./birch-world.js?v=2"></script>
+<script src="./stone-trail.js?v=1"></script>
 <script src="./monsters.js?v=32"></script>
 <script src="./inventory.js?v=8"></script>
 <script src="./item-art.js?v=1"></script>
@@ -763,6 +765,35 @@ for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('cl
 function closeEcho(){if(!echoDialog.open)return;stop();echoDialog.close();state.nearKey=null;updateMessage();interact.focus({preventScroll:true});}
 document.getElementById('echoExit').addEventListener('click',closeEcho);
 echoDialog.addEventListener('cancel',e=>{e.preventDefault();closeEcho();});
+const stoneTrail=window.RimforsaStoneTrail,stoneDialog=document.getElementById('stoneTrail'),stoneBoard=document.getElementById('stoneBoard');
+let stoneState=stoneTrail.fresh();
+const stoneCells=Array.from({length:stoneTrail.W*stoneTrail.H},(_,i)=>{
+ const b=document.createElement('button');b.type='button';b.dataset.stone=String(i);
+ const t=stoneTrail.tile(i);b.disabled=t==='.';b.style.cssText='position:relative;min-width:0;min-height:0;border:0;background:transparent;padding:0;touch-action:manipulation;cursor:pointer;display:grid;place-items:center';
+ if(t==='.')b.style.pointerEvents='none';
+ b.addEventListener('click',()=>stoneMove(stoneTrail.step(stoneState,i)));
+ stoneBoard.append(b);return b;
+});
+function renderStone(){
+ const count=stoneTrail.count(stoneState);
+ document.getElementById('stoneStatus').textContent=stoneState.won?'Du kom över sjön med alla tre kristaller!':'Kristaller: '+count+'/3'+(stoneState.pos===stoneTrail.goal?' – hämta de återstående kristallerna.':'');
+ stoneCells.forEach((b,i)=>{
+  const t=stoneTrail.tile(i),c=stoneTrail.crystals.indexOf(i),player=stoneState.pos===i;
+  b.setAttribute('aria-label',(player?'Lage, ':'')+(t==='G'?'Målstrand':t==='S'?'Startstrand':c>=0&&!(stoneState.mask&(1<<c))?'Kristall':t==='#'||t==='C'?'Sten':'Vatten')+', rad '+(Math.floor(i/6)+1)+', kolumn '+(i%6+1));
+  b.style.boxShadow=!stoneState.won&&stoneTrail.step(stoneState,i)!==stoneState?'inset 0 0 0 2px #f4e3a299':'none';
+  b.replaceChildren();
+  if(c>=0&&!(stoneState.mask&(1<<c))){const jewel=document.createElement('span');jewel.style.cssText='width:25%;aspect-ratio:1;background:#7de5d9;clip-path:polygon(50% 0,95% 35%,75% 85%,50% 100%,25% 85%,5% 35%);box-shadow:inset 3px 3px #fff';b.append(jewel);}
+  if(t==='G'&&!player){const marker=document.createElement('span');marker.textContent='MÅL';marker.style.cssText='font-size:clamp(9px,2.5vw,13px);font-weight:bold;color:#fff1ba;background:#294a35cc;border-radius:4px;padding:2px';b.append(marker);}
+  if(player){const p=document.createElement('span');const row={down:0,left:1,right:2,up:3}[stoneState.dir];p.style.cssText='position:absolute;width:85%;max-width:56px;aspect-ratio:1;background:url(./lage-sprites.png) 0 '+(row*100/3)+'%/400% 400%;image-rendering:pixelated;pointer-events:none';b.append(p);}
+ });
+}
+function stoneMove(next){if(!stoneDialog.open||next===stoneState)return;const before=stoneState;stoneState=next;renderStone();if(next.mask!==before.mask||next.won)audio.coin?.();}
+function openStone(){if(!worldIsPlaying()||!stoneTrail.near(region,state.x,state.y,state.inCar,state.inHeli))return false;stop();stoneState=stoneTrail.fresh();renderStone();stoneDialog.showModal();document.getElementById('stoneRestart').focus();return true;}
+function closeStone(){if(!stoneDialog.open)return;stop();stoneDialog.close();state.nearKey=null;updateMessage();interact.focus({preventScroll:true});}
+document.getElementById('stoneRestart').addEventListener('click',()=>{if(stoneDialog.open){stoneState=stoneTrail.fresh();renderStone();}});
+document.getElementById('stoneExit').addEventListener('click',closeStone);
+stoneDialog.addEventListener('cancel',e=>{e.preventDefault();closeStone();});
+stoneDialog.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();stoneMove(stoneTrail.direction(stoneState,e.key));}});
 const monsterIndexDialog=document.getElementById('monsterIndexDialog');
 let monsterIndexSignature='',lastMonsterIndexRefresh=-Infinity;
 function monsterIndexSnapshot(all){
@@ -932,7 +963,7 @@ let coinCandidates=[],coins=[],coinCount=0,coinNoticeUntil=0;
 let poops=[],hurtUntil=0;
 const JUMP_DURATION=.46,JUMP_HEIGHT=24;
 let jumpTime=0,jumpCooldown=0;
-function worldIsPlaying(){return !document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsterIndexDialog.open&&!echoDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen();}
+function worldIsPlaying(){return !document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsterIndexDialog.open&&!echoDialog.open&&!stoneDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen();}
 function jumpHeight(){return jumpTime>0?Math.round(JUMP_HEIGHT*Math.sin(Math.PI*(1-jumpTime/JUMP_DURATION))):0;}
 function startJump(){
  if(!worldIsPlaying()||state.inCar||state.inHeli||jumpTime>0||jumpCooldown>0)return false;
@@ -1810,6 +1841,7 @@ function resolveMapInteraction(){
  if(state.inCar)return {key:'car-exit'};
  if(nearCar())return {key:'car-enter'};
  if(region==='rimforsa')syncWildNpcs();const nearbyMonster=monsters.nearby(region,state.x,state.y);if(nearbyMonster)return {key:nearbyMonster.id};
+ if(stoneTrail.near(region,state.x,state.y,state.inCar,state.inHeli))return {key:'stone-trail'};
  if(echoNear(region,state.x,state.y,state.inCar,state.inHeli))return {key:'echo-chamber'};
  if(window.RimforsaCave.nearEntrance(region,state.x,state.y,state.inCar,state.inHeli))return {key:'ulrika-cave'};
  if(region!=='rimforsa')return {key:region};
@@ -1832,6 +1864,7 @@ function updateMessage(){
  const trollHere=key==='troll-game';
  if(monsterAction){const name=monsters[key].name;state.nearKey=key;interact.hidden=false;interact.textContent='Hypnotisera '+name;title.textContent=name;if(!noticeActive)message.textContent='Pricka mittlinjen tre gånger så följer '+name+' med dig!';return;}
  if(key===state.nearKey)return;
+ if(key==='stone-trail'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Utforska stenstigen';title.textContent='Björksjöns stenstig';message.textContent='En liten brygga leder till en hemlig stig över sjön.';return;}
  if(key==='echo-chamber'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Gå in i ekokammaren';title.textContent='Ekokammaren';message.textContent='En hemlig kammare under stenen. Vågar du följa ekot?';return;}
  if(key==='ulrika-cave'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Gå in i grottan';title.textContent='Grottan i Ulrika';message.textContent='Utforska tunneln och leta guld! Längre in behöver du Skogens lykta.';return;}
  state.near=(trollHere||npcHere)?null:near;state.nearKey=key;interact.hidden=!(carAction||trollHere||npcHere||near);state.messageLocked=false;
@@ -1870,6 +1903,7 @@ interact.addEventListener('click',()=>{
  if(action.key==='car-exit'){exitCar();return;}
  if(action.key==='car-enter'){enterCar();return;}
  if(action.key==='troll-game'){visitTroll();return;}
+ if(action.key==='stone-trail'){openStone();return;}
  if(action.key==='echo-chamber'){openEcho();return;}
  if(action.key==='ulrika-cave'){if(!worldIsPlaying())return;stop();window.RimforsaCave.start({hasLantern,onCoin:awardBonusResult,hasCoin:id=>rewardWallet.has(id),getWalletBalance:totalMoney,onSound:()=>audio.coin?.(),returnToMap:()=>{stop();state.nearKey=null;updateCoinScore();updateMessage();}});return;}
  if(monsters.all.some(m=>m.id===action.key)){startHypnosis(action.key);return;}
@@ -2239,7 +2273,7 @@ const iceBtn=document.getElementById('iceBtn');iceBtn.addEventListener('click',s
  jumpBtn.addEventListener("click",ev=>{if(ev.detail===0)startJump();});
  window.addEventListener("keydown",ev=>{if(ev.code!=="Space"||ev.repeat||!worldIsPlaying()||state.inCar||state.inHeli)return;if(["INPUT","TEXTAREA","SELECT","BUTTON"].includes(ev.target?.tagName))return;ev.preventDefault();startJump();});
 const inputMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};
-window.addEventListener('keydown',ev=>{if(taskDialog.open||monsterDialog.open||monsterIndexDialog.open||echoDialog.open||['INPUT','TEXTAREA','SELECT'].includes(ev.target?.tagName)||ev.target?.isContentEditable)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen()||window.RimforsaCave.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
+window.addEventListener('keydown',ev=>{if(taskDialog.open||monsterDialog.open||monsterIndexDialog.open||echoDialog.open||stoneDialog.open||['INPUT','TEXTAREA','SELECT'].includes(ev.target?.tagName)||ev.target?.isContentEditable)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen()||window.RimforsaCave.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
 window.addEventListener('keyup',ev=>{let dir=inputMap[ev.key];if(!dir)return;if(isBoatOpen())boatKeys[dir]=false;else keys[dir]=false});
 function resize(){const r=canvas.getBoundingClientRect(),ratio=Math.min(1,450/Math.max(1,r.width));canvas.width=Math.round(Math.max(265,r.width*ratio));canvas.height=Math.round(Math.max(240,r.height*ratio));ctx.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);
 // A* makes tapping anywhere on a street route around buildings instead of trying to walk through them.
