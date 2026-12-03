@@ -29,13 +29,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: PORT-DAG-01 – Björksjöns stenstig.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KARTA-DAG-02 – Rävängen.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KARTA-DAG-02 (andra dagskartan). Kontrollera senaste start/WebKit/Pages.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars TALLHEDEN-01/kartförfining efter kontroll av CI och Pages.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-03 – PORT-DAG-01/STEN-20261203-01: privat inkorg inga pending/accepted. Björksjöns stenstig: synlig liten brygga vid 330,410, gångbar entré, egen vatten-/stengrafik med originalraster och Lages sprite, tre kristaller, målstrand, touch/pilar, omstart och synkron retur utan ändring av hjärtan/mynt/inventarium. 355 isolerade prov (87 nåbara tillstånd) och inline-syntax, sju återlästa källkontroller godkända. Spelcommit 09d8af76 på main; ny browser/WebKit/Pages och visuell kontroll återstår. Föregående Björkdalen start/WebKit 47079383443 och Pages 47079383541 godkända, generellt UI-test 47079383588 rött. Dagsmål: 1/2 kartor implementerade, 1/1 kreativ portal implementerad (browserprov återstår), 1/1 samlaruppsättning verifierad. Nästa: KARTA-DAG-02 efter inkorgskontroll.
+**Senaste avslutningsnotis:** 2026-12-03 – KARTA-DAG-02/RAV-20261203-02: inkorg inga pending/accepted. Rävängen väster om Björkdalen, 1448×1086, ny väg y=480, Rävsjön, Rävstugan och Ängsgården, 230 illustrerade träd och återanvänd originalraster med engångscache. Dubbelriktad portal, karta/knapp/tryckväg, gång/bil/helikopter via gemensamt flöde. 481 isolerade kontroller inklusive väg, hinder, bil och inline-syntax. Dagsmål 2/2 kartor implementerade, 1/1 portal implementerad, 1/1 samlaruppsättning verifierad; ny browser/WebKit/Pages och visuell kontroll återstår. Nästa: kontrollera inkorg, därefter kartförfining enligt rotation.
 
 ## Kvar att göra – aktiv arbetskö (6)
 
@@ -52,7 +52,7 @@ Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när 
 
 **Bindande kartgrafik- och prestandaregel (2 december 2026, uttryckligt användarbeslut; företräde vid konflikt med äldre grafikregler):** Förstahandsvalet är alltid en färdig detaljrik bildgenererad kartbakgrund (PNG/WebP i Rimforsa/Ulrika-stil). När den inte kan framställas eller integreras är Skogsvägens sammansatta detaljrika grafik med originaltexturer, illustrerade träd, hus, vatten och terräng ett godkänt alternativ, även som slutlig grafik om utseende och prestanda är tillräckliga. Komplex statisk SVG får inte ritas direkt i varje spelbildruta: rasterisera en gång i kartans naturliga upplösning till en separat canvas eller färdig PNG/WebP och återanvänd samma pixelbild för spelplan och minikarta. Initiera cache först när bilden är laddad; behåll reservbild vid fel, ändra inte kollisionsgeometri eller vägportaler vid rasterisering och bevara pixelgrafikens skärpa. Testa cacheanrop, bildlikhet, färdsätt och start/WebKit; kontrollera upplevd mobilprestanda, redovisa uppmätt FPS bara om faktiskt mätt. Förebild: Skogsvägen, forest-world.js, commit 4871b33e; användaren bekräftade att spelet fungerar bättre efter denna ändring. Samma metod ska användas för alla framtida sammansatta statiska kartbakgrunder. Undvik att skapa ny fullbild enbart för att ersätta en redan godkänd sammansatt karta.
 
-**Dagsuppföljning (3 december 2026):** 1/2 kartor implementerade (BJORK-20261203-01, 0867efcc; start/WebKit 47079383443 och Pages 47079383541 godkända), 1/1 kreativ portal implementerad (STEN-20261203-01, 09d8af76; 355 isolerade prov godkända, browserprov återstår), 1/1 samlaruppsättning verifierad (LYKTA-20261203-01, start/WebKit 47069746659 och Pages 47069746706).
+**Dagsuppföljning (3 december 2026):** 2/2 kartor implementerade (BJORK-20261203-01, 0867efcc; start/WebKit 47079383443 och Pages 47079383541 godkända; RAV-20261203-02, isolerade prov godkända, browser/Pages återstår), 1/1 kreativ portal implementerad (STEN-20261203-01, 09d8af76; 355 isolerade prov godkända, browserprov återstår), 1/1 samlaruppsättning verifierad (LYKTA-20261203-01, start/WebKit 47069746659 och Pages 47069746706).
 
 **Dagsuppföljning (2 december 2026):** Ängsbacken och Tallheden är två tidigare skapade kartdelar denna dag; kartmålet 2/2 uppnått enligt arbetsloggen, slutlig grafikbedömning separat. Kreativ extra portal: 1/1 verifierad (Ekokammaren EKO-20261202-01). Komplett samlaruppsättning: 1/1 verifierad (KOMPASS-20261202-01). Start 46967230584 och Pages 46967230686; senare samlarhärdning verifierad i 46969598140/46969614086. MONSTER-INDEX-01: avslutad och arkiverad. Återkommande punkter ligger kvar som arbetsmål, inte avbockade en gång för alla. Vid hemsideärenden pausas samtliga sekundära mål utan att registrera dem som färdiga. Vid nytt datum nollställ endast dagens räknare, inte spelarens framsteg.
 

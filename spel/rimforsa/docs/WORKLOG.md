@@ -1,3 +1,7 @@
+## 2026-12-03 – KARTA-DAG-02 / Rävängen
+
+2026-12-03 – KARTA-DAG-02/RAV-20261203-02: inkorg inga pending/accepted. Rävängen väster om Björkdalen, 1448×1086, ny väg y=480, Rävsjön, Rävstugan och Ängsgården, 230 illustrerade träd och återanvänd originalraster med engångscache. Dubbelriktad portal, karta/knapp/tryckväg, gång/bil/helikopter via gemensamt flöde. 481 isolerade kontroller inklusive väg, hinder, bil och inline-syntax. Dagsmål 2/2 kartor implementerade, 1/1 portal implementerad, 1/1 samlaruppsättning verifierad; ny browser/WebKit/Pages och visuell kontroll återstår. Nästa: kontrollera inkorg, därefter kartförfining enligt rotation.
+
 ## 2026-12-03 – PORT-DAG-01 / Björksjöns stenstig
 
 2026-12-03 – PORT-DAG-01/STEN-20261203-01: privat inkorg inga pending/accepted. Björksjöns stenstig: synlig liten brygga vid 330,410, gångbar entré, egen vatten-/stengrafik med originalraster och Lages sprite, tre kristaller, målstrand, touch/pilar, omstart och synkron retur utan ändring av hjärtan/mynt/inventarium. 355 isolerade prov (87 nåbara tillstånd) och inline-syntax, sju återlästa källkontroller godkända. Spelcommit 09d8af76 på main; ny browser/WebKit/Pages och visuell kontroll återstår. Föregående Björkdalen start/WebKit 47079383443 och Pages 47079383541 godkända, generellt UI-test 47079383588 rött. Dagsmål: 1/2 kartor implementerade, 1/1 kreativ portal implementerad (browserprov återstår), 1/1 samlaruppsättning verifierad. Nästa: KARTA-DAG-02 efter inkorgskontroll.
