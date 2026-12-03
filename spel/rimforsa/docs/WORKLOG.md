@@ -1,3 +1,7 @@
+## 2026-12-03 – ÄNGSBACKEN-BILD-01 / Åkerstigen
+
+2026-12-03 – ÄNGSBACKEN-BILD-01: privat inkorg inga pending/accepted. Ny illustrerad gångstig runt östra åkern från Stenbacken till Ängsgården, kartmarkör och navigeringsknapp Åkerstigen (1350,405). 19 träd flyttade, 272 bevarade. Vatten, hus, stenar, bilväg och vägportaler oförändrade; cache v16/script v18 samt reservstig. 7025 isolerade gångbarhetsprov (geometrimodell) godkända. Föregående Tallheden start/WebKit 47212969712 och Pages 47212969721 godkända. Ny CI/Pages ännu ej verifierade; fysisk visuell kontroll ej utförd. Nästa KISA-BILD-01 efter inkorg och verifiering.
+
 ## 2026-12-03 – TALLHEDEN-01 / Tallgläntan
 
 2026-12-03 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad nordlig gångstig från Tallstugan via Tallgläntan (950,270) till nordöstra stenpartiet, 13 blomsterdetaljer, kartmarkör och navigeringsknapp. Femton träd flyttade, 285 bevarade. Vatten, hus, stenar, bilväg och vägportaler oförändrade; cache v7/script v8 samt reservstig. 3865 isolerade gångbarhetsprov och nio statiska återläsningskontroller godkända. Spelcommit 13873123. Nya CI: start/WebKit 47212969712 och Pages 47212969721 pågående vid kontroll. Föregående Kisa start/WebKit 47210385338 och Pages 47210385247 godkända, generellt UI 47210385541 rött. Ingen fysisk visuell kontroll. Nästa ÄNGSBACKEN-BILD-01 efter inkorg och verifiering.
