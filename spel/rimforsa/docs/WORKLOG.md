@@ -1,3 +1,7 @@
+## 2026-12-03 – TALLHEDEN-01 / Hedängen
+
+2026-12-03 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad gångstig från Hedstigen via Hedängen (760,730) till Tallsjöns västra vandringsslinga, 8 blomsterdetaljer, kartmarkör och navigeringsknapp. 11 träd flyttade, 285 bevarade. Vatten, hus, stenar, bilväg och vägportaler oförändrade; cache v8/script v9 samt reservstig. 4475 isolerade gångbarhetsprov (geometrimodell) godkända. Föregående Kisa start/WebKit 47218384063 och Pages 47218384166 godkända, generellt UI 47218384165 rött (functional/backend och game-contracts). Ny CI/Pages ännu ej verifierade; fysisk visuell kontroll ej utförd. Nästa ÄNGSBACKEN-BILD-01 efter inkorg och verifiering.
+
 ## 2026-12-03 – KISA-BILD-01 / Tallåsen
 
 2026-12-03 – KISA-BILD-01: privat inkorg inga pending/accepted. Ny illustrerad nordlig gångstig från Norra sjöstranden via Tallåsen (665,174) till norra väg- och skogsstigen, kartmarkör och navigeringsknapp. 17 träd flyttade, 246 bevarade. Vatten, hus, stenar, bilväg och vägportaler oförändrade; cache v16/script v20 samt reservstig. 6425 isolerade gångbarhetsprov (geometrimodell) godkända. Föregående Ängsbacken start/WebKit 47215839680 och Pages 47215839737 godkända, generellt UI 47215839986 rött. Ny CI/Pages ännu ej verifierade; fysisk visuell kontroll ej utförd. Nästa TALLHEDEN-01 efter inkorg och verifiering.
