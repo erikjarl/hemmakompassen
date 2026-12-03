@@ -1,3 +1,7 @@
+## 2026-12-04 – KARTA-DAG-02 / blockerat pass
+
+2026-12-04 – KARTA-DAG-02: privat inkorg inga pending/accepted. Förberedde ny kartdel Mossdalen väster om Rävängen med 260 träd, fyra landmärken och 6835 isolerade geometriprov. GitHub-skrivningen blockerades; kontroll av main bekräftar att inga Mossdalen-filer publicerats. Ingen ny kartdel räknas som levererad, rotation oförändrad. Föregående Tallheden start/WebKit 47220996583 och Pages 47220996647 godkända, generellt UI 47220996671 rött. Äldre testloggar visar bland annat gamla parameterkrav och separat Hemmakompassen-testfel; hela felbilden är inte utredd. Dagsmål 4 december: 0/2 kartor, 0/1 portal, 0/1 samlaruppsättning. Fortsatt prioritet: hemsideinkorg, sedan dagens nya kartdelar.
+
 ## 2026-12-03 – TALLHEDEN-01 / Hedängen
 
 2026-12-03 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad gångstig från Hedstigen via Hedängen (760,730) till Tallsjöns västra vandringsslinga, 8 blomsterdetaljer, kartmarkör och navigeringsknapp. 11 träd flyttade, 285 bevarade. Vatten, hus, stenar, bilväg och vägportaler oförändrade; cache v8/script v9 samt reservstig. 4475 isolerade gångbarhetsprov (geometrimodell) godkända. Föregående Kisa start/WebKit 47218384063 och Pages 47218384166 godkända, generellt UI 47218384165 rött (functional/backend och game-contracts). Ny CI/Pages ännu ej verifierade; fysisk visuell kontroll ej utförd. Nästa ÄNGSBACKEN-BILD-01 efter inkorg och verifiering.
