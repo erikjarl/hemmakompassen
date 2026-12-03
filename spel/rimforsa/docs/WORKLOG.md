@@ -1,3 +1,7 @@
+## 2026-12-03 – ROBBOT-MACK-01
+
+2026-12-03 – ROBBOT-MACK-01: privat inkorg inga pending/accepted. En andra Robbot på huvudkartan söder om bensinmacken (394,775), originalet i Helvetets portar bevarat. Samma spriteatlas, kamouflage, hoppattack, hypnos och följning; egen hageplats, separat sparnyckel och kontoallowlist, kartmarkör och rutt. 11 isolerade register-, attack-, hypnos-, spar-, geometriprov och syntax godkända, inklusive en verklig attackpuls i simulerad monsterloop. Browserprov för verklig gångmask, rutt, nio indexporträtt och nio hageplatser uppdaterat; start/WebKit/Pages och fysisk mobil ännu ej verifierade. Dagsmål 3 december: 0/2 kartor, 0/1 portal, 0/1 samlaruppsättning; direkt beställning prioriterad.
+
 ## 2026-12-02 – ÄNGSBACKEN-BILD-01
 
 2026-12-02 – ÄNGSBACKEN-BILD-01: inkorg inga pending/accepted. Föregående Kisa start/WebKit 46977684492 och Pages 46977684631 godkända; äldre generella kontraktstestfel kvar. Ny sammanhängande gångstig mellan Ängsstugan och Ängsgården, 1 435 koordinatprov mot vatten/hus/sten godkända; fyra träd flyttade, alla 272 bevarade. Oförändrad väg- och kollisionsgeometri, statisk grafik i befintlig engångsrastercache (e2e33367, 3026689a, 5e5243fc); cache v11/script v13. Dagens mål fortsatt 2/2 kartor, 1/1 portal, 1/1 samlaruppsättning. Visuell slutbedömning, senaste start/WebKit/Pages återstår; fysisk mobil ej testad. Nästa rotation Tallheden efter inkorg och dagsmål.

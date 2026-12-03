@@ -29,13 +29,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ÄNGSBACKEN-BILD-01 – Gångstig mellan stuga och gård.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ROBBOT-MACK-01 – Andra Robbot vid bensinmacken.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars nya dagsmål vid nytt datum, eller Tallheden/Kisa/Ängsbacken enligt rotation när dagens mål uppnådda. Kontrollera senaste start/Pages.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars nya dagsmål 3 december. Kontrollera senaste start/WebKit/Pages.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-02 – ÄNGSBACKEN-BILD-01: inkorg inga pending/accepted. Föregående Kisa start/WebKit 46977684492 och Pages 46977684631 godkända; äldre generella kontraktstestfel kvar. Ny sammanhängande gångstig mellan Ängsstugan och Ängsgården, 1 435 koordinatprov mot vatten/hus/sten godkända; fyra träd flyttade, alla 272 bevarade. Oförändrad väg- och kollisionsgeometri, statisk grafik i befintlig engångsrastercache (e2e33367, 3026689a, 5e5243fc); cache v11/script v13. Dagens mål fortsatt 2/2 kartor, 1/1 portal, 1/1 samlaruppsättning. Visuell slutbedömning, senaste start/WebKit/Pages återstår; fysisk mobil ej testad. Nästa rotation Tallheden efter inkorg och dagsmål.
+**Senaste avslutningsnotis:** 2026-12-03 – ROBBOT-MACK-01: privat inkorg inga pending/accepted. En andra Robbot på huvudkartan söder om bensinmacken (394,775), originalet i Helvetets portar bevarat. Samma spriteatlas, kamouflage, hoppattack, hypnos och följning; egen hageplats, separat sparnyckel och kontoallowlist, kartmarkör och rutt. 11 isolerade register-, attack-, hypnos-, spar-, geometriprov och syntax godkända, inklusive en verklig attackpuls i simulerad monsterloop. Browserprov för verklig gångmask, rutt, nio indexporträtt och nio hageplatser uppdaterat; start/WebKit/Pages och fysisk mobil ännu ej verifierade. Dagsmål 3 december: 0/2 kartor, 0/1 portal, 0/1 samlaruppsättning; direkt beställning prioriterad.
 
 ## Kvar att göra – aktiv arbetskö (6)
 
@@ -52,6 +52,8 @@ Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när 
 
 **Bindande kartgrafik- och prestandaregel (2 december 2026, uttryckligt användarbeslut; företräde vid konflikt med äldre grafikregler):** Förstahandsvalet är alltid en färdig detaljrik bildgenererad kartbakgrund (PNG/WebP i Rimforsa/Ulrika-stil). När den inte kan framställas eller integreras är Skogsvägens sammansatta detaljrika grafik med originaltexturer, illustrerade träd, hus, vatten och terräng ett godkänt alternativ, även som slutlig grafik om utseende och prestanda är tillräckliga. Komplex statisk SVG får inte ritas direkt i varje spelbildruta: rasterisera en gång i kartans naturliga upplösning till en separat canvas eller färdig PNG/WebP och återanvänd samma pixelbild för spelplan och minikarta. Initiera cache först när bilden är laddad; behåll reservbild vid fel, ändra inte kollisionsgeometri eller vägportaler vid rasterisering och bevara pixelgrafikens skärpa. Testa cacheanrop, bildlikhet, färdsätt och start/WebKit; kontrollera upplevd mobilprestanda, redovisa uppmätt FPS bara om faktiskt mätt. Förebild: Skogsvägen, forest-world.js, commit 4871b33e; användaren bekräftade att spelet fungerar bättre efter denna ändring. Samma metod ska användas för alla framtida sammansatta statiska kartbakgrunder. Undvik att skapa ny fullbild enbart för att ersätta en redan godkänd sammansatt karta.
 
+**Dagsuppföljning (3 december 2026):** 0/2 kartor, 0/1 kreativ portal, 0/1 samlaruppsättning. Direkt Robbot-beställning genomförd först; inget nytt dagsmål räknat.
+
 **Dagsuppföljning (2 december 2026):** Ängsbacken och Tallheden är två tidigare skapade kartdelar denna dag; kartmålet 2/2 uppnått enligt arbetsloggen, slutlig grafikbedömning separat. Kreativ extra portal: 1/1 verifierad (Ekokammaren EKO-20261202-01). Komplett samlaruppsättning: 1/1 verifierad (KOMPASS-20261202-01). Start 46967230584 och Pages 46967230686; senare samlarhärdning verifierad i 46969598140/46969614086. MONSTER-INDEX-01: avslutad och arkiverad. Återkommande punkter ligger kvar som arbetsmål, inte avbockade en gång för alla. Vid hemsideärenden pausas samtliga sekundära mål utan att registrera dem som färdiga. Vid nytt datum nollställ endast dagens räknare, inte spelarens framsteg.
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
@@ -62,7 +64,7 @@ Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när 
 
 ## Status
 
-71 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+72 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 
