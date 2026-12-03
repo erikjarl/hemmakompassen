@@ -321,6 +321,19 @@ try {
     assert.match(await heathPage.locator('#stoneStatus').textContent(),/alla tre kristaller/);
     await heathPage.locator('#stoneExit').tap();
     assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};}),stoneBefore);
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,b=window.RimforsaBirchWorld;t.moveTo(24,b.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='ravangen';}));
+    await heathPage.waitForFunction(()=>window.RimforsaFoxWorld.artworkReady());
+    const lampBefore=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(305,455);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};});
+    await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i lyktkammaren'&&!document.getElementById('interact').hidden);
+    await heathPage.locator('#interact').tap();await heathPage.locator('#lampChamber[open]').waitFor({state:'visible'});
+    const lampAt=n=>heathPage.locator('[data-lamp="'+n+'"]');
+    await lampAt(4).tap();await heathPage.locator('#lampRestart').tap();
+    for(const [round,sequence] of [[0,[0,4,8]],[1,[1,3,7]],[2,[0,2,4,6,8]]]){for(const n of sequence)await lampAt(n).tap();if(round<2){assert(await heathPage.locator('#lampNext').isVisible());await heathPage.locator('#lampNext').tap();}}
+    assert.match(await heathPage.locator('#lampStatus').textContent(),/alla lyktor i tre rum/);
+    await heathPage.locator('#lampExit').tap();
+    assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};}),lampBefore);
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaFoxWorld;t.moveTo(f.W-24,f.roadY(f.W-24));return t.crossSouthPortal(0,1)&&t.region()==='bjorkdalen';}));
+    console.log('RAVANGEN LAMP CHAMBER TOUCH THREE ROOMS RESTART SAFE RETURN OK');
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,b=window.RimforsaBirchWorld;t.moveTo(b.W-24,b.roadY(b.W-24));return t.crossSouthPortal(0,1)&&t.region()==='tallheden';}));
     console.log('BJORKDALEN STONE TRAIL TOUCH KEYBOARD RESTART WIN SAFE RETURN OK');
 
