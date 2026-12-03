@@ -63,3 +63,12 @@ test('food stacks cap at 99, consumption removes one and non-food cannot be eate
  const restored=boot(s);const used=restored.consume('paronglass');assert.equal(used.used,true);assert.equal(used.hearts,1);assert.equal(boot(s).count('paronglass'),98);
  restored.collectAt('Hackelhallen');assert.equal(restored.consume('fotboll').used,false);assert.equal(restored.has('fotboll'),true);
 });
+
+ test('Månstenen: all six unique shards persist independently of older sets and food',()=>{
+ const s=storage(),bag=boot(s);
+ assert.equal(bag.addPurchase('vaniljglass').added,true);
+ assert.equal(bag.collectPart('forest-lantern-1').added,true);
+ assert.equal(bag.collectPart('lost-compass-1').added,true);
+ for(let j=1;j<=6;j++){const id='moon-stone-'+j;assert.equal(bag.collectPart(id).added,true);assert.equal(bag.collectPart(id).added,false);assert.equal(boot(s).collections().find(x=>x.id==='moon-stone').found.filter(Boolean).length,j);}
+ const restored=boot(s);assert.equal(restored.collections().find(x=>x.id==='moon-stone').found.every(Boolean),true);assert.equal(restored.collectedParts().length,8);assert.equal(restored.count('vaniljglass'),1);assert.equal(restored.items().length,1);assert.equal(restored.collectPart('moon-stone-7').added,false);
+ });

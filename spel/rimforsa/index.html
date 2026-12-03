@@ -233,7 +233,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./fox-world.js?v=1"></script>
 <script src="./stone-trail.js?v=1"></script>
 <script src="./monsters.js?v=32"></script>
-<script src="./inventory.js?v=8"></script>
+<script src="./inventory.js?v=9"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -668,7 +668,9 @@ let homeTreasureBalance=0;
    if(p.region!==region||foundParts.has(p.id))continue;
    const x=Math.round(p.x-state.camX+w/2),y=Math.round(p.y-state.camY+h/2);
    if(x<0||y<0||x>w||y>h)continue;
-   if(set.id==='forest-lantern'){
+   if(set.id==='moon-stone'){
+    ctx.fillStyle='#28304b';ctx.fillRect(x-4,y-4,9,7);ctx.fillRect(x-2,y-6,5,11);ctx.fillStyle='#777fc1';ctx.fillRect(x-3,y-3,7,5);ctx.fillStyle='#b8c5f2';ctx.fillRect(x-2,y-5,4,6);ctx.fillStyle='#edf2ff';ctx.fillRect(x-1,y-4,2,2);
+   }else if(set.id==='forest-lantern'){
     ctx.fillStyle='#203b36';ctx.fillRect(x-4,y-3,9,5);ctx.fillRect(x-3,y-6,7,3);ctx.fillStyle='#b88d4b';ctx.fillRect(x-3,y-4,7,5);ctx.fillStyle='#67b6a1';ctx.fillRect(x-2,y-5,5,4);ctx.fillStyle='#c2f2c7';ctx.fillRect(x-1,y-5,2,2);
    }else{ctx.fillStyle='#59452b';ctx.fillRect(x-4,y-4,9,7);ctx.fillStyle='#d3b86e';ctx.fillRect(x-3,y-5,6,6);ctx.fillStyle='#f7e4a0';ctx.fillRect(x-2,y-5,2,2);}
   }

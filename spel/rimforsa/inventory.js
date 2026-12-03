@@ -23,7 +23,8 @@
   {region:'skogsvagen',x:1050,y:935},{region:'skogsvagen',x:450,y:125},
   {region:'angsbacken',x:215,y:965},{region:'tallheden',x:280,y:307},
   {region:'tallheden',x:1295,y:280},{region:'kisa',x:225,y:760}
- ].map((p,i)=>Object.freeze({...p,id:'forest-lantern-'+(i+1)}))}
+ ].map((p,i)=>Object.freeze({...p,id:'forest-lantern-'+(i+1)}))},
+ {id:'moon-stone',name:'Månstenen',partName:'månstenens skärva',art:'./moon-stone.svg?v=1',parts:[{"region":"skogsvagen","x":1300,"y":980},{"region":"angsbacken","x":108,"y":105},{"region":"tallheden","x":850,"y":1010},{"region":"bjorkdalen","x":100,"y":990},{"region":"bjorkdalen","x":1320,"y":155},{"region":"kisa","x":1330,"y":1030}].map((p,i)=>Object.freeze({...p,id:'moon-stone-'+(i+1)}))}
  ].map(s=>Object.freeze({...s,parts:Object.freeze(s.parts)})));
  const parts=new Map(SETS.flatMap(s=>s.parts.map(p=>[p.id,p])));
  const known=new Map([...ITEMS.map(item=>[item.id,item]),...parts]);
