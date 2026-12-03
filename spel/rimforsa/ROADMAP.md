@@ -29,13 +29,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: LYKTA-LJUS-01 – Skogens lykta som ljuskälla.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KARTA-DAG-02 – Björkdalen.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KARTA-DAG-02, ny karta, därefter PORT-DAG-01. Kontrollera senaste start/WebKit/Pages.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars PORT-DAG-01, därefter KARTA-DAG-02. Kontrollera senaste start/WebKit/Pages.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-03 – LYKTA-LJUS-01: privat inkorg kontrollerad, inga pending/accepted. Direkt önskemål: Skogens lykta tänds automatiskt när alla sex delar finns; Mörkerskogen i nordvästra Tallheden och djupa delen av Ulrikas grotta blir svarta utan lykta och får rund, mjukt avtonad ljusradie med lykta. UI/minikarta och grottans returknapp bevarade; inga lyktdelar i mörkerzonerna. 20 isolerade prov av samma hjälpfunktioner (delkrav, zongränser, Canvas-anrop) godkända; ny browser/visuell kontroll återstår. Föregående samlarversion start/WebKit 47069746659 och Pages 47069746706 godkända, generellt UI-test 47069746693 rött. Dagsmål oförändrade: 0/2 nya kartor, 0/1 ny portal, 1/1 samlaruppsättning. Mörkerzonerna räknas inte som nya kartor eller portal.
+**Senaste avslutningsnotis:** 2026-12-03 – KARTA-DAG-02/BJORK-20261203-01: privat inkorg inga pending/accepted. Björkdalen väster om Tallheden, 1448×1086, ny geometri och sammansatt originalrastergrafik (199 träd, Björksjön, Björkstugan, Södergården), engångsrastercache. Väganslutning y=610 med dubbelriktad portal, karta/tryckväg, gång, bil och helikopter i befintligt övergångsflöde. Spelcommit 0867efcc på main, återläst. 186 isolerade geometri-/portal-/hinderprov och inline-syntax godkända; 270 ytterligare raster- och bilprov godkända. Ny browser/WebKit/Pages och visuell kontroll ännu ej verifierade. Dagsmål: 1/2 kartor implementerade (0/2 browserverifierade), 0/1 kreativ portal, 1/1 samlaruppsättning. Nästa: PORT-DAG-01 efter kontroll av hemsideinkorg.
 
 ## Kvar att göra – aktiv arbetskö (6)
 
@@ -52,7 +52,7 @@ Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när 
 
 **Bindande kartgrafik- och prestandaregel (2 december 2026, uttryckligt användarbeslut; företräde vid konflikt med äldre grafikregler):** Förstahandsvalet är alltid en färdig detaljrik bildgenererad kartbakgrund (PNG/WebP i Rimforsa/Ulrika-stil). När den inte kan framställas eller integreras är Skogsvägens sammansatta detaljrika grafik med originaltexturer, illustrerade träd, hus, vatten och terräng ett godkänt alternativ, även som slutlig grafik om utseende och prestanda är tillräckliga. Komplex statisk SVG får inte ritas direkt i varje spelbildruta: rasterisera en gång i kartans naturliga upplösning till en separat canvas eller färdig PNG/WebP och återanvänd samma pixelbild för spelplan och minikarta. Initiera cache först när bilden är laddad; behåll reservbild vid fel, ändra inte kollisionsgeometri eller vägportaler vid rasterisering och bevara pixelgrafikens skärpa. Testa cacheanrop, bildlikhet, färdsätt och start/WebKit; kontrollera upplevd mobilprestanda, redovisa uppmätt FPS bara om faktiskt mätt. Förebild: Skogsvägen, forest-world.js, commit 4871b33e; användaren bekräftade att spelet fungerar bättre efter denna ändring. Samma metod ska användas för alla framtida sammansatta statiska kartbakgrunder. Undvik att skapa ny fullbild enbart för att ersätta en redan godkänd sammansatt karta.
 
-**Dagsuppföljning (3 december 2026):** 0/2 kartor, 0/1 kreativ portal, 1/1 samlaruppsättning verifierad (LYKTA-20261203-01, start/WebKit 47069746659 och Pages 47069746706). LYKTA-LJUS-01 implementerad; browserkontroll återstår.
+**Dagsuppföljning (3 december 2026):** 1/2 kartor implementerade (BJORK-20261203-01, 0867efcc; browserverifiering återstår), 0/1 kreativ portal, 1/1 samlaruppsättning verifierad (LYKTA-20261203-01, start/WebKit 47069746659 och Pages 47069746706). LYKTA-LJUS-01 implementerad; browserkontroll återstår.
 
 **Dagsuppföljning (2 december 2026):** Ängsbacken och Tallheden är två tidigare skapade kartdelar denna dag; kartmålet 2/2 uppnått enligt arbetsloggen, slutlig grafikbedömning separat. Kreativ extra portal: 1/1 verifierad (Ekokammaren EKO-20261202-01). Komplett samlaruppsättning: 1/1 verifierad (KOMPASS-20261202-01). Start 46967230584 och Pages 46967230686; senare samlarhärdning verifierad i 46969598140/46969614086. MONSTER-INDEX-01: avslutad och arkiverad. Återkommande punkter ligger kvar som arbetsmål, inte avbockade en gång för alla. Vid hemsideärenden pausas samtliga sekundära mål utan att registrera dem som färdiga. Vid nytt datum nollställ endast dagens räknare, inte spelarens framsteg.
 
