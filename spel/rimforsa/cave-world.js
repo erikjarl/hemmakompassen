@@ -1,6 +1,16 @@
 /* Ulrikas grotta: scrollande sidovy. Befintliga illustrerade resurser återanvänds i första versionen. */
 (function(root){
 'use strict';
+function lanternReady(parts){return [1,2,3,4,5,6].every(i=>parts.has('forest-lantern-'+i));}
+function darkMap(region,x,y){return region==='tallheden'&&x>=0&&y>=0&&x<250&&y<230;}
+function darkCave(x){return x>=960;}
+function paintDark(g,w,h,x,y,lit,radius){
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+ if(lit){const gradient=g.createRadialGradient(x,y,radius*.65,x,y,radius);gradient.addColorStop(0,'rgba(0,0,0,0)');gradient.addColorStop(1,'#000');g.fillStyle=gradient;}
+ else g.fillStyle='#000';
+ g.fillRect(0,0,w,h);g.restore();
+}
+root.RimforsaDarkness={lanternReady,darkMap,darkCave,paintDark};
 const W=2880,H=320,FLOOR=254,VIEW=640,entrance={x:1005,y:169,radius:34};
 const gold=[230,550,850,1190,1510,1870,2230,2670].map((x,i)=>({x,id:'cave-'+i,y:FLOOR-25}));
 function nearEntrance(region,x,y,inCar,inHeli){return region==='west'&&!inCar&&!inHeli&&Math.hypot(x-entrance.x,y-entrance.y)<=entrance.radius;}
@@ -11,7 +21,7 @@ const caveTip='Gå åt sidorna, samla guld och hälsa på grottans djur och robo
 let dialog,canvas,g,opts,p,active=false,last=0,clock=0,raf=0,held=new Set(),pointers=new Map(),jump=false,focusBefore=null;
 function directionHeld(d){return held.has('k'+d)||Array.from(pointers.values()).includes(d);}
 function releaseInput(){held.clear();pointers.clear();jump=false;}
-function resetTip(){dialog.querySelector('[data-cave-tip]').textContent=caveTip;}
+function resetTip(){dialog.querySelector('[data-cave-tip]').textContent=caveTip+' Längre in blir det kolsvart. Skogens lykta lyser upp vägen när alla sex delar är samlade.';}
 const img=src=>{const i=new root.Image();i.src=src;return i;};
 const loaded=i=>i.complete&&i.naturalWidth>0;
 let terrain,sprite,robot,rockPattern,panorama,rabbitArt;
@@ -45,7 +55,7 @@ function paint(){let cam=Math.max(0,Math.min(W-VIEW,p.x-VIEW/2));g.imageSmoothin
  for(let i=0;i<3;i++){const x=710+i*760+Math.sin(clock*.65+i)*75;if(loaded(robot)){const f=4+(Math.floor(clock*6)+i)%4;g.save();g.translate(Math.round(x),FLOOR);if(Math.cos(clock*.65+i)<0)g.scale(-1,1);g.drawImage(robot,f*24,0,24,24,-24,-48,48,48);g.restore();}else{g.fillStyle='#8c969c';g.fillRect(x-13,FLOOR-32,26,32);g.fillStyle='#8be4dd';g.fillRect(x-8,FLOOR-25,16,5);}}
  g.fillStyle='#161824dd';g.fillRect(12,82,60,22);g.fillRect(W-112,82,100,22);g.fillStyle='#f3dfb2';g.font='bold 12px sans-serif';g.fillText('← Ut',20,97);g.fillText('Tunnelns slut',W-105,97);
  if(loaded(sprite)){const row=p.dir<0?1:2,f=(held.size||pointers.size)?Math.floor(clock*8)%4:0;g.drawImage(sprite,f*56,row*56,56,56,Math.round(p.x)-28,Math.round(p.y)-56,56,56);}else{g.fillStyle='#e7c39b';g.fillRect(p.x-8,p.y-40,16,18);g.fillStyle='#c84f53';g.fillRect(p.x-9,p.y-22,18,22);}
- g.restore();}
-function frame(now){if(!active)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!document.hidden){clock+=dt;const dir=Number(directionHeld(1))-Number(directionHeld(-1));step(p,dt,dir,jump);jump=false;for(const c of nearbyGold(p)){if(collected.has(c.id))continue;const result=opts.onCoin(c.id);if(result==='earned'||result==='already'){refreshWallet();resetTip();if(result==='earned')opts.onSound?.();}else dialog.querySelector('[data-cave-tip]').textContent='Guldet kunde inte sparas. Prova igen.';}paint();}if(active)raf=root.requestAnimationFrame(frame);}
+ g.restore();if(darkCave(p.x))paintDark(g,VIEW,H,Math.round(p.x)-Math.round(cam),Math.round(p.y)-26,!!opts.hasLantern?.(),105);}
+function frame(now){if(!active)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!document.hidden){clock+=dt;const dir=Number(directionHeld(1))-Number(directionHeld(-1));const wasDark=darkCave(p.x);step(p,dt,dir,jump);jump=false;if(wasDark!==darkCave(p.x)){dialog.querySelector('[data-cave-tip]').textContent=darkCave(p.x)?(opts.hasLantern?.()?'Skogens lykta lyser!':'Kolsvart! Gå åt vänster eller tryck Ut till Ulrika. Hitta alla sex lyktdelar först.'):caveTip;}for(const c of nearbyGold(p)){if(collected.has(c.id))continue;const result=opts.onCoin(c.id);if(result==='earned'||result==='already'){refreshWallet();resetTip();if(result==='earned')opts.onSound?.();}else dialog.querySelector('[data-cave-tip]').textContent='Guldet kunde inte sparas. Prova igen.';}paint();}if(active)raf=root.requestAnimationFrame(frame);}
 root.RimforsaCave={start,close,isOpen:()=>active,refreshWallet,nearEntrance,step,nearbyGold,gold,entrance,W,H,FLOOR};
 })(typeof window!=='undefined'?window:globalThis);

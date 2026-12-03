@@ -103,7 +103,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <section class="world-status" aria-label="Spelstatus utanför kartan">
   <div class="world-status-info"><div class="status-top"><div class="area" id="area">Rimforsa</div><span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span></div>
   <span class="coinScore" id="coinScore" aria-label="Myntsaldo och insamlade guldmynt">🪙 0 · Hittade 0/20</span>
-  <div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div id="mapArtNotice" role="status" hidden></div></div>
+  <div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div id="mapArtNotice" role="status" hidden></div><div id="darknessNotice" role="status" hidden style="font-size:11px;color:#ffe29a"></div></div>
   <div class="world-map-tools"><canvas id="mini" class="minimap" width="128" height="96" aria-label="Minikarta över Rimforsa" role="img"></canvas><button class="mapBtn" id="miniMapBtn">STOR KARTA</button></div>
  </section>
  <section class="game-frame" aria-label="Spelplan: utforska Rimforsa till fots">
@@ -223,7 +223,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./south-world.js?v=5"></script>
 <script src="./terrain-collision.js?v=1"></script>
 <script src="./west-world.js?v=5"></script>
-<script src="./cave-world.js?v=6"></script>
+<script src="./cave-world.js?v=7"></script>
 <script src="./kisa-world.js?v=15"></script>
 <script src="./forest-world.js?v=17"></script>
 <script src="./meadow-world.js?v=13"></script>
@@ -642,6 +642,7 @@ let homeTreasureBalance=0;
  const collectibleSets=window.RimforsaInventory.sets;
  let foundParts=new Set(bag.collectedParts()),lastPartSync=-Infinity;
  function refreshParts(){foundParts=new Set(bag.collectedParts());}
+ function hasLantern(){return window.RimforsaDarkness.lanternReady(foundParts);}
  function collectSetPart(id){
   const result=bag.collectPart(id);refreshParts();
   if(!result.saved){message.textContent='Fyndet kunde inte sparas. Kontrollera webbläsarens lagring och försök efter omladdning.';coinNoticeUntil=performance.now()+3600;return false;}
@@ -677,7 +678,7 @@ let homeTreasureBalance=0;
    art.src=set.art;art.alt=set.name+' – hela föremålet';art.width=88;art.height=88;art.style.cssText='display:block;margin:6px auto;opacity:'+(n===set.total?'1':'.48');
    pieces.style.cssText='display:grid;grid-template-columns:repeat('+set.total+',minmax(0,1fr));gap:4px';
    set.found.forEach((found,i)=>{const tile=document.createElement('span');tile.textContent=found?'◆':'?';tile.setAttribute('aria-label','Del '+(i+1)+(found?' hittad':' saknas'));tile.style.cssText='text-align:center;padding:8px 0;border-radius:4px;background:'+(found?'#dabb76;color:#16382b':'#10261f;color:#c3bba4');pieces.append(tile);});
-   section.append(heading,art,summary,pieces);shelf.append(section);
+   section.append(heading,art,summary,pieces);if(set.id==='forest-lantern'){const hint=document.createElement('p');hint.textContent=n===set.total?'Lyktan tänds automatiskt i mörka miljöer.':'Samla alla sex delar för att lysa upp mörka miljöer.';section.append(hint);}shelf.append(section);
   }
  }
  function renderBag(){
@@ -1829,7 +1830,7 @@ function updateMessage(){
  if(monsterAction){const name=monsters[key].name;state.nearKey=key;interact.hidden=false;interact.textContent='Hypnotisera '+name;title.textContent=name;if(!noticeActive)message.textContent='Pricka mittlinjen tre gånger så följer '+name+' med dig!';return;}
  if(key===state.nearKey)return;
  if(key==='echo-chamber'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Gå in i ekokammaren';title.textContent='Ekokammaren';message.textContent='En hemlig kammare under stenen. Vågar du följa ekot?';return;}
- if(key==='ulrika-cave'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Gå in i grottan';title.textContent='Grottan i Ulrika';message.textContent='Utforska tunneln under berget och leta guld!';return;}
+ if(key==='ulrika-cave'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Gå in i grottan';title.textContent='Grottan i Ulrika';message.textContent='Utforska tunneln och leta guld! Längre in behöver du Skogens lykta.';return;}
  state.near=(trollHere||npcHere)?null:near;state.nearKey=key;interact.hidden=!(carAction||trollHere||npcHere||near);state.messageLocked=false;
  if(carAction==='enter'){
    interact.textContent='Kör bilen 🚗';title.textContent='Vit bil vid hemmet';
@@ -1850,7 +1851,7 @@ function updateMessage(){
    title.textContent=near.name;
  }else{
    title.textContent=region==='west'?'Ulrika':region==='south'?'Helvetets portar':region==='kisa'?'Kisa':region==='skogsvagen'?'Skogsvägen':region==='angsbacken'?'Ängsbacken':region==='tallheden'?'Tallheden':'Rimforsa';
-    message.innerHTML=region==='west'?'<strong>Ulrika!</strong> Följ vägen österut till Rimforsa eller västerut till Skogsvägen. Grottan finns norr om vägen.':region==='south'?'<strong>Helvetets portar!</strong> Utforska skogen. Följ väg 23 norrut till Rimforsa eller söderut till Kisa.':region==='kisa'?'<strong>Kisa!</strong> Följ väg 23 norrut tillbaka till Helvetets portar.':region==='skogsvagen'?'<strong>Skogsvägen!</strong> Utforska skogssjön och stugorna. Följ vägen österut till Ulrika eller västerut till Ängsbacken.':region==='angsbacken'?'<strong>Ängsbacken!</strong> Utforska ängarna och sjön. Följ vägen österut till Skogsvägen eller västerut till Tallheden.':region==='tallheden'?'<strong>Tallheden!</strong> Utforska tallskogen och Tallsjön. Följ vägen österut till Ängsbacken.':'<strong>På upptäcktsfärd!</strong> Gå fritt över land till nästa plats.';
+    message.innerHTML=region==='west'?'<strong>Ulrika!</strong> Följ vägen österut till Rimforsa eller västerut till Skogsvägen. Grottan finns norr om vägen.':region==='south'?'<strong>Helvetets portar!</strong> Utforska skogen. Följ väg 23 norrut till Rimforsa eller söderut till Kisa.':region==='kisa'?'<strong>Kisa!</strong> Följ väg 23 norrut tillbaka till Helvetets portar.':region==='skogsvagen'?'<strong>Skogsvägen!</strong> Utforska skogssjön och stugorna. Följ vägen österut till Ulrika eller västerut till Ängsbacken.':region==='angsbacken'?'<strong>Ängsbacken!</strong> Utforska ängarna och sjön. Följ vägen österut till Skogsvägen eller västerut till Tallheden.':region==='tallheden'?'<strong>Tallheden!</strong> Utforska tallskogen och Tallsjön. Mörkerskogen ligger längst upp till vänster. Följ vägen österut till Ängsbacken.':'<strong>På upptäcktsfärd!</strong> Gå fritt över land till nästa plats.';
  }
 }
 interact.addEventListener('click',()=>{
@@ -1867,7 +1868,7 @@ interact.addEventListener('click',()=>{
  if(action.key==='car-enter'){enterCar();return;}
  if(action.key==='troll-game'){visitTroll();return;}
  if(action.key==='echo-chamber'){openEcho();return;}
- if(action.key==='ulrika-cave'){if(!worldIsPlaying())return;stop();window.RimforsaCave.start({onCoin:awardBonusResult,hasCoin:id=>rewardWallet.has(id),getWalletBalance:totalMoney,onSound:()=>audio.coin?.(),returnToMap:()=>{stop();state.nearKey=null;updateCoinScore();updateMessage();}});return;}
+ if(action.key==='ulrika-cave'){if(!worldIsPlaying())return;stop();window.RimforsaCave.start({hasLantern,onCoin:awardBonusResult,hasCoin:id=>rewardWallet.has(id),getWalletBalance:totalMoney,onSound:()=>audio.coin?.(),returnToMap:()=>{stop();state.nearKey=null;updateCoinScore();updateMessage();}});return;}
  if(monsters.all.some(m=>m.id===action.key)){startHypnosis(action.key);return;}
  const npcHere=action.npc;
  if(npcHere){
@@ -2521,8 +2522,13 @@ function updateMapArtNotice(){
  if(mapArtNotice.textContent!==label)mapArtNotice.textContent=label;
  if(mapArtNotice.hidden===waiting)mapArtNotice.hidden=!waiting;
 }
-function draw(){
+const darknessNotice=document.getElementById('darknessNotice');
+ function draw(){
  updateMapArtNotice();
+ const dark=window.RimforsaDarkness.darkMap(region,state.x,state.y),lit=hasLantern();
+ const darkLabel=dark?(lit?'Mörkerskogen – Skogens lykta lyser!':'Mörkerskogen – kolsvart! Gå åt höger eller nedåt, eller hitta alla sex lyktdelar.') : '';
+ if(darknessNotice.textContent!==darkLabel)darknessNotice.textContent=darkLabel;
+ darknessNotice.hidden=!dark;
  const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#305d42';ctx.fillRect(0,0,w,h);
  if(region!=='rimforsa'){
    drawLayer('outer map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));if(region==='west')west.paint(ctx);else if(region==='kisa')kisa.paint(ctx);else if(region==='skogsvagen')forest.paint(ctx);else if(region==='angsbacken')meadow.paint(ctx);else if(region==='tallheden')heath.paint(ctx);else paintSouthBackground(ctx);});
@@ -2532,6 +2538,7 @@ function draw(){
    if(state.inCar)drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true));
    else{if(carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));if(!state.inHeli)drawLayer('player',drawPlayer);}
    drawLayer('monsters',()=>window.RimforsaMonsters.draw(ctx,monsters,region,state.camX,state.camY,w,h,state.inCar||state.inHeli));drawLayer('captured NPCs',()=>drawCapturedNpcs(ctx,w,h));
+   if(dark)drawLayer('darkness',()=>window.RimforsaDarkness.paintDark(ctx,w,h,state.x-state.camX+w/2,state.y-state.camY+h/2-14,lit,85));
    drawLayer('minimap',()=>drawMap(mc,mini.width,mini.height));return;
   }
   if(imageLoaded)drawLayer('map',()=>{const x=Math.round(w/2-state.camX),y=Math.round(h/2-state.camY);ctx.drawImage(tiles,x,y);ctx.translate(x,y);drawBeachAccess(ctx);});
