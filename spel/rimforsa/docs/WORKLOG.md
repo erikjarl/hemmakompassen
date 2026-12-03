@@ -1,3 +1,7 @@
+## 2026-12-03 – TALLHEDEN-01 / Tallsjön runt
+
+2026-12-03 – TALLHEDEN-01: privat inkorg inga pending/accepted. Sammanhängande illustrerad vandringsslinga runt Tallsjön ansluter till Utsikten och befintlig strandstig; ny kartmarkör och knapp Södra stranden (1110,977). 18 träd flyttade, 285 bevarade; vatten, hus, stenar, bilväg och vägportaler oförändrade. Rastercache och script v5, reservgrafik inkluderar stigen. 4491 isolerade gångbarhetsprov mot befintlig geometri samt statisk kontroll av knapp och kartmarkör godkända. Kisa start/WebKit 47125070668 och Pages 47125070600/47125067756 godkända, generellt UI 47125070602 rött. Ny CI och visuell kontroll kvar. Nästa ÄNGSBACKEN-BILD-01 efter inkorg.
+
 ## 2026-12-03 – KISA-BILD-01 / Åkerstigen
 
 2026-12-03 – KISA-BILD-01: privat inkorg inga pending/accepted. Ny illustrerad gångstig från Café Colombia via Åkerkanten (1210,720; kartmarkör och knapp) till befintliga Cykelbackens slinga. 9 träd flyttade, 246 bevarade; vatten, hus, stenar, bilväg och vägportaler oförändrade. Rastercache v12/script v16. 2295 isolerade gångbarhetsprov mot befintlig geometri samt statisk kontroll av knapp och kartmarkör godkända. Ängsbacken start/WebKit 47094269090 och Pages 47094269184 godkända; generellt UI 47094269070 rött (bl.a. trollkontrakt och schysstaDecisionUnverified). Ny CI, visuell kontroll och originalbildsöverföring kvar. Nästa TALLHEDEN-01 efter inkorg.
