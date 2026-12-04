@@ -1,3 +1,7 @@
+## 2026-12-04 – TALLHEDEN-ORIGINAL-01
+
+2026-12-04 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Original-PNG verifierad mot lokal bild med exakt Git blob 03573d701f022e6515cea056ce9ab50cfcd1adbf, 1448×1086. Bytt huvudbakgrund till tallheden-original.png, spårat ny väg (väst 438, öst 398) och gångmask med stigar/öppna ytor, förhindrar genvägar genom tät skog/hinder. Angränsande världar använder respektive roadY (lokala ändpunkter behöver inte ha samma y). Ekokammarens trigger och tio landmärken samt fyra samlarföremål flyttade, ID:n kvar. Ny matchande reservgrafik, engångsrastercache, script v13/inventory v10. 1450 isolerade kontroller godkända inklusive fyra portalpassager, bilvägens mitt och 6px nåbarhetsgrid (5044 celler). Bilden och manuellt spårad väg granskade via bildöverlägg; full spelvisuell slutkontroll, faktisk webbläsarkörning och publicering återstår. Föregående start/WebKit 47319328024 och Pages 47319325237 godkända, bred UI röd. Nästa: verifiera Tallheden och integrera Ängsbacken, inkorg först.
+
 ## 2026-12-04 – Direkt beställning: originalbakgrunder
 
 Båda PNG-filerna verifierade i main. Två öppna integrationsuppgifter tillagda med samordnade portal-, gångmask-, objekt-, monster-, entré-, rutt-, prestanda- och browserkrav. Ingen spelkod eller grafik ändrad i detta planeringsärende. Kisa undantagen.

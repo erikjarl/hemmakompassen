@@ -264,7 +264,7 @@ try {
  try{
   await heathPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await heathPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.RimforsaHeathWorld.artworkReady(),{},{timeout:25000});
-  await verifyStaticRaster(heathPage,'RimforsaHeathWorld','./tallheden-karta-v1.svg?v=3','TALLHEDEN');
+  await verifyStaticRaster(heathPage,'RimforsaHeathWorld','./tallheden-original.png?v=1','TALLHEDEN');
   for(const mode of ['walk','car','heli']){
    const setup=await heathPage.evaluate(mode=>{
     const t=window.__rimforsaTest,w=window.RimforsaWestWorld,f=window.RimforsaForestWorld,m=window.RimforsaMeadowWorld;
@@ -279,17 +279,17 @@ try {
     return true;
    },mode);assert(setup,mode+' Tallheden setup');
    await heathPage.keyboard.down('ArrowLeft');try{await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='tallheden',{},{timeout:5000});}finally{await heathPage.keyboard.up('ArrowLeft');}
-   const checks=await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld,m=window.RimforsaMeadowWorld;return {continuity:h.roadY(h.W)===m.roadY(0),art:h.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),water:!h.canStand(1100,810),rock:!h.canStand(325,250),house:!h.canStand(590,400),landmarks:Object.values(h.landmarks).every(p=>h.canStand(p.x,p.y)),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='tallheden'};},mode);
+   const checks=await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld,m=window.RimforsaMeadowWorld;return {continuity:!!h.crossing('tallheden',h.W-24,h.roadY(h.W-24),1,m)&&!!h.crossing('angsbacken',24,m.roadY(24),-1,m),art:h.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),water:!h.canStand(1100,810),rock:!h.canStand(150,155),house:!h.canStand(395,330),landmarks:Object.values(h.landmarks).every(p=>h.canStand(p.x,p.y)),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='tallheden'};},mode);
    assert(Object.values(checks).every(Boolean),JSON.stringify(checks));
    if(mode==='walk'){
     // Real map route to the existing cave, rather than a teleport into its trigger.
-    await heathPage.evaluate(()=>window.__rimforsaTest.moveTo(365,360));
+    await heathPage.evaluate(()=>window.__rimforsaTest.moveTo(187,349));
     await heathPage.locator('#miniMapBtn').tap();
     assert(await heathPage.locator('#goHeathEcho').isVisible());
     await heathPage.locator('#goHeathEcho').tap();
-    await heathPage.waitForFunction(()=>{const t=window.__rimforsaTest;return Math.hypot(t.state.x-325,t.state.y-305)<12;},{},{timeout:10000});
+    await heathPage.waitForFunction(()=>{const t=window.__rimforsaTest;return Math.hypot(t.state.x-window.RimforsaHeathWorld.landmarks.echoCave.x,t.state.y-window.RimforsaHeathWorld.landmarks.echoCave.y)<12;},{},{timeout:10000});
     console.log('TALLHEDEN ECHO MAP ROUTE OK');
-    const before=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(325,305);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};});
+    const before=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(window.RimforsaHeathWorld.landmarks.echoCave.x,window.RimforsaHeathWorld.landmarks.echoCave.y);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};});
     await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i ekokammaren'&&!document.getElementById('interact').hidden);
     await heathPage.locator('#interact').tap();await heathPage.locator('#echoChamber[open]').waitFor({state:'visible'});
     const pattern=()=>heathPage.locator('#echoPattern').textContent();

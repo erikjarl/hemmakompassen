@@ -31,17 +31,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-01 – Ekokammarens förbindelsestig.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-ORIGINAL-01 – originalbild integrerad.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars TALLHEDEN-ORIGINAL-01, därefter ANGSBACKEN-ORIGINAL-01.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars verifiera Tallheden och integrera ANGSBACKEN-ORIGINAL-01.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-04 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad förbindelse Ekokammarens entréstig–norra skogsstigen (Tallgläntan via 750,330), reservgrafik, 2235 gångbarhetsprov i faktisk kartkod godkända, 7 träd flyttade, 285 bevarade. Första dragningen för nära grottstenen ersatt med säker anslutning vid 348,350. Inga nya överlappande kartetiketter. Rastercache v11/script v12. Föregående start/WebKit 47316888296, served assets 47316888328 och Pages 47316886869 godkända; generell UI 47316888176 röd, tidigare fel ej slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Ängsbacken enligt rotation.
+**Senaste avslutningsnotis:** 2026-12-04 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Original-PNG verifierad mot lokal bild med exakt Git blob 03573d701f022e6515cea056ce9ab50cfcd1adbf, 1448×1086. Bytt huvudbakgrund till tallheden-original.png, spårat ny väg (väst 438, öst 398) och gångmask med stigar/öppna ytor, förhindrar genvägar genom tät skog/hinder. Angränsande världar använder respektive roadY (lokala ändpunkter behöver inte ha samma y). Ekokammarens trigger och tio landmärken samt fyra samlarföremål flyttade, ID:n kvar. Ny matchande reservgrafik, engångsrastercache, script v13/inventory v10. 1450 isolerade kontroller godkända inklusive fyra portalpassager, bilvägens mitt och 6px nåbarhetsgrid (5044 celler). Bilden och manuellt spårad väg granskade via bildöverlägg; full spelvisuell slutkontroll, faktisk webbläsarkörning och publicering återstår. Föregående start/WebKit 47319328024 och Pages 47319325237 godkända, bred UI röd. Nästa: verifiera Tallheden och integrera Ängsbacken, inkorg först.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
-- [ ] **TALLHEDEN-ORIGINAL-01 – Integrera ny fullständig kartbakgrund.** Använd uppladdad `tallheden-original.png` (3 831 837 byte, verifierad i main). Kartlägg ny väg, båda världsportalerna mot Björkdalen och Ängsbacken, Tallsjön, hus, hinder, Ekokammarens grotta, landmärken och alla berörda samlarföremål. Anpassa angränsande returpunkter, rutt, fordon och minispelsentré. Verifiera enligt bildbeställningen ovan. Ersätter fortsatt kosmetisk förfining av gammal SVG.
+- [ ] **TALLHEDEN-ORIGINAL-01 – Integrera ny fullständig kartbakgrund.** Använd uppladdad `tallheden-original.png` (3 831 837 byte, verifierad i main). Kartlägg ny väg, båda världsportalerna mot Björkdalen och Ängsbacken, Tallsjön, hus, hinder, Ekokammarens grotta, landmärken och alla berörda samlarföremål. Anpassa angränsande returpunkter, rutt, fordon och minispelsentré. Originalbild, gångmask, portalgeometri, grotta, landmärken och fyra fynd implementerade; 1450 isolerade prov. Kvar full browser/Pages och visuell slutkontroll. Ersätter fortsatt kosmetisk förfining av gammal SVG.
 
 - [ ] **ANGSBACKEN-ORIGINAL-01 – Integrera ny fullständig kartbakgrund.** Använd uppladdad `angsbacken-original.png` (4 214 183 byte, verifierad i main). Kartlägg ny väg, båda världsportalerna mot Tallheden och Skogsvägen, Ängssjön, hus, odlingar, stigar, hinder, Slokis och samlarföremål. Anpassa angränsande returpunkter, alla markörer, rutt och fordon. Verifiera enligt bildbeställningen ovan. Ersätter fortsatt kosmetisk förfining av gammal SVG.
 
