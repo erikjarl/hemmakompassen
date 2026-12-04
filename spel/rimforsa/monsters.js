@@ -23,7 +23,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
  const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?penHome.x:home.x,y:saved?penHome.y:home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
- let landedAttack=false;
+ let landedAttack=false,attackCount=0;
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
  function spawnBoat(x,y){if(wildRegion!=='boat'||dudda.mode!=='wild')return false;Object.assign(home,{x,y});Object.assign(dudda,{x,y,region:'boat',pose:'idle',poseTime:0});boatSpawned=true;return true;}
@@ -78,7 +78,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  }
  function leaveBoat(region,x,y){if(wildRegion==='boat'&&dudda.region==='boat'&&dudda.mode==='follow'){cross(region,x,y);boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;return true;}return false;}
  function pose(value){if(dudda.pose!==value){dudda.pose=value;dudda.poseTime=0;}}
- function resetWild(){landedAttack=false;dudda.attackTarget=null;penGoal=null;penWait=2;wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
+ function resetWild(){landedAttack=false;attackCount=0;dudda.attackTarget=null;penGoal=null;penWait=2;wildGoal=null;wildWait=1.5;powerCooldown=3.5;dudda.pose='idle';dudda.poseTime=0;dudda.moving=false;}
  const game={active:false,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99};
  function open(){if(dudda.mode!=='wild')return false;Object.assign(game,{active:true,elapsed:0,hits:0,position:0,lock:0,lastAttempt:-99});return true;}
  function advance(dt){if(!game.active)return;game.elapsed+=Math.max(0,Math.min(.1,dt));game.position=1-Math.abs((game.elapsed*.83)%2-1);}
@@ -120,6 +120,21 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    return;
   }
   if(isRobot&&dudda.pose==='reveal'){if(dudda.poseTime>=.35){powerCooldown=0;pose('idle');}return;}
+  if(dudda.pose==='dream-charge'||dudda.pose==='poison-charge'||dudda.pose==='horn-charge'){
+   if(dudda.poseTime>=.7){const t=dudda.attackTarget;if(dudda.pose==='horn-charge'){pose('horn-dash');}
+    else{landedAttack=!!t&&!riding&&Math.hypot(x-t.x,y-t.y)<=29&&safeSegment(dudda.x,dudda.y,x,y)?(dudda.pose==='dream-charge'?'sleep':'poison'):false;pose(dudda.pose==='dream-charge'?'dream-wave':'poison-wave');}}
+   return;
+  }
+  if(dudda.pose==='horn-dash'){
+   const t=dudda.attackTarget;if(t&&dudda.poseTime<.42)wildStep(t,dt,190);
+   if(dudda.poseTime>=.42){landedAttack=!!t&&!riding&&Math.hypot(dudda.x-x,dudda.y-y)<=29&&safeSegment(dudda.x,dudda.y,x,y)?'horn':false;pose('horn-rest');}return;
+  }
+  if(['dream-wave','poison-wave','horn-rest'].includes(dudda.pose)){if(dudda.poseTime>=.48){dudda.attackTarget=null;pose('idle');powerCooldown=4.5;}return;}
+  if(!powerCooldown&&(spec.id==='slokis'||spec.id==='siso')&&!riding&&distance>22&&distance<(spec.id==='siso'?85:110)&&safeSegment(dudda.x,dudda.y,x,y)){
+   wildGoal=null;const dx=x-dudda.x,dy=y-dudda.y;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+   if(spec.id==='slokis'){dudda.attackTarget={x,y};pose(attackCount++%2===0?'dream-charge':'poison-charge');}
+   else{const len=Math.min(65,distance);const t={x:dudda.x+dx/distance*len,y:dudda.y+dy/distance*len};if(Math.hypot(t.x-home.x,t.y-home.y)>75||!safeSegment(dudda.x,dudda.y,t.x,t.y)){powerCooldown=1;return;}dudda.attackTarget=t;pose('horn-charge');}return;
+  }
   if(dudda.pose==='electric-charge'){
    if(dudda.poseTime>=.65){const t=dudda.attackTarget;landedAttack=!!t&&!riding&&Math.hypot(x-t.x,y-t.y)<=27&&safeSegment(dudda.x,dudda.y,x,y);pose('electric-strike');}return;
   }
@@ -244,7 +259,9 @@ const MONSTER_SPECS=Object.freeze([
  {id:'troll',name:'Trollet',x:0,y:0,region:'rimforsa',external:true,manual:true,penOffset:0,penY:22},
  {id:'dragon',name:'Draken',x:0,y:0,region:'rimforsa',external:true,flying:true,penOffset:0,penY:0},
  {id:'brobroiljo',name:'Brobroiljo',x:650,y:325,region:'south',penOffset:64,penY:0},
- {id:'robot-macken',kind:'robot',name:'Robbot (macken)',x:394,y:775,worldCoordinates:true,region:'rimforsa',penOffset:-64,penY:0}
+ {id:'robot-macken',kind:'robot',name:'Robbot (macken)',x:394,y:775,worldCoordinates:true,region:'rimforsa',penOffset:-64,penY:0},
+ {id:'slokis',name:'Slokis',x:115,y:850,worldCoordinates:true,region:'angsbacken',penOffset:-23,penY:-5},
+ {id:'siso',name:'Siso',x:1370,y:900,worldCoordinates:true,region:'kisa',penOffset:23,penY:-5}
 ].map(Object.freeze));
 function makeCollection(storage,canStand,random,findRoute,straight){
  const systems=MONSTER_SPECS.map(spec=>makeMonsters(storage,canStand,random,findRoute,straight,spec));
@@ -259,7 +276,7 @@ function makeCollection(storage,canStand,random,findRoute,straight){
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
  nearby:(...args)=>systems.filter(s=>s.near(...args)).sort((a,b)=>Math.hypot(a.dudda.x-args[1],a.dudda.y-args[2])-Math.hypot(b.dudda.x-args[1],b.dudda.y-args[2]))[0]?.dudda,
  open(id='dudda'){if(current.game.active)return false;const next=byId(id);if(!next||!next.dudda.ready)return false;current=next;return current.open();},
- advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>{const original=b.takeAttack(),second=byId('robot-macken').takeAttack();return original||second;},takeBrobroiljoAttack:()=>byId('brobroiljo').takeAttack(),
+ advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>{const original=b.takeAttack(),second=byId('robot-macken').takeAttack();return original||second;},takeBrobroiljoAttack:()=>byId('brobroiljo').takeAttack(),takeSlokisAttack:()=>byId('slokis').takeAttack(),takeSisoAttack:()=>byId('siso').takeAttack(),
  cross:(...args)=>systems.filter(s=>s.dudda.region!=='boat').forEach(s=>s.cross(...args)),
  reset:()=>{systems.forEach(s=>s.reset());current=a;},
  update(dt,region,x,y,riding=false){let rank=0;const found=[];for(const s of systems){const m=s.dudda;const gap=m.mode==='follow'&&m.region===region?28+30*rank++:28;if(s.update(dt,region,x,y,riding,gap))found.push(s);}lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
@@ -278,6 +295,21 @@ function drawBrobroiljo(ctx,d,camX,camY,w,h){
  if(charge){for(let i=0;i<8;i++){const a=i*Math.PI/4+t*8;ctx.fillStyle=i%2?'#eaffff':'#55d7ff';ctx.fillRect(Math.round(x+Math.cos(a)*21),Math.round(y-29+Math.sin(a)*24),3,3);}}
  if(strike&&tx!==null){const ax=x,ay=y-29,dx=tx-ax,dy=ty-10-ay,len=Math.hypot(dx,dy)||1;const points=[[ax,ay]];for(let i=1;i<7;i++){const q=i/7,off=(i%2?1:-1)*7;points.push([ax+dx*q-dy/len*off,ay+dy*q+dx/len*off]);}points.push([tx,ty-10]);for(const [color,width] of [['#3068ec',8],['#64deff',4],['#fffdf2',2]]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();for(let i=0;i<points.length;i++){const [px,py]=points[i];if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}ctx.stroke();}}
  ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#143125';ctx.strokeText(d.name,x,y-58-bob);ctx.fillStyle='#b8eaff';ctx.fillText(d.name,x,y-58-bob);ctx.restore();
+}
+const slokisArt=new Image();slokisArt.src='./slokis-sprite.svg?v=1';
+const sisoArt=new Image();sisoArt.src='./siso-sprite.svg?v=1';
+function drawNewMonster(ctx,d,camX,camY,w,h){
+ const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-100||x>w+100||y<-100||y>h+100)return;
+ const slokis=d.id==='slokis',art=slokis?slokisArt:sisoArt,charge=d.pose.endsWith('-charge'),wave=d.pose.endsWith('-wave'),t=d.poseTime||0;
+ const bob=d.moving?Math.round(3*Math.abs(Math.sin(d.phase*Math.PI))):Math.round(Math.sin(d.clock*3));
+ const target=d.attackTarget,tx=target?target.x-camX+w/2:x,ty=target?target.y-camY+h/2:y;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ if(charge&&target){ctx.strokeStyle=slokis?'#f68bc9':'#d7ad72';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(tx,ty,24,16,0,0,Math.PI*2);ctx.stroke();}
+ ctx.fillStyle='#15352666';ctx.beginPath();ctx.ellipse(x,y-2,19,5,0,0,Math.PI*2);ctx.fill();
+ if(art.complete&&art.naturalWidth===48&&art.naturalHeight===40){ctx.save();ctx.translate(x,y-bob);ctx.scale(d.dir==='right'?-1:1,1);ctx.drawImage(art,-30,-50,60,50);ctx.restore();}
+ if(wave&&target){const dream=d.pose==='dream-wave';for(let i=0;i<9;i++){const q=Math.min(1,t*3+i*.06),px=x+(tx-x)*q,py=y-25+(ty-y+20)*q-Math.sin(q*Math.PI)*14+(i%3-1)*6;ctx.fillStyle=i%2?'#fba5da':'#4388e8';if(dream){ctx.font='bold 11px sans-serif';ctx.fillText('Z',px,py);}else ctx.fillRect(Math.round(px),Math.round(py),4+i%3,4);}}
+ if(charge){ctx.font='bold 14px sans-serif';ctx.fillStyle=slokis?'#f7b4df':'#deb37e';ctx.textAlign='center';ctx.fillText('!',x,y-58-bob);}
+ ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#143125';ctx.strokeText(d.name,x,y-54-bob);ctx.fillStyle='#b8eaff';ctx.fillText(d.name,x,y-54-bob);ctx.restore();
 }
 const robotAtlas=new Image();robotAtlas.src='./robbot-atlas.png?v=1';
 const robotArt=new Image();robotArt.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAAgCAMAAACvkzHFAAAAYFBMVEUCAgIYGiBdXl6tno7JspwsNkb68dLezauakXE5RVT//veEenQZFxt1dnIQEBH69LL79NlNUTD03rdBPTlWUlPNy3b88s1/fx+erDCTjm+tnplCOjWzrXycj4T//3/13bX13jLjAAAAIHRSTlMC+/39/v77/f79Cf6sC2QHXP6V/qr7lwP7XgyTCaYCal66meEAAAH9SURBVHjabZOJltowDEW1eJGTkI1AYRjg//+yTzZM2tJ3OMSOb7RZImrq2t+4Da5t7ehDB6L5emNelkXkSMwyfkLdJryIGZ1SypfLwjJ8MMyWs+ZsJwsZv5CMR/r1F2KnbPCgGiAV5j7TMv6LCAjmAAgPUJJPdt0tMXwYKyJhAcScUlI4twu9ocGyBvGDJJWx1HBnGjTivYaeM06aHcEKZA4mtSwdcfIgYMiNgVb12BEPVqJXh4Y+h6oeeSFgp9hLURNUpS8ErJ4rLOX8gptMRXo1O3hSwQw7QU3EtGrB+igqBa7Vi8TIRRTODSccIZxLraXhTJjoyrHUUHelHDxelcg4Os40Gxd8Km8/TXANC/i6cJ6Jzii7f1GkyST6MoKIBRGlbxQoHwEwt2CAllIiN8F+Wr2G5yT8qYbhDp9gumlO+s6oPv2v2Qoprd2jXurkpor4aSNj9dfnlJ+vNp3QzMo1k7cjz8AdrfDTqO+pkxdzp9uNhlg3PZhp2ueiIgDnum0bdMtKP0w3+s3g9TITykFFvI5wtna7nUESxgLpdfRAOfy60BWczrsd8oRqcQ/eUrRFia2C+7yO3nG4eL9k78679t5fPYdzm3K8w6wcc+8T46++aA4cAteInns4aDBkFV9Td9h8G4Ut/DnKTXsSvhu2O4w+6L86eKP/6DfhfhNK+fZDpwAAAABJRU5ErkJggg==';
@@ -323,6 +355,7 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
  if(d.region!==region||d.external||riding&&d.mode==='follow')return;
  if(d.id==='slobido'){drawSlobido(ctx,d,camX,camY,w,h);return;}
  if(d.id==='brobroiljo'){drawBrobroiljo(ctx,d,camX,camY,w,h);return;}
+ if(d.id==='slokis'||d.id==='siso'){drawNewMonster(ctx,d,camX,camY,w,h);return;}
  const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-60||x>w+60||y<-60||y>h+60)return;
  const t=d.poseTime||0,step=d.phase||0;
  const robot=d.id==='robot'||d.id==='robot-macken';

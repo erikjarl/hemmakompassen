@@ -1,3 +1,7 @@
+## 2026-12-04 – SLOKIS-01/SISO-01
+
+2026-12-04 – SLOKIS-01/SISO-01: två granskade teckningar från privat inkorg. Slokis i Ängsbacken, blårosa originaltolkning, växlar sömn (1,6 s) och gift (ett hjärta); Siso i Kisa, brunrandig originaltolkning, förvarnad stångattack. Båda använder separat illustrerad 48×40 SVG-sprite, befintlig hypnos/följning/hage/index samt unika kontosparnycklar. 22 isolerade kontroller godkända (spawn, attacker, hypnos, följning, portal, sparnycklar). Bildgenererad PNG ej integrerad; alternativ egen pixelillustration används. Föregående start/WebKit 47300585703, Pages 47300584275 godkända, generell UI 47300585601 röd. Kvar verifiera faktiskt browser/Pages och sprite visuellt samt hage/omstart; inkorg accepted tills leverans verifierad. Nästa: slutför monsterverifiering före kartarbete.
+
 ## 2026-12-04 – TALLHEDEN-01 / Rastgläntans förbindelsestig
 
 2026-12-04 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad förbindelse mellan Rastgläntan och Hedstigen längs åkerns västra kant, sluter vandringsnätet via Hedängen och Tallsjön. Befintliga kartmål återanvänds för att undvika överlappande etiketter; reservgrafik, 1030 gångbarhetsprov i faktisk kartkod godkända, 3 träd flyttade, 285 bevarade. Rastercache v10/script v11. Föregående start/WebKit 47298431680, served assets 47298431658 och Pages 47298430868 godkända; generell UI-svit 47298431647 röd, tidigare fel ej slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Ängsbacken enligt rotation.

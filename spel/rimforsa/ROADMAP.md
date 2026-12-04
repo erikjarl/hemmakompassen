@@ -29,18 +29,18 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-01 – Rastgläntans förbindelsestig.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SLOKIS-01/SISO-01 – två nya monster.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars Ängsbacken efter CI-kontroll.**
+**NÄSTA ROTATIONSPOSITION: Slutför SLOKIS-01/SISO-01 verifiering, sedan inkorg först.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-04 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad förbindelse mellan Rastgläntan och Hedstigen längs åkerns västra kant, sluter vandringsnätet via Hedängen och Tallsjön. Befintliga kartmål återanvänds för att undvika överlappande etiketter; reservgrafik, 1030 gångbarhetsprov i faktisk kartkod godkända, 3 träd flyttade, 285 bevarade. Rastercache v10/script v11. Föregående start/WebKit 47298431680, served assets 47298431658 och Pages 47298430868 godkända; generell UI-svit 47298431647 röd, tidigare fel ej slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Ängsbacken enligt rotation.
+**Senaste avslutningsnotis:** 2026-12-04 – SLOKIS-01/SISO-01: två granskade teckningar från privat inkorg. Slokis i Ängsbacken, blårosa originaltolkning, växlar sömn (1,6 s) och gift (ett hjärta); Siso i Kisa, brunrandig originaltolkning, förvarnad stångattack. Båda använder separat illustrerad 48×40 SVG-sprite, befintlig hypnos/följning/hage/index samt unika kontosparnycklar. 22 isolerade kontroller godkända (spawn, attacker, hypnos, följning, portal, sparnycklar). Bildgenererad PNG ej integrerad; alternativ egen pixelillustration används. Föregående start/WebKit 47300585703, Pages 47300584275 godkända, generell UI 47300585601 röd. Kvar verifiera faktiskt browser/Pages och sprite visuellt samt hage/omstart; inkorg accepted tills leverans verifierad. Nästa: slutför monsterverifiering före kartarbete.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
-- [ ] **SLOKIS-01** (inkorg 13225f31-ca04-436e-ae0e-89921b851605): blårosa asymmetrisk figur med två ögon, böjda kroppsdelar och blå mönster, sömnförmåga och giftattack; isolerad plats, hypnos, följning, hage och sparning.
-- [ ] **SISO-01** (inkorg 18be0da6-0ceb-4be5-bd54-c9edb244875f): brunrandig avlång enhörningsfigur med ansikte till vänster och stort randigt horn; stångattack, isolerad plats, hypnos, följning, hage och sparning.
+- [ ] **SLOKIS-01** (inkorg 13225f31-ca04-436e-ae0e-89921b851605): Implementerad i Ängsbacken: sömn/gift, egen SVG, hypnos/följning och sparnyckel; kvar browser/Pages, sprite och hage/omstart.
+- [ ] **SISO-01** (inkorg 18be0da6-0ceb-4be5-bd54-c9edb244875f): Implementerad i Kisa: stångattack, egen SVG, hypnos/följning och sparnyckel; kvar browser/Pages, sprite och hage/omstart.
 
 - [ ] **KARTA-DAG-02 – Två nya kartdelar per dag (återkommande).** Skapa två distinkta spelbara världskartor enligt tidigare krav: bildgenererad SNES-inspirerad grafik i första hand, rastercachad detaljerad alternativgrafik vid behov, korrekt väganslutning och retur, fri landgång, separata bilregler, helikopter, karta och säker ankomst. Bokför datum, kart-ID, anslutning och verifiering. Räkna inte redan existerande kartor, ommålningar eller enbart skisser som nya.
 
