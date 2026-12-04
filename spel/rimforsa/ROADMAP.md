@@ -31,19 +31,19 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-ORIGINAL-01 – originalbild integrerad, fri landgång återställd.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ANGSBACKEN-ORIGINAL-01 – originalbild och spelgeometri integrerade.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars verifiera Tallheden och integrera ANGSBACKEN-ORIGINAL-01.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars verifiera båda originalkartorna och fortsätt enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-04 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Originalbildens tidigare commit 0c8c6d3f verifierad: start/WebKit 47336133183, served assets 47336133414 och Pages 47336131432 godkända; bred UI 47336133364 röd. Rättat gångmask som felaktigt låste gång till stigar/gläntor: nu all landterräng gångbar utom vatten, hus, stenar och yttergräns, med separat oförändrad bilväg och cachade hinder inom egna begränsningsrutor. 722 isolerade kontroller i faktisk ändrad kartkod godkända (fri gång, hinder, bilväg, landmärken, portalpunkter). Script v14. Ny CI/Pages och full visuell slutkontroll återstår. Ängsbackens PNG finns i main men kunde inte läsas visuellt: direkt nätåtkomst och base64-hämtning misslyckades; ingen osäker geometri ändrad. Nästa: inkorg först, därefter visuell kontroll och Ängsbackens bildintegration.
+**Senaste avslutningsnotis:** 2026-12-04 – ANGSBACKEN-ORIGINAL-01: privat inkorg inga pending/accepted. Originalbilden (1448×1086, 4 214 183 byte) återfunnen och visuellt granskad i biblioteket; samma storlek som GitHub-filen. Integrerat PNG, spårat väg och hinder, fri landgång, nio landmärken, flyttat Slokis och två fynd utan ändrade ID:n, anpassad reservgrafik och rastercache. Båda vägportalerna använder respektive roadY. 1217 isolerade kontroller godkända inklusive fyra portalpassager, bilrörelse och nåbarhetsgrid (37192 celler). Script v21, inventory v11, monsters v35. Tallhedens föregående start/WebKit 47417333285 och served assets 47417333562 godkända, bred UI 47417333495 röd. Ny CI/Pages och full visuell spelkontroll återstår för båda originalkartorna; ingen avbockning.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
-- [ ] **TALLHEDEN-ORIGINAL-01 – Integrera ny fullständig kartbakgrund.** Använd uppladdad `tallheden-original.png` (3 831 837 byte, verifierad i main). Kartlägg ny väg, båda världsportalerna mot Björkdalen och Ängsbacken, Tallsjön, hus, hinder, Ekokammarens grotta, landmärken och alla berörda samlarföremål. Anpassa angränsande returpunkter, rutt, fordon och minispelsentré. Originalbild, korrigerad fri gång, portalgeometri, grotta, landmärken och fyra fynd implementerade; 1450 tidigare och 722 nya isolerade prov. Start/WebKit och Pages godkända för bildbytet; kvar ny CI/Pages efter gångmaskrättningen samt full visuell slutkontroll. Ersätter fortsatt kosmetisk förfining av gammal SVG.
+- [ ] **TALLHEDEN-ORIGINAL-01 – Integrera ny fullständig kartbakgrund.** Använd uppladdad `tallheden-original.png` (3 831 837 byte, verifierad i main). Kartlägg ny väg, båda världsportalerna mot Björkdalen och Ängsbacken, Tallsjön, hus, hinder, Ekokammarens grotta, landmärken och alla berörda samlarföremål. Anpassa angränsande returpunkter, rutt, fordon och minispelsentré. Originalbild, korrigerad fri gång, portalgeometri, grotta, landmärken och fyra fynd implementerade; 1450 tidigare och 722 nya isolerade prov. Start/WebKit och Pages godkända för bildbytet; start/WebKit 47417333285 och served assets 47417333562 godkända efter gångmaskrättningen; bred UI röd, full visuell slutkontroll kvar. Ersätter fortsatt kosmetisk förfining av gammal SVG.
 
-- [ ] **ANGSBACKEN-ORIGINAL-01 – Integrera ny fullständig kartbakgrund.** Använd uppladdad `angsbacken-original.png` (4 214 183 byte, verifierad i main). Kartlägg ny väg, båda världsportalerna mot Tallheden och Skogsvägen, Ängssjön, hus, odlingar, stigar, hinder, Slokis och samlarföremål. Anpassa angränsande returpunkter, alla markörer, rutt och fordon. Verifiera enligt bildbeställningen ovan. Ersätter fortsatt kosmetisk förfining av gammal SVG.
+- [ ] **ANGSBACKEN-ORIGINAL-01 – Integrera ny fullständig kartbakgrund.** Original-PNG, spårad väg och hinder, fri landgång, nio landmärken, Slokis, två flyttade fynd och dubbelriktade vägportaler implementerade. 1217 isolerade kontroller godkända; kvar ny CI/Pages, full visuell spelkontroll och mobil/WebKit.
 
 
 

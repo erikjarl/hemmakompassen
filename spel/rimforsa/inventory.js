@@ -15,13 +15,13 @@
  // Collectible sets share the established inventory key and account allowlist.
  const SETS=Object.freeze([{id:'lost-compass',name:'Den försvunna kompassen',partName:'kompassdel',art:'./lost-compass.svg?v=1',parts:[
   {region:'skogsvagen',x:1100,y:1020},{region:'skogsvagen',x:85,y:460},
-  {region:'angsbacken',x:1040,y:225},{region:'angsbacken',x:130,y:1010},
+  {region:'angsbacken',x:1040,y:225},{region:'angsbacken',x:90,y:1000},
   {region:'tallheden',x:720,y:957},{region:'kisa',x:1160,y:1035},
   {region:'echo-chamber'}
  ].map((p,i)=>Object.freeze({...p,id:'lost-compass-'+(i+1)}))},
  {id:'forest-lantern',name:'Skogens lykta',partName:'lyktdel',art:'./forest-lantern.svg?v=1',parts:[
   {region:'skogsvagen',x:1050,y:935},{region:'skogsvagen',x:450,y:125},
-  {region:'angsbacken',x:215,y:965},{region:'tallheden',x:280,y:240},
+  {region:'angsbacken',x:325,y:942},{region:'tallheden',x:280,y:240},
   {region:'tallheden',x:1080,y:217},{region:'kisa',x:225,y:760}
  ].map((p,i)=>Object.freeze({...p,id:'forest-lantern-'+(i+1)}))},
  {id:'moon-stone',name:'Månstenen',partName:'månstenens skärva',art:'./moon-stone.svg?v=1',parts:[{"region":"skogsvagen","x":1300,"y":980},{"region":"angsbacken","x":108,"y":105},{"region":"tallheden","x":950,"y":950},{"region":"bjorkdalen","x":100,"y":990},{"region":"bjorkdalen","x":1320,"y":155},{"region":"kisa","x":1330,"y":1030}].map((p,i)=>Object.freeze({...p,id:'moon-stone-'+(i+1)}))}

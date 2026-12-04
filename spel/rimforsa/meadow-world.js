@@ -1,12 +1,26 @@
-/* Ängsbacken – provisorisk spelbar kartdel väster om Skogsvägen. */
+/* Ängsbacken – originalillustration och spårad spelgeometri. */
 (function(root){
 'use strict';
-const W=1448,H=1086,road=[[0,505],[160,510],[350,580],[540,615],[720,665],[940,690],[1120,730],[1280,750],[1448,750]],lake=[[190,210],[245,170],[335,160],[405,185],[465,240],[460,320],[415,360],[325,375],[240,345],[185,300]],houses=[[630,310,100,78],[1050,480,100,76]],rocks=[[1040,165,54,38],[265,915,60,38],[1170,930,45,33]];
+const W=1448,H=1086,road=[[0,505],[50,505],[100,506],[150,518],[200,541],[250,562],[300,580],[350,592],[400,601],[450,609],[500,614],[550,620],[600,633],[650,649],[700,665],[750,678],[800,687],[850,694],[900,696],[950,701],[1000,711],[1050,723],[1100,735],[1150,741],[1200,746],[1250,749],[1300,750],[1350,750],[1400,750],[1448,750]],lake=[[120,269],[128,232],[151,207],[173,175],[214,154],[255,144],[302,145],[328,151],[345,167],[380,164],[418,161],[447,170],[468,194],[480,218],[503,235],[517,263],[514,303],[503,331],[482,351],[453,360],[421,365],[389,381],[360,398],[329,415],[288,424],[249,422],[220,413],[195,396],[175,375],[150,359],[126,335],[113,310]],houses=[[642,288,136,105],[1052,465,178,115]],rocks=[[1093,123,94,47],[1171,160,40,36],[990,151,35,31],[224,979,78,43],[158,1004,34,25],[1192,978,88,49],[1254,949,36,26],[1346,697,16,12],[1374,695,14,10],[780,751,19,17],[799,759,15,12],[178,626,13,11],[968,643,13,8],[805,317,15,10],[520,134,17,13],[351,966,19,12],[385,960,14,11],[439,882,13,10],[485,906,11,8]];
+const paths=[[[145,450],[110,388],[80,320],[108,240],[156,176],[210,130],[282,117],[350,124],[420,138],[485,168],[530,230],[538,294],[515,351],[470,382],[410,401],[350,435],[310,449],[240,444],[145,450],[122,481]],[[530,230],[650,228],[760,239],[825,232],[880,239],[990,214],[1058,218],[1180,226],[1250,245],[1275,300],[1290,345],[1336,399],[1370,430],[1323,476],[1290,535],[1280,602],[1230,620],[1145,602],[1080,655],[1050,700]],[[310,449],[330,480],[337,526],[315,555]],[[470,382],[550,406],[630,438],[660,480],[620,510],[549,514],[530,553],[500,594]],[[708,412],[700,442],[660,480]],[[290,610],[280,660],[255,720],[265,780],[270,831],[300,891],[338,919],[388,897],[431,855],[435,789],[462,729],[494,670],[508,640]],[[270,831],[218,840],[170,825],[125,838],[75,865],[96,886],[157,885],[201,850]]];
 // Safe walking destinations on the existing paths, outside the water and buildings.
-const landmarks=Object.freeze({lake:Object.freeze({x:340,y:392,label:'Ängssjön'}),cottage:Object.freeze({x:680,y:410,label:'Ängsstugan'}),farm:Object.freeze({x:1100,y:575,label:'Ängsgården'}),northShore:Object.freeze({x:345,y:122,label:'Norra stranden'}),flowerMeadow:Object.freeze({x:553,y:445,label:'Blomsterängen'}),stoneRest:Object.freeze({x:1040,y:230,label:'Stenbacken'}),southLoop:Object.freeze({x:340,y:875,label:'Södra skogsstigen'}),fieldTrail:Object.freeze({x:1350,y:405,label:'Åkerstigen'}),northField:Object.freeze({x:720,y:270,label:'Norra åkerstigen'})});
+const landmarks=Object.freeze(Object.fromEntries(Object.entries({"lake":{"x":310,"y":449,"label":"Ängssjön"},"cottage":{"x":708,"y":412,"label":"Ängsstugan"},"farm":{"x":1145,"y":602,"label":"Ängsgården"},"northShore":{"x":282,"y":117,"label":"Norra stranden"},"flowerMeadow":{"x":549,"y":514,"label":"Blomsterängen"},"stoneRest":{"x":1058,"y":218,"label":"Stenbacken"},"southLoop":{"x":338,"y":919,"label":"Södra skogsstigen"},"fieldTrail":{"x":1336,"y":399,"label":"Åkerstigen"},"northField":{"x":825,"y":232,"label":"Norra åkerstigen"}}).map(([k,v])=>[k,Object.freeze(v)])));
 function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
 function roadY(x){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(x<=c)return b+(d-b)*Math.max(0,(x-a)/(c-a));}return road.at(-1)[1];}
-function blocked(x,y){return inside(x,y,lake)||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
+// All land is walkable. Cache only the actual water, buildings and stone obstacles.
+// Bound each scan to the obstacle itself; never scan the full image for every polygon.
+const walkMask=new Uint8Array(W*H);
+walkMask.fill(1);
+function clearObstacle(x0,y0,x1,y1,hit){
+ for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.ceil(y1));y++)
+  for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.ceil(x1));x++)
+   if(hit(x,y))walkMask[y*W+x]=0;
+}
+const lakeXs=lake.map(p=>p[0]),lakeYs=lake.map(p=>p[1]);
+clearObstacle(Math.min(...lakeXs),Math.min(...lakeYs),Math.max(...lakeXs),Math.max(...lakeYs),(x,y)=>inside(x,y,lake));
+for(const [a,b,w,h] of houses)clearObstacle(a,b,a+w,b+h,(x,y)=>x>=a&&x<=a+w&&y>=b&&y<=b+h);
+for(const [a,b,rx,ry] of rocks)clearObstacle(a-rx,b-ry,a+rx,b+ry,(x,y)=>((x-a)/rx)**2+((y-b)/ry)**2<=1);
+function blocked(x,y){return !Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=W||y>=H||walkMask[Math.floor(y)*W+Math.floor(x)]!==1;}
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-8&&y>=8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([a,b])=>!blocked(x+a,y+b));}
 function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&Math.abs(y-roadY(x))<=18&&canStand(x,y);}
 function drive(x,y,dx,dy,dt){
@@ -34,9 +48,9 @@ function crossing(region,x,y,dx,forest){
  if(region==='angsbacken'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const p={region:'skogsvagen',x:54,y:forest.roadY(54)};return forest.canStand(p.x,p.y)&&forest.canDrive(p.x,p.y)?p:null;}
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./angsbacken-karta-v1.svg?v=18';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./angsbacken-original.png?v=1';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
-// Static composited SVG: rasterize once at native size, reuse for world/minimap.
+// Rasterize once at native size, reuse for world/minimap.
 let raster=null,rasterAttempted=false;
 function rasterSource(){
  if(raster)return raster;
@@ -53,14 +67,8 @@ function rasterSource(){
 }
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(rasterSource(),0,0,W,H);return;}
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();lake.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
-g.beginPath();[[340,392],[420,405],[485,365],[505,290],[500,220],[430,150],[345,122],[235,130],[150,190],[140,305],[195,365],[265,405],[340,392]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
-g.beginPath();[[485,365],[515,420],[553,445],[602,451],[643,433],[680,410]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
-g.beginPath();[[680,410],[750,410],[780,350],[820,290],[890,250],[970,230],[1040,230]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();g.fillStyle='#a47b49';g.fillRect(1024,215,32,8);
-g.beginPath();[[350,580],[350,650],[325,710],[300,780],[265,850],[340,875],[410,845],[470,785],[540,710],[540,615]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
-g.beginPath();[[1040,230],[1120,230],[1210,232],[1290,240],[1355,265],[1360,340],[1350,405],[1290,435],[1230,470],[1200,530],[1170,575],[1100,575]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
-g.beginPath();[[345,122],[430,121],[500,145],[525,205],[540,250],[575,270],[720,270],[850,270],[920,259],[970,245],[1040,230]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
-g.beginPath();[[265,850],[235,823],[205,810],[180,820],[165,850]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
-g.beginPath();[[680,455],[745,463],[797,481],[809,519],[880,565],[955,579],[1040,575],[1100,575]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
+for(const path of paths){g.beginPath();path.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c8ad76';g.lineWidth=20;g.lineCap='round';g.lineJoin='round';g.stroke();}
+g.fillStyle='#a47b49';g.fillRect(1034,184,48,18);
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=44;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
 for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}}

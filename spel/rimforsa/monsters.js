@@ -265,7 +265,7 @@ const MONSTER_SPECS=Object.freeze([
  {id:'dragon',name:'Draken',x:0,y:0,region:'rimforsa',external:true,flying:true,penOffset:0,penY:0},
  {id:'brobroiljo',name:'Brobroiljo',x:650,y:325,region:'south',penOffset:64,penY:0},
  {id:'robot-macken',kind:'robot',name:'Robbot (macken)',x:394,y:775,worldCoordinates:true,region:'rimforsa',penOffset:-64,penY:0},
- {id:'slokis',name:'Slokis',x:115,y:850,worldCoordinates:true,region:'angsbacken',penOffset:-23,penY:-5},
+ {id:'slokis',name:'Slokis',x:125,y:838,worldCoordinates:true,region:'angsbacken',penOffset:-23,penY:-5},
  {id:'siso',name:'Siso',x:1370,y:900,worldCoordinates:true,region:'kisa',penOffset:23,penY:-5},
  {id:'sistba',name:'Sistba',x:1250,y:930,worldCoordinates:true,region:'bjorkdalen',penOffset:-62,penY:30}
 ].map(Object.freeze));
