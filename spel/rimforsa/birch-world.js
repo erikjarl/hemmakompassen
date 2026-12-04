@@ -30,7 +30,7 @@ function drive(x,y,dx,dy,dt){
 // illustration has a narrower road than the provisional meadow map.
 function crossing(region,x,y,dx,heath){
  if(!heath||![x,y,dx].every(Number.isFinite)||x<0||x>W||y<0||y>H)return null;
- if(region==='tallheden'&&dx<0&&x<=36&&Math.abs(y-heath.roadY(x))<=21.5){const p={region:'bjorkdalen',x:W-54,y:roadY(W-54)};return canStand(p.x,p.y)&&canDrive(p.x,p.y)?p:null;}
+ if(region==='tallheden'&&dx<0&&x<=36&&Math.abs(y-heath.roadY(x))<=15){const p={region:'bjorkdalen',x:W-54,y:roadY(W-54)};return canStand(p.x,p.y)&&canDrive(p.x,p.y)?p:null;}
  if(region==='bjorkdalen'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const p={region:'tallheden',x:54,y:heath.roadY(54)};return heath.canStand(p.x,p.y)&&heath.canDrive(p.x,p.y)?p:null;}
  return null;
 }

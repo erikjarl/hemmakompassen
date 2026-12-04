@@ -237,6 +237,10 @@ try {
      const w=el.width*scale,h=el.height*scale,m=window.RimforsaMeadowWorld;
      return {x:b.left+l+(cw-w)/2+(el.width-9)*scale,y:b.top+t+(ch-h)/2+m.roadY(m.W-20)/m.H*h};
     });
+    // A real tap on the adjacent border must not select the portal.
+    const border=await forestPage.locator('#wholeMap').evaluate(el=>{const b=el.getBoundingClientRect();return b.right-1;});
+    await forestPage.touchscreen.tap(border,arrow.y);
+    assert(await forestPage.locator('#mapOverlay').evaluate(el=>el.classList.contains('show')),'Map border is not a portal');
     await forestPage.touchscreen.tap(arrow.x,arrow.y);
     await forestPage.waitForFunction(()=>window.__rimforsaTest.region()==='skogsvagen',{},{timeout:5000});
     console.log('ANGSBACKEN MAP TOUCH EAST PORTAL OK');
@@ -289,6 +293,13 @@ try {
     t.moveTo(54,m.roadY(54));if(mode==='heli'){t.helicopter.position.x=54;t.helicopter.position.y=m.roadY(54);}
     return true;
    },mode);assert(setup,mode+' Tallheden setup');
+   const narrow=await heathPage.evaluate(()=>{const h=window.RimforsaHeathWorld,b=window.RimforsaBirchWorld;return [-1,1].every(sign=>{
+    const west=24,east=h.W-24;
+    return !!b.crossing('tallheden',west,h.roadY(west)+sign*12,-1,h)&&
+     !b.crossing('tallheden',west,h.roadY(west)+sign*19,-1,h)&&
+     !!h.crossing('tallheden',east,h.roadY(east)+sign*12,1,window.RimforsaMeadowWorld)&&
+     !h.crossing('tallheden',east,h.roadY(east)+sign*19,1,window.RimforsaMeadowWorld);
+   });});assert(narrow,'Tallheden both road exits reject off-road transitions');
    await heathPage.keyboard.down('ArrowLeft');try{await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='tallheden',{},{timeout:5000});}finally{await heathPage.keyboard.up('ArrowLeft');}
    const checks=await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld,m=window.RimforsaMeadowWorld;return {continuity:!!h.crossing('tallheden',h.W-24,h.roadY(h.W-24),1,m)&&!!h.crossing('angsbacken',24,m.roadY(24),-1,m),art:h.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),water:!h.canStand(1100,810),rock:!h.canStand(150,155),house:!h.canStand(395,330),landmarks:Object.values(h.landmarks).every(p=>h.canStand(p.x,p.y)),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='tallheden'};},mode);
    assert(Object.values(checks).every(Boolean),JSON.stringify(checks));
