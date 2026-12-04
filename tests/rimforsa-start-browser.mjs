@@ -310,6 +310,15 @@ try {
     assert(await heathPage.locator('#goHeathEcho').isVisible());
     await heathPage.locator('#goHeathEcho').tap();
     await heathPage.waitForFunction(()=>{const t=window.__rimforsaTest;return Math.hypot(t.state.x-window.RimforsaHeathWorld.landmarks.echoCave.x,t.state.y-window.RimforsaHeathWorld.landmarks.echoCave.y)<12;},{},{timeout:10000});
+    // The warning is visible on the real map and uses the same bounds as the dark region.
+    const warning=await heathPage.evaluate(()=>{
+     const d=window.RimforsaDarkness,t=window.__rimforsaTest,h=window.RimforsaHeathWorld,c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');
+     g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);d.paintMapWarning(g,'tallheden',640,480,h.W,h.H,true,false);
+     const dark=g.getImageData(35,45,1,1).data[0],outside=g.getImageData(180,120,1,1).data[0];
+     g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);d.paintMapWarning(g,'tallheden',640,480,h.W,h.H,true,true);const lit=g.getImageData(35,45,1,1).data[0];
+     return dark<60&&outside===255&&lit>dark+80&&d.darkMap('tallheden',249,229)&&!d.darkMap('tallheden',250,230);
+    });assert(warning,'Tallheden dark-zone map warning');
+    console.log('TALLHEDEN DARK MAP WARNING OK');
     console.log('TALLHEDEN ECHO MAP ROUTE OK');
     const before=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(window.RimforsaHeathWorld.landmarks.echoCave.x,window.RimforsaHeathWorld.landmarks.echoCave.y);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};});
     await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i ekokammaren'&&!document.getElementById('interact').hidden);

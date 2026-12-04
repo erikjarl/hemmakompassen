@@ -2,7 +2,18 @@
 (function(root){
 'use strict';
 function lanternReady(parts){return [1,2,3,4,5,6].every(i=>parts.has('forest-lantern-'+i));}
-function darkMap(region,x,y){return region==='tallheden'&&x>=0&&y>=0&&x<250&&y<230;}
+// The same region bounds drive both exploration and the map warning.
+const DARK_AREA=Object.freeze({region:'tallheden',x:0,y:0,w:250,h:230});
+function darkMap(region,x,y){const a=DARK_AREA;return region===a.region&&x>=a.x&&y>=a.y&&x<a.x+a.w&&y<a.y+a.h;}
+function paintMapWarning(g,region,mapW,mapH,worldW,worldH,full,lit){
+ const a=DARK_AREA;if(region!==a.region||![mapW,mapH,worldW,worldH].every(v=>Number.isFinite(v)&&v>0))return;
+ const x=a.x/worldW*mapW,y=a.y/worldH*mapH,w=a.w/worldW*mapW,h=a.h/worldH*mapH;
+ g.save();g.fillStyle=lit?'rgba(15,27,42,.35)':'rgba(5,12,23,.88)';g.fillRect(x,y,w,h);
+ g.strokeStyle=lit?'#e6c16a':'#8796b7';g.lineWidth=full?2:1;
+ g.strokeRect(x+g.lineWidth/2,y+g.lineWidth/2,Math.max(0,w-g.lineWidth),Math.max(0,h-g.lineWidth));
+ if(full){g.font='bold 11px sans-serif';g.textAlign='left';g.textBaseline='top';g.fillStyle='#fff0c3';g.fillText('Mörkerskogen',x+5,y+5,Math.max(0,w-10));g.font='10px sans-serif';g.fillText(lit?'Lyktan lyser':'Lykta behövs',x+5,y+19,Math.max(0,w-10));}
+ g.restore();
+}
 function darkCave(x){return x>=960;}
 function paintDark(g,w,h,x,y,lit,radius){
  g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
@@ -10,7 +21,7 @@ function paintDark(g,w,h,x,y,lit,radius){
  else g.fillStyle='#000';
  g.fillRect(0,0,w,h);g.restore();
 }
-root.RimforsaDarkness={lanternReady,darkMap,darkCave,paintDark};
+root.RimforsaDarkness={lanternReady,darkMap,darkCave,paintDark,paintMapWarning};
 const W=2880,H=320,FLOOR=254,VIEW=640,entrance={x:1005,y:169,radius:34};
 const gold=[230,550,850,1190,1510,1870,2230,2670].map((x,i)=>({x,id:'cave-'+i,y:FLOOR-25}));
 function nearEntrance(region,x,y,inCar,inHeli){return region==='west'&&!inCar&&!inHeli&&Math.hypot(x-entrance.x,y-entrance.y)<=entrance.radius;}
