@@ -1,3 +1,7 @@
+## 2026-12-04 – TALLHEDEN-01 / Rastgläntans förbindelsestig
+
+2026-12-04 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad förbindelse mellan Rastgläntan och Hedstigen längs åkerns västra kant, sluter vandringsnätet via Hedängen och Tallsjön. Befintliga kartmål återanvänds för att undvika överlappande etiketter; reservgrafik, 1030 gångbarhetsprov i faktisk kartkod godkända, 3 träd flyttade, 285 bevarade. Rastercache v10/script v11. Föregående start/WebKit 47298431680, served assets 47298431658 och Pages 47298430868 godkända; generell UI-svit 47298431647 röd, tidigare fel ej slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Ängsbacken enligt rotation.
+
 ## 2026-12-04 – KISA-BILD-01 / Björkstigen
 
 2026-12-04 – KISA-BILD-01: privat inkorg inga pending/accepted. Björkstigen mellan Tallåsen och Sjön, ny illustrerad genväg med kartmarkör och kartknapp (590,260), reservgrafik, 1330 gångbarhetsprov i faktisk kartkod godkända, 7 träd flyttade, 246 bevarade. Rastercache v17/script v21. Föregående start/WebKit 47296322797, served assets 47296322864 och Pages 47296320948 godkända; generell UI-svit 47296322738 röd, loggar visar bl.a. trollkontrakt och Hemmakompassens funktionstester, inte slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Tallheden enligt rotation.

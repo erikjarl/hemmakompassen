@@ -34,7 +34,7 @@ function crossing(region,x,y,dx,meadow){
  if(region==='tallheden'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const p={region:'angsbacken',x:54,y:meadow.roadY(54)};return meadow.canStand(p.x,p.y)&&meadow.canDrive(p.x,p.y)?p:null;}
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./tallheden-karta-v1.svg?v=9';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./tallheden-karta-v1.svg?v=10';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 // Static composited SVG: rasterize once at native size, reuse for world/minimap.
 let raster=null,rasterAttempted=false;
@@ -60,6 +60,7 @@ g.beginPath();[[590,465],[590,515],[560,555],[510,640],[470,690],[420,744],[355,
 g.beginPath();[[590,465],[650,465],[690,400],[750,330],[850,290],[950,270],[1060,265],[1150,285],[1270,275]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();[[420,744],[475,725],[550,718],[620,699],[690,690],[760,730],[825,760],[900,780]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();[[1110,977],[1000,1000],[880,1005],[800,970],[700,980],[600,940],[520,900],[490,870]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
+g.beginPath();[[490,870],[447,858],[405,836],[390,805],[391,780],[420,744]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=44;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
 for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}g.fillStyle='#192923';g.fillRect(313,279,24,14);}
