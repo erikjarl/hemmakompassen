@@ -39,7 +39,7 @@ function crossing(region,x,y,dy,south){
  }
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg?v=17';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./kisa-karta-v1.svg?v=18';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 // Static composited SVG: rasterize once at native size, reuse for world/minimap.
 let raster=null,rasterAttempted=false;
@@ -63,6 +63,7 @@ g.beginPath();[[304,528],[230,522],[160,490],[105,430],[88,365],[105,297],[155,2
 g.beginPath();[[304,528],[270,575],[215,625],[220,710],[240,760],[320,780],[380,745],[420,750],[520,750],[580,735],[620,710],[690,690],[810,700]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();[[304,200],[365,175],[440,151],[520,145],[590,160],[665,174],[735,158],[810,135],[890,120],[955,118],[1015,118]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();[[665,174],[630,220],[590,260],[565,310],[550,340],[500,365]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
+g.beginPath();[[1210,720],[1270,745],[1320,780],[1340,825],[1340,865],[1320,900]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=44;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
 for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}}

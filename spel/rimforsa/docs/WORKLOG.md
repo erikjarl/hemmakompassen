@@ -1,3 +1,7 @@
+## 2026-12-04 – KISA-BILD-01 / Siso-stigen
+
+2026-12-04 – KISA-BILD-01: privat inkorg inga pending/accepted. Ny illustrerad avstickare från Åkerkanten till Siso (slutar 50 px från spawn), nio växtdetaljer, 7 träd flyttade, 246 bevarade. Reservgrafik, 1315 gångbarhetsprov i faktisk kartkod godkända. Rastercache v18/script v22. Föregående start/WebKit 47309860646, served assets 47309860444 och Pages 47309858815 godkända; generell UI 47309860523 röd, tidigare fel ej slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Tallheden enligt rotation.
+
 ## 2026-12-04 – ÄNGSBACKEN-BILD-01 / Slokis glänta
 
 2026-12-04 – ÄNGSBACKEN-BILD-01: privat inkorg inga pending/accepted. Ny illustrerad avstickare från Södra skogsstigen till gläntan nära Slokis (slutar 50 px från spawn), nio blomsterdetaljer, 9 träd flyttade, 272 bevarade. Reservgrafik kompletterad även med befintliga gårdsstigen, 3080 gångbarhetsprov i faktisk kartkod godkända. Rastercache v18/script v20. Föregående kartknappar/mynttest start/WebKit 47307564892, served assets 47307564435 och Pages 47307562596 godkända; generell UI 47307564644 röd (24 spelkontrakt bl.a. ljud/troll, ej slututredda). Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Kisa enligt rotation.
