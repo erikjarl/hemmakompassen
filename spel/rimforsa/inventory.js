@@ -24,7 +24,8 @@
   {region:'angsbacken',x:325,y:942},{region:'tallheden',x:280,y:240},
   {region:'tallheden',x:1080,y:217},{region:'kisa',x:225,y:760}
  ].map((p,i)=>Object.freeze({...p,id:'forest-lantern-'+(i+1)}))},
- {id:'moon-stone',name:'Månstenen',partName:'månstenens skärva',art:'./moon-stone.svg?v=1',parts:[{"region":"skogsvagen","x":1300,"y":980},{"region":"angsbacken","x":108,"y":105},{"region":"tallheden","x":950,"y":950},{"region":"bjorkdalen","x":100,"y":990},{"region":"bjorkdalen","x":1320,"y":155},{"region":"kisa","x":1330,"y":1030}].map((p,i)=>Object.freeze({...p,id:'moon-stone-'+(i+1)}))}
+ {id:'moon-stone',name:'Månstenen',partName:'månstenens skärva',art:'./moon-stone.svg?v=1',parts:[{"region":"skogsvagen","x":1300,"y":980},{"region":"angsbacken","x":108,"y":105},{"region":"tallheden","x":950,"y":950},{"region":"bjorkdalen","x":100,"y":990},{"region":"bjorkdalen","x":1320,"y":155},{"region":"kisa","x":1330,"y":1030}].map((p,i)=>Object.freeze({...p,id:'moon-stone-'+(i+1)}))},
+ {id:'sun-amulet',name:'Solens amulett',partName:'solskärva',art:'./sun-amulet.svg?v=1',parts:[{"region":"tallheden","x":1280,"y":990},{"region":"angsbacken","x":1330,"y":1000},{"region":"bjorkdalen","x":1350,"y":995},{"region":"ravangen","x":1130,"y":1000},{"region":"granmyren","x":1240,"y":970},{"region":"vassjon","x":1150,"y":995},{"region":"skogsvagen","x":180,"y":960}].map((p,i)=>Object.freeze({...p,id:'sun-amulet-'+(i+1)}))}
  ].map(s=>Object.freeze({...s,parts:Object.freeze(s.parts)})));
  const parts=new Map(SETS.flatMap(s=>s.parts.map(p=>[p.id,p])));
  // Optional clues reveal only the destination, never exact coordinates.

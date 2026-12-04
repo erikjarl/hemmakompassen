@@ -369,6 +369,7 @@ try {
     assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};}),stoneBefore);
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,b=window.RimforsaBirchWorld;t.moveTo(24,b.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='ravangen';}));
     await heathPage.waitForFunction(()=>window.RimforsaFoxWorld.artworkReady());
+    for(const p of parts.filter(p=>p.region==='ravangen'))await collect(p);
     const lampBefore=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(305,455);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};});
     await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i lyktkammaren'&&!document.getElementById('interact').hidden);
     await heathPage.locator('#interact').tap();await heathPage.locator('#lampChamber[open]').waitFor({state:'visible'});
@@ -380,9 +381,13 @@ try {
     assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};}),lampBefore);
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaFoxWorld;t.moveTo(24,100);if(t.crossSouthPortal(0,-1))return false;t.moveTo(24,f.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='granmyren';}));
     await heathPage.waitForFunction(()=>window.RimforsaGranWorld.artworkReady());
+    for(const p of parts.filter(p=>p.region==='granmyren'))await collect(p);
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,g=window.RimforsaGranWorld,f=window.RimforsaFoxWorld;return g.roadY(g.W)===f.roadY(0)&&t.canStand(t.state.x,t.state.y)&&!g.canStand(345,800)&&!g.canStand(870,310)&&!g.canStand(325,180)&&Object.values(g.landmarks).every(p=>g.canStand(p.x,p.y));}));
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,g=window.RimforsaGranWorld,v=window.RimforsaVassWorld;t.moveTo(24,g.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='vassjon'&&v.roadY(v.W)===g.roadY(0)&&!v.canStand(420,250)&&Object.values(v.landmarks).every(q=>v.canStand(q.x,q.y));}));
     await heathPage.waitForFunction(()=>window.RimforsaVassWorld.artworkReady());
+    for(const p of parts.filter(p=>p.region==='vassjon'))await collect(p);
+    // Return near the road before testing the ordinary map shortcut.
+    await heathPage.evaluate(()=>{const t=window.__rimforsaTest,v=window.RimforsaVassWorld;t.moveTo(v.W-54,v.roadY(v.W-54));});
     await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goVass').isVisible());await heathPage.locator('#goVass').tap();await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='granmyren',{},{timeout:10000});
     await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goGran').isVisible());await heathPage.locator('#goGran').tap();assert(!(await heathPage.locator('#mapOverlay').isVisible()),'Granmyren return route accepted');await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='ravangen',{},{timeout:30000});
     console.log('GRANMYREN WALK MAP RETURN ART AND COLLISION OK');
@@ -412,8 +417,8 @@ try {
     await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/7\/7 delar hittade – komplett/);assert.match(await heathPage.locator('#collectionShelf').textContent(),/6\/6 delar hittade – komplett/);assert(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collections().find(s=>s.id==='moon-stone').found.every(Boolean)));await heathPage.waitForFunction(()=>[...document.querySelectorAll('#collectionShelf img')].every(i=>i.complete&&i.naturalWidth>0));
     assert.equal(await heathPage.locator('[data-collection-clue]').count(),0,'Completed collections have no clues');
     await heathPage.locator('#closeBag').tap();await heathPage.reload({waitUntil:'load'});await heathPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
-    assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collectedParts().length),19);assert(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collections().every(s=>s.found.every(Boolean))));
-    console.log('COMPASS LANTERN AND MOON STONE NINETEEN PARTS ALL MAPS ECHO AND RELOAD OK');
+    assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collectedParts().length),26);assert(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collections().every(s=>s.found.every(Boolean))));
+    console.log('COMPASS LANTERN MOON STONE AND SUN AMULET 26 PARTS ALL MAPS ECHO AND RELOAD OK');
    }
    console.log('TALLHEDEN ROAD ROUNDTRIP',mode,checks);
   }
