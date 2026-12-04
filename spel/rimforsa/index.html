@@ -237,7 +237,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./stone-trail.js?v=1"></script>
 <script src="./lamp-chamber.js?v=1"></script>
 <script src="./monsters.js?v=35"></script>
-<script src="./inventory.js?v=11"></script>
+<script src="./inventory.js?v=12"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -661,7 +661,7 @@ let homeTreasureBalance=0;
  function findMapPart(){
   if(state.inCar||state.inHeli||!bag.available())return;
   for(const set of collectibleSets)for(const p of set.parts){
-   if(p.region!==region||foundParts.has(p.id)||Math.hypot(p.x-state.x,p.y-state.y)>16||!canStand(p.x,p.y))continue;
+   if(p.region!==region||foundParts.has(p.id)||Math.hypot(p.x-state.x,p.y-state.y)>16||!canStand(p.x,p.y)||!canWalkStraight(state.x,state.y,p.x,p.y))continue;
    if(collectSetPart(p.id)){const n=bag.collections().find(s=>s.id===set.id).found.filter(Boolean).length;
     message.textContent=n===set.parts.length?'Du har hittat hela '+set.name.toLowerCase()+'!':'Du hittade en '+set.partName+'! '+n+'/'+set.parts.length+' i väskan.';coinNoticeUntil=performance.now()+3600;}
   }
@@ -688,7 +688,16 @@ let homeTreasureBalance=0;
    art.src=set.art;art.alt=set.name+' – hela föremålet';art.width=88;art.height=88;art.style.cssText='display:block;margin:6px auto;opacity:'+(n===set.total?'1':'.48');
    pieces.style.cssText='display:grid;grid-template-columns:repeat('+set.total+',minmax(0,1fr));gap:4px';
    set.found.forEach((found,i)=>{const tile=document.createElement('span');tile.textContent=found?'◆':'?';tile.setAttribute('aria-label','Del '+(i+1)+(found?' hittad':' saknas'));tile.style.cssText='text-align:center;padding:8px 0;border-radius:4px;background:'+(found?'#dabb76;color:#16382b':'#10261f;color:#c3bba4');pieces.append(tile);});
-   section.append(heading,art,summary,pieces);if(set.id==='forest-lantern'){const hint=document.createElement('p');hint.textContent=n===set.total?'Lyktan tänds automatiskt i mörka miljöer.':'Samla alla sex delar för att lysa upp mörka miljöer.';section.append(hint);}shelf.append(section);
+   section.append(heading,art,summary,pieces);
+   if(n<set.total){
+    const clue=document.createElement('button'),details=document.createElement('p');
+    clue.type='button';clue.className='smallBtn';clue.dataset.collectionClue=set.id;clue.textContent='💡 Visa ledtråd';clue.style.marginTop='8px';
+    details.id='collection-clue-'+set.id;details.hidden=true;details.style.cssText='margin:8px 0 0;line-height:1.45';clue.setAttribute('aria-expanded','false');clue.setAttribute('aria-controls',details.id);clue.setAttribute('aria-label','Visa ledtråd för '+set.name);
+    details.textContent='Leta vidare i: '+set.missingRegions.map(p=>p.label+' ('+p.count+')').join(', ')+'. Siffran visar hur många delar som finns kvar där.';
+    clue.addEventListener('click',()=>{details.hidden=!details.hidden;clue.setAttribute('aria-expanded',String(!details.hidden));clue.textContent=details.hidden?'💡 Visa ledtråd':'Dölj ledtråd';clue.setAttribute('aria-label',(details.hidden?'Visa':'Dölj')+' ledtråd för '+set.name);});
+    section.append(clue,details);
+   }
+   if(set.id==='forest-lantern'){const hint=document.createElement('p');hint.textContent=n===set.total?'Lyktan tänds automatiskt i mörka miljöer.':'Samla alla sex delar för att lysa upp mörka miljöer.';section.append(hint);}shelf.append(section);
   }
  }
  function renderBag(){

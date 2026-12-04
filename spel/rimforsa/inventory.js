@@ -27,6 +27,13 @@
  {id:'moon-stone',name:'Månstenen',partName:'månstenens skärva',art:'./moon-stone.svg?v=1',parts:[{"region":"skogsvagen","x":1300,"y":980},{"region":"angsbacken","x":108,"y":105},{"region":"tallheden","x":950,"y":950},{"region":"bjorkdalen","x":100,"y":990},{"region":"bjorkdalen","x":1320,"y":155},{"region":"kisa","x":1330,"y":1030}].map((p,i)=>Object.freeze({...p,id:'moon-stone-'+(i+1)}))}
  ].map(s=>Object.freeze({...s,parts:Object.freeze(s.parts)})));
  const parts=new Map(SETS.flatMap(s=>s.parts.map(p=>[p.id,p])));
+ // Optional clues reveal only the destination, never exact coordinates.
+ const REGION_LABELS=Object.freeze({rimforsa:'Rimforsa',west:'Ulrika',south:'Helvetets portar',kisa:'Kisa',skogsvagen:'Skogsvägen',angsbacken:'Ängsbacken',tallheden:'Tallheden',bjorkdalen:'Björkdalen',ravangen:'Rävängen',granmyren:'Granmyren',vassjon:'Vassjön','echo-chamber':'Ekokammaren'});
+ function missingRegions(set,found){
+  const counts=new Map();
+  set.parts.forEach((p,i)=>{if(!found[i])counts.set(p.region,(counts.get(p.region)||0)+1);});
+  return Array.from(counts,([region,count])=>({region,label:REGION_LABELS[region]||'En hemlig plats',count}));
+ }
  const known=new Map([...ITEMS.map(item=>[item.id,item]),...parts]);
  const FOOD=Object.freeze({paronglass:1,vaniljglass:1,ananaspizza:2});
  const MAX_STACK=99;
@@ -59,7 +66,7 @@
   const findAt=site=>ITEMS.find(item=>item.site===site&&!stackable(item.id)&&!ids.includes(item.id))||null;
   return {
    items(){sync();return [...new Set(ids)].filter(id=>!parts.has(id)).map(id=>({...known.get(id),count:count(id),hearts:FOOD[id]||0}));},
-   collections(){sync();return SETS.map(s=>({id:s.id,name:s.name,partName:s.partName,art:s.art,total:s.parts.length,found:s.parts.map(p=>ids.includes(p.id))}));},
+   collections(){sync();return SETS.map(s=>{const found=s.parts.map(p=>ids.includes(p.id));return {id:s.id,name:s.name,partName:s.partName,art:s.art,total:s.parts.length,found,missingRegions:missingRegions(s,found)};});},
    collectedParts(){sync();return ids.filter(id=>parts.has(id));},
    collectPart(id){sync();if(!available||!parts.has(id)||ids.includes(id))return {added:false,saved:available};ids.push(id);if(save())return {added:true,saved:true};ids.pop();return {added:false,saved:false};},
    available:()=>available,

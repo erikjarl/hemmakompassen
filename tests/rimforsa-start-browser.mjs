@@ -330,6 +330,11 @@ try {
     assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};}),before);
     assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collectedParts().includes('lost-compass-7')),true);
     await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/1\/7 delar hittade/);
+    const clue=heathPage.locator('[data-collection-clue="lost-compass"]'),clueText=heathPage.locator('#collection-clue-lost-compass');
+    assert.equal(await clueText.isVisible(),false);await clue.tap();assert.equal(await clue.getAttribute('aria-expanded'),'true');
+    assert.match(await clueText.textContent(),/Ängsbacken \(2\)/);assert.match(await clueText.textContent(),/Tallheden \(1\)/);
+    assert.doesNotMatch(await clueText.textContent(),/Ekokammaren/);await clue.tap();assert.equal(await clueText.isVisible(),false);
+    console.log('COLLECTION OPTIONAL CLUES EXCLUDE FOUND PARTS OK');
     await heathPage.locator('#closeBag').tap();
     console.log('TALLHEDEN ECHO CHAMBER TOUCH RETRY WIN SAFE RETURN OK');
     const parts=await heathPage.evaluate(()=>window.RimforsaInventory.sets.flatMap(s=>s.parts));
@@ -405,6 +410,7 @@ try {
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld,w=window.RimforsaWestWorld;t.moveTo(f.W-24,f.roadY(f.W-24));if(!t.crossSouthPortal(0,1))return false;t.moveTo(w.W-24,w.roadY(w.W-24));if(!t.crossSouthPortal(0,1))return false;t.moveTo(490,1062);if(!t.crossSouthPortal(1,0))return false;const s=window.RimforsaSouthWorld;t.moveTo(s.roadX(s.H-24),s.H-24);return t.crossSouthPortal(1,0)&&t.region()==='kisa';}));
     for(const p of parts.filter(p=>p.region==='kisa'))await collect(p);
     await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/7\/7 delar hittade – komplett/);assert.match(await heathPage.locator('#collectionShelf').textContent(),/6\/6 delar hittade – komplett/);assert(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collections().find(s=>s.id==='moon-stone').found.every(Boolean)));await heathPage.waitForFunction(()=>[...document.querySelectorAll('#collectionShelf img')].every(i=>i.complete&&i.naturalWidth>0));
+    assert.equal(await heathPage.locator('[data-collection-clue]').count(),0,'Completed collections have no clues');
     await heathPage.locator('#closeBag').tap();await heathPage.reload({waitUntil:'load'});await heathPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
     assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collectedParts().length),19);assert(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collections().every(s=>s.found.every(Boolean))));
     console.log('COMPASS LANTERN AND MOON STONE NINETEEN PARTS ALL MAPS ECHO AND RELOAD OK');
