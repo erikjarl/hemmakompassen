@@ -169,13 +169,13 @@ try {
    // Ängsbacken: real keyboard movement, image decode, road-only transitions,
    // safe terrain/vehicle arrival and return in all three modes.
    await forestPage.waitForFunction(()=>window.RimforsaMeadowWorld.artworkReady(),{},{timeout:25000});
-   if(mode==='walk')await verifyStaticRaster(forestPage,'RimforsaMeadowWorld','./angsbacken-karta-v1.svg?v=10','ANGSBACKEN');
+   if(mode==='walk')await verifyStaticRaster(forestPage,'RimforsaMeadowWorld','./angsbacken-original.png?v=1','ANGSBACKEN');
    if(mode==='walk'){
     const texture=await forestPage.evaluate(()=>{
      const f=window.RimforsaMeadowWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
      const g=c.getContext('2d');f.paint(g);
      const colors=(x,y)=>{const p=g.getImageData(x,y,32,32).data,s=new Set();let blue=0;for(let i=0;i<p.length;i+=4){s.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);if(p[i+2]>p[i]+15&&p[i+2]>p[i+1])blue++;}return {colors:s.size,blue:blue/(p.length/4)};};
-     return {water:colors(290,245),field:colors(680,130),houses:[colors(660,320),colors(1080,490)],trees:[colors(67,155),colors(459,855)],rocks:[colors(1024,149),colors(249,899),colors(1154,914)]};
+     return {water:colors(290,245),field:colors(680,130),houses:[colors(690,320),colors(1120,495)],trees:[colors(67,155),colors(459,855)],rocks:[colors(1077,112),colors(208,963),colors(1176,962)]};
     });
     assert(texture.water.colors>20&&texture.water.blue>.6&&texture.field.colors>20&&[...texture.houses,...texture.trees,...texture.rocks].every(h=>h.colors>20),JSON.stringify(texture));
     console.log('ANGSBACKEN ORIGINAL RASTER WATER FIELD HOUSES TREES ROCKS DECODED',texture);
@@ -192,7 +192,7 @@ try {
    const meadowChecks=await forestPage.evaluate(mode=>{
     const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;
     return {image:m.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='angsbacken',
-     field:m.canStand(500,100),water:!m.canStand(320,270),house:!m.canStand(680,340),rock:!m.canStand(1040,165),offroad:!m.canDrive(500,100)};
+     field:m.canStand(500,100),water:!m.canStand(320,270),house:!m.canStand(680,340),rock:!m.canStand(1093,123),offroad:!m.canDrive(500,100)};
    },mode);assert(Object.values(meadowChecks).every(Boolean),JSON.stringify(meadowChecks));
    const meadowReturn=await forestPage.evaluate(mode=>{
     const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;
@@ -217,6 +217,17 @@ try {
      assert(await forestPage.evaluate(key=>{const t=window.__rimforsaTest,p=window.RimforsaMeadowWorld.landmarks[key];return t.state.path.length>0||Math.hypot(t.state.x-p.x,t.state.y-p.y)<8;},key));
     }
     console.log('ANGSBACKEN LANDMARK SHORTCUTS OK');
+    await forestPage.locator('#miniMapBtn').click();
+    assert(await forestPage.locator('#goSlokis').isVisible());
+    const monsterMarker=await forestPage.locator('#wholeMap').evaluate(el=>{
+     const b=el.getBoundingClientRect(),s=getComputedStyle(el),l=parseFloat(s.borderLeftWidth),t=parseFloat(s.borderTopWidth);
+     const cw=b.width-l-parseFloat(s.borderRightWidth),ch=b.height-t-parseFloat(s.borderBottomWidth),scale=Math.min(cw/el.width,ch/el.height);
+     const w=el.width*scale,h=el.height*scale,m=window.RimforsaMeadowWorld,p=window.__rimforsaTest.monsters.slokis;
+     return {x:b.left+l+(cw-w)/2+p.x/m.W*w,y:b.top+t+(ch-h)/2+p.y/m.H*h};
+    });
+    await forestPage.touchscreen.tap(monsterMarker.x,monsterMarker.y);
+    assert(await forestPage.evaluate(()=>{const t=window.__rimforsaTest;return !document.getElementById('mapOverlay').classList.contains('show')&&t.state.path.length>0;}),'Slokis map marker routes to relocated monster');
+    console.log('ANGSBACKEN SLOKIS TOUCH MARKER ROUTE OK');
     await forestPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;t.moveTo(m.W-24,m.roadY(m.W-24));});
     await forestPage.locator('#miniMapBtn').click();assert.equal(await forestPage.locator('#goMeadow').textContent(),'Till Skogsvägen');
     // Touch the actual east arrow inside the bordered canvas, not the shortcut button.
