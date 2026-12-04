@@ -1,3 +1,7 @@
+## 2026-12-04 – ÄNGSBACKEN-BILD-01 / Norra åkerstigen
+
+2026-12-04 – ÄNGSBACKEN-BILD-01: privat inkorg inga pending/accepted. Norra åkerstigen mellan Norra stranden och Stenbacken, ny illustrerad stig runt norra åkern med kartmarkör och kartknapp (720,270), reservgrafik, 3970 gångbarhetsprov i faktisk kartkod godkända, 8 träd flyttade, 272 bevarade. Rastercache v17/script v19. Föregående start/WebKit 47294220185 och Pages 47294219990 godkända. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Kisa enligt rotation.
+
 ## 2026-12-04 – TALLHEDEN-01 / Rastgläntan
 
 2026-12-04 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny Rastgläntan (490,870) med illustrerad rastbänk, blomdetaljer, sydlig stig från Södra stranden, kartmarkör och kartknapp. 3535 gångbarhetsprov godkända, sju träd flyttade, 285 bevarade; syntaxkontroll och återläsning av kartkod, SVG, knapp och rutt godkända. Rastercache v9/script v10. Vassjöns Pages 47235051532 godkänd; oberoende start 47235053907 rött vid Granmyrens långa retur (10 s timeout, cirka 10 s ideal gångtid före omväg/belastning). Testet kontrollerar nu accepterad rutt och har 30 s gräns; ingen ändrad gånghastighet. Orsaken ännu ej slutverifierad. Spelcommit 6a703b1c; start/WebKit 47294220185, UI 47294220490, served assets 47294220097, Pages 47294219990 pågående vid dokumentation. Tidigare generella UI-test 47235053860 rött. Visuell slutbedömning kvar. Nästa: inkorg först, därefter Ängsbacken enligt rotation.
