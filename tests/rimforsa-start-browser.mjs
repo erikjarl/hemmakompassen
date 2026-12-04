@@ -332,11 +332,23 @@ try {
     assert.match(await heathPage.locator('#lampStatus').textContent(),/alla lyktor i tre rum/);
     await heathPage.locator('#lampExit').tap();
     assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};}),lampBefore);
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaFoxWorld;t.moveTo(24,100);if(t.crossSouthPortal(0,-1))return false;t.moveTo(24,f.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='granmyren';}));
+    await heathPage.waitForFunction(()=>window.RimforsaGranWorld.artworkReady());
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,g=window.RimforsaGranWorld,f=window.RimforsaFoxWorld;return g.roadY(g.W)===f.roadY(0)&&t.canStand(t.state.x,t.state.y)&&!g.canStand(345,800)&&!g.canStand(870,310)&&!g.canStand(325,180)&&Object.values(g.landmarks).every(p=>g.canStand(p.x,p.y));}));
+    await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goGran').isVisible());await heathPage.locator('#goGran').tap();await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='ravangen',{},{timeout:10000});
+    console.log('GRANMYREN WALK MAP RETURN ART AND COLLISION OK');
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaFoxWorld;t.moveTo(f.W-24,f.roadY(f.W-24));return t.crossSouthPortal(0,1)&&t.region()==='bjorkdalen';}));
     console.log('RAVANGEN LAMP CHAMBER TOUCH THREE ROOMS RESTART SAFE RETURN OK');
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,b=window.RimforsaBirchWorld;t.moveTo(b.W-24,b.roadY(b.W-24));return t.crossSouthPortal(0,1)&&t.region()==='tallheden';}));
     console.log('BJORKDALEN STONE TRAIL TOUCH KEYBOARD RESTART WIN SAFE RETURN OK');
 
+   }
+   if(mode!=='walk'){
+    const granRound=await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld,b=window.RimforsaBirchWorld,f=window.RimforsaFoxWorld,g=window.RimforsaGranWorld;
+     for(const [world,target] of [[h,'bjorkdalen'],[b,'ravangen'],[f,'granmyren']]){t.moveTo(24,world.roadY(24));if(!t.crossSouthPortal(0,-1)||t.region()!==target||t.vehicleRegions()[mode]!==target)return false;}
+     if(!g.canDrive(t.state.x,t.state.y)||g.canDrive(600,150))return false;
+     for(const [world,target] of [[g,'ravangen'],[f,'bjorkdalen'],[b,'tallheden']]){t.moveTo(world.W-24,world.roadY(world.W-24));if(!t.crossSouthPortal(0,1)||t.region()!==target||t.vehicleRegions()[mode]!==target)return false;}return true;},mode);
+    assert(granRound,'Granmyren roundtrip '+mode);
    }
    await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld;const x=h.W-54,y=h.roadY(x);t.moveTo(x,y);if(mode==='heli'){t.helicopter.position.x=x;t.helicopter.position.y=y;}},mode);
    await heathPage.keyboard.down('ArrowRight');try{await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='angsbacken',{},{timeout:5000});}finally{await heathPage.keyboard.up('ArrowRight');}
