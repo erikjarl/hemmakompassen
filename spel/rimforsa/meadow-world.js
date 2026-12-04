@@ -34,7 +34,7 @@ function crossing(region,x,y,dx,forest){
  if(region==='angsbacken'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const p={region:'skogsvagen',x:54,y:forest.roadY(54)};return forest.canStand(p.x,p.y)&&forest.canDrive(p.x,p.y)?p:null;}
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./angsbacken-karta-v1.svg?v=17';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./angsbacken-karta-v1.svg?v=18';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 // Static composited SVG: rasterize once at native size, reuse for world/minimap.
 let raster=null,rasterAttempted=false;
@@ -59,6 +59,8 @@ g.beginPath();[[680,410],[750,410],[780,350],[820,290],[890,250],[970,230],[1040
 g.beginPath();[[350,580],[350,650],[325,710],[300,780],[265,850],[340,875],[410,845],[470,785],[540,710],[540,615]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();[[1040,230],[1120,230],[1210,232],[1290,240],[1355,265],[1360,340],[1350,405],[1290,435],[1230,470],[1200,530],[1170,575],[1100,575]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();[[345,122],[430,121],[500,145],[525,205],[540,250],[575,270],[720,270],[850,270],[920,259],[970,245],[1040,230]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
+g.beginPath();[[265,850],[235,823],[205,810],[180,820],[165,850]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
+g.beginPath();[[680,455],[745,463],[797,481],[809,519],[880,565],[955,579],[1040,575],[1100,575]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=44;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
 for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}}
