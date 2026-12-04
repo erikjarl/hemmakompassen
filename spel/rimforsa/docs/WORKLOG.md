@@ -1,3 +1,7 @@
+## 2026-12-05 – Mossdalen
+
+2026-12-05 – MOSS-20261205-01: privat inkorg inga pending/accepted. Solens amulett 97138719 godkänd i start/WebKit 47445634296 och served assets 47445634306; bred UI 47445634344 röd. Mossdalen ny värld väster om Vassjön: Mosstjärnen, Mosstugan, Mossgården, Mossklippan, sjöslinga, 285 träd och 454 mossdetaljer, rastercachad SVG som alternativ till originalbild. Väganslutning y=645, tvåvägs gång/bil/heli, kartknapp och karttryck, fri landgång och monsterhemrutt. 2219 isolerade geometri- och portalprov, syntax godkänd; browserprov för tre färdsätt och kartretur tillagt. Ny CI/Pages och fysisk visuell slutkontroll kvar (även originalkartor).
+
 ## 2026-12-05 – Solens amulett
 
 2026-12-05 – SOLAMULETT-20261205-01: privat inkorg inga pending/accepted. Förra commit b23810f7 godkänd i start/WebKit 47443524390 och served assets 47443524306; bred UI 47443524308 röd. Ny komplett samlaruppsättning Solens amulett: sju unika skärvor i sju världar (Tallheden, Ängsbacken, Björkdalen, Rävängen, Granmyren, Vassjön, Skogsvägen), egen pixel-SVG och orange fyndgrafik, frivilliga områdesledtrådar. Befintliga 19 del-ID:n och sparnyckel bevarade; totalt 26 delar. 48 isolerade kontroller inklusive sju rutnätsnåbarheter från vägportal, dubblett, omstart och bevarad mat/progression; syntax godkänd. Browserprov för alla 26 delar, grafik och omstart uppdaterat. Inventory v13. Ny start/WebKit/Pages och full visuell kontroll återstår.
