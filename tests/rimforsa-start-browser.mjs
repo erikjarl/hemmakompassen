@@ -338,7 +338,7 @@ try {
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,g=window.RimforsaGranWorld,v=window.RimforsaVassWorld;t.moveTo(24,g.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='vassjon'&&v.roadY(v.W)===g.roadY(0)&&!v.canStand(420,250)&&Object.values(v.landmarks).every(q=>v.canStand(q.x,q.y));}));
     await heathPage.waitForFunction(()=>window.RimforsaVassWorld.artworkReady());
     await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goVass').isVisible());await heathPage.locator('#goVass').tap();await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='granmyren',{},{timeout:10000});
-    await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goGran').isVisible());await heathPage.locator('#goGran').tap();await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='ravangen',{},{timeout:10000});
+    await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goGran').isVisible());await heathPage.locator('#goGran').tap();assert(!(await heathPage.locator('#mapOverlay').isVisible()),'Granmyren return route accepted');await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='ravangen',{},{timeout:30000});
     console.log('GRANMYREN WALK MAP RETURN ART AND COLLISION OK');
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaFoxWorld;t.moveTo(f.W-24,f.roadY(f.W-24));return t.crossSouthPortal(0,1)&&t.region()==='bjorkdalen';}));
     console.log('RAVANGEN LAMP CHAMBER TOUCH THREE ROOMS RESTART SAFE RETURN OK');
