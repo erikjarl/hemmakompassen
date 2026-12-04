@@ -37,7 +37,10 @@ Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när 
 
 **Senaste avslutningsnotis:** 2026-12-04 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad förbindelse mellan Rastgläntan och Hedstigen längs åkerns västra kant, sluter vandringsnätet via Hedängen och Tallsjön. Befintliga kartmål återanvänds för att undvika överlappande etiketter; reservgrafik, 1030 gångbarhetsprov i faktisk kartkod godkända, 3 träd flyttade, 285 bevarade. Rastercache v10/script v11. Föregående start/WebKit 47298431680, served assets 47298431658 och Pages 47298430868 godkända; generell UI-svit 47298431647 röd, tidigare fel ej slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Ängsbacken enligt rotation.
 
-## Kvar att göra – aktiv arbetskö (6)
+## Kvar att göra – aktiv arbetskö (8)
+
+- [ ] **SLOKIS-01** (inkorg 13225f31-ca04-436e-ae0e-89921b851605): blårosa asymmetrisk figur med två ögon, böjda kroppsdelar och blå mönster, sömnförmåga och giftattack; isolerad plats, hypnos, följning, hage och sparning.
+- [ ] **SISO-01** (inkorg 18be0da6-0ceb-4be5-bd54-c9edb244875f): brunrandig avlång enhörningsfigur med ansikte till vänster och stort randigt horn; stångattack, isolerad plats, hypnos, följning, hage och sparning.
 
 - [ ] **KARTA-DAG-02 – Två nya kartdelar per dag (återkommande).** Skapa två distinkta spelbara världskartor enligt tidigare krav: bildgenererad SNES-inspirerad grafik i första hand, rastercachad detaljerad alternativgrafik vid behov, korrekt väganslutning och retur, fri landgång, separata bilregler, helikopter, karta och säker ankomst. Bokför datum, kart-ID, anslutning och verifiering. Räkna inte redan existerande kartor, ommålningar eller enbart skisser som nya.
 
