@@ -8,6 +8,8 @@
 
 **ARBETSRUTIN – 1 december 2026 (historisk avgränsning; gäller med ny prioriteringsregel 2 december):** Den aktiva arbetskön töms. SPARKONTO-01 och MONSTER-INKORG-01 är avförda på användarens begäran, inte verifierat färdiga; befintlig implementation bevaras. Starta inte om dessa eller andra äldre uppgifter, sluttester eller egna förbättringar utan ett nytt relevant önskemål. Vid varje `Jobb lage`, läs spelinstruktionerna, ROADMAP och i första hand den privata Supabase-inkorgen för både Önskemål och Skapa monster enligt granskningsreglerna nedan. Även nya direkta beställningar från användaren i chatten kan bli uppgifter. För in godtagna nya förslag som konkreta, deduplicerade uppgifter och genomför dem enligt ordinarie fullmakt, grafikstandard, verifiering och leveransgrind. Rotation gäller bara faktiskt öppna uppgifter. Om inkorgen har kontrollerats och alla godtagna hemsideärenden är genomförda: följ den nya sekundära prioriteringsordningen ovan. Om inkorgen inte kan läsas, redovisa hindret utan att kalla den tom; pausa sekundär utveckling. Leveransgrind och obligatoriska dokumentuppdateringar gäller vid faktiskt utvecklingsarbete, inte vid en tom kö. Inga automatiska bakgrundsjobb införs genom denna instruktion.
 
+**Direkt bildbeställning – 4 december 2026:** Integrera de två manuellt uppladdade originalbilderna `tallheden-original.png` och `angsbacken-original.png` som fullständiga kartbakgrunder. Efter hemsidans godtagna ärenden och före ytterligare förfining av dessa kartors gamla SVG-grafik, genomför de två bildbytesuppgifterna i ROADMAP (Tallheden först, därefter Ängsbacken; behandla gemensam gräns samordnat). Läs originalbilden visuellt och bygg spelgeometrin efter den, inte tvärtom. Anpassa samtliga vägportaler i båda riktningarna inklusive angränsande världars returpunkter, vägkurvor och bilens körbara zon; säkra gång-, bil- och helikopterövergångar, kartpilar, kartknappar, tryckstyrning och automatisk rutt. Anpassa gångmask/hinder (vatten, hus, stenar, träd, staket och åkrar utifrån bilden), grottor/minispel och deras triggerzoner samt säkra entréer/utgångar, monster och deras vandringsytor, samlarföremål, ledtrådar, markörer och alla andra koordinatbundna funktioner. Bevara befintliga funktioner, samlar-ID:n, sparning och progression; flytta bara berörda koordinater. Kontrollera varje föremål/monster/entré på nåbar gångbar mark från portal, även retur och monsterföljning. Behåll fungerande reservgrafik vid laddningsfel, rastercache och versionshantering. Testa verklig bildladdning, matchning mellan synlig grafik och kollision, dubbelriktade portalövergångar, minispelsretur, mobil/WebKit och publicering innan avbockning. Visuell slutkontroll är ett särskilt acceptansvillkor. Kisa ska inte få ny originalbild i denna beställning. Bildbyten räknas inte som nya kartdelar.
+
 **Tidigare avgränsning:** Äldre återkallade uppgifter förblir utanför den aktiva kön. Ingen stående generell spriteinventering. Bildarbete endast för nya godkända krav.
 
 ## Bindande leveransgrind för Jobb lage med aktiva uppgifter (26 november 2026)
@@ -31,13 +33,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-01 – Ekokammarens förbindelsestig.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars Ängsbacken efter CI-kontroll.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars TALLHEDEN-ORIGINAL-01, därefter ANGSBACKEN-ORIGINAL-01.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
 **Senaste avslutningsnotis:** 2026-12-04 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad förbindelse Ekokammarens entréstig–norra skogsstigen (Tallgläntan via 750,330), reservgrafik, 2235 gångbarhetsprov i faktisk kartkod godkända, 7 träd flyttade, 285 bevarade. Första dragningen för nära grottstenen ersatt med säker anslutning vid 348,350. Inga nya överlappande kartetiketter. Rastercache v11/script v12. Föregående start/WebKit 47316888296, served assets 47316888328 och Pages 47316886869 godkända; generell UI 47316888176 röd, tidigare fel ej slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Ängsbacken enligt rotation.
 
-## Kvar att göra – aktiv arbetskö (6)
+## Kvar att göra – aktiv arbetskö (8)
+
+- [ ] **TALLHEDEN-ORIGINAL-01 – Integrera ny fullständig kartbakgrund.** Använd uppladdad `tallheden-original.png` (3 831 837 byte, verifierad i main). Kartlägg ny väg, båda världsportalerna mot Björkdalen och Ängsbacken, Tallsjön, hus, hinder, Ekokammarens grotta, landmärken och alla berörda samlarföremål. Anpassa angränsande returpunkter, rutt, fordon och minispelsentré. Verifiera enligt bildbeställningen ovan. Ersätter fortsatt kosmetisk förfining av gammal SVG.
+
+- [ ] **ANGSBACKEN-ORIGINAL-01 – Integrera ny fullständig kartbakgrund.** Använd uppladdad `angsbacken-original.png` (4 214 183 byte, verifierad i main). Kartlägg ny väg, båda världsportalerna mot Tallheden och Skogsvägen, Ängssjön, hus, odlingar, stigar, hinder, Slokis och samlarföremål. Anpassa angränsande returpunkter, alla markörer, rutt och fordon. Verifiera enligt bildbeställningen ovan. Ersätter fortsatt kosmetisk förfining av gammal SVG.
 
 
 

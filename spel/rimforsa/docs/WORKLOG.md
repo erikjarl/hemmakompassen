@@ -1,3 +1,7 @@
+## 2026-12-04 – Direkt beställning: originalbakgrunder
+
+Båda PNG-filerna verifierade i main. Två öppna integrationsuppgifter tillagda med samordnade portal-, gångmask-, objekt-, monster-, entré-, rutt-, prestanda- och browserkrav. Ingen spelkod eller grafik ändrad i detta planeringsärende. Kisa undantagen.
+
 ## 2026-12-04 – TALLHEDEN-01 / Ekokammarens förbindelsestig
 
 2026-12-04 – TALLHEDEN-01: privat inkorg inga pending/accepted. Ny illustrerad förbindelse Ekokammarens entréstig–norra skogsstigen (Tallgläntan via 750,330), reservgrafik, 2235 gångbarhetsprov i faktisk kartkod godkända, 7 träd flyttade, 285 bevarade. Första dragningen för nära grottstenen ersatt med säker anslutning vid 348,350. Inga nya överlappande kartetiketter. Rastercache v11/script v12. Föregående start/WebKit 47316888296, served assets 47316888328 och Pages 47316886869 godkända; generell UI 47316888176 röd, tidigare fel ej slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Ängsbacken enligt rotation.
