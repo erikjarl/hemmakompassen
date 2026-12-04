@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **74 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 4 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **75 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 4 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (74)
+## Avslutade uppgifter (75)
+
+- [x] **SISTBA-01** – Björkdalen, myntstjälande brun figur, hypnos, hage, individuell sparning. 115 isolerade kontroller; start/WebKit 47305298867, served assets 47305298739 och Pages 47305297340 godkända. Fysisk visuell kontroll separat.
 
 - [x] **SLOKIS-01** – Ängsbacken, rosa/blå figur, sömn och gift, hypnos, hage och sparning. 28 gemensamma isolerade prov, start/WebKit 47303302606, served assets 47303302461 och Pages 47303300967 godkända.
 - [x] **SISO-01** – Kisa, brunrandig hornfigur, stångattack, hypnos, hage och sparning. Samma verifiering; fysisk visuell kontroll separat.

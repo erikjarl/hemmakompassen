@@ -29,17 +29,16 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SISTBA-01 – myntstjälande monster.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SISTBA-01 – kartgenvägar och verifiering.**
 
-**NÄSTA ROTATIONSPOSITION: Inkorg först, slutför SISTBA-01 verifiering.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars Ängsbacken efter CI-kontroll.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-04 – SISTBA-01: privat inkorg ny teckning granskad. Slokis/Siso föregående start/WebKit 47303302606, served assets 47303302461 och Pages 47303300967 godkända; generell UI 47303302489 röd. Funktioner avbockade, fysisk visuell kvalitet separat. Sistba i Björkdalen (1250,930), brun snigel/sköldpaddslik originalillustration med skal, ögon och många ben; förvarnad myntattack som använder befintlig låst plånbok och drar exakt ett spelmynt (inga hjärtan), egen hageplats, hypnos, följning, index och kontosparnyckel. 115 isolerade kontroller godkända; starttest uppdaterat till tolv monster. SVG-alternativ, inte bildgenererad PNG. Ny browser/Pages och visuell kontroll kvar; Sistba accepted tills verifiering. Nästa: inkorg och Sistba-verifiering före kartarbete.
+**Senaste avslutningsnotis:** 2026-12-04 – SISTBA-01 / MONSTER-KARTA: Sistbas tidigare start/WebKit 47305298867, served assets 47305298739 och Pages 47305297340 godkända; generell UI 47305298664 röd. Funktionell leverans avbockad. Ny kartgenväg för Slokis, Siso, Sistba i respektive värld, bara för vilda nåbara monster; följer befintlig ruttuppdatering. Nollställer sömneffekt vid omstart. 19 statiska/isolerade knapp- och synlighetskontroller godkända. Nytt verkligt browserprov för Sistbas kartknapp, exakt ett mynt från plånboken och oförändrade hjärtan; ännu ej kört färdigt. Inga nya pending. Fysisk visuell kontroll av sprites kvar; ny CI/Pages kvar. Nästa: inkorg först, därefter Ängsbacken.
 
-## Kvar att göra – aktiv arbetskö (7)
+## Kvar att göra – aktiv arbetskö (6)
 
-- [ ] **SISTBA-01** (inkorg c71bee20-377a-4d3f-a156-cbf7a9689817): Implementerad i Björkdalen: förvarnad myntattack, egen SVG, hypnos/följning/hage och sparnyckel; kvar browser/Pages och visuell kontroll.
 
 
 - [ ] **KARTA-DAG-02 – Två nya kartdelar per dag (återkommande).** Skapa två distinkta spelbara världskartor enligt tidigare krav: bildgenererad SNES-inspirerad grafik i första hand, rastercachad detaljerad alternativgrafik vid behov, korrekt väganslutning och retur, fri landgång, separata bilregler, helikopter, karta och säker ankomst. Bokför datum, kart-ID, anslutning och verifiering. Räkna inte redan existerande kartor, ommålningar eller enbart skisser som nya.
@@ -69,7 +68,7 @@ Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när 
 
 ## Status
 
-74 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+75 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 

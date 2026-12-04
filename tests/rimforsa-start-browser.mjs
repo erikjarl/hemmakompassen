@@ -307,6 +307,16 @@ try {
     // Visit today's creative portal in the actual game, touch controls and keyboard.
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld;t.moveTo(24,h.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='bjorkdalen';}));
     await heathPage.waitForFunction(()=>window.RimforsaBirchWorld.artworkReady());
+    // Wild Sistba: real map shortcut and real wallet debit (one coin, no hearts).
+    await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goSistba').isVisible());assert(!(await heathPage.locator('#goSlokis').isVisible()));assert(!(await heathPage.locator('#goSiso').isVisible()));
+    await heathPage.locator('#goSistba').tap();assert(!(await heathPage.locator('#mapOverlay').isVisible()));
+    await heathPage.locator('#miniMapBtn').tap();await heathPage.locator('#closeMap').tap();
+    const thief=await heathPage.evaluate(()=>{const t=window.__rimforsaTest,m=t.monsters,s=m.sistba;t.game.collect(3);const before=t.game.snapshot();t.moveTo(s.x-40,s.y);for(let i=0;i<80;i++){m.update(.1,'bjorkdalen',t.state.x,t.state.y,false);if(t.checkSistbaAttack())break;}return {before:before.balance,hearts:before.hearts};});
+    assert(thief.before>0);
+    await heathPage.waitForFunction(n=>window.__rimforsaTest.game.snapshot().balance===n-1,thief.before,{},{timeout:5000});
+    assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.game.snapshot().hearts),thief.hearts);
+    await heathPage.evaluate(()=>window.__rimforsaTest.moveTo(500,780));
+    console.log('SISTBA REAL WALLET SINGLE COIN NO HEART LOSS AND MAP SHORTCUT OK');
     for(const p of parts.filter(p=>p.region==='bjorkdalen'))await collect(p);
     const stoneBefore=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(330,410);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};});
     await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Utforska stenstigen'&&!document.getElementById('interact').hidden);
