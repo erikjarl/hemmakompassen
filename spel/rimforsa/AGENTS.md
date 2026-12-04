@@ -37,7 +37,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-04 – ÄNGSBACKEN-BILD-01: privat inkorg inga pending/accepted. Norra åkerstigen mellan Norra stranden och Stenbacken, ny illustrerad stig runt norra åkern med kartmarkör och kartknapp (720,270), reservgrafik, 3970 gångbarhetsprov i faktisk kartkod godkända, 8 träd flyttade, 272 bevarade. Rastercache v17/script v19. Föregående start/WebKit 47294220185 och Pages 47294219990 godkända. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Kisa enligt rotation.
+**Senaste avslutningsnotis:** 2026-12-04 – KISA-BILD-01: privat inkorg inga pending/accepted. Björkstigen mellan Tallåsen och Sjön, ny illustrerad genväg med kartmarkör och kartknapp (590,260), reservgrafik, 1330 gångbarhetsprov i faktisk kartkod godkända, 7 träd flyttade, 246 bevarade. Rastercache v17/script v21. Föregående start/WebKit 47296322797, served assets 47296322864 och Pages 47296320948 godkända; generell UI-svit 47296322738 röd, loggar visar bl.a. trollkontrakt och Hemmakompassens funktionstester, inte slututredda. Ny browser/Pages och visuell kontroll kvar. Nästa: inkorg först, därefter Tallheden enligt rotation.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
