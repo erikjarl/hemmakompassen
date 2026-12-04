@@ -218,7 +218,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  });
 })();
 </script>
-<script src="./save-storage.js?v=9"></script>
+<script src="./save-storage.js?v=10"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./audio.js?v=49"></script>
 <script src="./gameplay.js?v=4"></script>
@@ -236,7 +236,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./vass-world.js?v=1"></script>
 <script src="./stone-trail.js?v=1"></script>
 <script src="./lamp-chamber.js?v=1"></script>
-<script src="./monsters.js?v=33"></script>
+<script src="./monsters.js?v=34"></script>
 <script src="./inventory.js?v=9"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
@@ -1220,6 +1220,17 @@ function checkRobotAttack(){
  return true;
 }
 let sleepUntil=0;
+function checkSistbaAttack(){
+ const impact=monsters.takeSistbaAttack();
+ if(impact!=='coin'||region!=='bjorkdalen'||state.inCar||state.inHeli||jumpHeight()>=5||!worldIsPlaying())return false;
+ const generation=walletGeneration;
+ walletAction(()=>{
+  if(generation!==walletGeneration||region!=='bjorkdalen'||state.inCar||state.inHeli||!worldIsPlaying())return;
+  if(!payCoins(1))return;
+  captureLandProgress();audio.coin();coinNoticeUntil=performance.now()+2200;
+  message.textContent='Sistba stal ett spelmynt! '+totalMoney()+' kvar.';
+ })();return true;
+}
 function checkNewMonsterAttack(){
  const slokis=monsters.takeSlokisAttack(),siso=monsters.takeSisoAttack(),impact=region==='angsbacken'?slokis:region==='kisa'?siso:false;
  if(!impact||state.inCar||state.inHeli||jumpHeight()>=5||!worldIsPlaying()||performance.now()<hurtUntil)return;
@@ -2784,7 +2795,7 @@ function tick(now){
    if(crossSouthPortal(dy,dx)||finishMapPortalRoute())previousHeli=null;
    findMapPart();
    if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli)){message.textContent=monsters.lastCollected+' är nu hemma i Monsterhagen!';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
-   if(region==='south'||region==='rimforsa')checkRobotAttack();if(region==='south')checkBrobroiljoAttack();checkNewMonsterAttack();
+   if(region==='south'||region==='rimforsa')checkRobotAttack();if(region==='south')checkBrobroiljoAttack();checkNewMonsterAttack();checkSistbaAttack();
   }
   // Bajskorvar får inte ta hjärtan medan huvudkartan är pausad bakom
  // butiker, väska, minispel eller en dold webbläsarflik.

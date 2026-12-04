@@ -1,10 +1,13 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **72 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 3 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **74 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 4 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (71)
+## Avslutade uppgifter (74)
+
+- [x] **SLOKIS-01** – Ängsbacken, rosa/blå figur, sömn och gift, hypnos, hage och sparning. 28 gemensamma isolerade prov, start/WebKit 47303302606, served assets 47303302461 och Pages 47303300967 godkända.
+- [x] **SISO-01** – Kisa, brunrandig hornfigur, stångattack, hypnos, hage och sparning. Samma verifiering; fysisk visuell kontroll separat.
 
 - [x] **ROBBOT-MACK-01 – Andra Robbot vid bensinmacken.** 2026-12-03 – ROBBOT-MACK-01: privat inkorg inga pending/accepted. En andra Robbot på huvudkartan söder om bensinmacken (394,775), originalet i Helvetets portar bevarat. Samma spriteatlas, kamouflage, hoppattack, hypnos och följning; egen hageplats, separat sparnyckel och kontoallowlist, kartmarkör och rutt. 11 isolerade register-, attack-, hypnos-, spar-, geometriprov och syntax godkända, inklusive en verklig attackpuls i simulerad monsterloop. Browserprov för verklig gångmask, rutt, nio indexporträtt och nio hageplatser uppdaterat; start/WebKit/Pages och fysisk mobil ännu ej verifierade. Dagsmål 3 december: 0/2 kartor, 0/1 portal, 0/1 samlaruppsättning; direkt beställning prioriterad.
 
