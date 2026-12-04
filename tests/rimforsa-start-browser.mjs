@@ -549,8 +549,9 @@ try {
   const open=()=>indexPage.locator('#showMonsterIndex').tap();
   const close=()=>indexPage.locator('#closeMonsterIndex').tap();
   await open();
-  assert.equal(await indexPage.locator('#monsterIndexList li').count(),9);
-  assert.equal(await indexPage.locator('#monsterIndexList [data-mode="wild"]').count(),9);
+  assert.equal(await indexPage.locator('#monsterIndexList li').count(),11);
+  assert.equal(await indexPage.locator('#monsterIndexList [data-mode="wild"]').count(),11);
+  assert(await indexPage.locator('[data-monster-id="slokis"]').isVisible());assert(await indexPage.locator('[data-monster-id="siso"]').isVisible());
   await indexPage.waitForFunction(()=>[...document.querySelectorAll('#monsterIndexList canvas')].every(c=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return a.some((v,i)=>i%4===3&&v>0);}),{},{timeout:15000});
   assert(await indexPage.locator('#monsterIndexDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
   const position=await indexPage.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y}));
@@ -559,28 +560,28 @@ try {
   assert(await indexPage.evaluate(()=>{const m=window.__rimforsaTest.monsters;m.open('dudda');for(let i=0;i<3;i++){m.game.elapsed=i+1;m.game.position=.5;m.strike();}return m.dudda.mode==='follow';}));
   await open();assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'follow');await close();
   assert(await indexPage.evaluate(()=>{const t=window.__rimforsaTest,m=t.monsters,p=m.pen;t.moveTo(p.x,p.y);m.cross('rimforsa',p.x,p.y);for(let i=0;i<30&&m.dudda.mode!=='collected';i++)m.update(.05,'rimforsa',p.x,p.y);return m.dudda.mode==='collected';}));
-  await open();assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 9/);
+  await open();assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 11/);
   await indexPage.locator('#monsterIndexFilter').selectOption('collected');assert.equal(await indexPage.locator('#monsterIndexList li').count(),1);
-  await indexPage.locator('#monsterIndexFilter').selectOption('wild');assert.equal(await indexPage.locator('#monsterIndexList li').count(),8);
+  await indexPage.locator('#monsterIndexFilter').selectOption('wild');assert.equal(await indexPage.locator('#monsterIndexList li').count(),10);
   await indexPage.locator('#monsterIndexFilter').selectOption('follow');assert.equal(await indexPage.locator('#monsterIndexList li').count(),0);assert(await indexPage.locator('#monsterIndexEmpty').isVisible());
-  await indexPage.locator('#monsterIndexFilter').selectOption('all');assert.equal(await indexPage.locator('#monsterIndexList li').count(),9);assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 9/);
+  await indexPage.locator('#monsterIndexFilter').selectOption('all');assert.equal(await indexPage.locator('#monsterIndexList li').count(),11);assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 11/);
   console.log('MONSTER INDEX FILTER OK');
   await close();await indexPage.reload({waitUntil:'load'});await ready();await open();
   assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');
-  assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 9/);
+  assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 11/);
   console.log('MONSTER INDEX TOUCH PORTRAITS REGISTRY AND RELOAD OK');
  }finally{await indexPage.close();}
- // All nine saved residents on the real map: separate locations, roster, and unchanged fence/gate.
+ // All eleven saved residents on the real map: separate locations, roster, and unchanged fence/gate.
  const penPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
-  await penPage.addInitScript(()=>{for(const id of ['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken'])localStorage.setItem(id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1',JSON.stringify({[id]:true}));});
+  await penPage.addInitScript(()=>{for(const id of ['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken','slokis','siso'])localStorage.setItem(id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1',JSON.stringify({[id]:true}));});
   await penPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await penPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
   const result=await penPage.evaluate(()=>{const t=window.__rimforsaTest,p=t.monsters.pen,all=t.monsters.all;return {count:all.filter(m=>m.mode==='collected').length,positions:all.map(m=>[m.x,m.y,t.canStand(m.x,m.y)]),gate:t.canStand(p.x,p.y+p.h/2),fence:t.canStand(p.x-p.w/2,p.y),route:t.pathTo(p.x,p.y).length};});
-  assert.equal(result.count,9);assert(result.positions.every(p=>p[2]));assert.equal(new Set(result.positions.map(p=>p.slice(0,2).join(','))).size,9);assert(result.gate&&result.fence&&result.route>0);
+  assert.equal(result.count,11);assert(result.positions.every(p=>p[2]));assert.equal(new Set(result.positions.map(p=>p.slice(0,2).join(','))).size,11);assert(result.gate&&result.fence&&result.route>0);
   await penPage.locator('#showMap').tap();await penPage.locator('#penRosterTitle').tap();
-  assert.match(await penPage.locator('#penRosterTitle').textContent(),/9\/9/);
-  const roster=await penPage.locator('#penRosterText').textContent();for(const name of ['Dudda','Robbot','Slobido','Boba','Humpvind','Trollet','Draken','Brobroiljo','Robbot (macken)'])assert(roster.includes(name),name);
+  assert.match(await penPage.locator('#penRosterTitle').textContent(),/11\/11/);
+  const roster=await penPage.locator('#penRosterText').textContent();for(const name of ['Dudda','Robbot','Slobido','Boba','Humpvind','Trollet','Draken','Brobroiljo','Robbot (macken)','Slokis','Siso'])assert(roster.includes(name),name);
   const depth=await penPage.evaluate(()=>{const out=[],actors=[['front rail',184,1],['follower outside',192,0],['resident',108,0],['car',184,0],['Lage',145,0]].map(([name,y,order])=>({y,order,paint:()=>out.push(name)}));window.RimforsaMonsters.paintDepth(actors);return out;});assert.deepEqual(depth,['resident','Lage','car','front rail','follower outside']);
   const greetings=await penPage.evaluate(()=>{
    const memory=new Map([['rimforsa-monsters-v1',JSON.stringify({dudda:true})]]);
@@ -593,7 +594,7 @@ try {
    return {paused,resumed:Math.hypot(d.x-start.x,d.y-start.y)>1,saved:JSON.parse(memory.get('rimforsa-monsters-v1')).dudda};
   });assert(greetings.paused&&greetings.resumed&&greetings.saved,JSON.stringify(greetings));console.log('PEN RESIDENT GREETING AND RESUMED PATROL',greetings);
   console.log('PEN GROUND DEPTH ORDER',depth);
-  console.log('SEVEN RESIDENTS AND ROSTER',result);
+  console.log('ELEVEN RESIDENTS AND ROSTER',result);
  } finally {await penPage.close();}
  // Isolated touch-device food journey: actual shop controls and guest storage.
  const foodPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
