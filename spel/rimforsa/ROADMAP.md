@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-ORIGINAL-01 – avbrytbar automatisk gångrutt.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ANGSBACKEN-ORIGINAL-01 – stabil kartöppning efter gångrutt.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars ANGSBACKEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KISA-BILD-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – TALLHEDEN-ORIGINAL-01 / gemensam kartstyrning: privat inkorg inga pending/accepted. Ny 44 px Stanna-knapp i HUD utanför kartan avbryter automatisk gång, monsterföljrutt och portal-/hemrutt med befintlig clearPath; dold i fordon, paus och utan aktiv rutt. 64 isolerade villkorsprov och tre statiska kontroller godkända; kod fb63a0a9 återläst på main. Start/WebKit 47498444449, served assets 47498444477 och bred UI 47498444454 pågick vid kontroll; full visuell originalbildskontroll, mobil layout och Pages kvar. Ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda.
+**Senaste avslutningsnotis:** 2026-12-05 – ANGSBACKEN-ORIGINAL-01: privat inkorg inga pending/accepted. Föregående starttest 47498444449 föll på Slokis karttryck efter Stanna-knappen; möjlig layoutförskjutning mellan öppning och nästa bildruta. stop() döljer nu knappen synkront före kartöppning/paus, utan ändrad rutt- eller kollisionsgeometri (44d728a3). Fem isolerade kontrollpunkter godkända och kod återläst; nytt browserkontrakt kontrollerar dold knapp före Slokis-tryck (0fab85b1). Served assets 47499726852 godkänd; start/WebKit 47499726928 och bred UI 47499726949 ännu ej slutverifierade. Tidigare bred UI röd, bland annat äldre spelkontrakt och Schyssta listan utanför spelspåret. Full visuell originalbildskontroll kvar; dagsmål fortsatt uppnådda.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
