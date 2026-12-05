@@ -1,3 +1,7 @@
+## 2026-12-05 – Ängsbacken: namngiven gångdestination
+
+2026-12-05 – ANGSBACKEN-ORIGINAL-01 / gemensam gångnavigering: privat inkorg inga pending/accepted. Stanna-knappen visar nu det aktuella målets namn vid gångrutt till landmärke i Ängsbacken, Tallheden eller Kisa, till ett följt vilt monster eller nästa karta; namnet härleds från den levande rutten, utan kvarvarande sparad målstatus. Knappens tillgängliga namn uppdateras samtidigt; generisk Stanna för okända mål. 10 isolerade logikprov godkända. Kod c65887d7. Föregående Tallheden start/WebKit 47510035641 och served assets 47510035608 godkända; bred UI 47510035571 underkänd, bland annat gamla statiska versionsförväntningar samt andra ännu ej lösta kontraktsfel. Ny browser/Pages och visuell kontroll kvar vid dokumentationen. Ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda enligt arbetslistan.
+
 ## 2026-12-05 – Tallheden: Skogsbrynet och mörkervarning
 
 2026-12-05 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Skogsbrynet (270,250) är nu navigerbart landmärke på ljus mark, med kartknapp och samma mål som Gå ut ur mörkret. Gångrutter som slutar i Mörkerskogen utan lykta får en särskild varning. 441 isolerade gångbarhetskontroller i området och tre statiska knappreferenser godkända. Kod dffac57a och 702a46f3. Ingen ändrad kollisionsgeometri; browser/Pages och full visuell originalbildskontroll återstår vid dokumentationen. Dagens mål fortsatt uppnådda enligt arbetslistan.
