@@ -308,6 +308,15 @@ try {
    const checks=await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld,m=window.RimforsaMeadowWorld;return {continuity:!!h.crossing('tallheden',h.W-24,h.roadY(h.W-24),1,m)&&!!h.crossing('angsbacken',24,m.roadY(24),-1,m),art:h.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),water:!h.canStand(1100,810),rock:!h.canStand(150,155),house:!h.canStand(395,330),landmarks:Object.values(h.landmarks).every(p=>h.canStand(p.x,p.y)),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='tallheden'};},mode);
    assert(Object.values(checks).every(Boolean),JSON.stringify(checks));
    if(mode==='walk'){
+    // A real tap must guide Lage out of the unlit forest without teleporting.
+    await heathPage.evaluate(()=>window.__rimforsaTest.moveTo(30,30));
+    await heathPage.locator('#leaveDarkForest').waitFor({state:'visible'});
+    assert.match(await heathPage.locator('#darknessNotice').textContent(),/Lyktdelar: \d\/6/);
+    await heathPage.locator('#leaveDarkForest').tap();
+    assert(await heathPage.evaluate(()=>window.__rimforsaTest.state.path.length>0));
+    await heathPage.waitForFunction(()=>{const t=window.__rimforsaTest;return !window.RimforsaDarkness.darkMap(t.region(),t.state.x,t.state.y)&&!t.state.path.length;},{},{timeout:10000});
+    assert(await heathPage.locator('#leaveDarkForest').isHidden());
+    console.log('TALLHEDEN DARK FOREST SAFE WALK EXIT OK');
     // Real map route to the existing cave, rather than a teleport into its trigger.
     await heathPage.evaluate(()=>window.__rimforsaTest.moveTo(187,349));
     await heathPage.locator('#miniMapBtn').tap();
