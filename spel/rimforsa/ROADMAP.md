@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-ORIGINAL-01 – säker gångväg ut ur Mörkerskogen.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ANGSBACKEN-ORIGINAL-01 – landmärken på minikartan.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars ANGSBACKEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KISA-BILD-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Mörkerskogen visar nu lyktdelarnas antal och 44 px Gå ut ur mörkret-knapp för gående utan lykta. Använder ordinarie kollisionskontrollerad rutt till ljus mark (270,250), inte teleportering; dold med lykta/utanför mörker/i fordon och spärrad vid paus. 16 villkorsprov, ett målprov och 1858 nåbarhetsprov mot verklig gångmask godkända; kod 13db94ca återläst. Nytt verkligt touchprov 274204a3. Föregående kartlayout start/WebKit 47500985436 och served assets 47500985412 godkända, bred UI röd. Ny served assets 47502251243 godkänd; start/WebKit 47502280803 ännu ej slutverifierad. Visuell originalbildskontroll kvar; ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda enligt arbetslistan.
+**Senaste avslutningsnotis:** 2026-12-05 – ANGSBACKEN-ORIGINAL-01 / gemensam minikarta: privat inkorg inga pending/accepted. Ängsbacken, Tallheden och Kisa visar nu faktiska landmärken som små guldfärgade punkter i minikartan; närmaste landmärke inom 72 världspixlar markeras större och ljusare. Gångrutt, monster, portaler och spelarmarkör bibehålls, dolda fynd exponeras inte. 87 isolerade kontroller mot tre verkliga kartmasker och tre skalor godkända, kod ef2b74cb återläst. Föregående Mörkerskogen start/WebKit 47502280803 och served assets 47502280821 godkända. Ny start/WebKit 47503600108, served assets 47503600105 och bred UI 47503600054 pågick vid kontroll. Ny visuell originalbildsgranskning blockerad av fel vid GitHub-binärhämtning och otillgänglig bild-URL; ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda enligt arbetslistan.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
