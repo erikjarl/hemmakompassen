@@ -2355,7 +2355,7 @@ document.getElementById('lageMonsterForm').addEventListener('submit',async e=>{
  }catch(error){monsterStatus.textContent=(error instanceof Error?error.message:'Kunde inte spara monstret.')+' Ditt formulär finns kvar.';}
  finally{monsterSending=false;monsterName.disabled=monsterBody.disabled=monsterImage.disabled=monsterSubmit.disabled=monsterClose.disabled=monsterRemove.disabled=monsterClear.disabled=false;}
 });
-function stop(){clearPath();for(const k of Object.keys(keys))keys[k]=false;for(const k of Object.keys(boatKeys))boatKeys[k]=false;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('held'));document.querySelectorAll('[data-bdir]').forEach(b=>b.classList.remove('held'))}
+function stop(){clearPath();refreshCancelWalkRoute(false);for(const k of Object.keys(keys))keys[k]=false;for(const k of Object.keys(boatKeys))boatKeys[k]=false;document.querySelectorAll('[data-dir]').forEach(b=>b.classList.remove('held'));document.querySelectorAll('[data-bdir]').forEach(b=>b.classList.remove('held'))}
 for(const zone of [document.querySelector('.world-status'),document.querySelector('.game-frame'),document.querySelector('.controls')]){
  for(const type of ['contextmenu','selectstart','dragstart'])zone.addEventListener(type,event=>event.preventDefault());
 }
