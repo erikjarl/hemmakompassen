@@ -1,0 +1,45 @@
+/* Northern ranch: first playable stage. Existing monster saves remain untouched. */
+(function(root){root.RimforsaRanchWorld=(function createRanch(root){
+'use strict';
+const W=1448,H=1086,entryX=635,roadX=724;
+const fields=[[90,110,550,450],[900,110,1358,450],[90,555,550,970],[900,555,1358,970]];
+const buildings=[[600,95,850,245],[595,330,680,440],[770,330,855,440]];
+const pond={x:1110,y:790,rx:112,ry:68};
+function blocked(x,y){return buildings.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)||((x-pond.x)/pond.rx)**2+((y-pond.y)/pond.ry)**2<=1;}
+function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&y>=8&&x<W-8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([dx,dy])=>!blocked(x+dx,y+dy));}
+function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&y>=270&&Math.abs(x-roadX)<=23&&canStand(x,y);}
+function drive(x,y,dx,dy,dt){const len=Math.hypot(dx,dy);if(!len)return{x,y,moved:false};const distance=210*Math.max(0,Math.min(.05,dt)),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;for(let i=0;i<n;i++){if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;}return{x,y,moved};}
+function crossing(region,x,y,dy){if(region==='rimforsa'&&dy<0&&y<=36&&Math.abs(x-entryX)<=26)return{region:'ranch',x:roadX,y:H-54};if(region==='ranch'&&dy>0&&y>=H-36&&Math.abs(x-roadX)<=26)return{region:'rimforsa',x:entryX,y:54};return null;}
+function target(region){return region==='rimforsa'?{region,x:entryX,y:26,dx:0,dy:-1}:region==='ranch'?{region,x:roadX,y:H-26,dx:0,dy:1}:null;}
+let cache=null;
+function paintArt(g){
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ let seed=3412;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ rect(0,0,W,H,'#759d50');
+ for(let i=0;i<4200;i++){let x=Math.floor(rnd()*W),y=Math.floor(rnd()*H);rect(x,y,3+Math.floor(rnd()*10),2+Math.floor(rnd()*5),['#82a859','#6c944b','#8cb15c','#648947'][i%4]);}
+ for(let i=0;i<fields.length;i++){
+  const [l,t,r,b]=fields[i];rect(l+5,t+7,r-l,b-t,'#5b8044');rect(l,t,r-l,b-t,['#8eb75f','#94b65f','#82ac57','#8fb160'][i]);
+  for(let n=0;n<460;n++){let x=l+12+Math.floor(rnd()*(r-l-24)),y=t+12+Math.floor(rnd()*(b-t-24));rect(x,y,3,2,n%5===0?'#d7c97e':'#749c4a');}
+  // Fences are visual and do not block walking. Wide gates face the central farm road.
+  const gateY=(t+b)/2,gateSide=i%2===0?r:l;
+  for(let y=t;y<=b;y+=22)for(const x of [l,r]){if(x===gateSide&&Math.abs(y-gateY)<40)continue;rect(x-2,y-2,5,21,'#674b31');rect(x+3,y,3,18,'#b98b56');rect(x-4,y-4,9,7,'#e1ba7d');}
+  for(let x=l;x<=r;x+=22)for(const y of [t,b]){rect(x,y-2,22,6,'#735133');rect(x,y-4,22,3,'#c8a373');rect(x-3,y-6,7,10,'#8e683e');}
+  for(let n=0;n<3;n++){const x=l+44+n*26,y=t+28;rect(x-3,y-3,20,16,'#8c6b36');rect(x,y,14,10,'#dec064');rect(x+3,y+1,2,8,'#b5913f');}
+ }
+ // Gravel road and cross paths; only the main corridor is drivable.
+ rect(690,255,68,H-255,'#a68a62');rect(696,255,56,H-255,'#d1b78b');
+ for(const [x,y,w,h] of [[550,255,140,34],[758,255,142,34],[550,745,140,32],[758,745,142,32]]){rect(x,y,w,h,'#ad936b');rect(x,y+4,w,h-8,'#c7af84');}
+ for(let i=0;i<480;i++){const x=698+Math.floor(rnd()*52),y=257+Math.floor(rnd()*(H-257));rect(x,y,2,2,i%2?'#b8a077':'#e0cba3');}
+ function house([l,t,r,b],large){const w=r-l,h=b-t;rect(l+10,t+9,w,h,'#52733e');rect(l,t,w,h,'#6c3832');rect(l+5,t+6,w-10,h-12,'#b65340');rect(l+5,t+6,w-10,h*.57,'#70423b');for(let y=t+12;y<t+h*.57;y+=10)rect(l+9,y,w-18,3,'#a15e4b');rect(l+3,t+h*.57,w-6,5,'#edd3a1');for(let x=l+12;x<r-10;x+=12)rect(x,t+h*.64,2,h*.28,'#914137');let dw=large?68:32;rect((l+r-dw)/2,b-h*.29,dw,h*.29,'#49362e');rect((l+r-dw)/2+4,b-h*.29+4,dw-8,h*.29-4,'#78533d');for(let x of [l+14,r-31]){rect(x,b-h*.27,17,15,'#f5dfb1');rect(x+3,b-h*.27+3,11,9,'#617e89');}}
+ buildings.forEach((b,i)=>house(b,i===0));
+ const ellipse=(rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(pond.x,pond.y,rx,ry,0,0,Math.PI*2);g.fill();};
+ ellipse(pond.rx+7,pond.ry+7,'#acb478');ellipse(pond.rx,pond.ry,'#397e88');ellipse(pond.rx-10,pond.ry-10,'#4e9ba4');ellipse(pond.rx-24,pond.ry-18,'#3f8699');for(let i=0;i<24;i++){let x=pond.x+(rnd()-.5)*140,y=pond.y+(rnd()-.5)*67;rect(x,y,8+rnd()*14,2,'#83bdbe');}
+ function tree(x,y){rect(x-3,y,9,15,'#6b4c32');rect(x-13,y-12,31,20,'#5c803d');rect(x-13,y-31,27,27,'#376d3f');rect(x-18,y-23,36,19,'#3f7e43');rect(x-10,y-31,21,17,'#5a934d');rect(x-9,y-29,9,6,'#77a65b');}
+ for(let i=0;i<68;i++){const x=i%2?34+Math.floor(rnd()*25):W-35-Math.floor(rnd()*25),y=35+Math.floor(rnd()*(H-70));tree(x,y);}
+ for(let i=0;i<18;i++)tree(65+i*76,55+Math.floor(rnd()*22));
+ rect(755,992,6,36,'#654830');rect(745,974,99,29,'#684a31');rect(748,977,93,23,'#d4b481');g.fillStyle='#473520';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('MONSTERRANCH',795,993);
+}
+function paint(g){if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
+function marker(g,w,h,full,region){const returning=region==='ranch',x=(returning?roadX:entryX)/W*w,y=returning?h-9:9;g.save();g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y+(returning?6:-6));g.lineTo(x-6,y+(returning?-6:6));g.lineTo(x+6,y+(returning?-6:6));g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.strokeStyle='#183b30';g.lineWidth=3;g.strokeText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));g.fillText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));}g.restore();}
+return {W,H,entryX,roadX,fields,buildings,pond,canStand,canDrive,drive,crossing,target,paint,marker};
+})(root);})(typeof window!=='undefined'?window:globalThis);
