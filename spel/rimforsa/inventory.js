@@ -26,10 +26,12 @@
  ].map((p,i)=>Object.freeze({...p,id:'forest-lantern-'+(i+1)}))},
  {id:'moon-stone',name:'Månstenen',partName:'månstenens skärva',art:'./moon-stone.svg?v=1',parts:[{"region":"skogsvagen","x":1300,"y":980},{"region":"angsbacken","x":108,"y":105},{"region":"tallheden","x":950,"y":950},{"region":"bjorkdalen","x":100,"y":990},{"region":"bjorkdalen","x":1320,"y":155},{"region":"kisa","x":1330,"y":1030}].map((p,i)=>Object.freeze({...p,id:'moon-stone-'+(i+1)}))},
  {id:'sun-amulet',name:'Solens amulett',partName:'solskärva',art:'./sun-amulet.svg?v=1',parts:[{"region":"tallheden","x":1280,"y":990},{"region":"angsbacken","x":1330,"y":1000},{"region":"bjorkdalen","x":1350,"y":995},{"region":"ravangen","x":1130,"y":1000},{"region":"granmyren","x":1240,"y":970},{"region":"vassjon","x":1150,"y":995},{"region":"skogsvagen","x":180,"y":960}].map((p,i)=>Object.freeze({...p,id:'sun-amulet-'+(i+1)}))}
+,
+ {id:'frost-crown',name:'Frostkronan',partName:'frostkristall',art:'./frost-crown.svg?v=1',parts:[{"region":"mossdalen","x":110,"y":115},{"region":"mossdalen","x":1295,"y":970},{"region":"alvangen","x":85,"y":990},{"region":"alvangen","x":1350,"y":110},{"region":"vassjon","x":110,"y":110},{"region":"vassjon","x":1380,"y":980},{"region":"granmyren","x":100,"y":990}].map((p,i)=>Object.freeze({...p,id:'frost-crown-'+(i+1)}))}
  ].map(s=>Object.freeze({...s,parts:Object.freeze(s.parts)})));
  const parts=new Map(SETS.flatMap(s=>s.parts.map(p=>[p.id,p])));
  // Optional clues reveal only the destination, never exact coordinates.
- const REGION_LABELS=Object.freeze({rimforsa:'Rimforsa',west:'Ulrika',south:'Helvetets portar',kisa:'Kisa',skogsvagen:'Skogsvägen',angsbacken:'Ängsbacken',tallheden:'Tallheden',bjorkdalen:'Björkdalen',ravangen:'Rävängen',granmyren:'Granmyren',vassjon:'Vassjön','echo-chamber':'Ekokammaren'});
+ const REGION_LABELS=Object.freeze({rimforsa:'Rimforsa',west:'Ulrika',south:'Helvetets portar',kisa:'Kisa',skogsvagen:'Skogsvägen',angsbacken:'Ängsbacken',tallheden:'Tallheden',bjorkdalen:'Björkdalen',ravangen:'Rävängen',granmyren:'Granmyren',vassjon:'Vassjön',mossdalen:'Mossdalen',alvangen:'Älvängen','echo-chamber':'Ekokammaren'});
  function missingRegions(set,found){
   const counts=new Map();
   set.parts.forEach((p,i)=>{if(!found[i])counts.set(p.region,(counts.get(p.region)||0)+1);});
