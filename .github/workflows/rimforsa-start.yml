@@ -26,4 +26,9 @@ jobs:
         if: always()
         with:
           name: rimforsa-start
-          path: rimforsa-start.png
+          path: |
+            rimforsa-start.png
+            rimforsa-ranch-arrival.png
+            rimforsa-ranch-map.png
+            rimforsa-ranch-map-mobile.png
+            rimforsa-ranch-index-mobile.png
