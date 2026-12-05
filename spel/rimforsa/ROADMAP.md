@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-ORIGINAL-01 – Skogsbrynet och mörkervarning.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ANGSBACKEN-ORIGINAL-01 – namngiven gångdestination.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars ANGSBACKEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KISA-BILD-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Skogsbrynet (270,250) är nu navigerbart landmärke på ljus mark, med kartknapp och samma mål som Gå ut ur mörkret. Gångrutter som slutar i Mörkerskogen utan lykta får en särskild varning. 441 isolerade gångbarhetskontroller i området och tre statiska knappreferenser godkända. Kod dffac57a och 702a46f3. Ingen ändrad kollisionsgeometri; browser/Pages och full visuell originalbildskontroll återstår vid dokumentationen. Dagens mål fortsatt uppnådda enligt arbetslistan.
+**Senaste avslutningsnotis:** 2026-12-05 – ANGSBACKEN-ORIGINAL-01 / gemensam gångnavigering: privat inkorg inga pending/accepted. Stanna-knappen visar nu det aktuella målets namn vid gångrutt till landmärke i Ängsbacken, Tallheden eller Kisa, till ett följt vilt monster eller nästa karta; namnet härleds från den levande rutten, utan kvarvarande sparad målstatus. Knappens tillgängliga namn uppdateras samtidigt; generisk Stanna för okända mål. 10 isolerade logikprov godkända. Kod c65887d7. Föregående Tallheden start/WebKit 47510035641 och served assets 47510035608 godkända; bred UI 47510035571 underkänd, bland annat gamla statiska versionsförväntningar samt andra ännu ej lösta kontraktsfel. Ny browser/Pages och visuell kontroll kvar vid dokumentationen. Ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda enligt arbetslistan.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
