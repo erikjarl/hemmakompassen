@@ -39,7 +39,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-05 – MONSTERRANCH-01 etapp 7: privat inkorg SELECT inga pending/accepted. Etapp 6 served assets 47527169671 godkänd, oberoende start 47527169672 underkänd på takets färgvariation (3 färger, krav >3); bildavkodning och statisk rastercache passerade. Mätvärden: gräs 908 färger, vatten 369 och 100% blågrönt, väg 3. Takets tegelmönster utökat från tre till sex nyanser, bild- och JS-cacheversioner höjda, samma testkrav behållet. Ingen geometri- eller sparningsändring. Ny CI måste kontrolleras; bred UI fortsatt röd. Visuell slutkontroll och molnsparningsverifiering återstår. Ingen dagsmålsökning.
+**Senaste avslutningsnotis:** 2026-12-05 – MONSTERRANCH-01 etapp 8: privat inkorg SELECT inga pending/accepted. Etapp 7 oberoende start 47528381428 och served assets 47528381380 godkända; bred UI 47528381341 underkänd. Spelkartans utfällbara ranchlista visar nu namn och antal per hage, tomma hagar, eventuella övriga hemma samt följande monster; monsterindex uppdateras fortfarande. Spelcommit 225595f3, sju isolerade funktionstester godkända. Ingen geometri eller sparning ändrad. Ny CI, visuell slutkontroll och molnsparningsverifiering återstår. Ingen dagsmålsökning.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
