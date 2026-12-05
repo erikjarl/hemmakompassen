@@ -1,3 +1,7 @@
+## 2026-12-05 – Ängsbacken: snabbare planering av fria gångrutter
+
+2026-12-05 – ANGSBACKEN-ORIGINAL-01: privat inkorg inga pending/accepted. Ängsbacken, Tallheden och Kisa använder nu direkt gångrutt i högst 75 px delsträckor när hela linjen passerar ordinarie kollisionskontroll; annars befintlig A*, hemanslutna rutter oförändrade. 563 isolerade geometri-/syntaxkontroller godkända: 36 fria och 33 blockerade provrutter på tre faktiska gångmasker. Kod c509f21b återläst på main. Föregående version e42e0b97: start/WebKit 47494659444, served assets 47494659389 och Pages 47494658827 godkända; bred UI 47494659464 röd. Ny CI/Pages och full visuell originalbildskontroll kvar. Ingen ändrad geometri eller uppmätt prestandavinst. Dagens mål fortsatt uppnådda.
+
 ## 2026-12-05 – Tallheden: automatisk bildväxling i öppen storkarta
 
 2026-12-05 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Öppen storkarta på Tallheden, Ängsbacken och Kisa uppdateras nu automatiskt när originalgrafiken blir färdigladdad, utan att spelaren stänger och öppnar kartan; ingen kontinuerlig omritning. 78 isolerade mock-/syntaxkontroller godkända inklusive 60 oförändrade bildrutor; kod a9ccdf4f återläst på main. Föregående version 5a992ffa: start/WebKit 47493460284, served assets 47493460270 och Pages 47493460125 godkända; bred UI 47493460396 röd. Ny CI/Pages och full visuell originalbildskontroll kvar. Inga ändrade kartbilder eller koordinater. Dagens mål fortsatt uppnådda.
