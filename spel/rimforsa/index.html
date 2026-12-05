@@ -853,7 +853,7 @@ stoneDialog.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp
 const monsterIndexDialog=document.getElementById('monsterIndexDialog');
 let monsterIndexSignature='',lastMonsterIndexRefresh=-Infinity,indexVisitPending=null,indexRanchPending=false;
 function canGoRanchFromIndex(current,route){return current!=='ranch'&&Array.isArray(route)&&route.length>=2&&route[0]===current&&route[route.length-1]==='ranch';}
-function canVisitFromMonsterIndex(current,m){return current==='ranch'&&m?.region==='ranch'&&m.ready===true&&m.mode==='collected';}
+function canVisitFromMonsterIndex(current,m,route=[]){return (current==='ranch'||canGoRanchFromIndex(current,route))&&m?.region==='ranch'&&m.ready===true&&m.mode==='collected';}
 function ranchResidentField(m,fields){
  if(m?.region!=='ranch'||m.mode!=='collected'||!Number.isFinite(m.x)||!Number.isFinite(m.y))return -1;
  return fields.findIndex(([l,t,r,b])=>m.x>l&&m.x<r&&m.y>t&&m.y<b);
@@ -901,7 +901,7 @@ function refreshMonsterIndex(){
  ranchShortcut.hidden=!showRanchShortcut;ranchShortcut.style.display=showRanchShortcut?'inline-block':'none';
  refreshMonsterIndexPenFilters(snapshot);
  const filter=document.getElementById('monsterIndexFilter').value;
- const visible=filterMonsterIndex(snapshot.rows,filter),visitIds=visible.filter(row=>canVisitFromMonsterIndex(region,monsters.getMonster(row.id))).map(row=>row.id),signature=JSON.stringify([snapshot.rows,filter,visitIds]);
+ const visible=filterMonsterIndex(snapshot.rows,filter),visitIds=visible.filter(row=>canVisitFromMonsterIndex(region,monsters.getMonster(row.id),ranch.routeToRanch(region))).map(row=>row.id),signature=JSON.stringify([snapshot.rows,filter,visitIds,region]);
  const list=document.getElementById('monsterIndexList');
  if(signature!==monsterIndexSignature){
   monsterIndexSignature=signature;
@@ -915,8 +915,8 @@ function refreshMonsterIndex(){
    name.textContent=row.name;status.textContent=row.mode==='collected'?(row.fieldLabel?'Hemma · '+row.fieldLabel:'Hemma på Monsterranchen'):row.mode==='follow'?'Följer Lage':'Inte fångat';
    li.append(canvas,name,status);
    if(visitIds.includes(row.id)){
-    const visit=document.createElement('button');visit.type='button';visit.className='smallBtn';visit.textContent='Gå dit';visit.style.cssText='min-height:44px;margin-top:6px;max-width:100%;white-space:normal';visit.setAttribute('aria-label','Gå till '+row.name);
-    visit.addEventListener('click',()=>{if(!monsterIndexDialog.open||!canVisitFromMonsterIndex(region,monsters.getMonster(row.id)))return;indexVisitPending=row.id;monsterIndexDialog.close();});li.append(visit);
+    const visit=document.createElement('button');visit.type='button';visit.className='smallBtn';visit.textContent=region==='ranch'?'Gå dit':'Besök';visit.style.cssText='min-height:44px;margin-top:6px;max-width:100%;white-space:normal';visit.setAttribute('aria-label','Gå till '+row.name);
+    visit.addEventListener('click',()=>{if(!monsterIndexDialog.open||!canVisitFromMonsterIndex(region,monsters.getMonster(row.id),ranch.routeToRanch(region)))return;indexVisitPending=row.id;monsterIndexDialog.close();});li.append(visit);
    }
    list.append(li);
   }
@@ -931,7 +931,7 @@ monsterIndexDialog.addEventListener('close',()=>{
  const visit=indexVisitPending,goRanch=indexRanchPending;indexVisitPending=null;indexRanchPending=false;stop();
  document.getElementById('showMonsterIndex').focus({preventScroll:true});
  // Close is asynchronous. Start the new route only after the normal stop.
- if(visit&&worldIsPlaying()&&canVisitFromMonsterIndex(region,monsters.getMonster(visit))){openMap();visitRanchResident(visit);}
+ if(visit&&worldIsPlaying()&&canVisitFromMonsterIndex(region,monsters.getMonster(visit),ranch.routeToRanch(region))){openMap();if(region==='ranch')visitRanchResident(visit);else continueRanchJourney(visit);}
  else if(goRanch&&worldIsPlaying()&&canGoRanchFromIndex(region,ranch.routeToRanch(region))){openMap();beginMapPortalRoute(region==='rimforsa'?ranch.target(region):returnPortalTarget(),true);}
 });
 
@@ -1635,8 +1635,8 @@ function drawPoops(){
 }
 // Högst en omplanering per vald gångrutt, så ett omöjligt mål inte
 // orsakar oändliga A*-försök vid en blockerad vägkant.
-let routeRetriesLeft=0,bobaRoute=null,penReturnRoute=false,mapPortalRoute=null;
- function clearPath(){state.path=[];routeRetriesLeft=0;bobaRoute=null;penReturnRoute=false;mapPortalRoute=null;}
+let routeRetriesLeft=0,bobaRoute=null,penReturnRoute=false,mapPortalRoute=null,ranchVisitId=null;
+ function clearPath(){state.path=[];routeRetriesLeft=0;bobaRoute=null;penReturnRoute=false;mapPortalRoute=null;ranchVisitId=null;}
  const cancelWalkRouteButton=document.getElementById('cancelWalkRoute');
  function hasCancelableWalkRoute(player,monsterRoute,portalRoute,playing){
   return !!(playing&&!player.inCar&&!player.inHeli&&(player.path.length||monsterRoute||portalRoute));
@@ -1660,7 +1660,7 @@ let routeRetriesLeft=0,bobaRoute=null,penReturnRoute=false,mapPortalRoute=null;
   if(hidden)return;
   const places=region==='ranch'?ranch.landmarks:region==='angsbacken'?meadow.landmarks:region==='tallheden'?heath.landmarks:region==='kisa'?kisa.landmarks:null;
   const monster=bobaRoute?monsters.getMonster(bobaRoute.id):null;
-  const dest=penReturnRoute&&mapPortalRoute?'Monsterranchen':walkDestinationName(state,bobaRoute,mapPortalRoute,places,monster);
+  const dest=penReturnRoute&&mapPortalRoute?((ranchVisitId&&monsters.getMonster(ranchVisitId)?.name)||'Monsterranchen'):walkDestinationName(state,bobaRoute,mapPortalRoute,places,monster);
   const label=dest?'✋ Stanna – mot '+dest:'✋ Stanna';
   if(cancelWalkRouteButton.textContent!==label)cancelWalkRouteButton.textContent=label;
   const aria=dest?'Avbryt gångrutten mot '+dest:'Avbryt automatisk gångrutt';
@@ -2877,7 +2877,7 @@ function crossSouthPortal(dy,dx=0){
  if(state.inCar&&carFuel.snapshot().level<=0||state.inHeli&&(heliFuel.snapshot().level<=0||heliCrashTime>0))return false;
  const next=ranch.crossing(region,state.x,state.y,dy,state.inHeli?'heli':state.inCar?'car':'walk',carDrive.canDrive)||elf?.crossing(region,state.x,state.y,dx,moss)||moss?.crossing(region,state.x,state.y,dx,vass)||vass?.crossing(region,state.x,state.y,dx,gran)||gran?.crossing(region,state.x,state.y,dx,fox)||fox?.crossing(region,state.x,state.y,dx,birch)||birch?.crossing(region,state.x,state.y,dx,heath)||heath?.crossing(region,state.x,state.y,dx,meadow)||meadow?.crossing(region,state.x,state.y,dx,forest)||forest?.crossing(region,state.x,state.y,dx,west)||kisa?.crossing(region,state.x,state.y,dy,south)||west?.crossing(region,state.x,state.y,dx)||(southReady&&south&&dy?south.crossing(region,state.x,state.y,dy,state.inHeli?'heli':state.inCar?'car':'walk'):null);
  if(!next)return false;
- const continueToPen=penReturnRoute&&!state.inCar&&!state.inHeli;
+ const continueToPen=penReturnRoute&&!state.inCar&&!state.inHeli,visitId=ranchVisitId;
  region=next.region;state.x=next.x;state.y=next.y;
  if(state.inCar)carRegion=region;
  if(state.inHeli){heliRegion=region;helicopter.position.x=state.x;helicopter.position.y=state.y;}
@@ -2890,7 +2890,7 @@ function crossSouthPortal(dy,dx=0){
  state.camY=Math.max(canvas.height/2,Math.min(H-canvas.height/2,state.y));
  audio.setDragonNearby(false);dragon.pauseAttacks();iceShots.length=0;
  updateMessage();
- if(continueToPen&&!continueRanchJourney()){
+ if(continueToPen&&!continueRanchJourney(visitId)){
   reportPortalRouteFailure(true);
  }
  return true;
@@ -3266,9 +3266,9 @@ document.getElementById('goForest').addEventListener('click',()=>{
 // A map shortcut can reach the portal from the side or already be at its
 // destination. Finish the explicit journey using the portal's travel direction,
 // not the last walking vector. Manual movement cancels the intent via clearPath.
-function beginMapPortalRoute(target,home=false){
+function beginMapPortalRoute(target,home=false,visitId=null){
  if(!target||!routeFromMap(target.x,target.y))return false;
- mapPortalRoute=target;penReturnRoute=home;if(home)message.textContent='Lage går till Monsterranchen!';return true;
+ mapPortalRoute=target;penReturnRoute=home;ranchVisitId=home?visitId:null;if(home)message.textContent=visitId?'Lage går till '+monsters.getMonster(visitId).name+' på Monsterranchen!':'Lage går till Monsterranchen!';return true;
 }
 document.getElementById('goMeadow').addEventListener('click',()=>beginMapPortalRoute(region==='skogsvagen'?{region,x:24,y:forest.roadY(24),dx:-1,dy:0}:region==='angsbacken'?{region,x:W-24,y:meadow.roadY(W-24),dx:1,dy:0}:null));
 document.getElementById('goElf').addEventListener('click',()=>beginMapPortalRoute(region==='mossdalen'?{region,x:24,y:moss.roadY(24),dx:-1,dy:0}:region==='alvangen'?{region,x:W-24,y:elf.roadY(W-24),dx:1,dy:0}:null));
@@ -3302,13 +3302,15 @@ function returnPortalTarget(){
  if(region==='angsbacken')return{region,x:W-24,y:meadow.roadY(W-24),dx:1,dy:0};
  return null;
 }
-function continueRanchJourney(){
+function continueRanchJourney(visitId=null){
+ if(visitId&&!canVisitFromMonsterIndex(region,monsters.getMonster(visitId),ranch.routeToRanch(region)))return false;
  if(region==='ranch'){
+  if(visitId)return visitRanchResident(visitId);
   if(!routeFromMap(monsters.pen.x,monsters.pen.y))return false;
   message.textContent='Vi går till hagen för nya monster!';return true;
  }
- if(region==='rimforsa')return beginMapPortalRoute(ranch.target(region),true);
- return ranch.routeToRanch(region).length>1&&beginMapPortalRoute(returnPortalTarget(),true);
+ if(region==='rimforsa')return beginMapPortalRoute(ranch.target(region),true,visitId);
+ return ranch.routeToRanch(region).length>1&&beginMapPortalRoute(returnPortalTarget(),true,visitId);
 }
 function reportPortalRouteFailure(home){
  clearPath();
