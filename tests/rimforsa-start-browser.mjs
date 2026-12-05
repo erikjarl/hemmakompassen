@@ -91,6 +91,38 @@ try {
   await ranchPage.locator('#showMap').tap();await ranchPage.locator('#goPenHome').tap();
   await ranchPage.waitForFunction(()=>window.__rimforsaTest.monsters.robot.mode==='collected'&&window.__rimforsaTest.region()==='ranch',{},{timeout:35000});
   assert.equal(await ranchPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-robot-v1')).robot),true);
+  for(const mode of ['car','heli']){
+   assert(await ranchPage.evaluate(mode=>{
+    const t=window.__rimforsaTest;
+    t.reset({clearMoney:false});window.RimforsaFuel.car.fill();window.RimforsaFuel.heli.fill();
+    t.moveTo(635,54);
+    if(mode==='car'){Object.assign(t.carPos,{x:635,y:54});return t.enterCar();}
+    Object.assign(t.helicopter.position,{x:635,y:54});t.enterHeli();return t.state.inHeli;
+   },mode));
+   await ranchPage.keyboard.down('ArrowUp');
+   try{await ranchPage.waitForFunction(()=>window.__rimforsaTest.region()==='ranch',{},{timeout:5000});}finally{await ranchPage.keyboard.up('ArrowUp');}
+   assert(await ranchPage.evaluate(mode=>{
+    const t=window.__rimforsaTest,r=window.RimforsaRanchWorld;
+    return t.vehicleRegions()[mode]==='ranch'&&t.canStand(t.state.x,t.state.y)&&r.canDrive(t.state.x,t.state.y);
+   },mode));
+   await ranchPage.evaluate(mode=>{
+    const t=window.__rimforsaTest,r=window.RimforsaRanchWorld;
+    t.moveTo(r.roadX,r.H-54);if(mode==='heli')Object.assign(t.helicopter.position,{x:t.state.x,y:t.state.y});
+   },mode);
+   await ranchPage.keyboard.down('ArrowDown');
+   try{await ranchPage.waitForFunction(()=>window.__rimforsaTest.region()==='rimforsa',{},{timeout:5000});}finally{await ranchPage.keyboard.up('ArrowDown');}
+   assert(await ranchPage.evaluate(mode=>{const t=window.__rimforsaTest;return t.vehicleRegions()[mode]==='rimforsa'&&t.canStand(t.state.x,t.state.y)&&t.carDrive.canDrive(t.state.x,t.state.y);},mode));
+   console.log('RANCH VEHICLE ROAD ROUND TRIP',mode);
+  }
+  // Emergency landing over water must stay within the ranch, on safe ground.
+  assert(await ranchPage.evaluate(()=>{
+   const t=window.__rimforsaTest,r=window.RimforsaRanchWorld;
+   t.reset({clearMoney:false});window.RimforsaFuel.heli.fill();
+   Object.assign(t.helicopter.position,{x:635,y:26});t.enterHeli();t.moveTo(635,26);
+   if(!t.crossSouthPortal(-1)||t.region()!=='ranch')return false;
+   t.moveTo(r.pond.x,r.pond.y);Object.assign(t.helicopter.position,{x:r.pond.x,y:r.pond.y});t.landHeli(true);
+   return !t.state.inHeli&&t.region()==='ranch'&&t.vehicleRegions().heli==='ranch'&&t.canStand(t.state.x,t.state.y)&&t.canStand(t.helicopter.position.x,t.helicopter.position.y);
+  }));
   assert.deepEqual(errors,[]);console.log('RANCH ROUND TRIP AND OLD RESIDENT SAVE');
  }finally{await ranchPage.close();}
 
