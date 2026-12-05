@@ -51,7 +51,10 @@ function crossing(region,x,y,dy,mode='walk',rimDrive=null){
 }
 function safeLanding(x,y){const sy=Math.max(280,Math.min(H-28,Number.isFinite(y)?y:H-54));return{x:roadX,y:sy};}
 function target(region){return region==='rimforsa'?{region,x:entryX,y:26,dx:0,dy:-1}:region==='ranch'?{region,x:roadX,y:H-26,dx:0,dy:1}:null;}
-let cache=null;
+let cache=null,artCache=null,artAttempted=false;
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./ranch-original.svg?v=1';
+function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
+function artworkSource(){if(!artAttempted&&artworkReady()){artAttempted=true;try{const c=root.document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');if(g){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);artCache=c;cache=null;}}catch{}}return artCache||art;}
 function paintArt(g){
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
  let seed=3412;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -80,7 +83,7 @@ function paintArt(g){
  rect(755,992,6,36,'#654830');rect(745,974,99,29,'#684a31');rect(748,977,93,23,'#d4b481');g.fillStyle='#473520';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('MONSTERRANCH',795,993);
  rect(523,764,6,27,'#654830');rect(461,745,111,25,'#684a31');rect(464,748,105,19,'#e4c994');g.fillStyle='#473520';g.font='bold 11px sans-serif';g.fillText('LÄMNA MONSTER',517,761);
 }
-function paint(g){if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
+function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(artworkSource(),0,0,W,H);return;}if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
 function marker(g,w,h,full,region){const returning=region==='ranch',x=(returning?roadX:entryX)/W*w,y=returning?h-9:9;g.save();g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y+(returning?6:-6));g.lineTo(x-6,y+(returning?-6:6));g.lineTo(x+6,y+(returning?-6:6));g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.strokeStyle='#183b30';g.lineWidth=3;g.strokeText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));g.fillText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));}g.restore();}
-return {W,H,entryX,roadX,fields,buildings,pond,habitat,worldNames,westChain,routeToRanch,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,safeLanding,target,paint,marker};
+return {W,H,entryX,roadX,fields,buildings,pond,habitat,worldNames,westChain,routeToRanch,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,safeLanding,target,paint,marker,artworkReady};
 })(root);})(typeof window!=='undefined'?window:globalThis);
