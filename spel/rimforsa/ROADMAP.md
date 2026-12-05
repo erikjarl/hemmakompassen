@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ANGSBACKEN-ORIGINAL-01 – direkt gångrutt på fri landterräng.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – gångrutt på minikartan.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KISA-BILD-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars TALLHEDEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – ANGSBACKEN-ORIGINAL-01: privat inkorg inga pending/accepted. Ängsbacken, Tallheden och Kisa använder nu direkt gångrutt i högst 75 px delsträckor när hela linjen passerar ordinarie kollisionskontroll; annars befintlig A*, hemanslutna rutter oförändrade. 563 isolerade geometri-/syntaxkontroller godkända: 36 fria och 33 blockerade provrutter på tre faktiska gångmasker. Kod c509f21b återläst på main. Föregående version e42e0b97: start/WebKit 47494659444, served assets 47494659389 och Pages 47494658827 godkända; bred UI 47494659464 röd. Ny CI/Pages och full visuell originalbildskontroll kvar. Ingen ändrad geometri eller uppmätt prestandavinst. Dagens mål fortsatt uppnådda.
+**Senaste avslutningsnotis:** 2026-12-05 – KISA-BILD-01: privat inkorg inga pending/accepted. Kisa, Tallheden och Ängsbacken visar nu pågående gångrutt i minikartan med kontrasterande linje och målpunkt när hela rutten visas. Använder faktiska planerade vägpunkter, högst 160 åt gången utan att hoppa över hörn, dold utan rutt eller i fordon. 32 isolerade mock-/syntaxkontroller godkända på tre skalor; kod 1ed82d6e återläst på main. Föregående version 520edff7: start/WebKit 47495912750, served assets 47495912748 och Pages 47495912255 godkända; bred UI 47495912753 röd. Ny CI/Pages och full visuell originalbildskontroll kvar. Ingen ändrad kollisionsgeometri eller uppmätt prestanda. Dagens mål fortsatt uppnådda.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
