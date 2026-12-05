@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72" shape-rendering="crispEdges">
+<defs><g id="studY"><path d="M0 2 2 0 6 0 8 2 8 5 6 7 2 7 0 5Z" fill="#9d6808"/><path d="M0 2 2 0 6 0 8 2 6 4 2 4Z" fill="#fff078"/><path d="M2 4H6V6H2Z" fill="#eab92d"/></g><g id="studR"><path d="M0 2 2 0 6 0 8 2 8 5 6 7 2 7 0 5Z" fill="#7e202b"/><path d="M0 2 2 0 6 0 8 2 6 4 2 4Z" fill="#ff7970"/><path d="M2 4H6V6H2Z" fill="#cf3739"/></g><g id="studB"><path d="M0 2 2 0 6 0 8 2 8 5 6 7 2 7 0 5Z" fill="#183d78"/><path d="M0 2 2 0 6 0 8 2 6 4 2 4Z" fill="#69c5ed"/><path d="M2 4H6V6H2Z" fill="#247bcc"/></g></defs>
+<g stroke="#342e31" stroke-width="1" stroke-linejoin="round">
+<!-- rear blue boot and red waist -->
+<path d="M42 54 54 49 67 55 55 61Z" fill="#4aabeb"/><path d="M42 54 55 61 55 69 42 62Z" fill="#2056a3"/><path d="M55 61 67 55 67 63 55 69Z" fill="#163a77"/>
+<path d="M17 49 43 39 61 48 34 58Z" fill="#f35a50"/><path d="M17 49 34 58 34 65 17 56Z" fill="#ac2531"/><path d="M34 58 61 48 61 55 34 65Z" fill="#861d2c"/>
+<!-- near boot -->
+<path d="M6 57 19 51 35 59 22 65Z" fill="#55b5ef"/><path d="M6 57 22 65 22 71 6 63Z" fill="#2a78c9"/><path d="M22 65 35 59 35 65 22 71Z" fill="#194b90"/>
+<!-- central yellow torso -->
+<path d="M24 28 40 22 52 28 36 34Z" fill="#ffdf4c"/><path d="M24 28 36 34 36 52 24 46Z" fill="#eeb827"/><path d="M36 34 52 28 52 46 36 52Z" fill="#b78110"/>
+<path d="M25 35 35 40 35 45 25 40Z" fill="#f9d54a" stroke="none"/>
+<!-- far arm and shoulder bar -->
+<path d="M40 28 54 23 67 29 53 35Z" fill="#ffe16b"/><path d="M53 35 67 29 67 39 53 45Z" fill="#c89519"/><path d="M40 28 53 35 53 45 40 38Z" fill="#edb92c"/>
+<path d="M10 28 45 15 57 21 22 34Z" fill="#ffe56b"/><path d="M10 28 22 34 22 44 10 38Z" fill="#f3bd2b"/><path d="M22 34 57 21 57 31 22 44Z" fill="#bf8712"/>
+<!-- near arm -->
+<path d="M3 36 15 30 31 38 19 44Z" fill="#ffdb4f"/><path d="M3 36 19 44 19 55 3 47Z" fill="#edb82a"/><path d="M19 44 31 38 31 49 19 55Z" fill="#bc8311"/>
+<!-- stacked blue white head -->
+<path d="M24 15 40 9 53 16 37 22Z" fill="#70c8f1"/><path d="M24 15 37 22 37 31 24 24Z" fill="#2e85d6"/><path d="M37 22 53 16 53 25 37 31Z" fill="#205198"/>
+<path d="M24 9 40 3 53 10 37 16Z" fill="#fffaf0"/><path d="M24 9 37 16 37 24 24 17Z" fill="#e9e9dc"/><path d="M37 16 53 10 53 18 37 24Z" fill="#b7c8c8"/>
+<path d="M26 5 37 1 43 4 32 8Z" fill="#ffe36c"/><path d="M26 5 32 8 32 15 26 12Z" fill="#edb828"/><path d="M32 8 43 4 43 11 32 15Z" fill="#bb8113"/>
+<path d="M40 4 51 0 60 4 49 9Z" fill="#f6695a"/><path d="M40 4 49 9 49 16 40 11Z" fill="#c63536"/><path d="M49 9 60 4 60 11 49 16Z" fill="#932330"/>
+<path d="M29 9 33 8 38 11 38 14 34 15 29 12Z" fill="#68818e"/><path d="M30 9 33 9 36 11 36 13 33 13 30 11Z" fill="#f4ffff" stroke="none"/>
+</g>
+<g><use href="#studY" x="27" y="0"/><use href="#studR" x="45" y="0"/><use href="#studR" x="52" y="2"/><use href="#studY" x="13" y="24"/><use href="#studY" x="22" y="20"/><use href="#studY" x="47" y="23"/><use href="#studY" x="56" y="27"/><use href="#studY" x="7" y="33"/><use href="#studY" x="16" y="37"/><use href="#studR" x="42" y="47"/><use href="#studR" x="51" y="44"/><use href="#studB" x="10" y="55"/><use href="#studB" x="19" y="58"/><use href="#studB" x="54" y="52"/></g></svg>
