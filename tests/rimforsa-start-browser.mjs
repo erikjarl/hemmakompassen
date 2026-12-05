@@ -57,6 +57,26 @@ try {
   }finally{await hudPage.close();}
  }
 
+ // Northern ranch stage one: real map UI and both portal directions.
+ const ranchPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try {
+  const errors=[];ranchPage.on('pageerror',e=>errors.push(e.message));
+  await ranchPage.addInitScript(()=>localStorage.setItem('rimforsa-monsters-v1',JSON.stringify({dudda:true})));
+  await ranchPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
+  await ranchPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  const initial=await ranchPage.evaluate(()=>{const t=window.__rimforsaTest,r=window.RimforsaRanchWorld;
+   const safe=t.canStand(635,54)&&t.carDrive.canDrive(635,54);
+   t.moveTo(635,54);return {safe,oldResident:t.monsters.dudda.mode==='collected'&&t.monsters.dudda.region==='rimforsa',fields:r.fields.length,pondBlocked:!r.canStand(r.pond.x,r.pond.y)};
+  });assert(initial.safe&&initial.oldResident&&initial.fields===4&&initial.pondBlocked,JSON.stringify(initial));
+  await ranchPage.locator('#showMap').tap();await ranchPage.locator('#goRanch').tap();
+  await ranchPage.waitForFunction(()=>window.__rimforsaTest.region()==='ranch',{},{timeout:12000});
+  assert(await ranchPage.evaluate(()=>{const t=window.__rimforsaTest,r=window.RimforsaRanchWorld;return t.canStand(t.state.x,t.state.y)&&r.canDrive(t.state.x,t.state.y)&&t.monsters.dudda.mode==='collected';}));
+  await ranchPage.locator('#showMap').tap();assert.match(await ranchPage.locator('#goRanch').textContent(),/Rimforsa/);
+  await ranchPage.locator('#goRanch').tap();await ranchPage.waitForFunction(()=>window.__rimforsaTest.region()==='rimforsa',{},{timeout:12000});
+  assert.equal(await ranchPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-v1')).dudda),true);
+  assert.deepEqual(errors,[]);console.log('RANCH ROUND TRIP AND OLD RESIDENT SAVE');
+ }finally{await ranchPage.close();}
+
  // Ulrika cave: enter through the real interaction, draw both images,
  // collect gold with keyboard and real Chromium touch, and verify persistence.
  const cavePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
