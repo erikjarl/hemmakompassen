@@ -322,6 +322,15 @@ try {
     await heathPage.locator('#miniMapBtn').tap();
     assert(await heathPage.locator('#goHeathEcho').isVisible());
     await heathPage.locator('#goHeathEcho').tap();
+    // Opening the map pauses a real walking route rather than deleting it.
+    await heathPage.locator('#miniMapBtn').tap();
+    const paused=await heathPage.evaluate(()=>{const s=window.__rimforsaTest.state;return {x:s.x,y:s.y,path:JSON.stringify(s.path)};});
+    assert(JSON.parse(paused.path).length>0,'Reopening map preserves route');
+    assert.match(await heathPage.locator('#mapRouteHint').textContent(),/Gångrutten är pausad/);
+    await heathPage.waitForTimeout(150);
+    assert.deepEqual(await heathPage.evaluate(()=>{const s=window.__rimforsaTest.state;return {x:s.x,y:s.y,path:JSON.stringify(s.path)};}),paused,'Map pauses movement');
+    await heathPage.locator('#closeMap').tap();
+    console.log('TALLHEDEN MAP PAUSE AND ROUTE RESUME OK');
     await heathPage.waitForFunction(()=>{const t=window.__rimforsaTest;return Math.hypot(t.state.x-window.RimforsaHeathWorld.landmarks.echoCave.x,t.state.y-window.RimforsaHeathWorld.landmarks.echoCave.y)<12;},{},{timeout:10000});
     // The warning is visible on the real map and uses the same bounds as the dark region.
     const warning=await heathPage.evaluate(()=>{
