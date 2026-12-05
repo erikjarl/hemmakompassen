@@ -34,7 +34,7 @@ function crossing(region,x,y,dx,gran){
  if(region==='alvangen'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const p={region:'mossdalen',x:54,y:gran.roadY(54)};return gran.canStand(p.x,p.y)&&gran.canDrive(p.x,p.y)?p:null;}
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./alvangen-karta-v1.svg?v=1';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./alvangen-karta-v1.svg?v=2';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 // Static composited SVG: rasterize once at native size, reuse for world/minimap.
 let raster=null,rasterAttempted=false;

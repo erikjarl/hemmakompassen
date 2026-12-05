@@ -1,3 +1,7 @@
+## 2026-12-05 – Fjärilsrummet
+
+2026-12-05 – FJARIL-20261205-01: privat inkorg inga pending/accepted. Förra commit 45265b29 godkänd i start/WebKit 47449636440 och served assets 47449636464, bred UI 47449636481 röd. Ny extra portal i Älvstugan (Älvängen): Fjärilsrummet, tolv blandade kort, sex fjärilspar med olika färger och symboler, ingen tidsgräns, omförsök, omblandning, ljud vid matchning, tangentbords-/touchknappar och säker retur. Egen illustrerad rumsgrafik, synlig fjärilsskylt på kartan, samma landmärke och gångbar entré; huvudvärlden pausad, inga förändringar i hjärtan/mynt/inventarium. 5668 isolerade kontroller och syntax godkända. Nytt browserprov för felpar, omstart, vinst och retur. Ny CI/Pages och full fysisk visuell kontroll kvar.
+
 ## 2026-12-05 – Älvängen
 
 2026-12-05 – ALV-20261205-02: privat inkorg inga pending/accepted. Mossdalen 40f59ce6: Pages 47447832996 godkänd; oberoende start 47447832918 godkände gångretur och alla 26 delar men föll i bilprovet som kontrollerade Vassjöns väg efter ankomst i Mossdalen; korrigerat att kontrollera aktuell slutvärld. Bred UI 47447832983 röd. Älvängen ny värld väster om Mossdalen: Fjärilsdammen, Älvstugan, Blomstergården, Älvstenen, sjöslinga, 195 träd, 616 blommor och 32 dekorativa fjärilar. Rastercachad SVG som alternativ till originalbild. Väganslutning y=540, dubbelriktad passage gång/bil/heli, kartknapp och karttryck, fri landgång och monsterhemrutt. 2296 isolerade geometri- och portalprov, syntax godkänd. Ny CI/Pages och fysisk visuell slutkontroll kvar (även originalkartor).
