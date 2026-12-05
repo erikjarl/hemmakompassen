@@ -54,3 +54,41 @@ test('interrupted local activation remains guarded across reload and failed retr
  const boot=()=>{const window={sessionStorage:storage,localStorage:storage};vm.runInNewContext(source,{window});return window.RimforsaCloudSlot;};
  let slot=boot();slot.activate(id,2,{[a]:'42',[b]:'3'});slot=boot();assert.equal(slot.isUnsafe(),false);failing=true;assert.throws(()=>slot.activate(id,3,{[a]:'8',[c]:'7'}),e=>e.localRollbackFailed===true);slot=boot();assert.equal(slot.isUnsafe(),true);assert.throws(()=>slot.activate(id,3,{[a]:'8',[c]:'7'}),e=>e.localRollbackFailed===true);assert.equal(slot.isUnsafe(),true);failing=false;slot.activate(id,3,{[a]:'8',[c]:'7'});slot=boot();assert.equal(slot.isUnsafe(),false);assert.equal(slot.marker().revision,3);assert.equal(slot.snapshot()[c],'7');
 });
+
+test('legacy cloud snapshots restore every monster to the correct ranch home without leaking guest or other account data',()=>{
+ const sources=Object.fromEntries(['save-storage.js','ranch-world.js','monsters.js'].map(name=>[name,fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8')]));
+ const ids=['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken','slokis','siso','sistba','leegoo'];
+ const key=id=>id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1';
+ const account='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+ function store(){const m=new Map();return {get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}
+ function boot(local,session){
+  const window={localStorage:local,sessionStorage:session},context={window,Image:class {}};
+  for(const name of ['save-storage.js','ranch-world.js','monsters.js'])vm.runInNewContext(sources[name],context);
+  const ranch=window.RimforsaRanchWorld;
+  return {slot:window.RimforsaCloudSlot,ranch,monsters:()=>window.RimforsaMonsters.create(window.RimforsaSaveStorage,ranch.canStand,()=>.5,undefined,undefined,ranch.habitat)};
+ }
+ const sets=[[],...ids.map(id=>[id]),ids.filter((_,i)=>i%2===0),ids];
+ const local=store();local.setItem(key('dudda'),JSON.stringify({dudda:true}));
+ for(const captured of sets){
+  const progress=Object.fromEntries(captured.map(id=>[key(id),JSON.stringify({[id]:true})]));
+  const session=store();let a=boot(local,session);
+  a.slot.activate(other,2,{[key('dragon')]:'{"dragon":true}'});
+  a.slot.activate(account,7,progress);
+  a=boot(local,session);assert.equal(a.slot.active.id,account);assert.equal(a.slot.marker().revision,7);
+  const saved=JSON.parse(JSON.stringify(a.slot.snapshot()));
+  assert.deepEqual(saved,progress);
+  const second=store(),fresh=store();boot(second,fresh).slot.activate(account,7,JSON.parse(JSON.stringify(saved)));
+  const b=boot(second,fresh),m=b.monsters();assert.equal(m.all.length,ids.length);
+  for(const [index,id] of ids.entries()){
+   const monster=m.getMonster(id);assert.equal(monster.mode,captured.includes(id)?'collected':'wild');
+   if(captured.includes(id)){
+    const home=b.ranch.habitat.residentHome(id,index);
+    assert.equal(monster.region,'ranch');assert.equal(monster.x,home.x);assert.equal(monster.y,home.y);
+    assert(b.ranch.habitat.residentContains(home,monster.x,monster.y));
+   }
+  }
+  assert.equal(b.ranch.counts(m.all).reduce((a,b)=>a+b,0),captured.length);
+  assert.equal(local.getItem(key('dudda')),'{"dudda":true}');
+  a.slot.deactivate();const guest=boot(local,session);assert.equal(guest.slot.active,null);assert.equal(guest.monsters().dudda.mode,'collected');
+ }
+});
