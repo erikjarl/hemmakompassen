@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – mobila kartträffytor och säkrare kartval.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-ORIGINAL-01 – automatisk bildväxling i storkarta.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars TALLHEDEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars ANGSBACKEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – KISA-BILD-01: privat inkorg inga pending/accepted. Kisa, Tallheden och Ängsbacken har nu minst 22 CSS-px vertikal träffyta för kartnamn även när canvas skalas ned; närmaste text väljs, markeringsprioritet bevaras. Osynliga vildmonster kan inte väljas och misslyckad monsterrutt startar inte annan rutt. Helikopter får korrekt gångruttmeddelande. 33 isolerade kontroller godkända på fem skalor samt syntax; kod f6655028 återläst på main. Förra version d421a84c: start/WebKit 47492143867, served assets 47492143819 och Pages 47492143576 godkända; bred UI 47492143842 röd, spelkontrakt 86/110 godkända (24 fel). Ny CI/Pages och visuell slutkontroll kvar. Inga ändrade kartbilder eller koordinater. Dagens mål fortsatt uppnådda.
+**Senaste avslutningsnotis:** 2026-12-05 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Öppen storkarta på Tallheden, Ängsbacken och Kisa uppdateras nu automatiskt när originalgrafiken blir färdigladdad, utan att spelaren stänger och öppnar kartan; ingen kontinuerlig omritning. 78 isolerade mock-/syntaxkontroller godkända inklusive 60 oförändrade bildrutor; kod a9ccdf4f återläst på main. Föregående version 5a992ffa: start/WebKit 47493460284, served assets 47493460270 och Pages 47493460125 godkända; bred UI 47493460396 röd. Ny CI/Pages och full visuell originalbildskontroll kvar. Inga ändrade kartbilder eller koordinater. Dagens mål fortsatt uppnådda.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
