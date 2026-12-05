@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **75 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 4 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **76 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 5 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (75)
+## Avslutade uppgifter (76)
+
+- [x] **MONSTER-LEEGOO-01 – Leegoomonster (2026-12-05).** Inkorgs-id `fcd26686-a6ab-4a15-ad21-27f78efb1410`. Egen detaljillustration och stampattack, spawn i Tallheden, kartknapp, hypnos/följning, hage, index och sparning implementerade. Start/WebKit 47516496239 godkänd med sex positiva monsterkontroller, nåbar spawn, kartknapp, index och 13 separata sparade invånare; served assets 47516496237 godkänd. Bredare UI kvar röd med samma 24 spelkontraktsfel som före monsterändringen; visuell kvalitetskontroll separat.
 
 - [x] **SISTBA-01** – Björkdalen, myntstjälande brun figur, hypnos, hage, individuell sparning. 115 isolerade kontroller; start/WebKit 47305298867, served assets 47305298739 och Pages 47305297340 godkända. Fysisk visuell kontroll separat.
 
