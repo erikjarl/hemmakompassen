@@ -3070,14 +3070,21 @@ function wildMapLabelEntries(monsterList,region,w,h,worldWidth,worldHeight){
   return {label:m.name,tx:m.x/worldWidth*w+(right?-7:7),ty:Math.max(14,m.y/worldHeight*h-8),right,monster:m};
  });
 }
-function originalMapLabelTarget(ctx,world,region,x,y,w,h){
- const px=x/W*w,py=y/H*h;
+function mapPortalLabelEntries(world,region,w,h,W,H){
+ if(region==='kisa'){
+  const x=world.roadX(18)/W*w,y=Math.max(7,18/H*h);
+  return [{label:'Till Helvetets portar',tx:x-8,ty:y+13,right:true,portal:{region,x:world.roadX(26),y:26,dx:0,dy:-1}}];
+ }
  const leftLabel=region==='tallheden'?'Till Björkdalen':'Till Tallheden';
  const rightLabel=region==='tallheden'?'Till Ängsbacken':'Till Skogsvägen';
- const labels=[
+ return [
   {label:leftLabel,tx:19,ty:world.roadY(20)/H*h-9,right:false,portal:{region,x:24,y:world.roadY(24),dx:-1,dy:0}},
   {label:rightLabel,tx:w-20,ty:world.roadY(W-20)/H*h-10,right:true,portal:{region,x:W-24,y:world.roadY(W-24),dx:1,dy:0}}
  ];
+}
+function originalMapLabelTarget(ctx,world,region,x,y,w,h){
+ const px=x/W*w,py=y/H*h;
+ const labels=mapPortalLabelEntries(world,region,w,h,W,H);
  for(const p of Object.values(world.landmarks)){
   const right=p.x>W*.65;
   labels.push({label:p.label,tx:p.x/W*w+(right?-7:7),ty:p.y/H*h+4,right,landmark:p});
@@ -3130,6 +3137,10 @@ whole.addEventListener('pointerdown',ev=>{
   }
   if(targetMonster&&routeToWildMonster(targetMonster))return;
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
+  const label=originalMapLabelTarget(wc,kisa,region,x,y,whole.width,whole.height);
+  if(label?.monster&&routeToWildMonster(label.monster))return;
+  if(label?.portal){beginMapPortalRoute(label.portal);return;}
+  if(label?.landmark){routeFromMap(label.landmark.x,label.landmark.y);return;}
  }
  if(region==='alvangen'){
  const sx=rect.width/W,sy=rect.height/H;
