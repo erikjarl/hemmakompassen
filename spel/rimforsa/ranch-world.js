@@ -17,6 +17,21 @@ function residentHome(id,index){
  return {x:slot[0],y:slot[1],field:slot[2]};
 }
 function residentContains(home,x,y){const [l,t,r,b]=fields[home.field];return x>l+12&&x<r-12&&y>t+12&&y<b-12&&canStand(x,y);}
+const landmarks=Object.freeze({
+ northWest:Object.freeze({x:320,y:280,label:'Norra hagen',field:0}),
+ northEast:Object.freeze({x:1129,y:280,label:'Östra hagen',field:1}),
+ delivery:Object.freeze({x:320,y:762,label:'Mottagningshagen',field:2}),
+ pondBank:Object.freeze({x:1110,y:900,label:'Dammhagen',field:3}),
+ barn:Object.freeze({x:724,y:279,label:'Ladan'})
+});
+function counts(monsters){
+ const out=[0,0,0,0];
+ for(const m of monsters){if(m.region!=='ranch'||m.mode!=='collected')continue;const i=fields.findIndex(([l,t,r,b])=>m.x>l&&m.x<r&&m.y>t&&m.y<b);if(i>=0)out[i]++;}
+ return out;
+}
+function landmarkLabel(p,tally){return p.label+(Number.isInteger(p.field)?' ('+tally[p.field]+')':'');}
+function mapLabelEntries(w,h,tally){return Object.values(landmarks).map(p=>({p,x:p.x/W*w,y:p.y/H*h,label:landmarkLabel(p,tally)}));}
+function pickLandmark(x,y,w,h,tally,measure){let best=null,score=Infinity;for(const e of mapLabelEntries(w,h,tally)){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<=15&&d<score){score=d;best=e.p;}else{const width=measure(e.label);if(Math.abs(dx)<=width/2+5&&Math.abs(dy+11)<=10&&Math.abs(dy+11)+15<score){score=Math.abs(dy+11)+15;best=e.p;}}}return best;}
 const habitat=Object.freeze({region:'ranch',pen:delivery,residentHome,residentContains,roamX:220,roamY:180});
 
 function blocked(x,y){return buildings.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)||((x-pond.x)/pond.rx)**2+((y-pond.y)/pond.ry)**2<=1;}
@@ -56,5 +71,5 @@ function paintArt(g){
 }
 function paint(g){if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
 function marker(g,w,h,full,region){const returning=region==='ranch',x=(returning?roadX:entryX)/W*w,y=returning?h-9:9;g.save();g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y+(returning?6:-6));g.lineTo(x-6,y+(returning?-6:6));g.lineTo(x+6,y+(returning?-6:6));g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.strokeStyle='#183b30';g.lineWidth=3;g.strokeText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));g.fillText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));}g.restore();}
-return {W,H,entryX,roadX,fields,buildings,pond,habitat,canStand,canDrive,drive,crossing,target,paint,marker};
+return {W,H,entryX,roadX,fields,buildings,pond,habitat,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,target,paint,marker};
 })(root);})(typeof window!=='undefined'?window:globalThis);
