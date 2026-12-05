@@ -1,3 +1,7 @@
+## 2026-12-05 – Tryckbara monsternamn på originalkartorna
+
+2026-12-05 – ANGSBACKEN-ORIGINAL-01/TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Förra kartnamnscommit 5e00822d godkänd i start/WebKit 47455214362, bred UI 47455214471 röd, served assets och Pages avbrutna. Nu är även utskrivna namn på synliga vilda monster tryckbara på båda originalkartorna; samma dynamiska följrutt som monsterknappen. Tallheden väljer också närmaste vilda monstermarkör. 35 isolerade kontroller av namnpositioner, statusfilter, tre kartstorlekar och inkoppling godkända; kod återläst på main (1d309577). Ny CI/Pages och full visuell slutkontroll kvar; originalbilder och gångbarhet oförändrade. Dagens mål fortsatt uppnådda.
+
 ## 2026-12-05 – Originalkartornas tryckbara namn
 
 2026-12-05 – TALLHEDEN-ORIGINAL-01/ANGSBACKEN-ORIGINAL-01: privat inkorg inga pending/accepted. Förra Kisa-commit 69f2db6f godkänd i start/WebKit 47453421582 och served assets 47453421209, bred UI 47453421302 röd. På båda originalkartorna är nu även utskrivna namn på landmärken och vägportaler tryckbara, med befintliga markerings- och monstertapp prioriterade; exakt samma målkoordinater som tidigare. 75 isolerade kontroller med simulerad textmätning, tre kartstorlekar och gångbara mål godkända; kod återläst på main (5e00822d). Ny CI/Pages och visuell slutkontroll kvar. Original-PNG kunde inte visas via GitHub-anslutningen; inga bild- eller kollisionsändringar. Dagens mål fortsatt uppnådda.
