@@ -1595,9 +1595,30 @@ let routeRetriesLeft=0,bobaRoute=null,penReturnRoute=false,mapPortalRoute=null;
  function hasCancelableWalkRoute(player,monsterRoute,portalRoute,playing){
   return !!(playing&&!player.inCar&&!player.inHeli&&(player.path.length||monsterRoute||portalRoute));
  }
+ // Name the destination from the live route rather than storing stale selection state.
+ function walkDestinationName(player,monsterRoute,portalRoute,places,monster){
+  if(portalRoute)return 'nästa karta';
+  if(monsterRoute&&monster?.name)return monster.name;
+  const end=player.path[player.path.length-1];
+  if(!end||!Number.isFinite(end.x)||!Number.isFinite(end.y))return '';
+  let label='',best=18;
+  for(const p of Object.values(places||{})){
+   const d=Math.hypot(end.x-p.x,end.y-p.y);
+   if(d<best){best=d;label=p.label;}
+  }
+  return label;
+ }
  function refreshCancelWalkRoute(playing){
   const hidden=!hasCancelableWalkRoute(state,bobaRoute,mapPortalRoute,playing);
   if(cancelWalkRouteButton.hidden!==hidden)cancelWalkRouteButton.hidden=hidden;
+  if(hidden)return;
+  const places=region==='angsbacken'?meadow.landmarks:region==='tallheden'?heath.landmarks:region==='kisa'?kisa.landmarks:null;
+  const monster=bobaRoute?monsters.getMonster(bobaRoute.id):null;
+  const dest=walkDestinationName(state,bobaRoute,mapPortalRoute,places,monster);
+  const label=dest?'✋ Stanna – mot '+dest:'✋ Stanna';
+  if(cancelWalkRouteButton.textContent!==label)cancelWalkRouteButton.textContent=label;
+  const aria=dest?'Avbryt gångrutten mot '+dest:'Avbryt automatisk gångrutt';
+  if(cancelWalkRouteButton.getAttribute('aria-label')!==aria)cancelWalkRouteButton.setAttribute('aria-label',aria);
  }
  cancelWalkRouteButton.addEventListener('click',()=>{
   if(!hasCancelableWalkRoute(state,bobaRoute,mapPortalRoute,worldIsPlaying()))return;
