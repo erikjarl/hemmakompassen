@@ -102,6 +102,7 @@ try {
   await ranchPage.locator('#wholeMap').screenshot({path:'rimforsa-ranch-map.png'});
   await ranchPage.screenshot({path:'rimforsa-ranch-map-mobile.png'});
   assert.equal(await ranchPage.locator('#ranchDestinations button').count(),5);
+  assert.equal(await ranchPage.locator('#goMonster').textContent(),'Gå till mottagningshagen');
   assert.match(await ranchPage.locator('[data-ranch-landmark="pondBank"]').textContent(),/Dammhagen \(1\)/);
   await ranchPage.locator('[data-ranch-landmark="pondBank"]').tap();
   assert(await ranchPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaRanchWorld.landmarks.pondBank,q=t.state.path.at(-1);return q&&Math.hypot(q.x-p.x,q.y-p.y)<8;}));
