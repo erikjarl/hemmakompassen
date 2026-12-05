@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-LEEGOO-01 – Leegoomonster, implementation på main.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – Södra sjöstranden.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först, särskilt verifiering MONSTER-LEEGOO-01; därefter KISA-BILD-01.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars TALLHEDEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – MONSTER-LEEGOO-01: privat inkorg kontrollerad, en godtagbar monsteridé accepterad. Referensfoto visuellt granskat, ingen råbild publicerad. Egen detaljerad isometrisk SVG-illustration, gul klosskropp, blå fötter, röd midja, blå/vitt huvud och upphöjda knoppar; vild spawn i Tallheden vid Hedängen (600,751). Stamp med 0,85 s förvarning, 38 px träffradie, säker markkontroll, en träff per attack, hopp/fordon skyddar enligt gemensam skadelogik. Hypnos, följning, hage, index, kartknapp och separat sparnyckel inkluderade. Kod baec9105, 3a8103f3, ba25073b, b6f646d8; WebKit-prov a91c6f1e för attack, hypnos, hage, omladdning och 13 invånare. Ny CI ännu pågående; ärendet kvar accepted tills verifiering. Egen vektorillustration i stället för bildgenererat PNG p.g.a. tillgänglig överföring. Sekundärt kartarbete pausat.
+**Senaste avslutningsnotis:** 2026-12-05 – MONSTER-LEEGOO-01 verifierat klart och inkorg done; start/WebKit 47516496239 godkänd (stampförvarning, träff, engångsträff, hypnos/följning, hage, omladdning, 13 invånare), served assets 47516496237 godkänd; bred UI fortsatt röd med samma 24 spelkontraktsfel. Därefter KISA-BILD-01: Södra sjöstranden (304,528) är nu navigerbart landmärke på den befintliga sjöstigen, knapp och mini-/storkarta; 441 gångbarhetskontroller och tre knappreferenser godkända. Kod 8f5f6057, 0d563e93. Ny CI och full visuell kartkontroll kvar vid dokumentationen. Dagens mål fortsatt uppnådda enligt arbetslistan.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
@@ -77,9 +77,8 @@ Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när 
 
 ## Status
 
-- [x] **MONSTER-LEEGOO-01 – Leegoomonster (2026-12-05).** Inkorgs-id `fcd26686-a6ab-4a15-ad21-27f78efb1410`. Egen detaljillustration och stampattack, spawn i Tallheden, kartknapp, hypnos/följning, hage, index och sparning implementerade. Start/WebKit 47516496239 godkänd med sex positiva monsterkontroller, nåbar spawn, kartknapp, index och 13 separata sparade invånare; served assets 47516496237 godkänd. Bredare UI kvar röd med samma 24 spelkontraktsfel som före monsterändringen; visuell kvalitetskontroll separat.
 
-75 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
+76 verifierat färdiga uppgifter i [COMPLETED_TASKS.md](docs/COMPLETED_TASKS.md). Nio tidigare öppna uppgifter har återkallats av användaren 26 november 2026: MOBIL-01, ODLING-03, LJUD-02, GRAF-01, MYNT-03, HELI-02, NPC-04, BRÄNSLE-02, KARTA-01. De är historiska krav i TASK_DETAILS.md och inte aktiva eller färdigmarkerade. Ytterligare två tidigare öppna uppgifter, SPARKONTO-01 och MONSTER-INKORG-01, avfördes den 1 december 2026 på användarens begäran. Totalt 11 avförda/återkallade uppgifter; inga av dem räknas som verifierat färdiga. MINI-01 och [GAME_RULES.md](docs/GAME_RULES.md) gäller som kvalitetsregler för ändrad grafik/spelmekanik, inte som extra utvecklingsuppgifter. Dokumentera faktiskt genomförda delsteg i [WORKLOG.md](docs/WORKLOG.md) och synkronisera båda AGENTS-filerna vid varje utvecklingspass.
 
 
 
