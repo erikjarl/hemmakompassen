@@ -3052,6 +3052,13 @@ function routeFromMap(x,y,homeConnected=false){
  message.innerHTML=darkDestination?'<strong>🚶 Lage går mot Mörkerskogen!</strong> Utan lykta blir det mörkt. Tryck på Gå ut ur mörkret för att hitta tillbaka.':'<strong>🚶 Lage går!</strong> Följ stigen och använd pilarna om du vill styra själv.';
  return true;
 }
+function ranchPortalMapHit(current,x,y,w,h,worldWidth,portal,measure){
+ if(!['rimforsa','ranch'].includes(current)||!portal||![x,y,w,h,worldWidth,portal.x].every(Number.isFinite)||w<=0||h<=0||worldWidth<=0||x<0||x>w||y<0||y>h)return false;
+ const returning=current==='ranch',mx=portal.x/worldWidth*w,my=returning?h-9:9;
+ if(Math.hypot(x-mx,y-my)<=18)return true;
+ const label=returning?'Till Rimforsa':'Till Monsterranchen',left=mx+11,baseline=my+(returning?-5:13),length=measure(label);
+ return Number.isFinite(length)&&length>0&&x>=left-5&&x<=left+length+5&&y>=baseline-15&&y<=baseline+5;
+}
 function ranchResidentMapTarget(list,x,y,sx,sy,W,H,radius=14){
  if(![x,y,sx,sy,W,H,radius].every(Number.isFinite)||sx<=0||sy<=0||W<=0||H<=0||radius<=0)return null;
  let best=null,distance=radius;
@@ -3370,7 +3377,11 @@ whole.addEventListener('pointerdown',ev=>{
  // A touch on the decorative border or letterbox is not a map destination.
  if(ev.clientX<rect.left||ev.clientX>=rect.left+rect.width||ev.clientY<rect.top||ev.clientY>=rect.top+rect.height)return;
  const x=(ev.clientX-rect.left)/rect.width*W,y=(ev.clientY-rect.top)/rect.height*H;
- if(region==="rimforsa"||region==="ranch"){const p=ranch.target(region),mx=p.x/W*whole.width,my=region==="ranch"?whole.height-9:9;if(Math.hypot(x/W*whole.width-mx,y/H*whole.height-my)<=18){beginMapPortalRoute(p);return;}}
+ if(region==="rimforsa"||region==="ranch"){
+  const p=ranch.target(region);
+  wc.save();wc.font='bold 12px sans-serif';const hit=ranchPortalMapHit(region,x/W*whole.width,y/H*whole.height,whole.width,whole.height,W,p,label=>wc.measureText(label).width);wc.restore();
+  if(hit){beginMapPortalRoute(p);return;}
+ }
  if(region==='ranch'){
   const resident=ranchResidentMapTarget(monsters.all,x,y,rect.width/W,rect.height/H,W,H);
   if(resident){visitRanchResident(resident.id);return;}
