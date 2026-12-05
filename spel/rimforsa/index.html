@@ -233,7 +233,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./forest-world.js?v=17"></script>
 <script src="./meadow-world.js?v=22"></script>
 <script src="./heath-world.js?v=16"></script>
-<script src="./ranch-world.js?v=3"></script>
+<script src="./ranch-world.js?v=4"></script>
 <script src="./birch-world.js?v=3"></script>
 <script src="./fox-world.js?v=2"></script>
 <script src="./gran-world.js?v=1"></script>
@@ -1647,6 +1647,7 @@ function nearbyExit(){
    }
  }
  if(region==="alvangen"||region==="mossdalen"||region==="vassjon"||region==="granmyren"||region==="ravangen"||region==="bjorkdalen"||region==="west"||region==="skogsvagen"||region==="angsbacken"||region==="tallheden"){const x=Math.max(28,Math.min(W-28,state.x));return{x,y:(region==="alvangen"?elf:region==="mossdalen"?moss:region==="vassjon"?vass:region==="granmyren"?gran:region==="ravangen"?fox:region==="bjorkdalen"?birch:region==="west"?west:region==="tallheden"?heath:region==="angsbacken"?meadow:forest).roadY(x)};}
+ if(region==='ranch')return ranch.safeLanding(state.x,state.y);
  if(region==="south"||region==="kisa"){const y=Math.max(28,Math.min(H-28,state.y));return{x:(region==="kisa"?kisa:south).roadX(y),y};}
   return null;
 }
@@ -2828,7 +2829,7 @@ leaveDarkForestButton.addEventListener('click',()=>{
 function crossSouthPortal(dy,dx=0){
  if(!dx&&!dy)return false;
  if(state.inCar&&carFuel.snapshot().level<=0||state.inHeli&&(heliFuel.snapshot().level<=0||heliCrashTime>0))return false;
- const next=ranch.crossing(region,state.x,state.y,dy)||elf?.crossing(region,state.x,state.y,dx,moss)||moss?.crossing(region,state.x,state.y,dx,vass)||vass?.crossing(region,state.x,state.y,dx,gran)||gran?.crossing(region,state.x,state.y,dx,fox)||fox?.crossing(region,state.x,state.y,dx,birch)||birch?.crossing(region,state.x,state.y,dx,heath)||heath?.crossing(region,state.x,state.y,dx,meadow)||meadow?.crossing(region,state.x,state.y,dx,forest)||forest?.crossing(region,state.x,state.y,dx,west)||kisa?.crossing(region,state.x,state.y,dy,south)||west?.crossing(region,state.x,state.y,dx)||(southReady&&south&&dy?south.crossing(region,state.x,state.y,dy,state.inHeli?'heli':state.inCar?'car':'walk'):null);
+ const next=ranch.crossing(region,state.x,state.y,dy,state.inHeli?'heli':state.inCar?'car':'walk',carDrive.canDrive)||elf?.crossing(region,state.x,state.y,dx,moss)||moss?.crossing(region,state.x,state.y,dx,vass)||vass?.crossing(region,state.x,state.y,dx,gran)||gran?.crossing(region,state.x,state.y,dx,fox)||fox?.crossing(region,state.x,state.y,dx,birch)||birch?.crossing(region,state.x,state.y,dx,heath)||heath?.crossing(region,state.x,state.y,dx,meadow)||meadow?.crossing(region,state.x,state.y,dx,forest)||forest?.crossing(region,state.x,state.y,dx,west)||kisa?.crossing(region,state.x,state.y,dy,south)||west?.crossing(region,state.x,state.y,dx)||(southReady&&south&&dy?south.crossing(region,state.x,state.y,dy,state.inHeli?'heli':state.inCar?'car':'walk'):null);
  if(!next)return false;
  const continueToPen=penReturnRoute&&!state.inCar&&!state.inHeli;
  region=next.region;state.x=next.x;state.y=next.y;

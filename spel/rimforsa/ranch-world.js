@@ -38,7 +38,13 @@ function blocked(x,y){return buildings.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&y>=8&&x<W-8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([dx,dy])=>!blocked(x+dx,y+dy));}
 function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&y>=270&&Math.abs(x-roadX)<=23&&canStand(x,y);}
 function drive(x,y,dx,dy,dt){const len=Math.hypot(dx,dy);if(!len)return{x,y,moved:false};const distance=210*Math.max(0,Math.min(.05,dt)),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;for(let i=0;i<n;i++){if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;}return{x,y,moved};}
-function crossing(region,x,y,dy){if(region==='rimforsa'&&dy<0&&y<=36&&Math.abs(x-entryX)<=26)return{region:'ranch',x:roadX,y:H-54};if(region==='ranch'&&dy>0&&y>=H-36&&Math.abs(x-roadX)<=26)return{region:'rimforsa',x:entryX,y:54};return null;}
+function crossing(region,x,y,dy,mode='walk',rimDrive=null){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+ if(region==='rimforsa'&&dy<0&&y>=0&&y<=36&&Math.abs(x-entryX)<=26){if(mode==='car'&&(!rimDrive?.(x,y)||!canDrive(roadX,H-54)))return null;return{region:'ranch',x:roadX,y:H-54};}
+ if(region==='ranch'&&dy>0&&y>=H-36&&y<=H&&Math.abs(x-roadX)<=26){if(mode==='car'&&(!canDrive(x,y)||!rimDrive?.(entryX,54)))return null;return{region:'rimforsa',x:entryX,y:54};}
+ return null;
+}
+function safeLanding(x,y){const sy=Math.max(280,Math.min(H-28,Number.isFinite(y)?y:H-54));return{x:roadX,y:sy};}
 function target(region){return region==='rimforsa'?{region,x:entryX,y:26,dx:0,dy:-1}:region==='ranch'?{region,x:roadX,y:H-26,dx:0,dy:1}:null;}
 let cache=null;
 function paintArt(g){
@@ -71,5 +77,5 @@ function paintArt(g){
 }
 function paint(g){if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
 function marker(g,w,h,full,region){const returning=region==='ranch',x=(returning?roadX:entryX)/W*w,y=returning?h-9:9;g.save();g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y+(returning?6:-6));g.lineTo(x-6,y+(returning?-6:6));g.lineTo(x+6,y+(returning?-6:6));g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.strokeStyle='#183b30';g.lineWidth=3;g.strokeText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));g.fillText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));}g.restore();}
-return {W,H,entryX,roadX,fields,buildings,pond,habitat,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,target,paint,marker};
+return {W,H,entryX,roadX,fields,buildings,pond,habitat,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,safeLanding,target,paint,marker};
 })(root);})(typeof window!=='undefined'?window:globalThis);
