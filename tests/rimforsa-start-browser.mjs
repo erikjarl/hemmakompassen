@@ -94,7 +94,13 @@ try {
   await ranchPage.locator('#showMap').tap();await ranchPage.locator('#goRanch').tap();
   await ranchPage.waitForFunction(()=>window.__rimforsaTest.region()==='ranch',{},{timeout:12000});
   assert(await ranchPage.evaluate(()=>{const t=window.__rimforsaTest,r=window.RimforsaRanchWorld;return t.canStand(t.state.x,t.state.y)&&r.canDrive(t.state.x,t.state.y)&&t.monsters.dudda.mode==='collected';}));
+  // Keep actual rendered ranch screenshots for visual review. Capture after
+  // a fresh frame, not during the transition from Rimforsa.
+  await ranchPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await ranchPage.screenshot({path:'rimforsa-ranch-arrival.png'});
   await ranchPage.locator('#showMap').tap();assert.match(await ranchPage.locator('#goRanch').textContent(),/Rimforsa/);
+  await ranchPage.locator('#wholeMap').screenshot({path:'rimforsa-ranch-map.png'});
+  await ranchPage.screenshot({path:'rimforsa-ranch-map-mobile.png'});
   assert.equal(await ranchPage.locator('#ranchDestinations button').count(),5);
   assert.match(await ranchPage.locator('[data-ranch-landmark="pondBank"]').textContent(),/Dammhagen \(1\)/);
   await ranchPage.locator('[data-ranch-landmark="pondBank"]').tap();
@@ -161,6 +167,10 @@ try {
   await ranchPage.waitForFunction(()=>{const t=window.__rimforsaTest,p=t.monsters.pen;return !t.state.path.length&&Math.hypot(t.state.x-p.x,t.state.y-p.y)<8;},{},{timeout:18000});
   await ranchPage.locator('#showMap').tap();assert.match(await ranchPage.locator('#worldCurrent').textContent(),/Monsterranchen/);
   assert(await ranchPage.locator('#goRanchFromWorld').isDisabled());
+  await ranchPage.locator('#closeMap').tap();
+  await ranchPage.locator('#showMonsterIndex').tap();
+  await ranchPage.screenshot({path:'rimforsa-ranch-index-mobile.png'});
+  await ranchPage.locator('#closeMonsterIndex').tap();
   console.log('WORLD OVERVIEW MULTI-REGION RANCH WALK WITHOUT FOLLOWER');
   assert.deepEqual(errors,[]);console.log('RANCH ROUND TRIP AND OLD RESIDENT SAVE');
  }finally{await ranchPage.close();}
