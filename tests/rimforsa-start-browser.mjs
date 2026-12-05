@@ -220,6 +220,19 @@ try {
     // Opening the map must hide the stop control before the canvas can be tapped.
     await forestPage.locator('#miniMapBtn').click();
     assert(await forestPage.locator('#cancelWalkRoute').isHidden());
+    assert(await forestPage.locator('#cancelPausedMapRoute').isVisible());
+    await forestPage.locator('#cancelPausedMapRoute').click();
+    assert(await forestPage.locator('#cancelPausedMapRoute').isHidden());
+    assert(await forestPage.locator('#mapOverlay').isVisible());
+    assert.match(await forestPage.locator('#mapRouteHint').textContent(),/Gångrutten är avbruten/);
+    const cancelled=await forestPage.evaluate(()=>{const s=window.__rimforsaTest.state;return {x:s.x,y:s.y,n:s.path.length};});
+    assert.equal(cancelled.n,0);
+    await forestPage.locator('#closeMap').click();
+    await forestPage.waitForTimeout(150);
+    assert.deepEqual(await forestPage.evaluate(()=>{const s=window.__rimforsaTest.state;return {x:s.x,y:s.y,n:s.path.length};}),cancelled);
+    await forestPage.locator('#miniMapBtn').click();
+    assert(await forestPage.locator('#cancelPausedMapRoute').isHidden());
+    console.log('ANGSBACKEN CANCEL PAUSED MAP ROUTE OK');
     const mapLayout=await forestPage.locator('#mapOverlay').evaluate(panel=>{const close=panel.querySelector('#closeMap'),canvas=panel.querySelector('#wholeMap');return {top:panel.scrollTop===0,sticky:getComputedStyle(close).position==='sticky',nonshrinking:getComputedStyle(canvas).flexShrink==='0',closeHeight:close.getBoundingClientRect().height>=44};});
     assert(Object.values(mapLayout).every(Boolean),JSON.stringify(mapLayout));
     assert(await forestPage.locator('#goSlokis').isVisible());
