@@ -2909,7 +2909,7 @@ requestAnimationFrame(tick);
 function routeFromMap(x,y,homeConnected=false){
  const hint=document.getElementById('mapRouteHint');
  if(!maskLoaded){hint.textContent='Kartan laddas fortfarande. Försök igen.';return false}
- if(state.inCar||state.inHeli){hint.textContent='Kliv ur bilen innan du väljer en gångväg.';return false}
+ if(state.inCar||state.inHeli){hint.textContent=state.inHeli?'Landa och kliv ur helikoptern innan du väljer en gångväg.':'Kliv ur bilen innan du väljer en gångväg.';return false}
  const route=pathTo(x,y,homeConnected);
  if(!route.length){
   // Att vara nära räcker inte: ett hus, en sten eller vatten kan ligga
@@ -3087,7 +3087,7 @@ for(const p of farmSites){document.getElementById(p.plot===0?'goFarm':'goFarm'+(
 // The original maps draw their place names beside the small map markers.
 // Accept a tap on the printed name as well as on the marker itself.
 function wildMapLabelEntries(monsterList,region,w,h,worldWidth,worldHeight){
- return monsterList.filter(m=>m.region===region&&m.mode==='wild'&&m.ready).map(m=>{
+ return monsterList.filter(m=>m.region===region&&m.mode==='wild'&&isDetailedMapMonsterVisible(m,worldWidth,worldHeight)).map(m=>{
   const right=m.x>worldWidth*.65;
   return {label:m.name,tx:m.x/worldWidth*w+(right?-7:7),ty:Math.max(14,m.y/worldHeight*h-8),right,monster:m};
  });
@@ -3104,7 +3104,7 @@ function mapPortalLabelEntries(world,region,w,h,W,H){
   {label:rightLabel,tx:w-20,ty:world.roadY(W-20)/H*h-10,right:true,portal:{region,x:W-24,y:world.roadY(W-24),dx:1,dy:0}}
  ];
 }
-function originalMapLabelTarget(ctx,world,region,x,y,w,h){
+function originalMapLabelTarget(ctx,world,region,x,y,w,h,cssScale=1){
  const px=x/W*w,py=y/H*h;
  const labels=mapPortalLabelEntries(world,region,w,h,W,H);
  for(const p of Object.values(world.landmarks)){
@@ -3113,11 +3113,15 @@ function originalMapLabelTarget(ctx,world,region,x,y,w,h){
  }
  labels.push(...wildMapLabelEntries(monsters.all,region,w,h,W,H));
  let best=null,score=Infinity;
+ // Canvas text shrinks on narrow screens. Keep a minimum 22 CSS-pixel
+ // vertical hit area and resolve overlaps by the nearest visible label.
+ const scale=Number.isFinite(cssScale)&&cssScale>0?cssScale:1;
+ const padY=Math.max(9,11/scale),padX=Math.max(3,4/scale);
  ctx.save();ctx.font='bold 12px sans-serif';
  for(const entry of labels){
   const width=ctx.measureText(entry.label).width;
   const left=entry.right?entry.tx-width:entry.tx,right=left+width;
-  if(px<left-3||px>right+3||py<entry.ty-14||py>entry.ty+4)continue;
+  if(px<left-padX||px>right+padX||Math.abs(py-(entry.ty-5))>padY)continue;
   const d=Math.hypot(px-(left+right)/2,py-(entry.ty-5));
   if(d<score){score=d;best=entry;}
  }
@@ -3153,14 +3157,14 @@ whole.addEventListener('pointerdown',ev=>{
   // Select a visible wild monster before routing to an overlapping landmark.
   let targetMonster=null;
   for(const m of monsters.all){
-   if(m.region!==region||m.mode!=='wild'||!m.ready)continue;
+   if(m.region!==region||m.mode!=='wild'||!isDetailedMapMonsterVisible(m,W,H))continue;
    const distance=Math.hypot((m.x-x)*sx,(m.y-y)*sy);
    if(distance<=best){best=distance;targetMonster=m;}
   }
-  if(targetMonster&&routeToWildMonster(targetMonster))return;
+  if(targetMonster){routeToWildMonster(targetMonster);return;}
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
-  const label=originalMapLabelTarget(wc,kisa,region,x,y,whole.width,whole.height);
-  if(label?.monster&&routeToWildMonster(label.monster))return;
+  const label=originalMapLabelTarget(wc,kisa,region,x,y,whole.width,whole.height,scale);
+  if(label?.monster){routeToWildMonster(label.monster);return;}
   if(label?.portal){beginMapPortalRoute(label.portal);return;}
   if(label?.landmark){routeFromMap(label.landmark.x,label.landmark.y);return;}
  }
@@ -3214,14 +3218,14 @@ whole.addEventListener('pointerdown',ev=>{
   }
   let targetMonster=null;
   for(const m of monsters.all){
-   if(m.region!==region||m.mode!=='wild'||!m.ready)continue;
+   if(m.region!==region||m.mode!=='wild'||!isDetailedMapMonsterVisible(m,W,H))continue;
    const distance=Math.hypot((m.x-x)*sx,(m.y-y)*sy);
    if(distance<=best){best=distance;targetMonster=m;}
   }
-  if(targetMonster&&routeToWildMonster(targetMonster))return;
+  if(targetMonster){routeToWildMonster(targetMonster);return;}
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
-  const label=originalMapLabelTarget(wc,heath,region,x,y,whole.width,whole.height);
-  if(label?.monster&&routeToWildMonster(label.monster))return;
+  const label=originalMapLabelTarget(wc,heath,region,x,y,whole.width,whole.height,scale);
+  if(label?.monster){routeToWildMonster(label.monster);return;}
   if(label?.portal){beginMapPortalRoute(label.portal);return;}
   if(label?.landmark){routeFromMap(label.landmark.x,label.landmark.y);return;}
  }
@@ -3240,14 +3244,14 @@ whole.addEventListener('pointerdown',ev=>{
   // Prefer the nearest actual marker, including the relocated moving monster.
   let targetMonster=null;
   for(const m of monsters.all){
-   if(m.region!==region||m.mode!=='wild'||!m.ready)continue;
+   if(m.region!==region||m.mode!=='wild'||!isDetailedMapMonsterVisible(m,W,H))continue;
    const distance=Math.hypot((m.x-x)*sx,(m.y-y)*sy);
    if(distance<=best){best=distance;targetMonster=m;}
   }
-  if(targetMonster&&routeToWildMonster(targetMonster))return;
+  if(targetMonster){routeToWildMonster(targetMonster);return;}
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
-  const label=originalMapLabelTarget(wc,meadow,region,x,y,whole.width,whole.height);
-  if(label?.monster&&routeToWildMonster(label.monster))return;
+  const label=originalMapLabelTarget(wc,meadow,region,x,y,whole.width,whole.height,scale);
+  if(label?.monster){routeToWildMonster(label.monster);return;}
   if(label?.portal){beginMapPortalRoute(label.portal);return;}
   if(label?.landmark){routeFromMap(label.landmark.x,label.landmark.y);return;}
  }
