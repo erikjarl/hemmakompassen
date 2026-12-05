@@ -64,6 +64,16 @@ try {
   await ranchPage.addInitScript(()=>localStorage.setItem('rimforsa-monsters-v1',JSON.stringify({dudda:true})));
   await ranchPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await ranchPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+  await ranchPage.waitForFunction(()=>window.RimforsaRanchWorld.artworkReady(),{},{timeout:25000});
+  await verifyStaticRaster(ranchPage,'RimforsaRanchWorld','./ranch-original.svg?v=1','RANCH');
+  const ranchTextures=await ranchPage.evaluate(()=>{
+   const r=window.RimforsaRanchWorld,c=document.createElement('canvas');c.width=r.W;c.height=r.H;
+   const g=c.getContext('2d');r.paint(g);
+   const detail=(x,y)=>{const a=g.getImageData(x,y,32,32).data,colors=new Set();let blue=0;for(let i=0;i<a.length;i+=4){colors.add((a[i]<<16)|(a[i+1]<<8)|a[i+2]);if(a[i+2]>a[i]&&a[i+1]>a[i])blue++;}return {colors:colors.size,blue:blue/(a.length/4)};};
+   return {grass:detail(305,240),water:detail(1090,770),roof:detail(635,110),road:detail(708,930)};
+  });
+  assert(ranchTextures.grass.colors>20&&ranchTextures.water.colors>20&&ranchTextures.water.blue>.5&&ranchTextures.roof.colors>3&&ranchTextures.road.colors>=3,JSON.stringify(ranchTextures));
+  console.log('RANCH ORIGINAL TEXTURE GRASS WATER ROOF ROAD',ranchTextures);
   const initial=await ranchPage.evaluate(()=>{const t=window.__rimforsaTest,r=window.RimforsaRanchWorld;
    const safe=t.canStand(635,54)&&t.carDrive.canDrive(635,54);
    t.moveTo(635,54);return {safe,oldResident:t.monsters.dudda.mode==='collected'&&t.monsters.dudda.region==='ranch'&&r.canStand(t.monsters.dudda.x,t.monsters.dudda.y),fields:r.fields.length,pondBlocked:!r.canStand(r.pond.x,r.pond.y)};
