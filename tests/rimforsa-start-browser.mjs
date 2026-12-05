@@ -123,6 +123,22 @@ try {
    t.moveTo(r.pond.x,r.pond.y);Object.assign(t.helicopter.position,{x:r.pond.x,y:r.pond.y});t.landHeli(true);
    return !t.state.inHeli&&t.region()==='ranch'&&t.vehicleRegions().heli==='ranch'&&t.canStand(t.state.x,t.state.y)&&t.canStand(t.helicopter.position.x,t.helicopter.position.y);
   }));
+  // Multi-region world overview: walk home even without a monster following.
+  assert(await ranchPage.evaluate(()=>{
+   const t=window.__rimforsaTest,w=window.RimforsaWestWorld;
+   t.reset({clearMoney:false});t.moveTo(24,w.rimY(24));
+   return t.crossSouthPortal(0,-1)&&t.region()==='west'&&!t.monsters.all.some(m=>m.mode==='follow');
+  }));
+  await ranchPage.locator('#showMap').tap();await ranchPage.locator('#worldOverview summary').tap();
+  assert.match(await ranchPage.locator('#worldCurrent').textContent(),/Ulrika/);
+  assert.equal(await ranchPage.locator('#worldOverviewGraph [aria-current="location"]').textContent(),'Ulrika');
+  assert.match(await ranchPage.locator('#worldRouteText').textContent(),/Ulrika → Rimforsa → Monsterranchen/);
+  await ranchPage.locator('#goRanchFromWorld').tap();
+  await ranchPage.waitForFunction(()=>window.__rimforsaTest.region()==='ranch',{},{timeout:45000});
+  await ranchPage.waitForFunction(()=>{const t=window.__rimforsaTest,p=t.monsters.pen;return !t.state.path.length&&Math.hypot(t.state.x-p.x,t.state.y-p.y)<8;},{},{timeout:18000});
+  await ranchPage.locator('#showMap').tap();assert.match(await ranchPage.locator('#worldCurrent').textContent(),/Monsterranchen/);
+  assert(await ranchPage.locator('#goRanchFromWorld').isDisabled());
+  console.log('WORLD OVERVIEW MULTI-REGION RANCH WALK WITHOUT FOLLOWER');
   assert.deepEqual(errors,[]);console.log('RANCH ROUND TRIP AND OLD RESIDENT SAVE');
  }finally{await ranchPage.close();}
 
