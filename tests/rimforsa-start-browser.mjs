@@ -442,7 +442,15 @@ try {
    if(mode==='walk'){
     // The new monster has a walkable spawn, a real shortcut and a telegraphed one-shot stamp.
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,m=t.monsters.leegoo;return m.region==='tallheden'&&t.canStand(m.x,m.y)&&t.pathTo(m.x,m.y).length>0;}));
-    await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goLeegoo').isVisible());await heathPage.locator('#closeMap').tap();
+    await heathPage.waitForFunction(()=>document.getElementById('world').getAttribute('aria-label').includes('Tallheden'));
+    assert.match(await heathPage.locator('#mini').getAttribute('aria-label'),/Tallheden/);
+    await heathPage.screenshot({path:'rimforsa-tallheden-arrival.png'});
+    await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goLeegoo').isVisible());
+    assert.equal(await heathPage.locator('#mapOverlay').getAttribute('aria-label'),'Karta över Tallheden');
+    assert.match(await heathPage.locator('#wholeMap').getAttribute('aria-label'),/Tallheden/);
+    await heathPage.locator('#wholeMap').screenshot({path:'rimforsa-tallheden-map.png'});
+    await heathPage.screenshot({path:'rimforsa-tallheden-map-mobile.png'});
+    await heathPage.locator('#closeMap').tap();
     const stamp=await heathPage.evaluate(()=>{const memory=new Map(),storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},api=window.RimforsaMonsters;const make=()=>api.create(storage,()=>true,()=>.9,()=>[],()=>true);const m=make(),d=m.leegoo;let warned=false,hit=false,repeat=false;for(let i=0;i<100;i++){m.update(.1,'tallheden',d.x+20,d.y,false);warned||=d.pose==='stamp-charge';if(m.takeLeegooAttack()==='stamp'){hit=true;repeat=!!m.takeLeegooAttack();break;}}m.open('leegoo');for(let i=0;i<3;i++){m.game.elapsed=i+1;m.game.position=.5;m.strike();}const follow=d.mode==='follow';m.cross('rimforsa',m.pen.x,m.pen.y);for(let i=0;i<40;i++)m.update(.05,'rimforsa',m.pen.x,m.pen.y);return {warned,hit,oneShot:!repeat,follow,collected:d.mode==='collected',reload:make().leegoo.mode==='collected'};});assert(Object.values(stamp).every(Boolean),JSON.stringify(stamp));console.log('LEEGOO STAMP HYPNOSIS PEN AND RELOAD OK',stamp);
     // A real tap must guide Lage out of the unlit forest without teleporting.
     await heathPage.evaluate(()=>window.__rimforsaTest.moveTo(30,30));
@@ -481,6 +489,7 @@ try {
     const before=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(window.RimforsaHeathWorld.landmarks.echoCave.x,window.RimforsaHeathWorld.landmarks.echoCave.y);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};});
     await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i ekokammaren'&&!document.getElementById('interact').hidden);
     await heathPage.locator('#interact').tap();await heathPage.locator('#echoChamber[open]').waitFor({state:'visible'});
+    await heathPage.screenshot({path:'rimforsa-tallheden-echo-mobile.png'});
     const pattern=()=>heathPage.locator('#echoPattern').textContent();
     for(let i=0;i<3;i++){const symbols=(await pattern()).trim().split(/\s+/);assert.equal(symbols.length,i+3);await heathPage.locator('#echoStart').tap();if(i===0){await heathPage.locator('[data-echo="'+((['★','☾','◆','♥'].indexOf(symbols[0])+1)%4)+'"]').tap();assert.match(await heathPage.locator('#echoStatus').textContent(),/Nästan/);await heathPage.locator('#echoStart').tap();}for(const symbol of symbols)await heathPage.locator('[data-echo="'+['★','☾','◆','♥'].indexOf(symbol)+'"]').tap();}
     assert.match(await heathPage.locator('#echoStatus').textContent(),/löste alla tre/);
