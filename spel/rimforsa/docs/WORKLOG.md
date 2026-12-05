@@ -1,3 +1,7 @@
+## 2026-12-05 – Tallheden: Skogsbrynet och mörkervarning
+
+2026-12-05 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Skogsbrynet (270,250) är nu navigerbart landmärke på ljus mark, med kartknapp och samma mål som Gå ut ur mörkret. Gångrutter som slutar i Mörkerskogen utan lykta får en särskild varning. 441 isolerade gångbarhetskontroller i området och tre statiska knappreferenser godkända. Kod dffac57a och 702a46f3. Ingen ändrad kollisionsgeometri; browser/Pages och full visuell originalbildskontroll återstår vid dokumentationen. Dagens mål fortsatt uppnådda enligt arbetslistan.
+
 ## 2026-12-05 – Kisa: Åkerutsikten
 
 2026-12-05 – KISA-BILD-01: privat inkorg inga pending/accepted. Befintliga sydöstra åkerstigens ändpunkt (1320,900) är nu landmärket Åkerutsikten med kartknapp, tryckbar markör och minikartepunkt via gemensam landmärkeslogik. Original-SVG och reservgrafik har redan samma stig; ingen ändrad kollisionsgeometri. 506 isolerade gångbarhetskontroller mot kartans verkliga hindervärden och tre statiska knappreferenser godkända. Kod 3952557e och dc013d1a. Browser/Pages och full visuell kontroll ännu ej verifierade. Dagens mål fortsatt uppnådda enligt arbetslistan.
