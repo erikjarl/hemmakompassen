@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ANGSBACKEN-ORIGINAL-01 – stabil kartöppning efter gångrutt.**
+**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – läsbar storkarta och tillgänglig stängning.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KISA-BILD-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars TALLHEDEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – ANGSBACKEN-ORIGINAL-01: privat inkorg inga pending/accepted. Föregående starttest 47498444449 föll på Slokis karttryck efter Stanna-knappen; möjlig layoutförskjutning mellan öppning och nästa bildruta. stop() döljer nu knappen synkront före kartöppning/paus, utan ändrad rutt- eller kollisionsgeometri (44d728a3). Fem isolerade kontrollpunkter godkända och kod återläst; nytt browserkontrakt kontrollerar dold knapp före Slokis-tryck (0fab85b1). Served assets 47499726852 godkänd; start/WebKit 47499726928 och bred UI 47499726949 ännu ej slutverifierade. Tidigare bred UI röd, bland annat äldre spelkontrakt och Schyssta listan utanför spelspåret. Full visuell originalbildskontroll kvar; dagsmål fortsatt uppnådda.
+**Senaste avslutningsnotis:** 2026-12-05 – KISA-BILD-01 / gemensam storkarta: privat inkorg inga pending/accepted. Förra Slokis-regressionen verifierat löst i start/WebKit 47499726928 och 47499749106; served assets 47499749130 godkänd. Storkartans canvas krymper inte längre av destinationslistan, höjd reserveras för 44 px klistrad Stäng-knapp; öppning återställer scroll och fokus utan scrollförskjutning. 12 isolerade kontrollpunkter och tre statiska kontroller godkända (b2fdf834), höjdjustering a5e2f33a, nytt browserkontrakt 9f336a57. Ny start/WebKit 47500970747, served assets 47500970748 och bred UI 47500970771 pågick vid kontroll. Visuell mobil- och originalbildskontroll kvar; ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda enligt arbetslistan.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
