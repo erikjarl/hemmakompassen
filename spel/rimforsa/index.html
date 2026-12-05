@@ -2447,6 +2447,21 @@ function walkableStart(x,y,homeConnected=false){
  }
  return null;
 }
+// In the three open-land maps a clear long line need not allocate an A* grid.
+// Keep each waypoint within the ordinary 90px collision-checked step limit.
+function detailedDirectRoute(current,x1,y1,x2,y2,walkStraight){
+ if(!['angsbacken','tallheden','kisa'].includes(current))return null;
+ const length=Math.hypot(x2-x1,y2-y1);
+ if(!Number.isFinite(length)||length>2000)return null;
+ const count=Math.max(1,Math.ceil(length/75)),route=[];
+ let ax=x1,ay=y1;
+ for(let i=1;i<=count;i++){
+  const bx=x1+(x2-x1)*i/count,by=y1+(y2-y1)*i/count;
+  if(!walkStraight(ax,ay,bx,by))return null;
+  route.push({x:bx,y:by});ax=bx;ay=by;
+ }
+ return route;
+}
 function pathTo(x,y,homeConnected=false,origin=state){
  if(!maskLoaded)return [];
  const target=origin===state?safeTapTarget(x,y):(canStand(x,y)?{x,y}:null);
@@ -2455,6 +2470,7 @@ function pathTo(x,y,homeConnected=false,origin=state){
  // Korta pekrutter behöver inte tvingas till 6px-rutnätets mittpunkter.
  // Tillåt exakt pekmål på smala men fria stråk, endast om hela linjen är gångbar.
  if(canStand(x,y)&&canWalkStraight(origin.x,origin.y,x,y))return [{x,y}];
+ if(!homeConnected){const direct=detailedDirectRoute(region,origin.x,origin.y,x,y,canWalkStraight);if(direct)return direct;}
  // Startcellen måste gå att nå från Lages faktiska position.
  // Annars kan första A*-steget skära genom ett hushörn när han står
  // strax utanför rutnätets mittpunkt vid en smal entré.
