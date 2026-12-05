@@ -217,7 +217,9 @@ try {
      assert(await forestPage.evaluate(key=>{const t=window.__rimforsaTest,p=window.RimforsaMeadowWorld.landmarks[key];return t.state.path.length>0||Math.hypot(t.state.x-p.x,t.state.y-p.y)<8;},key));
     }
     console.log('ANGSBACKEN LANDMARK SHORTCUTS OK');
+    // Opening the map must hide the stop control before the canvas can be tapped.
     await forestPage.locator('#miniMapBtn').click();
+    assert(await forestPage.locator('#cancelWalkRoute').isHidden());
     assert(await forestPage.locator('#goSlokis').isVisible());
     const monsterMarker=await forestPage.locator('#wholeMap').evaluate(el=>{
      const b=el.getBoundingClientRect(),s=getComputedStyle(el),l=parseFloat(s.borderLeftWidth),t=parseFloat(s.borderTopWidth);
