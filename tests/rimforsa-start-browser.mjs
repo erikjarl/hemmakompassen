@@ -578,6 +578,13 @@ try {
     await heathPage.waitForFunction(()=>window.RimforsaSilverWorld.artworkReady());
     assert(await heathPage.evaluate(()=>{const w=window.RimforsaSilverWorld;return Object.values(w.landmarks).every(p=>w.canStand(p.x,p.y))&&!w.canStand(360,250)&&w.roadY(w.W)===window.RimforsaElfWorld.roadY(0);}));
     await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goSilverLake').isVisible());assert.match(await heathPage.locator('#goSilver').textContent(),/Älvängen/);await heathPage.locator('#closeMap').tap();
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,s=window.RimforsaSilverWorld;t.moveTo(24,s.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='kopparskogen';}));
+    await heathPage.waitForFunction(()=>window.RimforsaCopperWorld.artworkReady());
+    assert(await heathPage.evaluate(()=>{const w=window.RimforsaCopperWorld;return Object.values(w.landmarks).every(p=>w.canStand(p.x,p.y))&&!w.canStand(940,850)&&w.roadY(w.W)===window.RimforsaSilverWorld.roadY(0);}));
+    await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goCopperLake').isVisible());assert.match(await heathPage.locator('#goCopper').textContent(),/Silverdalen/);await heathPage.locator('#closeMap').tap();
+    await heathPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaCopperWorld;t.moveTo(w.W-54,w.roadY(w.W-54));});
+    await heathPage.locator('#miniMapBtn').tap();await heathPage.locator('#goCopper').tap();await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='silverdalen',{},{timeout:10000});
+    console.log('KOPPARSKOGEN WALK MAP ART AND RETURN OK');
     await heathPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaSilverWorld;t.moveTo(w.W-54,w.roadY(w.W-54));});
     await heathPage.locator('#miniMapBtn').tap();await heathPage.locator('#goSilver').tap();await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='alvangen',{},{timeout:10000});
     console.log('SILVERDALEN WALK MAP ART AND RETURN OK');
@@ -608,7 +615,7 @@ try {
     const granRound=await heathPage.evaluate(mode=>{const t=window.__rimforsaTest,h=window.RimforsaHeathWorld,b=window.RimforsaBirchWorld,f=window.RimforsaFoxWorld,g=window.RimforsaGranWorld,v=window.RimforsaVassWorld;
      for(const [world,target] of [[h,'bjorkdalen'],[b,'ravangen'],[f,'granmyren'],[g,'vassjon'],[v,'mossdalen'],[window.RimforsaMossWorld,'alvangen']]){t.moveTo(24,world.roadY(24));if(!t.crossSouthPortal(0,-1)||t.region()!==target||t.vehicleRegions()[mode]!==target)return false;}
      if(!window.RimforsaElfWorld.canDrive(t.state.x,t.state.y)||window.RimforsaElfWorld.canDrive(600,150))return false;
-     const e=window.RimforsaElfWorld,s=window.RimforsaSilverWorld;t.moveTo(24,e.roadY(24));if(!t.crossSouthPortal(0,-1)||t.region()!=='silverdalen'||t.vehicleRegions()[mode]!=='silverdalen'||!s.canDrive(t.state.x,t.state.y))return false;t.moveTo(s.W-24,s.roadY(s.W-24));if(!t.crossSouthPortal(0,1)||t.region()!=='alvangen'||t.vehicleRegions()[mode]!=='alvangen')return false;
+     const e=window.RimforsaElfWorld,s=window.RimforsaSilverWorld;t.moveTo(24,e.roadY(24));if(!t.crossSouthPortal(0,-1)||t.region()!=='silverdalen'||t.vehicleRegions()[mode]!=='silverdalen'||!s.canDrive(t.state.x,t.state.y))return false;const k=window.RimforsaCopperWorld;t.moveTo(24,s.roadY(24));if(!t.crossSouthPortal(0,-1)||t.region()!=='kopparskogen'||t.vehicleRegions()[mode]!=='kopparskogen'||!k.canDrive(t.state.x,t.state.y))return false;t.moveTo(k.W-24,k.roadY(k.W-24));if(!t.crossSouthPortal(0,1)||t.region()!=='silverdalen'||t.vehicleRegions()[mode]!=='silverdalen')return false;t.moveTo(s.W-24,s.roadY(s.W-24));if(!t.crossSouthPortal(0,1)||t.region()!=='alvangen'||t.vehicleRegions()[mode]!=='alvangen')return false;
      for(const [world,target] of [[window.RimforsaElfWorld,'mossdalen'],[window.RimforsaMossWorld,'vassjon'],[v,'granmyren'],[g,'ravangen'],[f,'bjorkdalen'],[b,'tallheden']]){t.moveTo(world.W-24,world.roadY(world.W-24));if(!t.crossSouthPortal(0,1)||t.region()!==target||t.vehicleRegions()[mode]!==target)return false;}return true;},mode);
     assert(granRound,'Granmyren roundtrip '+mode);
    }
