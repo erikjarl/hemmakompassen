@@ -1,3 +1,7 @@
+## 2026-12-05 – Kisa: större mobila träffytor och säkrare kartval
+
+2026-12-05 – KISA-BILD-01: privat inkorg inga pending/accepted. Kisa, Tallheden och Ängsbacken har nu minst 22 CSS-px vertikal träffyta för kartnamn även när canvas skalas ned; närmaste text väljs, markeringsprioritet bevaras. Osynliga vildmonster kan inte väljas och misslyckad monsterrutt startar inte annan rutt. Helikopter får korrekt gångruttmeddelande. 33 isolerade kontroller godkända på fem skalor samt syntax; kod f6655028 återläst på main. Förra version d421a84c: start/WebKit 47492143867, served assets 47492143819 och Pages 47492143576 godkända; bred UI 47492143842 röd, spelkontrakt 86/110 godkända (24 fel). Ny CI/Pages och visuell slutkontroll kvar. Inga ändrade kartbilder eller koordinater. Dagens mål fortsatt uppnådda.
+
 ## 2026-12-05 – Ängsbacken: kartans teckenförklaring
 
 2026-12-05 – ANGSBACKEN-ORIGINAL-01: privat inkorg inga pending/accepted. Storkartorna i Ängsbacken, Tallheden och Kisa har nu teckenförklaring för Lage, vilda monster och följemonster med aktuella antal och namn, baserat på samma synlighetsfilter som markörerna. Övriga kartor oförändrade. 29 isolerade funktions-/syntaxkontroller godkända; kod d6eab1dc återläst på main. Föregående dokumentversion 5c78509c: start/WebKit 47480586870, served assets 47480586923 och Pages 47480586586 godkända, bred UI 47480586861 röd. Ny CI/Pages köad vid kontroll; full visuell originalbildskontroll kvar. Inga koordinatändringar. Dagens mål fortsatt uppnådda.
