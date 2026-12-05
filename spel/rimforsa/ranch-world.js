@@ -52,7 +52,7 @@ function crossing(region,x,y,dy,mode='walk',rimDrive=null){
 function safeLanding(x,y){const sy=Math.max(280,Math.min(H-28,Number.isFinite(y)?y:H-54));return{x:roadX,y:sy};}
 function target(region){return region==='rimforsa'?{region,x:entryX,y:26,dx:0,dy:-1}:region==='ranch'?{region,x:roadX,y:H-26,dx:0,dy:1}:null;}
 let cache=null,artCache=null,artAttempted=false;
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./ranch-original.svg?v=1';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./ranch-original.svg?v=2';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 function artworkSource(){if(!artAttempted&&artworkReady()){artAttempted=true;try{const c=root.document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');if(g){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);artCache=c;cache=null;}}catch{}}return artCache||art;}
 function paintArt(g){

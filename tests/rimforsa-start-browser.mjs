@@ -65,7 +65,7 @@ try {
   await ranchPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await ranchPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
   await ranchPage.waitForFunction(()=>window.RimforsaRanchWorld.artworkReady(),{},{timeout:25000});
-  await verifyStaticRaster(ranchPage,'RimforsaRanchWorld','./ranch-original.svg?v=1','RANCH');
+  await verifyStaticRaster(ranchPage,'RimforsaRanchWorld','./ranch-original.svg?v=2','RANCH');
   const ranchTextures=await ranchPage.evaluate(()=>{
    const r=window.RimforsaRanchWorld,c=document.createElement('canvas');c.width=r.W;c.height=r.H;
    const g=c.getContext('2d');r.paint(g);
