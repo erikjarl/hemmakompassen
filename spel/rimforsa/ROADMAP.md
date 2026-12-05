@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-ORIGINAL-01 – tydliga monsterstatusmarkörer.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ANGSBACKEN-ORIGINAL-01 – kartans teckenförklaring.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars ANGSBACKEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KISA-BILD-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. På Tallheden, Ängsbacken och Kisa visar mini-/storkartan nu vilda monster som blå fyrkanter och medföljande monster som guldfärgade romber med kontur. Ej färdigladdade, insamlade eller ogiltiga markörer filtreras; befintlig tryckbar vildmarkör/namnrutt bevarad. 35 isolerade mock-/källkontroller godkända på tre kartstorlekar; kod c9bcf94f återläst på main. Föregående Kisa-version b5f74e06: start/WebKit 47479263212, served assets 47479263157 och Pages 47479262826 godkända, bred UI 47479263204 röd. Ny CI/Pages ej verifierad; ingen ny visuell originalbildskontroll, monster- eller koordinatändring. Dagens mål fortsatt uppnådda.
+**Senaste avslutningsnotis:** 2026-12-05 – ANGSBACKEN-ORIGINAL-01: privat inkorg inga pending/accepted. Storkartorna i Ängsbacken, Tallheden och Kisa har nu teckenförklaring för Lage, vilda monster och följemonster med aktuella antal och namn, baserat på samma synlighetsfilter som markörerna. Övriga kartor oförändrade. 29 isolerade funktions-/syntaxkontroller godkända; kod d6eab1dc återläst på main. Föregående dokumentversion 5c78509c: start/WebKit 47480586870, served assets 47480586923 och Pages 47480586586 godkända, bred UI 47480586861 röd. Ny CI/Pages köad vid kontroll; full visuell originalbildskontroll kvar. Inga koordinatändringar. Dagens mål fortsatt uppnådda.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
