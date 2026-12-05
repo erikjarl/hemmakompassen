@@ -2859,10 +2859,8 @@ function crossSouthPortal(dy,dx=0){
  state.camY=Math.max(canvas.height/2,Math.min(H-canvas.height/2,state.y));
  audio.setDragonNearby(false);dragon.pauseAttacks();iceShots.length=0;
  updateMessage();
- if(continueToPen){
-  if(region==='ranch'){if(routeFromMap(monsters.pen.x,monsters.pen.y))message.textContent='Vi går till hagen för nya monster!';}
-  else if(region==='rimforsa')beginMapPortalRoute(ranch.target(region),true);
-  else if(ranch.routeToRanch(region).length>1)beginMapPortalRoute(returnPortalTarget(),true);
+ if(continueToPen&&!continueRanchJourney()){
+  reportPortalRouteFailure(true);
  }
  return true;
 }
@@ -3273,12 +3271,30 @@ function returnPortalTarget(){
  if(region==='angsbacken')return{region,x:W-24,y:meadow.roadY(W-24),dx:1,dy:0};
  return null;
 }
+function continueRanchJourney(){
+ if(region==='ranch'){
+  if(!routeFromMap(monsters.pen.x,monsters.pen.y))return false;
+  message.textContent='Vi går till hagen för nya monster!';return true;
+ }
+ if(region==='rimforsa')return beginMapPortalRoute(ranch.target(region),true);
+ return ranch.routeToRanch(region).length>1&&beginMapPortalRoute(returnPortalTarget(),true);
+}
+function reportPortalRouteFailure(home){
+ clearPath();
+ message.textContent=home?'Gångrutten till Monsterranchen kunde inte fortsätta. Öppna kartan och försök igen.':'Gångrutten till nästa karta kunde inte fortsätta. Öppna kartan och försök igen.';
+ coinNoticeUntil=performance.now()+4000;
+}
 function finishMapPortalRoute(){
  const p=mapPortalRoute;if(!p)return false;
- if(region!==p.region||state.inCar||state.inHeli){mapPortalRoute=null;return false;}
- if(Math.hypot(state.x-p.x,state.y-p.y)>8){if(!state.path.length)mapPortalRoute=null;return false;}
+ const home=penReturnRoute;
+ if(region!==p.region||state.inCar||state.inHeli){clearPath();return false;}
+ if(Math.hypot(state.x-p.x,state.y-p.y)>8){
+  if(!state.path.length)reportPortalRouteFailure(home);
+  return false;
+ }
  mapPortalRoute=null;
- return crossSouthPortal(p.dy,p.dx);
+ if(crossSouthPortal(p.dy,p.dx))return true;
+ reportPortalRouteFailure(home);return false;
 }
 document.getElementById('goKisa').addEventListener('click',routeToKisaPortal);
 function routeToKisaLandmark(id){
