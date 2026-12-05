@@ -220,6 +220,8 @@ try {
     // Opening the map must hide the stop control before the canvas can be tapped.
     await forestPage.locator('#miniMapBtn').click();
     assert(await forestPage.locator('#cancelWalkRoute').isHidden());
+    const mapLayout=await forestPage.locator('#mapOverlay').evaluate(panel=>{const close=panel.querySelector('#closeMap'),canvas=panel.querySelector('#wholeMap');return {top:panel.scrollTop===0,sticky:getComputedStyle(close).position==='sticky',nonshrinking:getComputedStyle(canvas).flexShrink==='0',closeHeight:close.getBoundingClientRect().height>=44};});
+    assert(Object.values(mapLayout).every(Boolean),JSON.stringify(mapLayout));
     assert(await forestPage.locator('#goSlokis').isVisible());
     const monsterMarker=await forestPage.locator('#wholeMap').evaluate(el=>{
      const b=el.getBoundingClientRect(),s=getComputedStyle(el),l=parseFloat(s.borderLeftWidth),t=parseFloat(s.borderTopWidth);
