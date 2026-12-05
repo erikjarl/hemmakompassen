@@ -3064,6 +3064,12 @@ document.getElementById('goBoba').addEventListener('click',()=>{
 for(const p of farmSites){document.getElementById(p.plot===0?'goFarm':'goFarm'+(p.plot+1)).addEventListener('click',()=>routeFromMap(p.x,p.y));}
 // The original maps draw their place names beside the small map markers.
 // Accept a tap on the printed name as well as on the marker itself.
+function wildMapLabelEntries(monsterList,region,w,h,worldWidth,worldHeight){
+ return monsterList.filter(m=>m.region===region&&m.mode==='wild'&&m.ready).map(m=>{
+  const right=m.x>worldWidth*.65;
+  return {label:m.name,tx:m.x/worldWidth*w+(right?-7:7),ty:Math.max(14,m.y/worldHeight*h-8),right,monster:m};
+ });
+}
 function originalMapLabelTarget(ctx,world,region,x,y,w,h){
  const px=x/W*w,py=y/H*h;
  const leftLabel=region==='tallheden'?'Till Björkdalen':'Till Tallheden';
@@ -3076,6 +3082,7 @@ function originalMapLabelTarget(ctx,world,region,x,y,w,h){
   const right=p.x>W*.65;
   labels.push({label:p.label,tx:p.x/W*w+(right?-7:7),ty:p.y/H*h+4,right,landmark:p});
  }
+ labels.push(...wildMapLabelEntries(monsters.all,region,w,h,W,H));
  let best=null,score=Infinity;
  ctx.save();ctx.font='bold 12px sans-serif';
  for(const entry of labels){
@@ -3172,8 +3179,16 @@ whole.addEventListener('pointerdown',ev=>{
    const distance=Math.hypot((p.x-x)*sx,(p.y-y)*sy);
    if(distance<best){best=distance;landmark=p;}
   }
+  let targetMonster=null;
+  for(const m of monsters.all){
+   if(m.region!==region||m.mode!=='wild'||!m.ready)continue;
+   const distance=Math.hypot((m.x-x)*sx,(m.y-y)*sy);
+   if(distance<=best){best=distance;targetMonster=m;}
+  }
+  if(targetMonster&&routeToWildMonster(targetMonster))return;
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
   const label=originalMapLabelTarget(wc,heath,region,x,y,whole.width,whole.height);
+  if(label?.monster&&routeToWildMonster(label.monster))return;
   if(label?.portal){beginMapPortalRoute(label.portal);return;}
   if(label?.landmark){routeFromMap(label.landmark.x,label.landmark.y);return;}
  }
@@ -3199,6 +3214,7 @@ whole.addEventListener('pointerdown',ev=>{
   if(targetMonster&&routeToWildMonster(targetMonster))return;
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
   const label=originalMapLabelTarget(wc,meadow,region,x,y,whole.width,whole.height);
+  if(label?.monster&&routeToWildMonster(label.monster))return;
   if(label?.portal){beginMapPortalRoute(label.portal);return;}
   if(label?.landmark){routeFromMap(label.landmark.x,label.landmark.y);return;}
  }
