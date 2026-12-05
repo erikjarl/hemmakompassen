@@ -851,7 +851,8 @@ document.getElementById('stoneExit').addEventListener('click',closeStone);
 stoneDialog.addEventListener('cancel',e=>{e.preventDefault();closeStone();});
 stoneDialog.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();stoneMove(stoneTrail.direction(stoneState,e.key));}});
 const monsterIndexDialog=document.getElementById('monsterIndexDialog');
-let monsterIndexSignature='',lastMonsterIndexRefresh=-Infinity;
+let monsterIndexSignature='',lastMonsterIndexRefresh=-Infinity,indexVisitPending=null;
+function canVisitFromMonsterIndex(current,m){return current==='ranch'&&m?.region==='ranch'&&m.ready===true&&m.mode==='collected';}
 function monsterIndexSnapshot(all){
  const rows=all.map(m=>({id:m.id,name:m.name,mode:m.mode==='collected'?'collected':m.mode==='follow'?'follow':'wild'}));
  return {rows,home:rows.filter(m=>m.mode==='collected').length,following:rows.filter(m=>m.mode==='follow').length,total:rows.length};
@@ -871,7 +872,7 @@ function refreshMonsterIndex(){
  const counter=document.getElementById('monsterIndexCount');if(counter.textContent!==count)counter.textContent=count;
  if(!monsterIndexDialog.open)return;
  const filter=document.getElementById('monsterIndexFilter').value;
- const visible=filterMonsterIndex(snapshot.rows,filter),signature=JSON.stringify([snapshot.rows,filter]);
+ const visible=filterMonsterIndex(snapshot.rows,filter),visitIds=visible.filter(row=>canVisitFromMonsterIndex(region,monsters.getMonster(row.id))).map(row=>row.id),signature=JSON.stringify([snapshot.rows,filter,visitIds]);
  const list=document.getElementById('monsterIndexList');
  if(signature!==monsterIndexSignature){
   monsterIndexSignature=signature;
@@ -883,7 +884,12 @@ function refreshMonsterIndex(){
    const li=document.createElement('li'),canvas=document.createElement('canvas'),name=document.createElement('strong'),status=document.createElement('span');
    li.dataset.monsterId=row.id;li.dataset.mode=row.mode;canvas.width=192;canvas.height=112;canvas.setAttribute('aria-hidden','true');
    name.textContent=row.name;status.textContent=({collected:'Hemma i hagen',follow:'Följer Lage',wild:'Inte fångat'})[row.mode];
-   li.append(canvas,name,status);list.append(li);
+   li.append(canvas,name,status);
+   if(visitIds.includes(row.id)){
+    const visit=document.createElement('button');visit.type='button';visit.className='smallBtn';visit.textContent='Gå dit';visit.style.cssText='min-height:44px;margin-top:6px;max-width:100%;white-space:normal';visit.setAttribute('aria-label','Gå till '+row.name);
+    visit.addEventListener('click',()=>{if(!monsterIndexDialog.open||!canVisitFromMonsterIndex(region,monsters.getMonster(row.id)))return;indexVisitPending=row.id;monsterIndexDialog.close();});li.append(visit);
+   }
+   list.append(li);
   }
  }
  for(const li of list.children){const m=monsters.getMonster(li.dataset.monsterId);if(m)paintIndexPortrait(li.firstElementChild,m);}
@@ -891,7 +897,12 @@ function refreshMonsterIndex(){
 document.getElementById('showMonsterIndex').addEventListener('click',()=>{if(!worldIsPlaying())return;stop();monsterIndexSignature='';monsterIndexDialog.showModal();refreshMonsterIndex();document.getElementById('closeMonsterIndex').focus();});
 document.getElementById('monsterIndexFilter').addEventListener('change',refreshMonsterIndex);
 document.getElementById('closeMonsterIndex').addEventListener('click',()=>monsterIndexDialog.close());
-monsterIndexDialog.addEventListener('close',()=>{stop();document.getElementById('showMonsterIndex').focus({preventScroll:true});});
+monsterIndexDialog.addEventListener('close',()=>{
+ const visit=indexVisitPending;indexVisitPending=null;stop();
+ document.getElementById('showMonsterIndex').focus({preventScroll:true});
+ // Close is asynchronous. Start the new route only after the normal stop.
+ if(visit&&worldIsPlaying()&&canVisitFromMonsterIndex(region,monsters.getMonster(visit))){openMap();visitRanchResident(visit);}
+});
 
 const hypnosis=document.createElement('div');hypnosis.hidden=true;hypnosis.setAttribute('role','dialog');hypnosis.setAttribute('aria-modal','true');hypnosis.setAttribute('aria-label','Hypnotisera Dudda');hypnosis.style.cssText='position:fixed;inset:0;z-index:1000;background:#11251dec;display:none;align-items:center;justify-content:center;padding:18px';
 hypnosis.innerHTML='<div style="background:#294b43;border:3px solid #e4c78b;border-radius:12px;padding:20px;width:min(92vw,400px);color:white;text-align:center"><h2 id="hypTitle">Hypnotisera Dudda</h2><p>Tryck när strecket är mitt i den gyllene zonen!</p><div id="hypTrack" style="height:44px;background:#172d36;border:2px solid #a7d6e7;position:relative;margin:20px 0"><div style="position:absolute;left:39.5%;width:21%;height:100%;background:#c9a65388"></div><div style="position:absolute;left:50%;width:2px;height:100%;background:#ffe5a0"></div><div id="hypMarker" style="position:absolute;left:0%;width:5px;height:100%;background:#eaffff;transform:translateX(-50%)"></div></div><p id="hypStatus" role="status">Träffar: 0/3</p><button id="hypHit" class="smallBtn" style="padding:16px 30px;font-size:20px;touch-action:manipulation">Pricka!</button> <button id="hypCancel" class="smallBtn">Avbryt</button></div>';
