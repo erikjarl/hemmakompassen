@@ -65,12 +65,36 @@ function rasterSource(){
  }
  return raster||art;
 }
-function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(rasterSource(),0,0,W,H);return;}
+function paintFallback(g){
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();lake.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
 for(const polygon of glades){g.fillStyle='#a1b66b';g.beginPath();polygon.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
 for(const path of paths){g.beginPath();path.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c8ad76';g.lineWidth=26;g.lineCap='round';g.lineJoin='round';g.stroke();}
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=38;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);}for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}g.fillStyle='#192923';g.fillRect(199,175,27,22);}
+function createFallbackPainter(root,W,H,paintFallback){
+ let fallback=null,attempted=false;
+ return {
+  paint(g){
+   if(!attempted){
+    attempted=true;
+    try{
+     const c=root.document?.createElement('canvas');
+     if(c){c.width=W;c.height=H;const ctx=c.getContext('2d',{alpha:false});
+      if(ctx){ctx.imageSmoothingEnabled=false;paintFallback(ctx);fallback=c;}
+     }
+    }catch(e){fallback=null;}
+   }
+   if(fallback){g.imageSmoothingEnabled=false;g.drawImage(fallback,0,0,W,H);}
+   else paintFallback(g);
+  },
+  release(){fallback=null;attempted=false;}
+ };
+}
+const fallbackPainter=createFallbackPainter(root,W,H,paintFallback);
+function paint(g){
+ if(artworkReady()){fallbackPainter.release();g.imageSmoothingEnabled=false;g.drawImage(rasterSource(),0,0,W,H);return;}
+ fallbackPainter.paint(g);
+}
 function paintMarker(g,w,h,full){const x=w-9,y=roadY(W-20)/H*h;g.save();g.strokeStyle='#183b30';g.lineWidth=2;g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x+6,y);g.lineTo(x-6,y-6);g.lineTo(x-6,y+6);g.closePath();g.fill();g.stroke();if(full){g.font='bold 12px sans-serif';g.textAlign='right';g.lineWidth=3;g.strokeText('Till Ängsbacken',x-11,y-10);g.fillText('Till Ängsbacken',x-11,y-10);for(const p of Object.values(landmarks)){const px=p.x/W*w,py=p.y/H*h;g.lineWidth=2;g.beginPath();g.arc(px,py,4,0,Math.PI*2);g.fill();g.stroke();g.textAlign=p.x>W*.65?'right':'left';const tx=px+(p.x>W*.65?-7:7);g.lineWidth=3;g.strokeText(p.label,tx,py+4);g.fillText(p.label,tx,py+4);}}g.restore();}
 root.RimforsaHeathWorld={W,H,roadY,blocked,canStand,canDrive,drive,crossing,paint,paintMarker,artworkReady,houses,rocks,lake,landmarks};
 })(typeof window!=='undefined'?window:globalThis);
