@@ -74,6 +74,19 @@ try {
   });
   assert(ranchTextures.grass.colors>20&&ranchTextures.water.colors>20&&ranchTextures.water.blue>.5&&ranchTextures.roof.colors>3&&ranchTextures.road.colors>=3,JSON.stringify(ranchTextures));
   console.log('RANCH ORIGINAL TEXTURE GRASS WATER ROOF ROAD',ranchTextures);
+  const capacity=await ranchPage.evaluate(()=>{
+   const r=window.RimforsaRanchWorld,t=window.__rimforsaTest;
+   const homes=t.monsters.all.map((m,i)=>r.habitat.residentHome(m.id,i)),extra=[],counts=[0,0,0,0];
+   for(let i=homes.length;i<homes.length+62;i++){
+    const p=r.habitat.residentHome('future-test-'+i,i);
+    if(!r.habitat.residentContains(p,p.x,p.y)||Math.hypot(p.x-r.habitat.pen.x,p.y-r.habitat.pen.y)<65)return {valid:false};
+    if([...homes,...extra].some(q=>Math.hypot(p.x-q.x,p.y-q.y)<72))return {valid:false};
+    extra.push(p);counts[p.field]++;
+   }
+   return {valid:true,extra:extra.length,counts};
+  });
+  assert(capacity.valid&&capacity.extra===62&&capacity.counts.every(n=>n>=5),JSON.stringify(capacity));
+  console.log('RANCH FUTURE RESIDENT HOMES',capacity);
   const initial=await ranchPage.evaluate(()=>{const t=window.__rimforsaTest,r=window.RimforsaRanchWorld;
    const safe=t.canStand(635,54)&&t.carDrive.canDrive(635,54);
    t.moveTo(635,54);return {safe,oldResident:t.monsters.dudda.mode==='collected'&&t.monsters.dudda.region==='ranch'&&r.canStand(t.monsters.dudda.x,t.monsters.dudda.y),fields:r.fields.length,pondBlocked:!r.canStand(r.pond.x,r.pond.y)};
