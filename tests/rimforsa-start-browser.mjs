@@ -572,7 +572,7 @@ try {
     assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};}),butterflyBefore);
     await heathPage.evaluate(()=>{const t=window.__rimforsaTest,e=window.RimforsaElfWorld;t.moveTo(e.W-54,e.roadY(e.W-54));});
     console.log('ALVANGEN BUTTERFLY ROOM TOUCH MISMATCH RESTART WIN SAFE RETURN OK');
-    const collectFrost=async(region)=>{const parts=await heathPage.evaluate(region=>window.RimforsaInventory.sets.find(s=>s.id==='frost-crown').parts.filter(p=>p.region===region),region);for(const p of parts){await heathPage.evaluate(p=>window.__rimforsaTest.moveTo(p.x,p.y),p);await heathPage.waitForFunction(id=>window.__rimforsaTest.bag.has(id),p.id);}};
+    const collectFrost=async(region)=>{assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.region()),region,'Correct region before collecting frost');const parts=await heathPage.evaluate(region=>window.RimforsaInventory.sets.find(s=>s.id==='frost-crown').parts.filter(p=>p.region===region),region);for(const p of parts){await heathPage.evaluate(p=>window.__rimforsaTest.moveTo(p.x,p.y),p);await heathPage.waitForFunction(id=>window.__rimforsaTest.bag.has(id),p.id);}};
     await collectFrost('alvangen');
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,e=window.RimforsaElfWorld;t.moveTo(24,e.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='silverdalen';}));
     await heathPage.waitForFunction(()=>window.RimforsaSilverWorld.artworkReady());
@@ -585,9 +585,10 @@ try {
     await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goElf').isVisible());await heathPage.locator('#goElf').tap();await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='mossdalen',{},{timeout:10000});
     await heathPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMossWorld;t.moveTo(m.W-54,m.roadY(m.W-54));});
     console.log('ALVANGEN MAP ROAD WALK RETURN OK');
+    await collectFrost('mossdalen');
+    await heathPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMossWorld;t.moveTo(m.W-54,m.roadY(m.W-54));});
     await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goMoss').isVisible());await heathPage.locator('#goMoss').tap();await heathPage.waitForFunction(()=>window.__rimforsaTest.region()==='vassjon',{},{timeout:10000});
     console.log('MOSSDALEN MAP ROAD WALK RETURN OK');
-    await collectFrost('mossdalen');
     // Return near the road before testing the ordinary map shortcut.
     await heathPage.evaluate(()=>{const t=window.__rimforsaTest,v=window.RimforsaVassWorld;t.moveTo(v.W-54,v.roadY(v.W-54));});
     await collectFrost('vassjon');
