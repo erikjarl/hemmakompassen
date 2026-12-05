@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: KISA-BILD-01 – läsbar storkarta och tillgänglig stängning.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-ORIGINAL-01 – säker gångväg ut ur Mörkerskogen.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars TALLHEDEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars ANGSBACKEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – KISA-BILD-01 / gemensam storkarta: privat inkorg inga pending/accepted. Förra Slokis-regressionen verifierat löst i start/WebKit 47499726928 och 47499749106; served assets 47499749130 godkänd. Storkartans canvas krymper inte längre av destinationslistan, höjd reserveras för 44 px klistrad Stäng-knapp; öppning återställer scroll och fokus utan scrollförskjutning. 12 isolerade kontrollpunkter och tre statiska kontroller godkända (b2fdf834), höjdjustering a5e2f33a, nytt browserkontrakt 9f336a57. Ny start/WebKit 47500970747, served assets 47500970748 och bred UI 47500970771 pågick vid kontroll. Visuell mobil- och originalbildskontroll kvar; ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda enligt arbetslistan.
+**Senaste avslutningsnotis:** 2026-12-05 – TALLHEDEN-ORIGINAL-01: privat inkorg inga pending/accepted. Mörkerskogen visar nu lyktdelarnas antal och 44 px Gå ut ur mörkret-knapp för gående utan lykta. Använder ordinarie kollisionskontrollerad rutt till ljus mark (270,250), inte teleportering; dold med lykta/utanför mörker/i fordon och spärrad vid paus. 16 villkorsprov, ett målprov och 1858 nåbarhetsprov mot verklig gångmask godkända; kod 13db94ca återläst. Nytt verkligt touchprov 274204a3. Föregående kartlayout start/WebKit 47500985436 och served assets 47500985412 godkända, bred UI röd. Ny served assets 47502251243 godkänd; start/WebKit 47502280803 ännu ej slutverifierad. Visuell originalbildskontroll kvar; ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda enligt arbetslistan.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
