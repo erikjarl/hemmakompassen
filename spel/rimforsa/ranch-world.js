@@ -12,8 +12,41 @@ const residentSlots=Object.freeze({
  humpvind:[205,350,0],troll:[420,350,0],dragon:[1015,205,1],brobroiljo:[1240,205,1],
  'robot-macken':[1015,350,1],slokis:[1240,350,1],siso:[205,650,2],sistba:[420,650,2],leegoo:[205,880,2]
 });
+// Allocate extra residents across all four paddocks. Existing named homes
+// stay fixed; extra homes are generated once, with generous separation.
+function buildExtraResidentSlots(){
+ const fixed=Object.values(residentSlots),occupied=fixed.slice(),tally=fields.map((_,i)=>fixed.filter(p=>p[2]===i).length),extra=[];
+ const candidates=fields.map(([l,t,r,b],field)=>{
+  const points=[];
+  for(let y=t+36;y<=b-36;y+=36)for(let x=l+36;x<=r-36;x+=36){
+   if(!canStand(x,y))continue;
+   if(((x-pond.x)/(pond.rx+22))**2+((y-pond.y)/(pond.ry+22))**2<=1)continue;
+   if(Math.hypot(x-delivery.x,y-delivery.y)<65)continue;
+   points.push([x,y,field]);
+  }
+  return points;
+ });
+ while(true){
+  let choice=null,score=-1;
+  for(let field=0;field<fields.length;field++){
+   for(const p of candidates[field]){
+    const distance=Math.min(...occupied.map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])));
+    if(distance<72)continue;
+    if(!choice||tally[field]<tally[choice[2]]||(tally[field]===tally[choice[2]]&&distance>score)){
+     choice=p;score=distance;
+    }
+   }
+  }
+  if(!choice)break;
+  extra.push(choice);occupied.push(choice);tally[choice[2]]++;
+ }
+ return extra;
+}
+const extraResidentSlots=buildExtraResidentSlots();
 function residentHome(id,index){
- const slot=residentSlots[id]||[110+(index%8)*53,570+(Math.floor(index/8)%7)*53,2];
+ const fixed=Object.hasOwn(residentSlots,id)?residentSlots[id]:null;
+ const n=extraResidentSlots.length,offset=Number.isSafeInteger(index)?index-Object.keys(residentSlots).length:0;
+ const slot=fixed||extraResidentSlots[((offset%n)+n)%n]||[320,762,2];
  return {x:slot[0],y:slot[1],field:slot[2]};
 }
 function residentContains(home,x,y){const [l,t,r,b]=fields[home.field];return x>l+12&&x<r-12&&y>t+12&&y<b-12&&canStand(x,y);}
