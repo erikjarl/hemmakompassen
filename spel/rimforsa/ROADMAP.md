@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TALLHEDEN-ORIGINAL-01 – paus och återupptagning av gångrutt.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ANGSBACKEN-ORIGINAL-01 – avbryt pausad gångrutt.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars ANGSBACKEN-ORIGINAL-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KISA-BILD-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – TALLHEDEN-ORIGINAL-01 / gemensam kartnavigering: privat inkorg inga pending/accepted. När stora kartan öppnas under en automatisk gångrutt i Tallheden, Ängsbacken eller Kisa pausas gång i stället för att rutten raderas; befintlig rutt ritas på stora kartan och återupptas vid stängning eller ersätts av nytt mål. Övriga kartor och fordon behåller tidigare beteende. 72 isolerade beslutskontroller godkända; verkligt WebKit-prov för paus, stillastående och återupptagen Ekokammarrutt tillagt. Kod 6f20e776, browserprov 487f200b. Exakt Tallheden-PNG gick inte att hämta för ny visuell jämförelse via råfil eller bibliotek, ingen geometri/bild ändrad. Browser/Pages och full visuell kontroll kvar vid dokumentationen. Dagens mål fortsatt uppnådda enligt arbetslistan.
+**Senaste avslutningsnotis:** 2026-12-05 – ANGSBACKEN-ORIGINAL-01 / gemensam kartnavigering: privat inkorg inga pending/accepted. En pausad gångrutt i Ängsbacken, Tallheden eller Kisa kan nu avbrytas direkt i stora kartan; ruttlinjen försvinner, kartan hålls öppen, fokus återgår till stängknappen och Lage börjar inte gå när kartan stängs. Knappen visas endast med aktiv pausad gångrutt. Fyra statiska kontroller godkända; verkligt WebKit-prov i Ängsbacken tillagt. Kod daca3768, browserprov 5c1feccc. Föregående kartpaus/start-WebKit 47513858872 och Pages 47513858976 godkända. Ny CI och full visuell kontroll kvar vid dokumentationen. Ingen ändrad kollisionsgeometri eller originalbild. Dagens mål fortsatt uppnådda enligt arbetslistan.
 
 ## Kvar att göra – aktiv arbetskö (8)
 
