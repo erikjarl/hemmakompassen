@@ -72,6 +72,14 @@ try {
   await ranchPage.waitForFunction(()=>window.__rimforsaTest.region()==='ranch',{},{timeout:12000});
   assert(await ranchPage.evaluate(()=>{const t=window.__rimforsaTest,r=window.RimforsaRanchWorld;return t.canStand(t.state.x,t.state.y)&&r.canDrive(t.state.x,t.state.y)&&t.monsters.dudda.mode==='collected';}));
   await ranchPage.locator('#showMap').tap();assert.match(await ranchPage.locator('#goRanch').textContent(),/Rimforsa/);
+  assert.equal(await ranchPage.locator('#ranchDestinations button').count(),5);
+  assert.match(await ranchPage.locator('[data-ranch-landmark="pondBank"]').textContent(),/Dammhagen \(1\)/);
+  await ranchPage.locator('[data-ranch-landmark="pondBank"]').tap();
+  assert(await ranchPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaRanchWorld.landmarks.pondBank,q=t.state.path.at(-1);return q&&Math.hypot(q.x-p.x,q.y-p.y)<8;}));
+  await ranchPage.locator('#showMap').tap();
+  assert(await ranchPage.locator('#cancelPausedMapRoute').isVisible());
+  await ranchPage.locator('#cancelPausedMapRoute').tap();
+  assert.equal(await ranchPage.evaluate(()=>window.__rimforsaTest.state.path.length),0);
   await ranchPage.locator('#goRanch').tap();await ranchPage.waitForFunction(()=>window.__rimforsaTest.region()==='rimforsa',{},{timeout:12000});
   assert.equal(await ranchPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-v1')).dudda),true);
   // Test fresh follower crossing and delivery through the actual map route.
