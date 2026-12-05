@@ -5,6 +5,20 @@ const W=1448,H=1086,entryX=635,roadX=724;
 const fields=[[90,110,550,450],[900,110,1358,450],[90,555,550,970],[900,555,1358,970]];
 const buildings=[[600,95,850,245],[595,330,680,440],[770,330,855,440]];
 const pond={x:1110,y:790,rx:112,ry:68};
+const delivery=Object.freeze({x:320,y:762,w:420,h:370,gate:80});
+// Stable slots are deliberately separated; water monsters have dry banks beside the pond.
+const residentSlots=Object.freeze({
+ dudda:[970,790,3],slobido:[1250,790,3],robot:[205,205,0],boba:[420,205,0],
+ humpvind:[205,350,0],troll:[420,350,0],dragon:[1015,205,1],brobroiljo:[1240,205,1],
+ 'robot-macken':[1015,350,1],slokis:[1240,350,1],siso:[205,650,2],sistba:[420,650,2],leegoo:[205,880,2]
+});
+function residentHome(id,index){
+ const slot=residentSlots[id]||[110+(index%8)*53,570+(Math.floor(index/8)%7)*53,2];
+ return {x:slot[0],y:slot[1],field:slot[2]};
+}
+function residentContains(home,x,y){const [l,t,r,b]=fields[home.field];return x>l+12&&x<r-12&&y>t+12&&y<b-12&&canStand(x,y);}
+const habitat=Object.freeze({region:'ranch',pen:delivery,residentHome,residentContains,roamX:220,roamY:180});
+
 function blocked(x,y){return buildings.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)||((x-pond.x)/pond.rx)**2+((y-pond.y)/pond.ry)**2<=1;}
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&y>=8&&x<W-8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([dx,dy])=>!blocked(x+dx,y+dy));}
 function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&y>=270&&Math.abs(x-roadX)<=23&&canStand(x,y);}
@@ -38,8 +52,9 @@ function paintArt(g){
  for(let i=0;i<68;i++){const x=i%2?34+Math.floor(rnd()*25):W-35-Math.floor(rnd()*25),y=35+Math.floor(rnd()*(H-70));tree(x,y);}
  for(let i=0;i<18;i++)tree(65+i*76,55+Math.floor(rnd()*22));
  rect(755,992,6,36,'#654830');rect(745,974,99,29,'#684a31');rect(748,977,93,23,'#d4b481');g.fillStyle='#473520';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('MONSTERRANCH',795,993);
+ rect(523,764,6,27,'#654830');rect(461,745,111,25,'#684a31');rect(464,748,105,19,'#e4c994');g.fillStyle='#473520';g.font='bold 11px sans-serif';g.fillText('LÄMNA MONSTER',517,761);
 }
 function paint(g){if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
 function marker(g,w,h,full,region){const returning=region==='ranch',x=(returning?roadX:entryX)/W*w,y=returning?h-9:9;g.save();g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y+(returning?6:-6));g.lineTo(x-6,y+(returning?-6:6));g.lineTo(x+6,y+(returning?-6:6));g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.strokeStyle='#183b30';g.lineWidth=3;g.strokeText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));g.fillText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));}g.restore();}
-return {W,H,entryX,roadX,fields,buildings,pond,canStand,canDrive,drive,crossing,target,paint,marker};
+return {W,H,entryX,roadX,fields,buildings,pond,habitat,canStand,canDrive,drive,crossing,target,paint,marker};
 })(root);})(typeof window!=='undefined'?window:globalThis);

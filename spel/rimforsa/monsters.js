@@ -14,15 +14,16 @@ function visibleFollowTarget(mx,my,x,y,gap,straight){
  const fraction=(distance-gap)/distance;
  return {x:mx+(x-mx)*fraction,y:my+(y-my)*fraction};
 }
-function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],straight=(ax,ay,bx,by)=>canStand(bx,by),spec={id:'dudda',name:'Dudda',x:376,y:664,penOffset:-42}){
- const pen=PEN,home={x:spec.x*(spec.worldCoordinates?1:1448/1408),y:spec.y*(spec.worldCoordinates?1:1448/1408)};
+function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],straight=(ax,ay,bx,by)=>canStand(bx,by),spec={id:'dudda',name:'Dudda',x:376,y:664,penOffset:-42},habitat=null,index=0){
+ const pen=habitat?.pen||PEN,homeRegion=habitat?.region||'rimforsa',home={x:spec.x*(spec.worldCoordinates?1:1448/1408),y:spec.y*(spec.worldCoordinates?1:1448/1408)};
  const isRobot=spec.id==='robot'||spec.kind==='robot';
  // Each resident has a separate interior zone. Keep the southern gate corridor free.
- const penHome={x:pen.x+spec.penOffset,y:pen.y+(spec.penY??-22)};
+ const penHome=habitat?habitat.residentHome(spec.id,index):{x:pen.x+spec.penOffset,y:pen.y+(spec.penY??-22)};
+ const residentInside=(x,y)=>habitat?habitat.residentContains(penHome,x,y):insideFence(x,y);
  const wildRegion=spec.region||'south';
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
- const dudda={id:spec.id,name:spec.name,region:saved?'rimforsa':wildRegion,x:saved?penHome.x:home.x,y:saved?penHome.y:home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
+ const dudda={id:spec.id,name:spec.name,region:saved?homeRegion:wildRegion,x:saved?penHome.x:home.x,y:saved?penHome.y:home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
  let landedAttack=false,attackCount=0;
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
@@ -92,7 +93,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   const inset=16,candidate={x:Math.max(pen.x-pen.w/2+inset,Math.min(pen.x+pen.w/2-inset,x)),y:Math.max(pen.y-pen.h/2+inset,Math.min(pen.y+pen.h/2-inset,y))};
   return canStand(candidate.x,candidate.y)?candidate:canStand(pen.x,pen.y)?{x:pen.x,y:pen.y}:{x,y};
  }
- function placeInPen(){resetWild();dudda.region='rimforsa';dudda.mode='collected';dudda.x=penHome.x;dudda.y=penHome.y;dudda.ready=true;trail=[];last=null;detour=[];retry=0;penApproach=false;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
+ function placeInPen(){resetWild();dudda.region=homeRegion;dudda.mode='collected';dudda.x=penHome.x;dudda.y=penHome.y;dudda.ready=true;trail=[];last=null;detour=[];retry=0;penApproach=false;try{storage.setItem(key,JSON.stringify({[spec.id]:true}));}catch{}}
  function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;penApproach=false;}
  function reset(){close();resetWild();boatSpawned=false;boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;trail=[];last=null;detour=[];retry=0;penApproach=false;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external||!!spec.nativeWild});}
  function moveTowards(t,dt){const dx=t.x-dudda.x,dy=t.y-dudda.y,len=Math.hypot(dx,dy);if(len<.1)return true;const d=Math.min(len,dt*180),nx=dudda.x+dx/len*d,ny=dudda.y+dy/len*d;const n=Math.max(1,Math.ceil(d/1.5));for(let i=1;i<=n;i++)if(!canStand(dudda.x+(nx-dudda.x)*i/n,dudda.y+(ny-dudda.y)*i/n))return false;dudda.x=nx;dudda.y=ny;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*(isRobot?7:9);dudda.moving=true;return d>=len-.1;}
@@ -193,10 +194,10 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    // Residents notice a nearby visitor inside the pen, without walking into
    // the gate corridor or looking through the fence. Resume their own patrol
    // after Lage moves away; collection and save flags are unchanged.
-   const facing=residentFacing(dudda.x,dudda.y,x,y,riding,insideFence(x,y),straight);
+   const facing=residentFacing(dudda.x,dudda.y,x,y,riding,residentInside(x,y),straight);
    if(facing){dudda.dir=facing;pose('idle');return false;}
    if(penGoal){pose('walk');if(wildStep(penGoal,dt,isRobot?17:23)){penGoal=null;penWait=1.4+random()*2;pose('idle');}}
-   else{pose('idle');penWait-=dt;if(penWait<=0){for(let i=0;i<8;i++){const candidate={x:penHome.x+(random()-.5)*16,y:penHome.y+(random()-.5)*12};if(insideFence(candidate.x,candidate.y)&&safeSegment(dudda.x,dudda.y,candidate.x,candidate.y)){penGoal=candidate;break;}}penWait=2;}}
+   else{pose('idle');penWait-=dt;if(penWait<=0){for(let i=0;i<8;i++){const candidate={x:penHome.x+(random()-.5)*(habitat?.roamX||16),y:penHome.y+(random()-.5)*(habitat?.roamY||12)};if(residentInside(candidate.x,candidate.y)&&safeSegment(dudda.x,dudda.y,candidate.x,candidate.y)){penGoal=candidate;break;}}penWait=2;}}
    return false;
   }
   pose('follow');
@@ -205,7 +206,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   // The flying dragon can cross trees and water, but only settles when Lage
   // is safely inside the paddock. Other followers still use ground routes.
   if(spec.flying){
-   const dx=x-dudda.x,dy=y-dudda.y,len=Math.hypot(dx,dy),headingHome=region==='rimforsa'&&insideFence(x,y);
+   const dx=x-dudda.x,dy=y-dudda.y,len=Math.hypot(dx,dy),headingHome=region===homeRegion&&insideFence(x,y);
    const gap=headingHome?15:followGap;
    if(len>gap){const step=Math.min(len-gap,180*dt);dudda.x+=dx/len*step;dudda.y+=dy/len*step;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');dudda.phase+=dt*6;dudda.moving=step>0;}
    if(headingHome&&Math.hypot(dudda.x-x,dudda.y-y)<35&&canStand(penHome.x,penHome.y)){placeInPen();return true;}
@@ -215,7 +216,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   while(trail.length>1&&Math.hypot(dudda.x-trail[0].x,dudda.y-trail[0].y)<4)trail.shift();
   retry=Math.max(0,retry-dt);
   const distance=Math.hypot(dudda.x-x,dudda.y-y);
-  const headingHome=region==='rimforsa'&&inPen(x,y);
+  const headingHome=region===homeRegion&&inPen(x,y);
   if(headingHome&&!penApproach){penApproach=true;trail=[{x,y}];detour=[];retry=0;}
   if(!headingHome&&penApproach){penApproach=false;detour=[];retry=0;}
   // Once Lage is directly reachable, old breadcrumbs are obsolete. Otherwise
@@ -257,7 +258,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
     if(!detour.length){const fresh=findRoute({x:dudda.x,y:dudda.y},{x,y})||[];if(fresh.length){detour=fresh;trail=[{x,y}];}else if(trail.length>1)trail.shift();}
    }
   }
-  if(region==='rimforsa'&&inPen(x,y)&&insideFence(dudda.x,dudda.y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){placeInPen();return true;}return false;
+  if(region===homeRegion&&inPen(x,y)&&insideFence(dudda.x,dudda.y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){placeInPen();return true;}return false;
  }
  return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,spawnBoat,updateBoat,relocateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
 }
@@ -277,14 +278,14 @@ const MONSTER_SPECS=Object.freeze([
  {id:'sistba',name:'Sistba',x:1250,y:930,worldCoordinates:true,region:'bjorkdalen',penOffset:-62,penY:30},
  {id:'leegoo',name:'Leegoomonster',x:600,y:751,worldCoordinates:true,region:'tallheden',penOffset:62,penY:30}
 ].map(Object.freeze));
-function makeCollection(storage,canStand,random,findRoute,straight){
- const systems=MONSTER_SPECS.map(spec=>makeMonsters(storage,canStand,random,findRoute,straight,spec));
+function makeCollection(storage,canStand,random,findRoute,straight,habitat=null){
+ const systems=MONSTER_SPECS.map((spec,index)=>makeMonsters(storage,canStand,random,findRoute,straight,spec,habitat,index));
  const index=new Map(systems.map(s=>[s.dudda.id,s]));
  if(index.size!==systems.length)throw Error('Duplicate monster ID');
  const byId=id=>index.get(id);
  const a=byId('dudda'),b=byId('robot'),c=byId('slobido');
  let current=a,lastCollected='';
- return {...Object.fromEntries(systems.map(s=>[s.dudda.id,s.dudda])),getMonster:id=>byId(id)?.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,
+ return {...Object.fromEntries(systems.map(s=>[s.dudda.id,s.dudda])),getMonster:id=>byId(id)?.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,homeRegion:habitat?.region||'rimforsa',
  get game(){return current.game;},get activeName(){return current.dudda.name;},get lastCollected(){return lastCollected;},
  near:(...args)=>systems.some(s=>s.near(...args)),
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
