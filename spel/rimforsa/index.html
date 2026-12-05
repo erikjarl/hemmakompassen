@@ -3041,7 +3041,23 @@ function routeFromMap(x,y,homeConnected=false){
  message.innerHTML=darkDestination?'<strong>🚶 Lage går mot Mörkerskogen!</strong> Utan lykta blir det mörkt. Tryck på Gå ut ur mörkret för att hitta tillbaka.':'<strong>🚶 Lage går!</strong> Följ stigen och använd pilarna om du vill styra själv.';
  return true;
 }
-function refreshPenRoster(){refreshMonsterIndex();const residents=monsters.all.filter(m=>m.mode==='collected'),following=monsters.all.filter(m=>m.mode==='follow');document.getElementById('penRosterTitle').textContent='Monsterranchen – '+residents.length+'/'+monsters.all.length+' hemma';document.getElementById('penRosterText').textContent='Hemma: '+(residents.map(m=>m.name).join(', ')||'Inga ännu')+'. Följer Lage: '+(following.map(m=>m.name).join(', ')||'Inga')+'.';}
+function refreshPenRoster(){
+ refreshMonsterIndex();
+ const residents=monsters.all.filter(m=>m.mode==='collected'),following=monsters.all.filter(m=>m.mode==='follow');
+ document.getElementById('penRosterTitle').textContent='Monsterranchen – '+residents.length+'/'+monsters.all.length+' hemma';
+ const roster=document.getElementById('penRosterText');
+ const grouped=ranch.fields.map(()=>[]),unplaced=[];
+ for(const m of residents){
+  const field=m.region==='ranch'?ranch.fields.findIndex(([l,t,r,b])=>m.x>l&&m.x<r&&m.y>t&&m.y<b):-1;
+  (field<0?unplaced:grouped[field]).push(m.name);
+ }
+ const labels=ranch.fields.map((_,i)=>Object.values(ranch.landmarks).find(p=>p.field===i)?.label||'Hage '+(i+1));
+ const lines=grouped.map((names,i)=>labels[i]+' ('+names.length+'): '+(names.join(', ')||'Inga ännu'));
+ if(unplaced.length)lines.push('Övriga hemma: '+unplaced.join(', '));
+ lines.push('Följer Lage: '+(following.map(m=>m.name).join(', ')||'Inga')+'.');
+ roster.style.whiteSpace='pre-line';
+ roster.textContent=lines.join('\n');
+}
 // The full map is paused while open. Refresh once when its original artwork
 // finishes loading, instead of leaving the fallback visible until reopening.
 function detailedMapArtState(current,worlds){
