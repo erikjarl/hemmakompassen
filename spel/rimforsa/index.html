@@ -3062,6 +3062,31 @@ document.getElementById('goBoba').addEventListener('click',()=>{
  else document.getElementById('mapRouteHint').textContent='Boba väntar på att kartan ska laddas.';
 });
 for(const p of farmSites){document.getElementById(p.plot===0?'goFarm':'goFarm'+(p.plot+1)).addEventListener('click',()=>routeFromMap(p.x,p.y));}
+// The original maps draw their place names beside the small map markers.
+// Accept a tap on the printed name as well as on the marker itself.
+function originalMapLabelTarget(ctx,world,region,x,y,w,h){
+ const px=x/W*w,py=y/H*h;
+ const leftLabel=region==='tallheden'?'Till Björkdalen':'Till Tallheden';
+ const rightLabel=region==='tallheden'?'Till Ängsbacken':'Till Skogsvägen';
+ const labels=[
+  {label:leftLabel,tx:19,ty:world.roadY(20)/H*h-9,right:false,portal:{region,x:24,y:world.roadY(24),dx:-1,dy:0}},
+  {label:rightLabel,tx:w-20,ty:world.roadY(W-20)/H*h-10,right:true,portal:{region,x:W-24,y:world.roadY(W-24),dx:1,dy:0}}
+ ];
+ for(const p of Object.values(world.landmarks)){
+  const right=p.x>W*.65;
+  labels.push({label:p.label,tx:p.x/W*w+(right?-7:7),ty:p.y/H*h+4,right,landmark:p});
+ }
+ let best=null,score=Infinity;
+ ctx.save();ctx.font='bold 12px sans-serif';
+ for(const entry of labels){
+  const width=ctx.measureText(entry.label).width;
+  const left=entry.right?entry.tx-width:entry.tx,right=left+width;
+  if(px<left-3||px>right+3||py<entry.ty-14||py>entry.ty+4)continue;
+  const d=Math.hypot(px-(left+right)/2,py-(entry.ty-5));
+  if(d<score){score=d;best=entry;}
+ }
+ ctx.restore();return best;
+}
 whole.addEventListener('pointerdown',ev=>{
  ev.preventDefault();
  // Convert from the actual painted canvas, excluding its decorative border
@@ -3148,6 +3173,9 @@ whole.addEventListener('pointerdown',ev=>{
    if(distance<best){best=distance;landmark=p;}
   }
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
+  const label=originalMapLabelTarget(wc,heath,region,x,y,whole.width,whole.height);
+  if(label?.portal){beginMapPortalRoute(label.portal);return;}
+  if(label?.landmark){routeFromMap(label.landmark.x,label.landmark.y);return;}
  }
  // Ängsbacken: use the drawn markers and a constant CSS-pixel hit radius.
  if(region==='angsbacken'){
@@ -3170,6 +3198,9 @@ whole.addEventListener('pointerdown',ev=>{
   }
   if(targetMonster&&routeToWildMonster(targetMonster))return;
   if(landmark){routeFromMap(landmark.x,landmark.y);return;}
+  const label=originalMapLabelTarget(wc,meadow,region,x,y,whole.width,whole.height);
+  if(label?.portal){beginMapPortalRoute(label.portal);return;}
+  if(label?.landmark){routeFromMap(label.landmark.x,label.landmark.y);return;}
  }
  // Snap to known destinations so their interaction buttons become reachable.
  const place=region!=='rimforsa'?null:sites.reduce((best,site)=>{const distance=Math.hypot(site.x-x,site.y-y);return distance<42&&(!best||distance<Math.hypot(best.x-x,best.y-y))?site:best;},null);
