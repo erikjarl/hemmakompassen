@@ -1,3 +1,7 @@
+## 2026-12-05 – Stoppa automatisk gångrutt
+
+2026-12-05 – TALLHEDEN-ORIGINAL-01 / gemensam kartstyrning: privat inkorg inga pending/accepted. Ny 44 px Stanna-knapp i HUD utanför kartan avbryter automatisk gång, monsterföljrutt och portal-/hemrutt med befintlig clearPath; dold i fordon, paus och utan aktiv rutt. 64 isolerade villkorsprov och tre statiska kontroller godkända; kod fb63a0a9 återläst på main. Start/WebKit 47498444449, served assets 47498444477 och bred UI 47498444454 pågick vid kontroll; full visuell originalbildskontroll, mobil layout och Pages kvar. Ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda.
+
 ## 2026-12-05 – Kisa: gångrutt på minikartan
 
 2026-12-05 – KISA-BILD-01: privat inkorg inga pending/accepted. Kisa, Tallheden och Ängsbacken visar nu pågående gångrutt i minikartan med kontrasterande linje och målpunkt när hela rutten visas. Använder faktiska planerade vägpunkter, högst 160 åt gången utan att hoppa över hörn, dold utan rutt eller i fordon. 32 isolerade mock-/syntaxkontroller godkända på tre skalor; kod 1ed82d6e återläst på main. Föregående version 520edff7: start/WebKit 47495912750, served assets 47495912748 och Pages 47495912255 godkända; bred UI 47495912753 röd. Ny CI/Pages och full visuell originalbildskontroll kvar. Ingen ändrad kollisionsgeometri eller uppmätt prestanda. Dagens mål fortsatt uppnådda.
