@@ -1,3 +1,7 @@
+## 2026-12-05 – Leegoomonster verifierat; Kisa södra sjöstrand
+
+2026-12-05 – MONSTER-LEEGOO-01 verifierat klart och inkorg done; start/WebKit 47516496239 godkänd (stampförvarning, träff, engångsträff, hypnos/följning, hage, omladdning, 13 invånare), served assets 47516496237 godkänd; bred UI fortsatt röd med samma 24 spelkontraktsfel. Därefter KISA-BILD-01: Södra sjöstranden (304,528) är nu navigerbart landmärke på den befintliga sjöstigen, knapp och mini-/storkarta; 441 gångbarhetskontroller och tre knappreferenser godkända. Kod 8f5f6057, 0d563e93. Ny CI och full visuell kartkontroll kvar vid dokumentationen. Dagens mål fortsatt uppnådda enligt arbetslistan.
+
 ## 2026-12-05 – Leegoomonster
 
 2026-12-05 – MONSTER-LEEGOO-01: privat inkorg kontrollerad, en godtagbar monsteridé accepterad. Referensfoto visuellt granskat, ingen råbild publicerad. Egen detaljerad isometrisk SVG-illustration, gul klosskropp, blå fötter, röd midja, blå/vitt huvud och upphöjda knoppar; vild spawn i Tallheden vid Hedängen (600,751). Stamp med 0,85 s förvarning, 38 px träffradie, säker markkontroll, en träff per attack, hopp/fordon skyddar enligt gemensam skadelogik. Hypnos, följning, hage, index, kartknapp och separat sparnyckel inkluderade. Kod baec9105, 3a8103f3, ba25073b, b6f646d8; WebKit-prov a91c6f1e för attack, hypnos, hage, omladdning och 13 invånare. Ny CI ännu pågående; ärendet kvar accepted tills verifiering. Egen vektorillustration i stället för bildgenererat PNG p.g.a. tillgänglig överföring. Sekundärt kartarbete pausat.
