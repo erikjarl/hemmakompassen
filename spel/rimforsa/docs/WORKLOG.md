@@ -1,3 +1,7 @@
+## 2026-12-05 – Kisa: Åkerutsikten
+
+2026-12-05 – KISA-BILD-01: privat inkorg inga pending/accepted. Befintliga sydöstra åkerstigens ändpunkt (1320,900) är nu landmärket Åkerutsikten med kartknapp, tryckbar markör och minikartepunkt via gemensam landmärkeslogik. Original-SVG och reservgrafik har redan samma stig; ingen ändrad kollisionsgeometri. 506 isolerade gångbarhetskontroller mot kartans verkliga hindervärden och tre statiska knappreferenser godkända. Kod 3952557e och dc013d1a. Browser/Pages och full visuell kontroll ännu ej verifierade. Dagens mål fortsatt uppnådda enligt arbetslistan.
+
 ## 2026-12-05 – Ängsbacken: landmärken på minikartan
 
 2026-12-05 – ANGSBACKEN-ORIGINAL-01 / gemensam minikarta: privat inkorg inga pending/accepted. Ängsbacken, Tallheden och Kisa visar nu faktiska landmärken som små guldfärgade punkter i minikartan; närmaste landmärke inom 72 världspixlar markeras större och ljusare. Gångrutt, monster, portaler och spelarmarkör bibehålls, dolda fynd exponeras inte. 87 isolerade kontroller mot tre verkliga kartmasker och tre skalor godkända, kod ef2b74cb återläst. Föregående Mörkerskogen start/WebKit 47502280803 och served assets 47502280821 godkända. Ny start/WebKit 47503600108, served assets 47503600105 och bred UI 47503600054 pågick vid kontroll. Ny visuell originalbildsgranskning blockerad av fel vid GitHub-binärhämtning och otillgänglig bild-URL; ingen ändrad kollisionsgeometri. Dagens mål fortsatt uppnådda enligt arbetslistan.
