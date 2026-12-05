@@ -766,11 +766,14 @@ try {
   assert(await indexPage.locator('#monsterIndexDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
   const position=await indexPage.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y}));
   await indexPage.keyboard.press('ArrowRight');assert.deepEqual(await indexPage.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y})),position);
-  await close();
+  assert(await indexPage.locator('#indexGoRanch').isVisible());
+  await indexPage.locator('#indexGoRanch').tap();
+  await indexPage.waitForFunction(()=>!document.getElementById('monsterIndexDialog').open&&window.__rimforsaTest.state.path.length>0&&window.__rimforsaTest.region()==='rimforsa',{},{timeout:10000});
+  await open();await close(); // Opening the index stops the new walking route.
   assert(await indexPage.evaluate(()=>{const m=window.__rimforsaTest.monsters;m.open('dudda');for(let i=0;i<3;i++){m.game.elapsed=i+1;m.game.position=.5;m.strike();}return m.dudda.mode==='follow';}));
   await open();assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'follow');await close();
   assert(await indexPage.evaluate(()=>{const t=window.__rimforsaTest,m=t.monsters,p=m.pen;t.moveTo(635,26);if(!t.crossSouthPortal(-1))return false;t.moveTo(p.x,p.y);m.cross('ranch',p.x,p.y);for(let i=0;i<30&&m.dudda.mode!=='collected';i++)m.update(.05,'ranch',p.x,p.y);return m.dudda.mode==='collected';}));
-  await open();assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 13/);
+  await open();assert(await indexPage.locator('#indexGoRanch').isHidden());assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 13/);
   await indexPage.locator('#monsterIndexFilter').selectOption('collected');assert.equal(await indexPage.locator('#monsterIndexList li').count(),1);
   await indexPage.locator('#monsterIndexFilter').selectOption('wild');assert.equal(await indexPage.locator('#monsterIndexList li').count(),12);
   await indexPage.locator('#monsterIndexFilter').selectOption('follow');assert.equal(await indexPage.locator('#monsterIndexList li').count(),0);assert(await indexPage.locator('#monsterIndexEmpty').isVisible());
