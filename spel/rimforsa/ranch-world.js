@@ -32,6 +32,11 @@ function counts(monsters){
 function landmarkLabel(p,tally){return p.label+(Number.isInteger(p.field)?' ('+tally[p.field]+')':'');}
 function mapLabelEntries(w,h,tally){return Object.values(landmarks).map(p=>({p,x:p.x/W*w,y:p.y/H*h,label:landmarkLabel(p,tally)}));}
 function pickLandmark(x,y,w,h,tally,measure){let best=null,score=Infinity;for(const e of mapLabelEntries(w,h,tally)){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<=15&&d<score){score=d;best=e.p;}else{const width=measure(e.label);if(Math.abs(dx)<=width/2+5&&Math.abs(dy+11)<=10&&Math.abs(dy+11)+15<score){score=Math.abs(dy+11)+15;best=e.p;}}}return best;}
+// The connected game worlds, not a geographical map of real places.
+const worldNames=Object.freeze({ranch:'Monsterranchen',rimforsa:'Rimforsa',south:'Södra skogen',kisa:'Kisa',west:'Ulrika',skogsvagen:'Skogsvägen',angsbacken:'Ängsbacken',tallheden:'Tallheden',bjorkdalen:'Björkdalen',ravangen:'Rävängen',granmyren:'Granmyren',vassjon:'Vassjön',mossdalen:'Mossdalen',alvangen:'Älvängen'});
+const westChain=Object.freeze(['west','skogsvagen','angsbacken','tallheden','bjorkdalen','ravangen','granmyren','vassjon','mossdalen','alvangen']);
+const homeward=Object.freeze({rimforsa:'ranch',south:'rimforsa',kisa:'south',...Object.fromEntries(westChain.map((id,i)=>[id,i?westChain[i-1]:'rimforsa']))});
+function routeToRanch(region){if(!Object.hasOwn(worldNames,region))return [];const route=[region];while(region!=='ranch'){region=homeward[region];if(!region||route.includes(region))return [];route.push(region);}return route;}
 const habitat=Object.freeze({region:'ranch',pen:delivery,residentHome,residentContains,roamX:220,roamY:180});
 
 function blocked(x,y){return buildings.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)||((x-pond.x)/pond.rx)**2+((y-pond.y)/pond.ry)**2<=1;}
@@ -77,5 +82,5 @@ function paintArt(g){
 }
 function paint(g){if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
 function marker(g,w,h,full,region){const returning=region==='ranch',x=(returning?roadX:entryX)/W*w,y=returning?h-9:9;g.save();g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y+(returning?6:-6));g.lineTo(x-6,y+(returning?-6:6));g.lineTo(x+6,y+(returning?-6:6));g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.strokeStyle='#183b30';g.lineWidth=3;g.strokeText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));g.fillText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));}g.restore();}
-return {W,H,entryX,roadX,fields,buildings,pond,habitat,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,safeLanding,target,paint,marker};
+return {W,H,entryX,roadX,fields,buildings,pond,habitat,worldNames,westChain,routeToRanch,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,safeLanding,target,paint,marker};
 })(root);})(typeof window!=='undefined'?window:globalThis);
