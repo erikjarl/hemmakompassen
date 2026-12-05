@@ -31,13 +31,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ANGSBACKEN-ORIGINAL-01 – avbryt pausad gångrutt.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-LEEGOO-01 – Leegoomonster, implementation på main.**
 
-**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först; annars KISA-BILD-01 eller annan öppen genomförbar kartuppgift enligt rotation.**
+**NÄSTA ROTATIONSPOSITION: Hemsidans pending/accepted först, särskilt verifiering MONSTER-LEEGOO-01; därefter KISA-BILD-01.**
 
 Prioriteringsregeln 2 december gäller före rotation. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-05 – ANGSBACKEN-ORIGINAL-01 / gemensam kartnavigering: privat inkorg inga pending/accepted. En pausad gångrutt i Ängsbacken, Tallheden eller Kisa kan nu avbrytas direkt i stora kartan; ruttlinjen försvinner, kartan hålls öppen, fokus återgår till stängknappen och Lage börjar inte gå när kartan stängs. Knappen visas endast med aktiv pausad gångrutt. Fyra statiska kontroller godkända; verkligt WebKit-prov i Ängsbacken tillagt. Kod daca3768, browserprov 5c1feccc. Föregående kartpaus/start-WebKit 47513858872 och Pages 47513858976 godkända. Ny CI och full visuell kontroll kvar vid dokumentationen. Ingen ändrad kollisionsgeometri eller originalbild. Dagens mål fortsatt uppnådda enligt arbetslistan.
+**Senaste avslutningsnotis:** 2026-12-05 – MONSTER-LEEGOO-01: privat inkorg kontrollerad, en godtagbar monsteridé accepterad. Referensfoto visuellt granskat, ingen råbild publicerad. Egen detaljerad isometrisk SVG-illustration, gul klosskropp, blå fötter, röd midja, blå/vitt huvud och upphöjda knoppar; vild spawn i Tallheden vid Hedängen (600,751). Stamp med 0,85 s förvarning, 38 px träffradie, säker markkontroll, en träff per attack, hopp/fordon skyddar enligt gemensam skadelogik. Hypnos, följning, hage, index, kartknapp och separat sparnyckel inkluderade. Kod baec9105, 3a8103f3, ba25073b, b6f646d8; WebKit-prov a91c6f1e för attack, hypnos, hage, omladdning och 13 invånare. Ny CI ännu pågående; ärendet kvar accepted tills verifiering. Egen vektorillustration i stället för bildgenererat PNG p.g.a. tillgänglig överföring. Sekundärt kartarbete pausat.
 
 ## Kvar att göra – aktiv arbetskö (9)
 
