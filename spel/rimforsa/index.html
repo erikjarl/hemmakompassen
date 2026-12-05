@@ -88,6 +88,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 .world-status .minimap{position:static;width:76px;height:57px;box-shadow:none}
 .world-status .mapBtn{position:static;font-size:10px;padding:3px 4px;line-height:1.2;white-space:nowrap;min-height:26px}
 #cancelWalkRoute{justify-self:start;min-height:44px;padding:5px 12px;border:2px solid #e0bd7c;border-radius:5px;background:#693c31;color:#fff4ce;font:inherit;cursor:pointer}#cancelWalkRoute[hidden]{display:none}
+#leaveDarkForest{justify-self:start;min-height:44px;padding:5px 10px;border:2px solid #e0bd7c;border-radius:5px;background:#234b39;color:#fff4ce;font:inherit;cursor:pointer}#leaveDarkForest[hidden]{display:none}#leaveDarkForest:disabled{opacity:.55}
 @media(min-width:650px){.world-status{font-size:13px}.world-status .minimap{width:96px;height:72px}}
 @media(max-width:410px){.world-status{font-size:11px;gap:5px;padding:4px 6px}.world-status .minimap{width:64px;height:48px}.world-status .mapBtn{font-size:9px}}
 #monsterIndexDialog{width:min(560px,calc(100% - 24px));max-height:90dvh;overflow:auto;background:#203e35;color:#fff1ce;border:3px solid #dabb76;border-radius:12px;padding:14px;box-sizing:border-box}#monsterIndexDialog::backdrop{background:#091b16df}#monsterIndexDialog h2{margin:0 0 8px}#monsterIndexDialog .monster-index-filter{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:700}#monsterIndexFilter{min-height:44px;max-width:100%;font:inherit;color:#fff1ce;background:#172e28;border:1px solid #dabb76;border-radius:6px;padding:7px}#monsterIndexDialog .index-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#monsterIndexProgress{width:100%;accent-color:#e4c78b;height:12px}#monsterIndexList{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:0;list-style:none}#monsterIndexList li{border:1px solid #627e62;background:#172e28;border-radius:8px;padding:8px;text-align:center;min-width:0}#monsterIndexList canvas{display:block;width:100%;height:auto;max-width:176px;margin:auto;image-rendering:pixelated;background:#254437;border-radius:5px}#monsterIndexList strong,#monsterIndexList span{display:block;overflow-wrap:anywhere}#monsterIndexList span{font-size:12px;margin-top:3px}#monsterIndexList [data-mode="collected"]{border-color:#e4c78b}#monsterIndexList [data-mode="collected"] span{color:#c6e8ac}#monsterIndexList [data-mode="follow"] span{color:#ffe09a}
@@ -104,7 +105,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <section class="world-status" aria-label="Spelstatus utanför kartan">
   <div class="world-status-info"><div class="status-top"><div class="area" id="area">Rimforsa</div><span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span></div>
   <span class="coinScore" id="coinScore" aria-label="Myntsaldo och insamlade guldmynt">🪙 0 · Hittade 0/20</span>
-  <div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div id="mapArtNotice" role="status" hidden></div><div id="darknessNotice" role="status" hidden style="font-size:11px;color:#ffe29a"></div><button type="button" id="cancelWalkRoute" hidden aria-label="Avbryt automatisk gångrutt">✋ Stanna</button></div>
+  <div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div id="mapArtNotice" role="status" hidden></div><div id="darknessNotice" role="status" hidden style="font-size:11px;color:#ffe29a"></div><button type="button" id="leaveDarkForest" hidden>☀️ Gå ut ur mörkret</button><button type="button" id="cancelWalkRoute" hidden aria-label="Avbryt automatisk gångrutt">✋ Stanna</button></div>
   <div class="world-map-tools"><canvas id="mini" class="minimap" width="128" height="96" aria-label="Minikarta över Rimforsa" role="img"></canvas><button class="mapBtn" id="miniMapBtn">STOR KARTA</button></div>
  </section>
  <section class="game-frame" aria-label="Spelplan: utforska Rimforsa till fots">
@@ -2723,10 +2724,26 @@ function updateMapArtNotice(){
  if(mapArtNotice.hidden===waiting)mapArtNotice.hidden=!waiting;
 }
 const darknessNotice=document.getElementById('darknessNotice');
+const leaveDarkForestButton=document.getElementById('leaveDarkForest');
+// A clear patch immediately southeast of the dark area, outside the rock.
+const darkForestExit=Object.freeze({x:270,y:250});
+function canOfferDarkForestExit(dark,lit,player){return !!(dark&&!lit&&!player.inCar&&!player.inHeli);}
+leaveDarkForestButton.addEventListener('click',()=>{
+ if(!worldIsPlaying()||!canOfferDarkForestExit(window.RimforsaDarkness.darkMap(region,state.x,state.y),hasLantern(),state))return;
+ if(!canStand(darkForestExit.x,darkForestExit.y)||!routeFromMap(darkForestExit.x,darkForestExit.y)){
+  message.textContent='Ingen säker väg hittades. Försök gå runt stenen med pilarna.';return;
+ }
+ message.textContent='Lage går mot ljuset! Tryck på Stanna om du vill avbryta.';
+});
  function draw(){
  updateMapArtNotice();
  const dark=window.RimforsaDarkness.darkMap(region,state.x,state.y),lit=hasLantern();
- const darkLabel=dark?(lit?'Mörkerskogen – Skogens lykta lyser!':'Mörkerskogen – kolsvart! Gå åt höger eller nedåt, eller hitta alla sex lyktdelar.') : '';
+ const lanternParts=dark&&!lit?collectibleSets.find(set=>set.id==='forest-lantern')?.parts:[];
+ const lanternCount=lanternParts?.filter(p=>foundParts.has(p.id)).length||0;
+ const darkLabel=dark?(lit?'Mörkerskogen – Skogens lykta lyser!':'Mörkerskogen – kolsvart! Lyktdelar: '+lanternCount+'/'+(lanternParts?.length||6)+'.') : '';
+ const offerExit=canOfferDarkForestExit(dark,lit,state);
+ if(leaveDarkForestButton.hidden===offerExit)leaveDarkForestButton.hidden=!offerExit;
+ const exitDisabled=!worldIsPlaying();if(leaveDarkForestButton.disabled!==exitDisabled)leaveDarkForestButton.disabled=exitDisabled;
  if(darknessNotice.textContent!==darkLabel)darknessNotice.textContent=darkLabel;
  darknessNotice.hidden=!dark;
  const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#305d42';ctx.fillRect(0,0,w,h);
