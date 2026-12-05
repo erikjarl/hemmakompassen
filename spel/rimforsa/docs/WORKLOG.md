@@ -1,3 +1,7 @@
+## 2026-12-05 – Monsterranchen, mobilanpassat hagfilter
+
+2026-12-05 – MONSTERRANCH-01 etapp 20: privat inkorg SELECT inga pending/accepted. Etapp 19 start 47566365346 underkänd på 320 px monsterindexets horisontella överflöde efter hagfilter. Filterraden använder nu grid med minmax(0,1fr), och select begränsas till tillgänglig bredd med 44 px minsta höjd; inga ändringar i sparning eller geometri. Spelcommit 17ed57eb; 12 isolerade Chromium-prov (280–768 px, kort/lång etikett) godkända, kod återläst på main. Served assets 47567797144 godkänd, bred UI 47567796992 underkänd, oberoende start/WebKit 47567797015 pågående vid kontroll. Verklig molnsynk och visuell slutkontroll kvar; ingen dagsmålsökning.
+
 ## 2026-12-05 – Monsterranchen, förbättrat taktegel efter browserprov
 
 2026-12-05 – MONSTERRANCH-01 etapp 7: privat inkorg SELECT inga pending/accepted. Etapp 6 served assets 47527169671 godkänd, oberoende start 47527169672 underkänd på takets färgvariation (3 färger, krav >3); bildavkodning och statisk rastercache passerade. Mätvärden: gräs 908 färger, vatten 369 och 100% blågrönt, väg 3. Takets tegelmönster utökat från tre till sex nyanser, bild- och JS-cacheversioner höjda, samma testkrav behållet. Ingen geometri- eller sparningsändring. Ny CI måste kontrolleras; bred UI fortsatt röd. Visuell slutkontroll och molnsparningsverifiering återstår. Ingen dagsmålsökning.
