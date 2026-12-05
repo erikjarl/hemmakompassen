@@ -782,6 +782,13 @@ try {
   await close();await indexPage.reload({waitUntil:'load'});await ready();await open();
   assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');
   assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 13/);
+  assert.equal(await indexPage.evaluate(()=>window.__rimforsaTest.region()),'rimforsa');
+  await close();await indexPage.evaluate(()=>window.__rimforsaTest.moveTo(635,54));await open();
+  const visitDudda=indexPage.locator('[data-monster-id="dudda"] button');
+  assert.equal(await visitDudda.textContent(),'Besök');await visitDudda.tap();
+  await indexPage.waitForFunction(()=>window.__rimforsaTest.region()==='ranch',{},{timeout:12000});
+  await indexPage.waitForFunction(()=>{const t=window.__rimforsaTest,m=t.monsters.dudda;return !t.state.path.length&&Math.hypot(t.state.x-m.x,t.state.y-m.y)<=35;},{},{timeout:30000});
+  console.log('MONSTER INDEX CROSS-WORLD RESIDENT VISIT OK');
   console.log('MONSTER INDEX TOUCH PORTRAITS REGISTRY AND RELOAD OK');
  }finally{await indexPage.close();}
  // All thirteen legacy saves on the ranch: separate locations, roster, and accessible delivery area.
