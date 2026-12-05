@@ -1,3 +1,7 @@
+## 2026-12-05 – Kisa: direkt monstertryck
+
+2026-12-05 – KISA-BILD-01: privat inkorg inga pending/accepted. Fjärilsrummet d6937fc1 godkänt i oberoende start/WebKit 47451580553 och served assets 47451580549; bred UI 47451580638 röd. Kisa: direkt karttryck på Siso väljer närmaste synliga, vilda, färdigladdade monster och använder befintlig följrutt; namn visas i stora kartan och karttipset uppdaterat. 18 isolerade tryckprov godkända och återläst kod på main (69f2db6f). Ny browser/Pages och full visuell kontroll kvar; originalbilder och gångbarhet oförändrade. Dagens mål 2/2 kartor, 1/1 portal, 1/1 samlaruppsättning verifierade.
+
 ## 2026-12-05 – Fjärilsrummet
 
 2026-12-05 – FJARIL-20261205-01: privat inkorg inga pending/accepted. Förra commit 45265b29 godkänd i start/WebKit 47449636440 och served assets 47449636464, bred UI 47449636481 röd. Ny extra portal i Älvstugan (Älvängen): Fjärilsrummet, tolv blandade kort, sex fjärilspar med olika färger och symboler, ingen tidsgräns, omförsök, omblandning, ljud vid matchning, tangentbords-/touchknappar och säker retur. Egen illustrerad rumsgrafik, synlig fjärilsskylt på kartan, samma landmärke och gångbar entré; huvudvärlden pausad, inga förändringar i hjärtan/mynt/inventarium. 5668 isolerade kontroller och syntax godkända. Nytt browserprov för felpar, omstart, vinst och retur. Ny CI/Pages och full fysisk visuell kontroll kvar.
