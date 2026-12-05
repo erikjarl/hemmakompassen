@@ -1,3 +1,7 @@
+## 2026-12-05 – Monsterranchen, besök ett specifikt monster från annan värld
+
+2026-12-05 – MONSTERRANCH-01 etapp 22: privat inkorg SELECT inga pending/accepted. Etapp 21 oberoende start/WebKit 47569353737, served assets 47569353728 och Pages 47569352907 godkända; bred UI 47569353779 underkänd. Monsterindexets Besök-knapp kan nu välja ett infångat ranchmonster från alla anslutna världar. Valt ID följer flervärldsrutten, återvalideras vid portal, ruttens slutmål följer monstret på ranchen; manuellt avbrott nollställer ID. Spelcommit 5e552a64, 210 isolerade rutt- och tillståndsprov samt fyra inline-syntaxkontroller godkända. Riktat touchprov tillagt 48b968d2, ny CI ej slutverifierad. Ingen ändring av sparning/geometri; verklig molnsynk och visuell slutkontroll kvar; ingen dagsmålsökning.
+
 ## 2026-12-05 – Monsterranchen, genväg från monsterindexet
 
 2026-12-05 – MONSTERRANCH-01 etapp 21: privat inkorg SELECT inga pending/accepted. Etapp 20 oberoende start/WebKit 47567886496 och served assets 47567886464 godkända; bred UI 47567886442 underkänd på äldre spel- och HK-kontrakt. Ny direktknapp Gå till Monsterranchen i monsterindexet från alla anslutna världar, återanvänder befintlig flervärldsrutt efter dialogens stängning; dold på ranchen, 44 px pekyta. Spelcommit cdc8addb, 66 isolerade ruttvillkor och fyra inline-syntaxkontroller godkända; återläst på main. Mobil-touchregression tillagd i 15c2e1de, ej ännu verifierad i CI. Ingen ändring av sparning/geometri; ny CI, verklig molnsynk och visuell slutkontroll kvar; ingen dagsmålsökning.
