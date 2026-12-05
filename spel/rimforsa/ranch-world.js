@@ -64,7 +64,7 @@ function counts(monsters){
 }
 function landmarkLabel(p,tally){return p.label+(Number.isInteger(p.field)?' ('+tally[p.field]+')':'');}
 function mapLabelEntries(w,h,tally){return Object.values(landmarks).map(p=>({p,x:p.x/W*w,y:p.y/H*h,label:landmarkLabel(p,tally)}));}
-function pickLandmark(x,y,w,h,tally,measure){let best=null,score=Infinity;for(const e of mapLabelEntries(w,h,tally)){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<=15&&d<score){score=d;best=e.p;}else{const width=measure(e.label);if(Math.abs(dx)<=width/2+5&&Math.abs(dy+11)<=10&&Math.abs(dy+11)+15<score){score=Math.abs(dy+11)+15;best=e.p;}}}return best;}
+function pickLandmark(x,y,w,h,tally,measure){let best=null,score=Infinity;for(const e of mapLabelEntries(w,h,tally)){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<=15&&d<score){score=d;best=e.p;}else{const width=measure(e.label);if(Math.abs(dx)<=width/2+5&&Math.abs(dy+15)<=12&&Math.abs(dy+15)+15<score){score=Math.abs(dy+15)+15;best=e.p;}}}return best;}
 // The connected game worlds, not a geographical map of real places.
 const worldNames=Object.freeze({ranch:'Monsterranchen',rimforsa:'Rimforsa',south:'Södra skogen',kisa:'Kisa',west:'Ulrika',skogsvagen:'Skogsvägen',angsbacken:'Ängsbacken',tallheden:'Tallheden',bjorkdalen:'Björkdalen',ravangen:'Rävängen',granmyren:'Granmyren',vassjon:'Vassjön',mossdalen:'Mossdalen',alvangen:'Älvängen'});
 const westChain=Object.freeze(['west','skogsvagen','angsbacken','tallheden','bjorkdalen','ravangen','granmyren','vassjon','mossdalen','alvangen']);
