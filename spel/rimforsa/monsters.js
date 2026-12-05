@@ -120,6 +120,13 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    return;
   }
   if(isRobot&&dudda.pose==='reveal'){if(dudda.poseTime>=.35){powerCooldown=0;pose('idle');}return;}
+  if(dudda.pose==='stamp-charge'){
+   if(dudda.poseTime>=.85){landedAttack=!riding&&Math.hypot(x-dudda.x,y-dudda.y)<=38&&safeSegment(dudda.x,dudda.y,x,y)?'stamp':false;pose('stamp-impact');}return;
+  }
+  if(dudda.pose==='stamp-impact'){if(dudda.poseTime>=.45){dudda.attackTarget=null;pose('idle');powerCooldown=4.5;}return;}
+  if(!powerCooldown&&spec.id==='leegoo'&&!riding&&distance<=55&&safeSegment(dudda.x,dudda.y,x,y)){
+   wildGoal=null;dudda.attackTarget={x:dudda.x,y:dudda.y};pose('stamp-charge');return;
+  }
   if(dudda.pose==='coin-charge'){
    if(dudda.poseTime>=.75){const t=dudda.attackTarget;landedAttack=!!t&&!riding&&Math.hypot(x-t.x,y-t.y)<=27&&safeSegment(dudda.x,dudda.y,x,y)?'coin':false;pose('coin-wave');}return;
   }
@@ -267,7 +274,8 @@ const MONSTER_SPECS=Object.freeze([
  {id:'robot-macken',kind:'robot',name:'Robbot (macken)',x:394,y:775,worldCoordinates:true,region:'rimforsa',penOffset:-64,penY:0},
  {id:'slokis',name:'Slokis',x:125,y:838,worldCoordinates:true,region:'angsbacken',penOffset:-23,penY:-5},
  {id:'siso',name:'Siso',x:1370,y:900,worldCoordinates:true,region:'kisa',penOffset:23,penY:-5},
- {id:'sistba',name:'Sistba',x:1250,y:930,worldCoordinates:true,region:'bjorkdalen',penOffset:-62,penY:30}
+ {id:'sistba',name:'Sistba',x:1250,y:930,worldCoordinates:true,region:'bjorkdalen',penOffset:-62,penY:30},
+ {id:'leegoo',name:'Leegoomonster',x:600,y:751,worldCoordinates:true,region:'tallheden',penOffset:62,penY:30}
 ].map(Object.freeze));
 function makeCollection(storage,canStand,random,findRoute,straight){
  const systems=MONSTER_SPECS.map(spec=>makeMonsters(storage,canStand,random,findRoute,straight,spec));
@@ -282,7 +290,7 @@ function makeCollection(storage,canStand,random,findRoute,straight){
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
  nearby:(...args)=>systems.filter(s=>s.near(...args)).sort((a,b)=>Math.hypot(a.dudda.x-args[1],a.dudda.y-args[2])-Math.hypot(b.dudda.x-args[1],b.dudda.y-args[2]))[0]?.dudda,
  open(id='dudda'){if(current.game.active)return false;const next=byId(id);if(!next||!next.dudda.ready)return false;current=next;return current.open();},
- advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>{const original=b.takeAttack(),second=byId('robot-macken').takeAttack();return original||second;},takeBrobroiljoAttack:()=>byId('brobroiljo').takeAttack(),takeSlokisAttack:()=>byId('slokis').takeAttack(),takeSisoAttack:()=>byId('siso').takeAttack(),takeSistbaAttack:()=>byId('sistba').takeAttack(),
+ advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>{const original=b.takeAttack(),second=byId('robot-macken').takeAttack();return original||second;},takeBrobroiljoAttack:()=>byId('brobroiljo').takeAttack(),takeSlokisAttack:()=>byId('slokis').takeAttack(),takeSisoAttack:()=>byId('siso').takeAttack(),takeSistbaAttack:()=>byId('sistba').takeAttack(),takeLeegooAttack:()=>byId('leegoo').takeAttack(),
  cross:(...args)=>systems.filter(s=>s.dudda.region!=='boat').forEach(s=>s.cross(...args)),
  reset:()=>{systems.forEach(s=>s.reset());current=a;},
  update(dt,region,x,y,riding=false){let rank=0;const found=[];for(const s of systems){const m=s.dudda;const gap=m.mode==='follow'&&m.region===region?28+30*rank++:28;if(s.update(dt,region,x,y,riding,gap))found.push(s);}lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
@@ -301,6 +309,17 @@ function drawBrobroiljo(ctx,d,camX,camY,w,h){
  if(charge){for(let i=0;i<8;i++){const a=i*Math.PI/4+t*8;ctx.fillStyle=i%2?'#eaffff':'#55d7ff';ctx.fillRect(Math.round(x+Math.cos(a)*21),Math.round(y-29+Math.sin(a)*24),3,3);}}
  if(strike&&tx!==null){const ax=x,ay=y-29,dx=tx-ax,dy=ty-10-ay,len=Math.hypot(dx,dy)||1;const points=[[ax,ay]];for(let i=1;i<7;i++){const q=i/7,off=(i%2?1:-1)*7;points.push([ax+dx*q-dy/len*off,ay+dy*q+dx/len*off]);}points.push([tx,ty-10]);for(const [color,width] of [['#3068ec',8],['#64deff',4],['#fffdf2',2]]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();for(let i=0;i<points.length;i++){const [px,py]=points[i];if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}ctx.stroke();}}
  ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#143125';ctx.strokeText(d.name,x,y-58-bob);ctx.fillStyle='#b8eaff';ctx.fillText(d.name,x,y-58-bob);ctx.restore();
+}
+const leegooArt=new Image();leegooArt.src='./leegoo-sprite.svg?v=1';
+function drawLeegoo(ctx,d,camX,camY,w,h){
+ const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-100||x>w+100||y<-100||y>h+100)return;
+ const charge=d.pose==='stamp-charge',impact=d.pose==='stamp-impact',t=d.poseTime||0;
+ const lift=charge?Math.round(19*Math.sin(Math.PI*Math.min(1,t/.85))):d.moving?Math.round(5*Math.abs(Math.sin(d.phase*Math.PI))):0;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#15352666';ctx.beginPath();ctx.ellipse(x,y-2,23,6,0,0,Math.PI*2);ctx.fill();
+ if(charge||impact){ctx.strokeStyle=charge?'#ffd36a':'#edb681';ctx.lineWidth=charge?2:3;ctx.beginPath();ctx.ellipse(x,y,38,38,0,0,Math.PI*2);ctx.stroke();if(impact){for(let i=0;i<8;i++){const a=i*Math.PI/4,r=18+t*55;ctx.fillStyle='#cfae7a';ctx.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r*.65),4,3);}}}
+ if(leegooArt.complete&&leegooArt.naturalWidth===72){ctx.save();ctx.translate(x,y-lift);ctx.scale(d.dir==='left'?-1:1,1);ctx.drawImage(leegooArt,-31,-62,62,62);ctx.restore();}
+ ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#143125';ctx.strokeText(d.name,x,y-67-lift);ctx.fillStyle='#ffe07a';ctx.fillText(d.name,x,y-67-lift);
+ if(charge){ctx.font='bold 15px sans-serif';ctx.fillText('!',x,y-80-lift);}ctx.restore();
 }
 const slokisArt=new Image();slokisArt.src='./slokis-sprite.svg?v=1';
 const sistbaArt=new Image();sistbaArt.src='./sistba-sprite.svg?v=1';
@@ -363,6 +382,7 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
  if(d.region!==region||d.external||riding&&d.mode==='follow')return;
  if(d.id==='slobido'){drawSlobido(ctx,d,camX,camY,w,h);return;}
  if(d.id==='brobroiljo'){drawBrobroiljo(ctx,d,camX,camY,w,h);return;}
+ if(d.id==='leegoo'){drawLeegoo(ctx,d,camX,camY,w,h);return;}
  if(d.id==='slokis'||d.id==='siso'||d.id==='sistba'){drawNewMonster(ctx,d,camX,camY,w,h);return;}
  const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-60||x>w+60||y<-60||y>h+60)return;
  const t=d.poseTime||0,step=d.phase||0;
