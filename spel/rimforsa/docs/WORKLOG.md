@@ -1,3 +1,7 @@
+## 2026-12-06 – Ängsbackens norra kartmål
+
+Inkorgen kontrollerad: inga pending/accepted. Föregående Tallheden start/WebKit 47591506013, served assets 47591505951 och Pages 47591505913 godkända; bred UI underkänd. Stenbacken/Norra åkerstigen separerade, gemensam rit-/tryckgeometri och exakt namnyta får företräde framför markörhalo med bevarad direkt markörträff. Commit 9558b006; 1482 isolerade prov (1408 punkter längs bilvägens mittlinje, nio landmärken i fyra skalor, överlapp och avstånd) och fem syntaxkontroller godkända. Originalbildens direkta hämtning blockerad; senaste CI-artefakt saknar Ängsbacken. Full visuell originalbildskontroll och ny browserkontroll kvar. Nästa huvuduppgift ranchens autentiserade tvåenhetssynk. Dagens mål tidigare verifierade.
+
 ## 2026-12-06 – Tydligare val av Ekokammaren och Skogsbrynet
 
 Inkorgen kontrollerad: inga pending/accepted. Föregående Hitta Lage start/WebKit 47590057868 och 47590102813, assettest 47590102766 och Pages 47590102229 godkända. Två faktiska normalöversikter från artefakt 15962327834 granskade (inte zoomad vy). Ekokammaren och Skogsbrynet har separerade etiketter, gemensam rit- och träffgeometri och exakt namnyta får företräde framför större närliggande markörträffytor, med bevarad direkt markörträff. Commit 871ad085 på main. 89 isolerade etikett-/gångbarhetsprov och fem syntaxkontroller godkända. Ny browser/Pages samt full visuell kollisionskontroll mot originalbild kvar; Ängsbacken och ranchens verkliga tvåenhetssynk kvar. Dagens mål tidigare verifierade.
