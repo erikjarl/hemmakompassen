@@ -199,3 +199,27 @@ test('Tom tank i bil och båt använder varningsljud, inte vanlig startfanfar',(
  assert.match(html,/if\(carFuel\.snapshot\(\)\.level<=0\)\{[^\n]*audio\.fuelEmpty\(\)/);
  assert.match(html,/if\(boatFuel\.snapshot\(\)\.level<=0\)\{if\(audio\.fuelEmpty\)audio\.fuelEmpty\(\);\}else if\(audio\.boatLaunch\)audio\.boatLaunch\(\)/);
 });
+
+test('Monster music fades with distance hysteresis and does not create duplicate timers',()=>{
+ const {audio,clocks}=audioFixture();
+ audio.setMonsterDistance(245);assert.equal(audio.status().monsterThreat,0);
+ audio.setMonsterDistance(240);assert.ok(audio.status().monsterThreat>0);
+ audio.setMonsterDistance(290);assert.ok(audio.status().monsterThreat>0);
+ audio.setMonsterDistance(301);assert.equal(audio.status().monsterThreat,0);
+ audio.setMonsterDistance(0);assert.equal(audio.status().monsterThreat,1);
+ audio.enable();const n=clocks.size;
+ for(let i=0;i<8;i++)for(const c of clocks.values())c.fn();
+ assert.ok(audio.status().monsterMusicMix>.95);assert.equal(clocks.size,n);
+ audio.setMonsterDistance(Infinity);
+ for(let i=0;i<8;i++)for(const c of clocks.values())c.fn();
+ assert.ok(audio.status().monsterMusicMix<.01);audio.disable();
+});
+test('Hypnosis sounds respect mute and hidden tabs',()=>{
+ const {audio,starts}=audioFixture();
+ audio.hypnosisCue('won');assert.equal(starts(),0);
+ audio.enable();const before=starts();
+ for(const kind of ['start','hit','miss','won','home'])audio.hypnosisCue(kind);
+ assert.equal(starts()-before,13);
+ audio.setVisible(false);const hidden=starts();
+ audio.hypnosisCue('won');assert.equal(starts(),hidden);audio.disable();
+});

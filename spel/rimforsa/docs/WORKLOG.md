@@ -1,3 +1,7 @@
+## 2026-12-06 – Adaptiv monstermusik och hypnosljud
+
+2026-12-06 – LJUD-03: adaptiv originalsyntetiserad landmusik med avståndsgrad, mjuk tonövergång och hysteres (240/300 kartpixlar), endast vilda aktiva ofrusna monster, separat draktema. Fem hypnos-/hemkomstljud kopplade till faktiska händelser (10e86847). 14 isolerade assertioner mot faktisk ljudkod med simulerad AudioContext godkända; ny CI/WebKit/Pages och hörbar kvalitetskontroll kvar. Föregående FOEREMAL-01 start/WebKit 47706701416, served assets 47706701380 och Pages 47706700965 godkända; bred UI 47706701411 röd. JULHUS-01 gångbarhet, odling och kartknapp ingår i godkänt starttest; visuell granskning kvar. Inkorg inga nya pending, två accepterade kvar. Södra skogsbygdens PNG saknas ännu på main.
+
 ## 2026-12-06 – Kompass och månsten i spelkontrollerna
 
 2026-12-06 – FOEREMAL-01: färdig kompass och månsten får egna snabbknappar direkt i spelkontrollerna, delad aktivering med väskan, sök igen, tydlig riktning/närhet och besked om mål saknas (bcd6daa9). 18 assertioner mot faktisk kod i simulerad DOM godkända. Föregående saga/start/WebKit 47705347825, served assets 47705347810 och Pages 47705346698 godkända; bred UI 47705347811 röd. Ny CI/Pages kvar. Inkorg: inga pending, två tidigare accepterade kvar. Södra skogsbygdens PNG saknas på main och Git-blobsökning gav 404; inte nygenererad.
