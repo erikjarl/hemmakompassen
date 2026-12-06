@@ -73,13 +73,14 @@ test('food stacks cap at 99, consumption removes one and non-food cannot be eate
  const restored=boot(s);assert.equal(restored.collections().find(x=>x.id==='moon-stone').found.every(Boolean),true);assert.equal(restored.collectedParts().length,8);assert.equal(restored.count('vaniljglass'),1);assert.equal(restored.items().length,1);assert.equal(restored.collectPart('moon-stone-7').added,false);
  });
 
-test('Kisa findings retain their identifiers and are reachable on both map geometries',()=>{
+test('Kisa findings retain their identifiers and are reachable on the active original map',()=>{
  const context={};vm.runInNewContext(script,context);
- for(const name of ['kisa-world.js','kisa-original-geometry.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
+ for(const name of ['kisa-original-geometry.js','kisa-world.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
  const inventory=context.RimforsaInventory,parts=inventory.sets.flatMap(s=>s.parts).filter(p=>p.region==='kisa');
  const ids=['lost-compass-6','forest-lantern-6','moon-stone-6'];
  assert.deepEqual(Array.from(parts,p=>p.id),ids);
- for(const g of [context.RimforsaKisaWorld,context.RimforsaKisaOriginalGeometry]){
+ assert.equal(context.RimforsaKisaWorld.canStand,context.RimforsaKisaOriginalGeometry.canStand);
+ for(const g of [context.RimforsaKisaWorld]){
   const queue=[[Math.round(g.roadX(56)/8)*8,56]],seen=new Set();
   for(let i=0;i<queue.length;i++){
    const [x,y]=queue[i],key=x+','+y;if(seen.has(key)||!g.canStand(x,y))continue;seen.add(key);

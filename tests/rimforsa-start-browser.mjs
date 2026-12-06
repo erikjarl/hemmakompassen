@@ -697,12 +697,12 @@ try {
  try{
   await kisaPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await kisaPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaKisaWorld.artworkReady(),{},{timeout:25000});
-  await verifyStaticRaster(kisaPage,'RimforsaKisaWorld','./kisa-karta-v1.svg?v=10','KISA');
+  await verifyStaticRaster(kisaPage,'RimforsaKisaWorld','./kisa.png?v=1','KISA');
   const texture=await kisaPage.evaluate(()=>{
    const f=window.RimforsaKisaWorld,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
    const g=c.getContext('2d');f.paint(g);
    const colors=(x,y)=>{const p=g.getImageData(x,y,32,32).data,s=new Set();let blue=0;for(let i=0;i<p.length;i+=4){s.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);if(p[i+2]>p[i]+15&&p[i+2]>p[i+1])blue++;}return {colors:s.size,blue:blue/(p.length/4)};};
-   return {water:colors(280,330),field:colors(105,760),houses:[colors(1025,355),colors(765,475),colors(695,610),colors(935,730),colors(625,775),colors(1055,870)],trees:[colors(499,862),colors(349,719)],rocks:[colors(1224,172),colors(264,694),colors(1144,954)]};
+   return {water:colors(1100,350),field:colors(390,775),houses:[colors(320,350),colors(620,345),colors(650,480),colors(370,640),colors(1100,890)],trees:[colors(500,850),colors(340,920)],rocks:[colors(80,70),colors(640,1030),colors(1290,990)]};
   });
   assert(texture.water.colors>20&&texture.water.blue>.6&&texture.field.colors>20&&[...texture.houses,...texture.trees,...texture.rocks].every(h=>h.colors>20),JSON.stringify(texture));
   console.log('KISA ORIGINAL RASTER WATER FIELD HOUSES TREES ROCKS DECODED',texture);
@@ -711,8 +711,8 @@ try {
    t.moveTo(490,1060);const south=t.crossSouthPortal(1);
    t.moveTo(450,1060);const offroad=!t.crossSouthPortal(1);
    t.moveTo(s.roadX(1060),1060);const enter=t.crossSouthPortal(1)&&t.region()==='kisa';
-   const checks=[t.canStand(500,100),!t.canStand(304,365),!t.canStand(800,300),!t.canStand(1240,188),k.canDrive(k.roadX(54),54),!k.canDrive(300,100)];
-   const route=t.pathTo(850,150).length;
+   const checks=[t.canStand(500,100),!t.canStand(1200,350),!t.canStand(400,215),!t.canStand(83,71),!t.canStand(670,585),k.canDrive(k.roadX(54),54),!k.canDrive(300,100),Object.values(k.landmarks).every(p=>k.canStand(p.x,p.y))];
+   const route=t.pathTo(k.landmarks.pineRidge.x,k.landmarks.pineRidge.y).length;
    return {south,offroad,enter,checks,route};
   });
   assert(result.south&&result.offroad&&result.enter&&result.checks.every(Boolean)&&result.route>0,JSON.stringify(result));

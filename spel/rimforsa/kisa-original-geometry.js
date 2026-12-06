@@ -1,5 +1,4 @@
-/* Candidate kisa.png, traced from original (1448×1086), pending asset and integration review.
-   Not loaded by the current world until the exact PNG is verified on main. */
+/* Active kisa.png geometry (1448×1086), visually traced approximate boundaries. */
 (function(root){
 'use strict';
 const W=1448,H=1086;
