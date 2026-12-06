@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: DRAKE-REGRESSION – reservgrafik och skogssäkra eldtester.**
+**SENAST BEARBETAD HUVUDUPPGIFT: NPC-REGRESSION – nåbara promenader och dialogtest.**
 
-**NÄSTA ROTATIONSPOSITION: SODER-01 när PNG uppladdad; verifiera draktest och julhusets visuella kontroll, fortsätt äldre regressioner samt FOEREMAL-01 kontoinloggning. Inkorgen först.**
+**NÄSTA ROTATIONSPOSITION: SODER-01 när PNG uppladdad; verifiera NPC-test och julhusets visuella kontroll, fortsätt äldre regressioner samt FOEREMAL-01 kontoinloggning. Inkorgen först.**
 
 - [ ] **JULHUS-01 – Snötäckt pepparkakshus norr om potatislanden** (inkorg 7c403f74-7727-4892-a621-7defbae9b423). Byggnad, inte monster; egen handritad pixelgrafik med godisdetaljer efter referens, snöanimation, huskollision och bevarad odling. Publicerad, browser av gångmask och odling godkänd; djupordning förbättrad och mobilskärmbild tillagd; egen kartknapp, taktryck och säker gångdestination tillagda, browserprov godkänt 47692705036; visuell kontroll kvar.
 
@@ -45,7 +45,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-06 – DRAKE-REGRESSION: föregående biländring publicerad (Pages 47695840916, assets 47695841649, separat start 47695841623 godkända; bred UI 47695841638 underkänd). Infångad drake syns nu även utan originalsprite, både som följeslagare och i ranchhagen; originalbild oförändrad. Sex draktest körda med verklig dragon.js, 2013 godkända assertioner: korrigerade gamla mål utanför skogen till giltiga skogsmål, synlig eld, skydd för macken/vägar, blockerad attack utanför skog och reservgrafik. Draktesten anslutna till separat start-CI. Ingen förändring av räckvidd eller fångstregler. Ny CI/publicering och verklig visuell kontroll kvar. Inkorg två accepted, inga pending, inga statusändringar. SODER-01 PNG saknas ännu.
+**Senaste avslutningsnotis:** 2026-12-06 – NPC-REGRESSION: drakändring publicerad (Pages 47697387519, assets 47697388402, separat start 47697388299 godkända; bred UI 47697388391 underkänd). Maja, Oliver och Saga kontrollerar nu Lages nåbarhetsmask även under promenad, inte bara vid spawn; behåll befintlig terräng- och entrésäkerhet. Sju NPC-test körda med verklig npc.js, 946 godkända assertioner, inklusive gång på avgränsad mark, nåbarhetsgräns, återställning när masken blir redo, dialog och grafik. Gamla testantaganden om spawnzon och skriptversion korrigerade; testfilen i separat start-CI. Ny CI/publicering och verklig browserkontroll kvar. Inkorg två accepted, inga pending, inga statusändringar. SODER-01 PNG saknas ännu.
 
 ## Kvar att göra – aktiv arbetskö (10)
 

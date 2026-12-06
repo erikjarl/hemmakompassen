@@ -333,7 +333,7 @@ function createSystem(canStand,random=Math.random,grassAt=()=>0,bobaReachable=()
      p.turnTime-=dt;
      const dx=Math.cos(p.angle),dy=Math.sin(p.angle),speed=19;
      const nx=p.x+dx*speed*dt,ny=p.y+dy*speed*dt;
-     if(Math.hypot(nx-p.homeX,ny-p.homeY)>82||!humanMayStand(p,nx,ny)){
+     if(Math.hypot(nx-p.homeX,ny-p.homeY)>82||!humanMayStand(p,nx,ny)||!bobaReachable(nx,ny)){
        p.turnTime=0;p.wait=.15+random()*.35;p.phase=0;continue;
      }
      p.x=nx;p.y=ny;
