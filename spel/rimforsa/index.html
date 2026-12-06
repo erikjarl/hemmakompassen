@@ -149,7 +149,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <dialog id="monsterIndexDialog" aria-labelledby="monsterIndexHeading"><div class="index-top"><h2 id="monsterIndexHeading">Monsterindex</h2><button class="smallBtn" type="button" id="closeMonsterIndex">Tillbaka ✕</button></div><p id="monsterIndexSummary" role="status"></p><button id="indexGoRanch" type="button" class="smallBtn" hidden style="min-height:44px;max-width:100%;white-space:normal;margin-bottom:8px">Gå till Monsterranchen</button><progress id="monsterIndexProgress" aria-label="Monster hemma i hagen" max="1" value="0"></progress><label class="monster-index-filter" for="monsterIndexFilter">Visa <select id="monsterIndexFilter"><option value="all">Alla monster</option><option value="wild">Inte fångade</option><option value="follow">Följer Lage</option><option value="collected">Hemma i hagen</option><optgroup id="monsterIndexPenFilters" label="På Monsterranchen"></optgroup></select></label><p id="monsterIndexEmpty" hidden>Inga monster i den här gruppen.</p><ul id="monsterIndexList"></ul><p>Hypnotisera ett monster och ta det med hem till hagen för att samla det.</p></dialog>
  <div id="bagOverlay" class="bag-dialog" role="dialog" aria-modal="true" aria-label="Lages väska" hidden><div class="bag-panel"><h2>🎒 Lages väska</h2><p>Hitta saker och spara mat till när du behöver fler hjärtan.</p><p id="bagHealth" role="status" aria-live="polite" style="padding:8px 10px;background:#173c31;border:1px solid #6c8a66;border-radius:6px;margin:8px 0;font-weight:700"></p><section id="collectionShelf" aria-label="Samlarföremål"></section><ul class="bag-list" id="bagList"></ul><p id="bagDetail" class="bag-detail" role="status" aria-live="polite">Välj ett föremål i väskan för att titta närmare.</p><p class="bag-note" id="bagStatus"></p><div class="bag-actions"><button class="smallBtn" type="button" id="closeBag">Tillbaka till spelet</button><button class="smallBtn" type="button" id="clearBag">Töm väskan</button></div></div></div>
  <div class="tip" aria-live="polite"><span id="message"><strong>Nu börjar äventyret!</strong> Använd pilarna för att upptäcka Rimforsa.</span><button id="interact" class="action" hidden>Utforska ✨</button><button type="button" class="action" id="hypTroll" hidden>Hypnotisera trollet</button></div>
- <div class="controls"><div class="guide">Samla guldmynt! Vid hemmet står en vit bil – hoppa in med Kör bilen. Styr med pilar/WASD. Hoppa med mellanslag.</div><div class="dpad" aria-label="Styr Lage"><button type="button" data-dir="up" aria-label="Gå uppåt"></button><button type="button" data-dir="left" aria-label="Gå åt vänster"></button><button type="button" data-dir="down" aria-label="Gå nedåt"></button><button type="button" data-dir="right" aria-label="Gå åt höger"></button><button id="jumpBtn" type="button" aria-label="Hoppa över hinder">HOPP ↑</button></div><button class="smallBtn" id="heliBoard" type="button" hidden>Flyg 🚁</button><button class="smallBtn" id="iceBtn" type="button" hidden>Isboll ❄</button><span id="powerStatus" hidden style="font-size:13px;color:inherit"></span><div id="trackingHint" hidden style="grid-column:1/-1;text-align:center;padding:6px;border:1px solid #6c8a66;border-radius:8px;font-size:14px;overflow-wrap:anywhere"><span id="trackingArrow" aria-hidden="true" style="display:inline-block;font-size:30px;font-weight:bold;color:#ffe29a;vertical-align:middle;line-height:1"></span> <span id="trackingText"></span> <span id="trackingProximity" aria-hidden="true" style="display:inline-block;font-size:18px;letter-spacing:2px;color:#ffe29a;vertical-align:middle"></span> <button class="smallBtn" id="stopTracking" type="button">Avsluta sökning</button></div><button class="reset" id="reset">Börja om ↺</button></div>
+ <div class="controls"><div class="guide">Samla guldmynt! Vid hemmet står en vit bil – hoppa in med Kör bilen. Styr med pilar/WASD. Hoppa med mellanslag.</div><div class="dpad" aria-label="Styr Lage"><button type="button" data-dir="up" aria-label="Gå uppåt"></button><button type="button" data-dir="left" aria-label="Gå åt vänster"></button><button type="button" data-dir="down" aria-label="Gå nedåt"></button><button type="button" data-dir="right" aria-label="Gå åt höger"></button><button id="jumpBtn" type="button" aria-label="Hoppa över hinder">HOPP ↑</button></div><button class="smallBtn" id="heliBoard" type="button" hidden>Flyg 🚁</button><button class="smallBtn" id="iceBtn" type="button" hidden>Isboll ❄</button><div id="quickPowers" hidden style="grid-column:1/-1;text-align:center"><button class="smallBtn" id="quickFrost" type="button" hidden>❄️ Frys monster</button> <button class="smallBtn" id="quickSun" type="button" hidden>☀️ Spring snabbare</button><span id="quickPowerNotice" role="status" style="display:block;font-size:13px"></span></div><span id="powerStatus" hidden style="font-size:13px;color:inherit"></span><div id="trackingHint" hidden style="grid-column:1/-1;text-align:center;padding:6px;border:1px solid #6c8a66;border-radius:8px;font-size:14px;overflow-wrap:anywhere"><span id="trackingArrow" aria-hidden="true" style="display:inline-block;font-size:30px;font-weight:bold;color:#ffe29a;vertical-align:middle;line-height:1"></span> <span id="trackingText"></span> <span id="trackingProximity" aria-hidden="true" style="display:inline-block;font-size:18px;letter-spacing:2px;color:#ffe29a;vertical-align:middle"></span> <button class="smallBtn" id="stopTracking" type="button">Avsluta sökning</button></div><button class="reset" id="reset">Börja om ↺</button></div>
 <button type="button" class="smallBtn" id="lageTaskOpen">📝 Att göra – utvecklingsönskemål</button>
 <dialog id="lageTaskDialog" aria-labelledby="lageTaskHeading">
  <h2 id="lageTaskHeading">Att göra i Lages spel</h2>
@@ -717,6 +717,37 @@ let homeTreasureBalance=0;
    }else{ctx.fillStyle='#59452b';ctx.fillRect(x-4,y-4,9,7);ctx.fillStyle='#d3b86e';ctx.fillRect(x-3,y-5,6,6);ctx.fillStyle='#f7e4a0';ctx.fillRect(x-2,y-5,2,2);}
   }
  }
+ function activateCollectionPower(id,fromBag=false){
+  if(!bag.completedSet(id)||game.snapshot().hearts<=0)return false;
+  if(fromBag?bagOverlay.hidden:!worldIsPlaying())return false;
+  const activated=powers.activate(id,{unlocked:true,region,from:state,monsters:monsters.all,riding:state.inCar||state.inHeli});
+  if(!activated)return false;
+  if(fromBag)closeBag();
+  document.getElementById('quickPowerNotice').textContent='';
+  message.textContent=id==='frost-crown'?(monsters.getMonster(activated)?.name||'Monstret')+' är fruset!':'Solens amulett ger extra fart!';
+  coinNoticeUntil=performance.now()+3500;
+  return true;
+ }
+ function refreshQuickPowers(playing){
+  const panel=document.getElementById('quickPowers');
+  let visible=false;
+  for(const [id,buttonId,label] of [['frost-crown','quickFrost','❄️ Frys monster'],['sun-amulet','quickSun','☀️ Spring snabbare']]){
+   const button=document.getElementById(buttonId),set=collectibleSets.find(s=>s.id===id);
+   const unlocked=!!set&&set.parts.every(p=>foundParts.has(p.id));
+   button.hidden=!unlocked;visible=visible||unlocked;
+   const wait=powers.cooldown(id),text=label+(wait?' ('+wait+' s)':'');
+   if(button.textContent!==text)button.textContent=text;
+   button.disabled=!playing||state.inCar||state.inHeli||wait>0;
+  }
+  panel.hidden=!visible;
+  if(!visible||!playing||state.inCar||state.inHeli)document.getElementById('quickPowerNotice').textContent='';
+ }
+ for(const [id,buttonId] of [['frost-crown','quickFrost'],['sun-amulet','quickSun']]){
+  document.getElementById(buttonId).addEventListener('click',()=>{
+   if(!worldIsPlaying()||state.inCar||state.inHeli||powers.cooldown(id))return;
+   if(!activateCollectionPower(id))document.getElementById('quickPowerNotice').textContent=id==='frost-crown'?'Gå närmare ett vilt landmonster.':'Kraften är inte tillgänglig just nu.';
+  });
+ }
  function renderCollections(){
   refreshParts();const shelf=document.getElementById('collectionShelf');shelf.replaceChildren();
   for(const set of bag.collections()){
@@ -762,9 +793,7 @@ let homeTreasureBalance=0;
      use.disabled=!!powers.cooldown(set.id);result.setAttribute('role','status');
      use.addEventListener('click',()=>{
       if(bagOverlay.hidden||!bag.completedSet(set.id)||game.snapshot().hearts<=0)return;
-      const activated=powers.activate(set.id,{unlocked:true,region,from:state,monsters:monsters.all,riding:state.inCar||state.inHeli});
-      if(!activated){result.textContent='Gå till fots'+(frost?' nära ett vilt landmonster':'')+' och försök igen.';return;}
-      closeBag();message.textContent=frost?(monsters.getMonster(activated)?.name||'Monstret')+' är fruset!':'Solens amulett ger extra fart!';coinNoticeUntil=performance.now()+3500;
+      if(!activateCollectionPower(set.id,true))result.textContent='Gå till fots'+(frost?' nära ett vilt landmonster':'')+' och försök igen.';
      });section.append(use,result);
     }
    }
@@ -3031,6 +3060,7 @@ function tick(now){
  // huvudkartan är dold bakom butik, minispel, väska eller förlustdialog.
  const worldPlaying=worldIsPlaying();
  if(worldPlaying)powers.tick(dt);
+ refreshQuickPowers(worldPlaying);
  if(now-lastTrackingUpdate>=300){lastTrackingUpdate=now;refreshTracking();}
  const powerStatus=document.getElementById('powerStatus'),powerText=powers.statusText();if(powerStatus.textContent!==powerText)powerStatus.textContent=powerText;powerStatus.hidden=!powerText;
  document.getElementById('hypTroll').hidden=!(worldPlaying&&region==='rimforsa'&&!state.inHeli&&!state.inCar&&nearTroll()&&monsters.troll.mode==='wild');
