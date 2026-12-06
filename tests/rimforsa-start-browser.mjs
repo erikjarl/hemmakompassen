@@ -592,7 +592,9 @@ try {
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,v=window.RimforsaVassWorld,m=window.RimforsaMossWorld;t.moveTo(24,v.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='mossdalen'&&m.canDrive(t.state.x,t.state.y)&&v.canDrive(54,v.roadY(54))&&m.crossing('mossdalen',m.W-24,m.roadY(m.W-24),1,v)?.region==='vassjon'&&Object.values(m.landmarks).every(p=>m.canStand(p.x,p.y))&&!m.canStand(390,260);}));
     await heathPage.waitForFunction(()=>window.RimforsaMossWorld.artworkReady());
      await verifyStaticRaster(heathPage,'RimforsaMossWorld','./mossdalen.png?v=1','MOSSDALEN');
+     await verifyStaticRaster(heathPage,'RimforsaElfWorld','./alvangen.png?v=1','ALVANGEN');
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMossWorld,e=window.RimforsaElfWorld;t.moveTo(24,m.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='alvangen'&&e.canDrive(t.state.x,t.state.y)&&m.canDrive(54,m.roadY(54))&&e.crossing('alvangen',e.W-24,e.roadY(e.W-24),1,m)?.region==='mossdalen'&&Object.values(e.landmarks).every(p=>e.canStand(p.x,p.y))&&!e.canStand(1050,850);}));
+    await heathPage.waitForFunction(()=>window.RimforsaElfWorld.artworkReady());
     await heathPage.waitForFunction(()=>window.RimforsaElfWorld.artworkReady());
     const butterflyBefore=await heathPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaButterflyRoom.entrance;t.moveTo(p.x,p.y);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};});
     await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i fjärilsrummet');

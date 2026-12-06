@@ -1,7 +1,7 @@
 /* Älvstugans fjärilsrum: hitta sex par utan tidsgräns. */
 (function(root){
 'use strict';
-const entrance=Object.freeze({x:475,y:337,radius:28});
+const entrance=Object.freeze({x:520,y:325,radius:28});
 const species=Object.freeze([{name:'Citronfjäril',color:'#f4d45c',mark:'●'},{name:'Blåvinge',color:'#83bdf0',mark:'◆'},{name:'Rosa fjäril',color:'#eaa6c9',mark:'♥'},{name:'Vit fjäril',color:'#f7f0dc',mark:'✿'},{name:'Lila fjäril',color:'#b8a2e8',mark:'★'},{name:'Orange fjäril',color:'#f1a05a',mark:'▲'}].map(Object.freeze));
 function near(region,x,y,car,heli){return region==='alvangen'&&!car&&!heli&&Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-entrance.x,y-entrance.y)<=entrance.radius;}
 function fresh(random=Math.random){
