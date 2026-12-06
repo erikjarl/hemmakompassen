@@ -59,6 +59,23 @@
  function missingPartHint(region,from,found){
   return nearestTarget(region,from,SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName}))));
  }
+ // A selected hint follows one target, never jumps to another as Lage moves.
+ function createHintTracker(){
+  let selected=null;
+  return {
+   select(kind,region,hint){selected=hint&&['lost-compass','moon-stone'].includes(kind)?{kind,region,id:hint.id}:null;},
+   clear(){selected=null;},
+   kind(){return selected?.kind||null;},
+   read(region,from,monsters,found,unlocked){
+    if(!selected)return null;
+    if(!unlocked||selected.region!==region){selected=null;return null;}
+    const candidates=selected.kind==='lost-compass'?monsters.filter(m=>m.ready&&m.mode==='wild'):SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName})));
+    const hint=nearestTarget(region,from,candidates.filter(p=>p.id===selected.id));
+    if(!hint){selected=null;return null;}
+    return {...hint,kind:selected.kind};
+   }
+  };
+ }
  // Temporary powers use active play time only and never persist cooldown state.
  const POWER_RULES=Object.freeze({'frost-crown':Object.freeze({duration:12,cooldown:45}),'sun-amulet':Object.freeze({duration:20,cooldown:60})});
  function createPowers(){
@@ -142,5 +159,5 @@
    total:()=>ITEMS.length
   };
  }
- root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,missingPartHint,createPowers,POWER_RULES};
+ root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,missingPartHint,createHintTracker,createPowers,POWER_RULES};
 })(typeof window!=='undefined'?window:globalThis);

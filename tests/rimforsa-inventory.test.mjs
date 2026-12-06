@@ -142,3 +142,23 @@ test('power status distinguishes active seconds from cooldown and clears after r
  for(let i=0;i<410;i++)p.tick(.1);
  assert.equal(p.statusText(),'');p.reset();assert.equal(p.statusText(),'');
 });
+
+test('live compass keeps the selected monster, updates direction and stops when caught or changing map',()=>{
+ const c={};vm.runInNewContext(script,c);const inv=c.RimforsaInventory,t=inv.createHintTracker(),m={id:'siso',name:'Siso',region:'kisa',mode:'wild',ready:true,x:100,y:50};
+ t.select('lost-compass','kisa',inv.monsterHint('kisa',{x:50,y:50},[m]));
+ assert.equal(t.read('kisa',{x:50,y:50},[m],new Set(),true).direction,'öster');
+ assert.equal(t.read('kisa',{x:150,y:50},[m,{...m,id:'closer',x:151}],new Set(),true).direction,'väster');
+ assert.equal(t.read('kisa',{x:150,y:50},[{...m,mode:'follow'}],new Set(),true),null);
+ assert.equal(t.kind(),null);
+ t.select('lost-compass','kisa',{id:m.id});
+ assert.equal(t.read('south',{x:50,y:50},[m],new Set(),true),null);
+ assert.equal(t.kind(),null);
+});
+test('moon tracking ends on collecting the chosen part, revoking the set or cancelling',()=>{
+ const c={};vm.runInNewContext(script,c);const inv=c.RimforsaInventory,t=inv.createHintTracker(),from={x:280,y:800},found=new Set();
+ const hint=inv.missingPartHint('kisa',from,found);
+ t.select('moon-stone','kisa',hint);assert.equal(t.read('kisa',from,[],found,true).id,hint.id);
+ found.add(hint.id);assert.equal(t.read('kisa',from,[],found,true),null);
+ t.select('moon-stone','kisa',hint);assert.equal(t.read('kisa',from,[],new Set(),false),null);
+ t.select('moon-stone','kisa',hint);t.clear();assert.equal(t.kind(),null);
+});
