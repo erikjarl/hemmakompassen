@@ -1,3 +1,7 @@
+## 2026-12-06 – Kompass och månsten i spelkontrollerna
+
+2026-12-06 – FOEREMAL-01: färdig kompass och månsten får egna snabbknappar direkt i spelkontrollerna, delad aktivering med väskan, sök igen, tydlig riktning/närhet och besked om mål saknas (bcd6daa9). 18 assertioner mot faktisk kod i simulerad DOM godkända. Föregående saga/start/WebKit 47705347825, served assets 47705347810 och Pages 47705346698 godkända; bred UI 47705347811 röd. Ny CI/Pages kvar. Inkorg: inga pending, två tidigare accepterade kvar. Södra skogsbygdens PNG saknas på main och Git-blobsökning gav 404; inte nygenererad.
+
 ## 2026-12-06 – Första berättarintroduktionen
 
 2026-12-06 – START-SAGA-01: femstegs svensk första-gångssaga med befintliga kartbilder, korrekt hypnosförklaring (tre träffar), tal efter användargest, tyst läsläge, hoppa över, frivillig repris, lokal versionsmärkt gäst-/kontoflagga och paus av spelmusik/huvudspel (e67ab15e, f6dc7834). 19 assertioner mot faktiskt hämtad introimplementation med simulerad DOM och talmotor godkända; browser/WebKit och Pages ännu ej verifierade. Inga nya filmscener eller molnsynkad introflagga. Södra skogsbygdens PNG saknas ännu på main. Inkorg: inga nya pending, två tidigare accepterade ärenden kvar. Browser-testet kompletterat med tyst saga, hypnosbild, hopp och återbesök; övriga starttest-fixturer markerar tidigare sedd saga för att testa själva spelvärlden. Testerna har inte körts färdigt i detta pass.
