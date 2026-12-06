@@ -1,3 +1,7 @@
+## 2026-12-06 – Underhåll av spelkontrakt
+
+2026-12-06 – TEST-SPEL: hämtade faktiska CI-loggar, game-contracts 132/150 godkända, 18 fel i äldre kontroller; rättade gamla funktionssignaturer, versionskrav, fyra förskolekompisar och trollgrafik/interaktionskontrakt i nio testfiler (559abdbb). 17 extraherade statiska testblock godkända mot aktuell kod; inga tester borttagna och ingen produktionskod ändrad. Full Node/CI kvar. Bred visual-jobb stoppas också av separata Hemmakompassen-fel, inte ändrade inom spelpasset. Föregående laddningsskärm start/WebKit 47709865134, served assets 47709865124 och Pages 47709864392 godkända. Inkorg inga nya pending, två accepterade kvar. Södra skogsbygdens PNG saknas ännu på main.
+
 ## 2026-12-06 – Verkligt laddningsförlopp och inputspärr
 
 2026-12-06 – START-LOAD-01: verkligt laddningsförlopp för karta, gångmask och Lage-sprite (0–3 resurser), tillgänglig progressbar, tydligt spritefel och omstart. Tangentinput spärras vid laddning/kontogate/saga och pågående rörelse avbryts när sagan öppnas (d21a86af). 15 isolerade assertioner mot faktisk kod med simulerad DOM godkända; ny CI/WebKit/Pages kvar. Föregående ljudpass: start/WebKit 47708295348, served assets 47708295333 och Pages 47708295016 godkända; bred UI 47708295412 röd. Inkorg inga nya pending, två accepterade kvar. Södra skogsbygden: exakt original i bibliotek och materialiserad PNG (4054618 byte); bildläsaren returnerade endast en bildreferens, inte överförbara råbytes till GitHub-anslutningen; PNG saknas ännu på main.
