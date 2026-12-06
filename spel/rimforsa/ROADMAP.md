@@ -37,6 +37,8 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **NÄSTA ROTATIONSPOSITION: KARTBILD-ALLA-01 – verifiera Kisas nya publicering/starttest; börja nya bildkartor söderut från Kisa. Inkorgen först.**
 
+- [ ] **SODER-01 – Södra skogsbygden**, första nya kartdelen söder om Kisa. Kart-ID `sodraskogsbygden`; exakt originalfil `sodraskogsbygden.png`, mål `spel/rimforsa/sodraskogsbygden.png`. Bildbeställning registrerad före generering 2026-12-06. Fiktiv skogsbygd, nord–sydlig genomgående väg, sjö, gårdar och stigar. Status: bild ännu inte skapad; ingen spelportal öppnas innan tillgång och geometri är verifierade.
+
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
 **Senaste avslutningsnotis:** 2026-12-06 – KARTBILD-ALLA-01: ägarens kisa.png verifierad på main, exakt Git-blob 68fe0c108eb632ee1b8dbcc7a494f39fb9507b67 (3718303 byte). Förra fyndändringen publicerad: Pages 47669722612, served assets 47669723816 och oberoende start 47669723833 godkända; bred UI 47669723817 underkänd. Kisas nya original-PNG och matchande aktiva geometri anslutna; gammal SVG bevarad. Reservritning delar samma hinder/väg/broar, tretton kartmål anpassade, tre fynd-ID och Siso bevarade. 2340 isolerade kontroller godkända, 16131 nåbara 8px-celler. Browserprov anpassat till nya originalets raster och hinder, ny CI/publicering och visuell slutkontroll kvar. Alla befintliga kartdelars originalbilder integrerade i kod; fortsätt därefter med nya bildkartor söderut från Kisa (inte västerut). Ingen ny värld räknas för bildbytet.
