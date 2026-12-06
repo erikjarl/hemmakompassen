@@ -275,7 +275,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 </script>
 <script src="./save-storage.js?v=11"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
-<script src="./audio.js?v=50"></script>
+<script src="./audio.js?v=51"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=3"></script>
@@ -775,6 +775,7 @@ let homeTreasureBalance=0;
   const activated=powers.activate(id,{unlocked:true,region,from:state,monsters:monsters.all,riding:state.inCar||state.inHeli});
   if(!activated)return false;
   if(fromBag)closeBag();
+  audio.collectionPower?.(id);
   document.getElementById('quickPowerNotice').textContent='';
   message.textContent=id==='frost-crown'?(monsters.getMonster(activated)?.name||'Monstret')+' är fruset!':'Solens amulett ger extra fart!';
   coinNoticeUntil=performance.now()+3500;
@@ -785,7 +786,7 @@ let homeTreasureBalance=0;
   const compass=id==='lost-compass';
   const hint=compass?window.RimforsaInventory.monsterHint(region,state,monsters.all):window.RimforsaInventory.missingPartHint(region,state,new Set(bag.collectedParts()));
   tracker.select(id,region,hint);refreshTracking();
-  if(hint)return hint.name+': '+hint.direction+(hint.distance<=24?'!':' – '+hint.range+'.');
+  if(hint){audio.collectionPower?.(id);return hint.name+': '+hint.direction+(hint.distance<=24?'!':' – '+hint.range+'.');}
   if(compass)return 'Inget vilt monster på den här kartan. Prova en annan kartdel!';
   const destinations=new Map();
   for(const set of bag.collections())for(const entry of set.missingRegions){
