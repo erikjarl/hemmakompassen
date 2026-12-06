@@ -43,7 +43,7 @@ try {
    await hudPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
    await hudPage.evaluate(()=>window.__rimforsaTest.moveTo(630,18));
    await hudPage.waitForFunction(()=>window.__rimforsaTest.state.camY<=document.getElementById('world').height/2+1);
-   if(width===390){const house=await hudPage.evaluate(()=>{const t=window.__rimforsaTest,h=window.RimforsaGingerHouse;return {blocked:!t.canStand(h.X,h.Y),farms:[710,770,830].every(x=>t.canStand(x,237)),approach:t.canStand(770,216),road:t.canStand(680,250)};});assert(Object.values(house).every(Boolean),JSON.stringify(house));}
+   if(width===390){const house=await hudPage.evaluate(()=>{const t=window.__rimforsaTest,h=window.RimforsaGingerHouse;return {blocked:!t.canStand(h.X,h.Y),farms:[710,770,830].every(x=>t.canStand(x,237)),approach:t.canStand(770,216),road:t.canStand(680,250)};});assert(Object.values(house).every(Boolean),JSON.stringify(house));await hudPage.evaluate(()=>window.__rimforsaTest.moveTo(770,216));await hudPage.waitForFunction(()=>{const t=window.__rimforsaTest,c=document.getElementById('world');return Math.abs(t.state.camY-Math.max(c.height/2,216))<3&&Math.abs(t.state.camX-770)<3;});await hudPage.screenshot({path:'rimforsa-ginger-house-mobile.png'});await hudPage.evaluate(()=>window.__rimforsaTest.moveTo(630,18));await hudPage.waitForFunction(()=>window.__rimforsaTest.state.camY<=document.getElementById('world').height/2+1);}
    const layout=await hudPage.evaluate(()=>{
     const canvas=document.getElementById('world'),r=canvas.getBoundingClientRect();
     const ids=['area','landHearts','coinScore','fuelHud','mini','miniMapBtn'];

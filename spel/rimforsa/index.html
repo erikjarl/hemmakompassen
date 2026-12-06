@@ -2897,7 +2897,9 @@ function paintFarmPlots(g){
   rect(-5,14,10,3,stage===4?'#f6dc76':'#7b5b39');
  }
 }
-function drawFarmMarker(){ctx.save();ctx.translate(Math.round(canvas.width/2-state.camX),Math.round(canvas.height/2-state.camY));drawFarmAccess(ctx);paintFarmPlots(ctx);window.RimforsaGingerHouse.paint(ctx,performance.now()/1000,true);ctx.restore();}
+function drawFrozenMarkers(){const w=canvas.width,h=canvas.height;for(const m of monsters.all){if(!powers.frozen(m,region))continue;ctx.save();ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText('❄️',m.x-state.camX+w/2,m.y-state.camY+h/2-65);ctx.restore();}}
+function drawGingerHouse(){ctx.save();ctx.translate(Math.round(canvas.width/2-state.camX),Math.round(canvas.height/2-state.camY));window.RimforsaGingerHouse.paint(ctx,performance.now()/1000,true);ctx.restore();}
+function drawFarmMarker(){ctx.save();ctx.translate(Math.round(canvas.width/2-state.camX),Math.round(canvas.height/2-state.camY));drawFarmAccess(ctx);paintFarmPlots(ctx);ctx.restore();}
 // A decorative layer must not terminate the game loop or hide the player.
 const reportedDrawErrors=new Set();
 function drawLayer(name,fn){
@@ -2941,11 +2943,10 @@ leaveDarkForestButton.addEventListener('click',()=>{
    drawLayer('outer map',()=>{ctx.translate(Math.round(w/2-state.camX),Math.round(h/2-state.camY));if(region==='ranch')ranch.paint(ctx);else if(region==='west')west.paint(ctx);else if(region==='kisa')kisa.paint(ctx);else if(region==='sodraskogsbygden')sodra.paint(ctx);else if(region==='skogsvagen')forest.paint(ctx);else if(region==='angsbacken')meadow.paint(ctx);else if(region==='tallheden')heath.paint(ctx);else if(region==='kopparskogen')copper.paint(ctx);else if(region==='silverdalen')silver.paint(ctx);else if(region==='alvangen')elf.paint(ctx);else if(region==='mossdalen')moss.paint(ctx);else if(region==='vassjon')vass.paint(ctx);else if(region==='granmyren')gran.paint(ctx);else if(region==='ravangen')fox.paint(ctx);else if(region==='bjorkdalen')birch.paint(ctx);else paintSouthBackground(ctx);});
 
    drawLayer('collectible parts',paintMapParts);
-   drawLayer('frozen monster marker',()=>{for(const m of monsters.all){if(!powers.frozen(m,region))continue;ctx.save();ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText('❄️',m.x-state.camX+w/2,m.y-state.camY+h/2-65);ctx.restore();}});
    if(heliRegion===region)drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000));
    if(state.inCar)drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true));
    else{if(carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));if(!state.inHeli)drawLayer('player',drawPlayer);}
-   drawLayer('monsters',()=>window.RimforsaMonsters.draw(ctx,monsters,region,state.camX,state.camY,w,h,state.inCar||state.inHeli));drawLayer('captured NPCs',()=>drawCapturedNpcs(ctx,w,h));
+   drawLayer('monsters',()=>window.RimforsaMonsters.draw(ctx,monsters,region,state.camX,state.camY,w,h,state.inCar||state.inHeli));drawLayer('captured NPCs',()=>drawCapturedNpcs(ctx,w,h));drawLayer('frozen monster marker',drawFrozenMarkers);
    if(dark)drawLayer('darkness',()=>window.RimforsaDarkness.paintDark(ctx,w,h,state.x-state.camX+w/2,state.y-state.camY+h/2-14,lit,85));
    drawLayer('minimap',()=>drawMap(mc,mini.width,mini.height));return;
   }
@@ -2955,11 +2956,13 @@ leaveDarkForestButton.addEventListener('click',()=>{
  drawLayer('dragon',()=>dragon.draw(ctx,state.camX,state.camY,w,h));drawLayer('ice',drawIce);drawLayer('NPCs',()=>npcSystem.draw(ctx,state.camX,state.camY,w,h,sprite));
  // Ground actors share a single depth order, including parked vehicles.
  const penActors=groundMonsters.map(m=>({y:m.y,paint:()=>drawLayer('monster '+m.id,()=>{if(m.external)drawCapturedNpcs(ctx,w,h,[m]);else window.RimforsaMonsters.draw(ctx,{all:[m]},region,state.camX,state.camY,w,h,false);})}));
+ penActors.push({y:window.RimforsaGingerHouse.Y+32,paint:()=>drawLayer('ginger house',drawGingerHouse)});
  if(!state.inCar&&carRegion===region)penActors.push({y:carPos.y,paint:()=>drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false))});
  if(state.inCar)penActors.push({y:state.y,paint:()=>drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true))});
  else if(!state.inHeli)penActors.push({y:state.y,paint:()=>drawLayer('player',drawPlayer)});
  if(heliRegion===region&&!state.inHeli)penActors.push({y:helicopter.position.y,paint:()=>drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000))});
  window.RimforsaMonsters.paintDepth( penActors );
+ drawLayer('frozen monster marker',drawFrozenMarkers);
  // Flying helicopter must pass above the ground actors.
  if(heliRegion===region&&state.inHeli)drawLayer('helicopter',()=>helicopter.draw(ctx,state.camX,state.camY,w,h,performance.now()/1000));
  ctx.strokeStyle='#1b3028';ctx.lineWidth=2;ctx.strokeRect(1,1,w-2,h-2);

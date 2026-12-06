@@ -28,6 +28,7 @@ jobs:
           name: rimforsa-start
           path: |
             rimforsa-start.png
+            rimforsa-ginger-house-mobile.png
             rimforsa-ranch-arrival.png
             rimforsa-ranch-map.png
             rimforsa-ranch-map-mobile.png

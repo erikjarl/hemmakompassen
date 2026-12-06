@@ -141,3 +141,22 @@ test('simultaneous saves from two sessions accept exactly one revision and prese
  assert.equal(loser.el('lageCloudConflictNotice').hidden,false);
  assert.equal(await loser.api.persist(true),false);assert.equal(server.row.revision,1);
 });
+
+test('complete magical collections survive account snapshot transfer without leaking to another account or guest',()=>{
+ const sources=['save-storage.js','inventory.js'].map(name=>fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'));
+ const id='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+ function store(){const m=new Map();return {get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}
+ function boot(local,session){const window={localStorage:local,sessionStorage:session};for(const src of sources)vm.runInNewContext(src,{window});return {slot:window.RimforsaCloudSlot,api:window.RimforsaInventory,bag:window.RimforsaInventory.createInventory(window.RimforsaSaveStorage)};}
+ const local=store(),session=store();let a=boot(local,session);const key=a.api.key;
+ local.setItem(key,JSON.stringify(['lost-compass-1']));a.slot.activate(id,2,{});a=boot(local,session);
+ for(const set of a.api.sets)for(const p of set.parts)assert(a.bag.collectPart(p.id).added);
+ assert(a.api.sets.every(set=>a.bag.completedSet(set.id)));
+ const power=a.api.createPowers();assert(power.activate('sun-amulet',{unlocked:true,from:{x:1,y:1}}));assert.equal(power.walkMultiplier(),1.35);
+ const snap=JSON.parse(JSON.stringify(a.slot.snapshot()));assert.deepEqual(Object.keys(snap),[key]);assert.equal(JSON.parse(snap[key]).length,33);
+ assert.equal(local.getItem(key),'["lost-compass-1"]');
+ const device=store(),fresh=store();boot(device,fresh).slot.activate(id,3,snap);let b=boot(device,fresh);
+ assert(b.api.sets.every(set=>b.bag.completedSet(set.id)));assert.equal(b.api.createPowers().walkMultiplier(),1);
+ b.slot.activate(other,0,{});b=boot(device,fresh);assert.equal(b.bag.collectedParts().length,0);assert(!b.bag.completedSet('frost-crown'));
+ b.slot.activate(id,3,snap);b=boot(device,fresh);assert(b.bag.completedSet('frost-crown'));assert(b.bag.completedSet('forest-lantern'));
+ a.slot.deactivate();a=boot(local,session);assert.equal(a.bag.collectedParts().length,1);assert(!a.bag.completedSet('lost-compass'));
+});
