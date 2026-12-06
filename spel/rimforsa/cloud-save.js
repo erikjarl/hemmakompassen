@@ -114,10 +114,13 @@ async function check(){if(leavingPage||busy||localStorageUnsafe)return;if(!slot.
  // A lost response must not turn our own confirmed write into a conflict.
  // Match the exact submitted snapshot, not the current (possibly newer) play state.
  if(row&&pendingWrite&&row.revision===pendingWrite.revision+1&&fingerprint(row.progress)===pendingWrite.serialized&&localRevision===pendingWrite.revision){
-  slot.advance(row.revision);pendingWrite=null;
+  slot.advance(row.revision);baseline=pendingWrite.serialized;pendingWrite=null;
  }
- blocked=!row||row.revision!==slot.marker()?.revision;
- if(!blocked){baseline=fingerprint(row.progress);pendingWrite=null;}verified=true;unlockAccount();
+ // Revision alone is insufficient if a server snapshot was changed without
+ // advancing it. Preserve the last confirmed baseline across focus/retry.
+ const serverFingerprint=row?fingerprint(row.progress):null;
+ blocked=!row||row.revision!==slot.marker()?.revision||(baseline!==null&&serverFingerprint!==baseline);
+ if(!blocked){baseline=serverFingerprint;pendingWrite=null;}verified=true;unlockAccount();
  const backed=blocked?checkpointLatest():checkpoint();
  say(blocked?'En annan enhet har ändrat sparfilen. '+(backed?'Dina lokala framsteg är säkerhetskopierade. ':'Senaste framstegen kunde inte säkerhetskopieras helt; behåll fliken öppen. ')+'Ladda från molnet för att fortsätta därifrån.':'Kontot är aktivt. Framstegen sparas automatiskt.');
  }catch{if(epoch===authEpoch)lockAccount('Kunde inte kontrollera kontot. Försök igen när anslutningen fungerar.');}
