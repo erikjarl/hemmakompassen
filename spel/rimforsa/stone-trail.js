@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const rows=Object.freeze(["....#G",".##.C.",".C####",".#.#..","S##C.."]),W=6,H=5,start=24,goal=5;
-const entrance=Object.freeze({x:330,y:410,radius:28});
+const entrance=Object.freeze({x:330,y:435,radius:28});
 const tile=i=>Number.isInteger(i)&&i>=0&&i<W*H?rows[Math.floor(i/W)][i%W]:'.';
 const crystals=Object.freeze(Array.from({length:W*H},(_,i)=>i).filter(i=>tile(i)==='C'));
 function near(region,x,y,car,heli){return region==='bjorkdalen'&&!car&&!heli&&Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-entrance.x,y-entrance.y)<=entrance.radius;}
