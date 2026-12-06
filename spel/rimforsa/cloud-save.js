@@ -175,6 +175,16 @@ async function persist(manual=false){
   progress=slot.snapshot();serialized=fingerprint(progress);
   if(serialized===baseline){checkpoint();if(manual)say('Sparfilen är redan aktuell.');return true;}
  }
+ // Verify the confirmed baseline before an ordinary dirty write as well.
+ const beforeWrite=await getRow(u.id);
+ if(epoch!==authEpoch)return false;
+ if(!beforeWrite||beforeWrite.revision!==rev||fingerprint(beforeWrite.progress)!==baseline){
+  blocked=true;const backed=checkpointLatest();
+  say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;
+ }
+ if(!window.RimforsaCaptureProgress()){checkpoint();say('Kunde inte samla in de senaste framstegen. Försöker igen automatiskt.');return false;}
+ progress=slot.snapshot();serialized=fingerprint(progress);
+ if(serialized===baseline){checkpoint();if(manual)say('Sparfilen är redan aktuell.');return true;}
  pendingWrite={revision:rev,serialized};checkpoint();
  let data=null,error=null;
  try{({data,error}=await client.from('lage_game_saves').update({progress,revision:rev+1,updated_at:new Date().toISOString()}).eq('user_id',u.id).eq('revision',rev).select('revision').maybeSingle());}catch(e){error=e;}
