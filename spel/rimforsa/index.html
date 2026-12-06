@@ -105,7 +105,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <section class="world-status" aria-label="Spelstatus utanför kartan">
   <div class="world-status-info"><div class="status-top"><div class="area" id="area">Rimforsa</div><span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span></div>
   <span class="coinScore" id="coinScore" aria-label="Myntsaldo och insamlade guldmynt">🪙 0 · Hittade 0/20</span>
-  <div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div id="mapArtNotice" role="status" hidden></div><div id="darknessNotice" role="status" hidden style="font-size:11px;color:#ffe29a"></div><button type="button" id="leaveDarkForest" hidden>☀️ Gå ut ur mörkret</button><button type="button" id="cancelWalkRoute" hidden aria-label="Avbryt automatisk gångrutt">✋ Stanna</button></div>
+  <div class="fuel-hud" id="fuelHud">⛽ Bil 0% · Båt 0%</div><div id="mapArtNotice" role="status" hidden></div><div id="lageCloudConflictNotice" hidden style="font-size:12px;color:#ffe29a;overflow-wrap:anywhere"><span role="status">☁️ Olika sparfiler. Molnsparningen är pausad.</span><button type="button" class="smallBtn" id="lageCloudConflictJump" style="display:block;min-height:44px;margin-top:3px;white-space:normal">Visa sparalternativ</button></div><div id="darknessNotice" role="status" hidden style="font-size:11px;color:#ffe29a"></div><button type="button" id="leaveDarkForest" hidden>☀️ Gå ut ur mörkret</button><button type="button" id="cancelWalkRoute" hidden aria-label="Avbryt automatisk gångrutt">✋ Stanna</button></div>
   <div class="world-map-tools"><canvas id="mini" class="minimap" width="128" height="96" aria-label="Minikarta över Rimforsa" role="img"></canvas><button class="mapBtn" id="miniMapBtn">STOR KARTA</button></div>
  </section>
  <section class="game-frame" aria-label="Spelplan: utforska Rimforsa till fots">
@@ -3723,5 +3723,5 @@ if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
 
 </script>
 <script src="../../backend-config.js"></script>
-<script type="module" src="./cloud-save.js?v=20"></script>
+<script type="module" src="./cloud-save.js?v=21"></script>
 </body></html>

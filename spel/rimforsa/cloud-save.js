@@ -4,6 +4,7 @@ const client=createClient(config.supabaseUrl,config.supabasePublishableKey,{auth
 const slot=window.RimforsaCloudSlot;
 const status=document.getElementById('lageCloudStatus'),activate=document.getElementById('lageCloudActivate'),save=document.getElementById('lageCloudSave'),guest=document.getElementById('lageCloudGuest'),reload=document.getElementById('lageCloudReload');
 const loginForm=document.getElementById('lageCloudLogin'),emailField=document.getElementById('lageCloudEmail'),passwordField=document.getElementById('lageCloudPassword'),loginButton=document.getElementById('lageCloudLoginButton');
+const conflictNotice=document.getElementById('lageCloudConflictNotice'),conflictJump=document.getElementById('lageCloudConflictJump');
 const gateStatus=document.getElementById('lageAccountGateStatus'),gateRetry=document.getElementById('lageAccountRetry'),gateLeave=document.getElementById('lageAccountLeave');
 let busy=false,blocked=false,verified=false,baseline=null,authEpoch=0,localStorageUnsafe=slot.isUnsafe?.()===true;
 // JSONB may return keys in a different order than sessionStorage.
@@ -44,7 +45,7 @@ function lockAccount(message){
 }
 function unlockAccount(){document.documentElement.classList.remove('lage-account-locked');}
 const say=s=>{status.textContent=s;};
-const toggle=()=>{activate.hidden=!!slot.active;save.hidden=guest.hidden=reload.hidden=!slot.active;activate.disabled=guest.disabled=reload.disabled=busy;gateRetry.disabled=gateLeave.disabled=busy||leavingPage;save.disabled=busy||!verified||blocked;if(loginForm){loginForm.hidden=!!slot.active;emailField.disabled=passwordField.disabled=loginButton.disabled=busy;}};
+const toggle=()=>{activate.hidden=!!slot.active;save.hidden=guest.hidden=reload.hidden=!slot.active;activate.disabled=guest.disabled=reload.disabled=busy;gateRetry.disabled=gateLeave.disabled=busy||leavingPage;save.disabled=busy||!verified||blocked;if(conflictNotice)conflictNotice.hidden=!(slot.active&&verified&&blocked&&!leavingPage);if(conflictJump)conflictJump.disabled=busy||!verified||!blocked||leavingPage;if(loginForm){loginForm.hidden=!!slot.active;emailField.disabled=passwordField.disabled=loginButton.disabled=busy;}};
 async function user(){const {data,error}=await client.auth.getUser();if(error||!data?.user)return null;return data.user;}
 async function getRow(id){const {data,error}=await client.from('lage_game_saves').select('revision,progress').eq('user_id',id).maybeSingle();if(error)throw error;return data;}
 function reloadDecision(before, after, ask) {
@@ -199,6 +200,10 @@ if(loginForm)loginForm.addEventListener('submit',event=>{
  if(!email||!password){say('Fyll i e-postadress och lösenord.');return;}
  passwordField.value='';
  loadAccount({email,password});
+});
+conflictJump?.addEventListener('click',()=>{
+ if(busy||!slot.active||!verified||!blocked||leavingPage)return;
+ reload.scrollIntoView?.({block:'center',behavior:'auto'});reload.focus?.({preventScroll:true});
 });
 reload.addEventListener('click',()=>{if(confirm('Ladda molnets senaste sparfil? Osparade framsteg i denna flik ersätts.'))loadAccount();});
 save.addEventListener('click',()=>persist(true));
