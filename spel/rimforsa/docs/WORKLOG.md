@@ -1,3 +1,7 @@
+## 2026-12-06 – Visuell kartkontroll och kompakt mobilzoom
+
+2026-12-06 – TALLHEDEN/ANGSBACKEN-ORIGINAL-01: privat inkorg inga pending/accepted. Föregående molnsparning start/WebKit 47610384987, served assets 47610385027 och Pages 47610384370 godkända; bred UI 47610385100 underkänd. Nio verkliga skärmbilder i artefakt 15971665314 visuellt granskade (ankomst, helkarta, mobilkarta, zoom för båda världar samt Ekokammaren). Zoomknappar på samma rad med minst 44 px höjd, kortare hjälpinstruktion; kod 6792c1d1/0bd21c42 och riktade browserprov 3e02a877. 56 isolerade Chromium-layoutassertioner vid sju bredder 280–480 px samt fyra inline-syntaxkontroller godkända; ny fullspel-CI, publicering och ny visuell zoomkontroll kvar. Ingen kartgeometri eller sparning ändrad. Dagens mål tidigare verifierade. Nästa: inkorg och ranchens verkliga tvåenhetssynk.
+
 ## 2026-12-06 – Förkontroll vid ändrad molnsparning
 
 2026-12-06 – MONSTERRANCH-01 etapp 31: privat inkorg inga pending/accepted. Vanlig ändrad molnsparning kontrollerar nu serverns revision och tidigare bekräftade innehåll före skrivning, bevarar lokal återställningskopia vid avvikelse och fångar nya framsteg under kontrollen. Kod 77dc7c51, regressioner 25892d82. 20 isolerade asynkrona scenarier med 119 assertioner godkända (3 nya/14 assertioner), körda med simulerad klient. Verklig autentiserad tvåenhetssynk och ny CI/Pages kvar; inga användarsparningar eller databasschema ändrade. Dagens mål tidigare verifierade. Nästa: inkorg och visuella originalbildskontroller; tvåenhetstest kvar.
