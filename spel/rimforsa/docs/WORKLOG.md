@@ -1,3 +1,7 @@
+## 2026-12-06 – Molnrevision vid manuell sparning
+
+2026-12-06 – MONSTERRANCH-01: privat inkorg inga pending/accepted. Manuell oförändrad sparning kontrollerar nu molnets revision och innehåll före aktuellt-besked, bevarar lokal återställning vid konflikt och fångar framsteg under läsningen; oförändrad automatisk sparning får inga extra nätanrop. Commit 989e83d8 på main, fyra nya isolerade scenarier med 20 godkända assertioner mot faktisk JS med simulerad klient. Ingen verklig autentiserad tvåenhetssession eller ny browser/Pages verifierad; inga användarsparningar ändrade. Dagens mål tidigare verifierade. Nästa: inkorg och visuella originalbildskontroller; tvåenhetstest kvar.
+
 ## 2026-12-06 – Ängsbackens norra kartmål
 
 Inkorgen kontrollerad: inga pending/accepted. Föregående Tallheden start/WebKit 47591506013, served assets 47591505951 och Pages 47591505913 godkända; bred UI underkänd. Stenbacken/Norra åkerstigen separerade, gemensam rit-/tryckgeometri och exakt namnyta får företräde framför markörhalo med bevarad direkt markörträff. Commit 9558b006; 1482 isolerade prov (1408 punkter längs bilvägens mittlinje, nio landmärken i fyra skalor, överlapp och avstånd) och fem syntaxkontroller godkända. Originalbildens direkta hämtning blockerad; senaste CI-artefakt saknar Ängsbacken. Full visuell originalbildskontroll och ny browserkontroll kvar. Nästa huvuduppgift ranchens autentiserade tvåenhetssynk. Dagens mål tidigare verifierade.
