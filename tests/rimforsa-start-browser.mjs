@@ -232,7 +232,7 @@ try {
  try{
   await forestPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await forestPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaForestWorld.artworkReady(),{},{timeout:25000});
-  await verifyStaticRaster(forestPage,'RimforsaForestWorld','./skogsvagen-karta-v1.svg?v=11','SKOGSVAGEN');
+  await verifyStaticRaster(forestPage,'RimforsaForestWorld','./skogsvagen.png?v=1','SKOGSVAGEN');
   // The actual original-map water texture must decode, not silently fall
   // back to the old flat polygon. Sample inside the existing lake.
   const texture=await forestPage.evaluate(()=>{
@@ -241,7 +241,7 @@ try {
    const p=g.getImageData(230,205,32,32).data,colors=new Set();let blue=0;
    for(let i=0;i<p.length;i+=4){colors.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);if(p[i+2]>p[i]+15&&p[i+2]>p[i+1])blue++;}
    const detail=(points)=>points.map(([x,y])=>{const p=g.getImageData(x,y,32,32).data,colors=new Set();for(let i=0;i<p.length;i+=4)colors.add((p[i]<<16)|(p[i+1]<<8)|p[i+2]);return colors.size;});
-   return {colors:colors.size,blueFraction:blue/(p.length/4),fields:detail([[550,260],[1100,385],[790,900]]),houses:detail([[550,440],[744,770],[1140,700]]),rocks:detail([[1094,168],[984,884],[339,894]])};
+   return {colors:colors.size,blueFraction:blue/(p.length/4),fields:detail([[550,260],[1100,385],[790,900]]),houses:detail([[550,455],[744,770],[1140,700]]),rocks:detail([[1094,168],[990,910],[329,930]])};
   });
   assert(texture.colors>20&&texture.blueFraction>.6&&[...texture.fields,...texture.houses,...texture.rocks].every(n=>n>20),JSON.stringify(texture));
   console.log('SKOGSVAGEN ORIGINAL RASTER WATER FIELDS HOUSES ROCKS DECODED',texture);
