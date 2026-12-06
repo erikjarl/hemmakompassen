@@ -130,3 +130,15 @@ test('temporary powers require complete sets, have bounded duration and cooldown
  for(let i=0;i<400;i++)p.tick(.1);assert.equal(p.cooldown('sun-amulet'),0);assert.equal(p.activate('frost-crown',opts),'siso');
  p.revoke('frost-crown');assert(!p.frozen(m,'kisa'));p.reset();assert.equal(p.cooldown('frost-crown'),0);
 });
+
+
+test('power status distinguishes active seconds from cooldown and clears after reset',()=>{
+ const c={};vm.runInNewContext(script,c);const p=c.RimforsaInventory.createPowers();
+ assert.equal(p.statusText(),'');
+ assert.equal(p.activate('sun-amulet',{unlocked:true,region:'kisa',from:{x:50,y:50}}),true);
+ assert.equal(p.statusText(),'☀️ 20 s');
+ for(let i=0;i<210;i++)p.tick(.1);
+ assert.match(p.statusText(),/^☀️ Laddar om \d+ s$/);
+ for(let i=0;i<410;i++)p.tick(.1);
+ assert.equal(p.statusText(),'');p.reset();assert.equal(p.statusText(),'');
+});

@@ -81,6 +81,7 @@
    walkMultiplier(following=false){return active(sun)&&!following?1.35:1;},
    remaining(id){const p=id==='frost-crown'?frost:sun;return active(p)?Math.ceil(p.until-clock):0;},
    cooldown(id){return Math.max(0,Math.ceil((ready[id]||0)-clock));},
+   statusText(){return [['frost-crown','❄️'],['sun-amulet','☀️']].map(([id,icon])=>{const left=this.remaining(id),wait=this.cooldown(id);return left?icon+' '+left+' s':wait?icon+' Laddar om '+wait+' s':'';}).filter(Boolean).join(' · ');},
    revoke(id){if(id==='frost-crown')frost=null;else if(id==='sun-amulet')sun=null;},
    reset(){frost=sun=null;clock=0;ready={'frost-crown':0,'sun-amulet':0};}
   };

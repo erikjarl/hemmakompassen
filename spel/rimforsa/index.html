@@ -256,7 +256,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=18"></script>
+<script src="./inventory.js?v=19"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -3017,7 +3017,7 @@ function tick(now){
  // huvudkartan är dold bakom butik, minispel, väska eller förlustdialog.
  const worldPlaying=worldIsPlaying();
  if(worldPlaying)powers.tick(dt);
- const powerStatus=document.getElementById('powerStatus'),powerText=[powers.remaining('frost-crown')?'❄️ '+powers.remaining('frost-crown')+' s':'',powers.remaining('sun-amulet')?'☀️ '+powers.remaining('sun-amulet')+' s':''].filter(Boolean).join(' · ');if(powerStatus.textContent!==powerText)powerStatus.textContent=powerText;powerStatus.hidden=!powerText;
+ const powerStatus=document.getElementById('powerStatus'),powerText=powers.statusText();if(powerStatus.textContent!==powerText)powerStatus.textContent=powerText;powerStatus.hidden=!powerText;
  document.getElementById('hypTroll').hidden=!(worldPlaying&&region==='rimforsa'&&!state.inHeli&&!state.inCar&&nearTroll()&&monsters.troll.mode==='wild');
  let previousHeli=worldPlaying&&state.inHeli?{...helicopter.position}:null;
  if(worldPlaying&&!state.inCar&&!state.inHeli)advanceJump(dt);else cancelJump();
