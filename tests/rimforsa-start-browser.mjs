@@ -34,10 +34,11 @@ async function verifyStaticRaster(page,worldName,asset,label){
 }
 
 const browser=await chromium.launch({headless:true});
+async function gamePage(options){const page=await browser.newPage(options);await page.addInitScript(()=>localStorage.setItem('lage-saga-seen-v1:guest','1'));return page;}
 try {
  // The entire world canvas must remain uncovered on phone and desktop, even at its north edge.
  for(const width of [320,390,780]){
-  const hudPage=await browser.newPage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
+  const hudPage=await gamePage({viewport:{width,height:844},isMobile:width<500,hasTouch:width<500});
   try{
    await hudPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
    await hudPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
@@ -59,7 +60,7 @@ try {
  }
 
  // Northern ranch: old save migrates, real map UI, both portal directions.
- const ranchPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const ranchPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   const errors=[];ranchPage.on('pageerror',e=>errors.push(e.message));
   await ranchPage.addInitScript(()=>localStorage.setItem('rimforsa-monsters-v1',JSON.stringify({dudda:true})));
@@ -179,7 +180,7 @@ try {
 
  // Ulrika cave: enter through the real interaction, draw both images,
  // collect gold with keyboard and real Chromium touch, and verify persistence.
- const cavePage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const cavePage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const errors=[];cavePage.on('pageerror',err=>errors.push(err.message));
   await cavePage.addInitScript(()=>{
@@ -229,7 +230,7 @@ try {
   console.log('ULRIKA CAVE ART, KEYBOARD, TOUCH, EXIT, GOLD PERSISTENCE OK');
  }finally{await cavePage.close();}
  // Skogsvägen: real image, road-only transitions and all three transport modes.
- const forestPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const forestPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   await forestPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await forestPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaForestWorld.artworkReady(),{},{timeout:25000});
@@ -427,7 +428,7 @@ try {
  }finally{await forestPage.close();}
  // New region: actual image decoding, road-only transitions, walk/car/heli roundtrip.
  // Tallheden: all three travel modes, exact west/east road continuity and cached background.
- const heathPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const heathPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   await heathPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await heathPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.RimforsaHeathWorld.artworkReady(),{},{timeout:25000});
@@ -732,7 +733,7 @@ try {
    console.log('TALLHEDEN ROAD ROUNDTRIP',mode,checks);
   }
  }finally{await heathPage.close();}
- const kisaPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const kisaPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   await kisaPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await kisaPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaKisaWorld.artworkReady(),{},{timeout:25000});
@@ -800,7 +801,7 @@ try {
   }
  }finally{await kisaPage.close();}
  // Real image decoding, mobile form, failure/reload/idempotency. No live inbox pollution.
- const monsterPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const monsterPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   // Accelerate only the 15 s form timeout, not game or browser timers.
   await monsterPage.addInitScript(()=>{const original=window.setTimeout;window.setTimeout=function(fn,delay,...args){return original.call(this,fn,delay===15000||delay===8000?250:delay,...args);};});
@@ -849,9 +850,9 @@ try {
   console.log('MONSTER PNG JPEG TIMEOUT PREVIEW RELOAD SAME UUID AND DRAFT CLEAR OK');
  } finally {await monsterPage.close();}
  // Original Ulrika map: real image, all three vehicles/modes and matching geometry.
- const terrainPage=await browser.newPage();
+ const terrainPage=await gamePage();
  try{await terrainPage.goto('http://127.0.0.1:8765/spel/rimforsa/');await terrainPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.carDrive.ready(),{},{timeout:25000});const terrain=await terrainPage.evaluate(()=>{const t=window.__rimforsaTest;return {forest:t.canStand(170,350),field:t.canStand(810,100),house:!t.canStand(300,240),rock:!t.canStand(125,489),water:!t.canStand(1390,740),beach:t.canStand(1220,740),route:t.pathTo(170,350).length,car:!t.carDrive.canDrive(170,350)};});assert(Object.values(terrain).every(Boolean),JSON.stringify(terrain));console.log('RIMFORSA OPEN TERRAIN',terrain);}finally{await terrainPage.close();}
- const westPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const westPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   await westPage.addInitScript(()=>{window.__westDraws=0;const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){const result=original.call(this,image,...args);if(image instanceof HTMLImageElement&&image.src.includes('ulrika-karta.webp'))window.__westDraws++;return result;};});
   await westPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
@@ -885,7 +886,7 @@ try {
   }
  } finally {await westPage.close();}
  // Real map: all three walking friends must be reachable and keep conversations separate.
- const npcPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const npcPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   await npcPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await npcPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
@@ -902,7 +903,7 @@ try {
   console.log('NPC REACHABLE AND SEPARATED',result);
  } finally {await npcPage.close();}
  // Monster index: real touch dialog, actual registry transitions and saved resident reload.
- const indexPage=await browser.newPage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});
+ const indexPage=await gamePage({viewport:{width:320,height:844},isMobile:true,hasTouch:true});
  try{
   await indexPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   const ready=()=>indexPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
@@ -946,7 +947,7 @@ try {
   console.log('MONSTER INDEX TOUCH PORTRAITS REGISTRY AND RELOAD OK');
  }finally{await indexPage.close();}
  // All thirteen legacy saves on the ranch: separate locations, roster, and accessible delivery area.
- const penPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const penPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   await penPage.addInitScript(()=>{for(const id of ['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken','slokis','siso','sistba','leegoo'])localStorage.setItem(id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1',JSON.stringify({[id]:true}));});
   await penPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
@@ -971,7 +972,7 @@ try {
   console.log('THIRTEEN RESIDENTS AND ROSTER',result);
  } finally {await penPage.close();}
  // Isolated touch-device food journey: actual shop controls and guest storage.
- const foodPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const foodPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   await foodPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await foodPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
@@ -1008,7 +1009,7 @@ try {
  } finally {await foodPage.close();}
  // Touch controls: buy two cans, use car and helicopter, then use a third
  // at sea. Seed only test coins, never production save data.
- const fuelPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const fuelPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   await fuelPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});
   await fuelPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
@@ -1049,7 +1050,7 @@ try {
   console.log('RESERVE TOUCH PURCHASE THREE VEHICLES NO TOW AND GUEST RELOAD OK');
  } finally {await fuelPage.close();}
  // Test the actual uploaded map and its collisions.
- const southPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const southPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
   // Actual production image must load at its correct dimensions.
   const southErrors=[];southPage.on('pageerror',e=>southErrors.push(String(e)));
@@ -1189,7 +1190,7 @@ try {
   assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.slobido.mode),'follow');await southPage.locator('#closeBoat').click();assert.equal(await southPage.evaluate(()=>window.__rimforsaTest.monsters.slobido.region),'rimforsa');
   const dockRoute=await southPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaRanchWorld.target('rimforsa');return {x:t.state.x,y:t.state.y,walkable:t.canStand(t.state.x,t.state.y),nodes:t.pathTo(p.x,p.y).length};});console.log('SLOBIDO LAND ROUTE',dockRoute);assert(dockRoute.walkable&&dockRoute.nodes>0);await southPage.locator('#showMap').click();await southPage.locator('#goMonster').click();try{await southPage.waitForFunction(()=>window.__rimforsaTest.monsters.slobido.mode==='collected'&&window.__rimforsaTest.monsters.slobido.region==='ranch',{},{timeout:65000});}catch(err){console.log('SLOBIDO STALL',await southPage.evaluate(()=>{const t=window.__rimforsaTest,s=t.monsters.slobido;return {player:{x:t.state.x,y:t.state.y,path:t.state.path.length,walkable:t.canStand(t.state.x,t.state.y)},monster:{x:s.x,y:s.y,mode:s.mode,walkable:t.canStand(s.x,s.y)},distance:Math.hypot(s.x-t.state.x,s.y-t.state.y),message:document.getElementById('message').textContent,loss:!document.getElementById('lossOverlay').hidden};}));throw err;}assert.equal(await southPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-slobido-v1')).slobido),true);console.log('SLOBIDO COLLECTED');
  }finally{await southPage.close();}
- const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const warnings=[];const errors=[];page.on('pageerror',e=>{errors.push(String(e));console.error('PAGEERROR',e.stack);});
  page.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.type(),m.text());if(m.text().includes('Boba:draw'))warnings.push(m.text());});
  await page.addInitScript(()=>{const original=CanvasRenderingContext2D.prototype.drawImage;window.__bobaDraws=0;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){const result=original.call(this,image,...args);if(image instanceof HTMLImageElement&&image.src.includes('boba-sprites.png'))window.__bobaDraws++;return result;};});
