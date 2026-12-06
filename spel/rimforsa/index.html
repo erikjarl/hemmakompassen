@@ -2864,7 +2864,7 @@ function drawLayer(name,fn){
 }
 const mapArtNotice=document.getElementById('mapArtNotice');
 function updateMapArtNotice(){
- const waiting=region==='kopparskogen'?!copper.artworkReady():region==='silverdalen'?!silver.artworkReady():region==='alvangen'?!elf.artworkReady():region==='mossdalen'?!moss.artworkReady():region==='vassjon'?!vass.artworkReady():region==='granmyren'?!gran.artworkReady():region==='ravangen'?!fox.artworkReady():region==='bjorkdalen'?!birch.artworkReady():region==='west'?!west.artworkReady():region==='kisa'?!kisa.artworkReady():region==='skogsvagen'?!forest.artworkReady():region==='angsbacken'?!meadow.artworkReady():region==='tallheden'?!heath.artworkReady():region==='south'?!southArtReady:false;
+ const waiting=region==='ranch'?!ranch.artworkReady():region==='kopparskogen'?!copper.artworkReady():region==='silverdalen'?!silver.artworkReady():region==='alvangen'?!elf.artworkReady():region==='mossdalen'?!moss.artworkReady():region==='vassjon'?!vass.artworkReady():region==='granmyren'?!gran.artworkReady():region==='ravangen'?!fox.artworkReady():region==='bjorkdalen'?!birch.artworkReady():region==='west'?!west.artworkReady():region==='kisa'?!kisa.artworkReady():region==='skogsvagen'?!forest.artworkReady():region==='angsbacken'?!meadow.artworkReady():region==='tallheden'?!heath.artworkReady():region==='south'?!southArtReady:false;
  const label=waiting?'Tillfällig kartbild visas.':'';
  if(mapArtNotice.textContent!==label)mapArtNotice.textContent=label;
  if(mapArtNotice.hidden===waiting)mapArtNotice.hidden=!waiting;
