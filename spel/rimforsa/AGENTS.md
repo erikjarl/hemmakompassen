@@ -39,7 +39,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-06 – ANGSBACKEN-ORIGINAL-01: privat inkorg SELECT inga pending/accepted. Föregående kartzoom start/WebKit 47586106706 och served assets 47586106722 godkända. Ny Hitta Lage-knapp återcentrerar förstorad karta utan att starta gångrutt; musdragning rullar kartan och förhindrar oavsiktlig rutt. Gemensam funktion för Ängsbacken, Tallheden och Kisa på main 2726d5f3. 17 isolerade DOM-/gestprov och fyra inline-syntaxkontroller godkända. Ny browser/Pages och full visuell kollisionskontroll mot originalbilder kvar; ranchens verkliga tvåenhetssynk kvar. Dagens 2/2 kartor, 1/1 portal och 1/1 samlaruppsättning tidigare browserverifierade.
+**Senaste avslutningsnotis:** 2026-12-06 – TALLHEDEN-ORIGINAL-01: inkorgen tom. Föregående start/WebKit 47590102813, assettest 47590102766 och Pages 47590102229 godkända. Två kartbilder granskade (normalöversikt, artefakt 15962327834). Ekokammaren och Skogsbrynet har separerade etiketter och exakt tryckyta med bevarade markörträffar på main 871ad085. 89 isolerade prov och fem syntaxkontroller godkända. Ny browserkontroll, visuell kollisionskontroll, Ängsbacken och ranchens tvåenhetssynk kvar. Dagens mål tidigare verifierade.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
