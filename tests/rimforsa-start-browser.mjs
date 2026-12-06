@@ -594,6 +594,7 @@ try {
      await verifyStaticRaster(heathPage,'RimforsaMossWorld','./mossdalen.png?v=1','MOSSDALEN');
      await verifyStaticRaster(heathPage,'RimforsaElfWorld','./alvangen.png?v=1','ALVANGEN');
      await verifyStaticRaster(heathPage,'RimforsaSilverWorld','./silverdalen.png?v=1','SILVERDALEN');
+     await verifyStaticRaster(heathPage,'RimforsaCopperWorld','./kopparskogen.png?v=1','KOPPARSKOGEN');
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMossWorld,e=window.RimforsaElfWorld;t.moveTo(24,m.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='alvangen'&&e.canDrive(t.state.x,t.state.y)&&m.canDrive(54,m.roadY(54))&&e.crossing('alvangen',e.W-24,e.roadY(e.W-24),1,m)?.region==='mossdalen'&&Object.values(e.landmarks).every(p=>e.canStand(p.x,p.y))&&!e.canStand(1050,850);}));
     await heathPage.waitForFunction(()=>window.RimforsaElfWorld.artworkReady());
     await heathPage.waitForFunction(()=>window.RimforsaElfWorld.artworkReady());

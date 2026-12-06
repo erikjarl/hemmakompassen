@@ -1,7 +1,7 @@
 /* Ekorrens hemliga förråd – sortera skogens fynd utan tidsgräns. */
 (function(root){
 'use strict';
-const entrance=Object.freeze({x:320,y:345,radius:28});
+const entrance=Object.freeze({x:345,y:328,radius:28});
 const kinds=Object.freeze([{name:'Ekollon',mark:'●',icon:'🌰',color:'#b47b42'},{name:'Kottar',mark:'▲',icon:'🌲',color:'#8f653c'},{name:'Äpplen',mark:'♥',icon:'🍎',color:'#cc5550'}].map(Object.freeze));
 function near(region,x,y,car,heli){return region==='kopparskogen'&&!car&&!heli&&Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-entrance.x,y-entrance.y)<=entrance.radius;}
 function fresh(random=Math.random){
