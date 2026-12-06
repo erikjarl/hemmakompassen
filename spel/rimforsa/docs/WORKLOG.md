@@ -1,3 +1,7 @@
+## 2026-12-06 – Tydligare val av Ekokammaren och Skogsbrynet
+
+Inkorgen kontrollerad: inga pending/accepted. Föregående Hitta Lage start/WebKit 47590057868 och 47590102813, assettest 47590102766 och Pages 47590102229 godkända. Två faktiska normalöversikter från artefakt 15962327834 granskade (inte zoomad vy). Ekokammaren och Skogsbrynet har separerade etiketter, gemensam rit- och träffgeometri och exakt namnyta får företräde framför större närliggande markörträffytor, med bevarad direkt markörträff. Commit 871ad085 på main. 89 isolerade etikett-/gångbarhetsprov och fem syntaxkontroller godkända. Ny browser/Pages samt full visuell kollisionskontroll mot originalbild kvar; Ängsbacken och ranchens verkliga tvåenhetssynk kvar. Dagens mål tidigare verifierade.
+
 ## 2026-12-06 – Hitta Lage och musdragning på kartan
 
 2026-12-06 – ANGSBACKEN-ORIGINAL-01: privat inkorg SELECT inga pending/accepted. Föregående kartzoom start/WebKit 47586106706 och served assets 47586106722 godkända. Ny Hitta Lage-knapp återcentrerar förstorad karta utan att starta gångrutt; musdragning rullar kartan och förhindrar oavsiktlig rutt. Gemensam funktion för Ängsbacken, Tallheden och Kisa på main 2726d5f3. 17 isolerade DOM-/gestprov och fyra inline-syntaxkontroller godkända. Ny browser/Pages och full visuell kollisionskontroll mot originalbilder kvar; ranchens verkliga tvåenhetssynk kvar. Dagens 2/2 kartor, 1/1 portal och 1/1 samlaruppsättning tidigare browserverifierade.
