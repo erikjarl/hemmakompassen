@@ -33,17 +33,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: FOEREMAL-01 – Frostkrona och solamulett.**
+**SENAST BEARBETAD HUVUDUPPGIFT: FOEREMAL-01 – Mobilbrowserprov av alla krafter.**
 
-**NÄSTA ROTATIONSPOSITION: FOEREMAL-01 – verifiera alla fem krafter i verklig browser/mobil/kontosynk; SODER-01 när PNG uppladdad. Inkorgen först.**
+**NÄSTA ROTATIONSPOSITION: FOEREMAL-01 – kontrollera nytt browserresultat och kontosynk; SODER-01 när PNG uppladdad. Inkorgen först.**
 
-- [ ] **FOEREMAL-01 – Praktiska krafter för kompletta samlarföremål** (inkorg ad2b1627-837f-4614-9500-86750a965dd2). Kompass: närmaste vilda monster; månsten: närmaste saknade kartfynd; lykta: befintligt ljus. Frostkrona fryser ett närliggande vilt landmonster (12 s/45 s), solamulett ökar gångfarten 35 % (20 s/60 s), ej fordon eller följeslagarresor. Alla fem krafter implementerade i kod. Bevara spar-ID, testa ofullständigt/komplett, omstart, mobil och konto; implementation klar i kod, browser och publicering kvar, inte done.
+- [ ] **FOEREMAL-01 – Praktiska krafter för kompletta samlarföremål** (inkorg ad2b1627-837f-4614-9500-86750a965dd2). Kompass: närmaste vilda monster; månsten: närmaste saknade kartfynd; lykta: befintligt ljus. Frostkrona fryser ett närliggande vilt landmonster (12 s/45 s), solamulett ökar gångfarten 35 % (20 s/60 s), ej fordon eller följeslagarresor. Alla fem krafter implementerade i kod. Bevara spar-ID, testa ofullständigt/komplett, omstart, mobil och konto; implementation publicerad, nytt mobilbrowserprov tillagt; resultat och kontosynk kvar, inte done.
 
 - [ ] **SODER-01 – Södra skogsbygden**, första nya kartdelen söder om Kisa. Kart-ID `sodraskogsbygden`; exakt originalfil `sodraskogsbygden.png`, mål `spel/rimforsa/sodraskogsbygden.png`. Bildbeställning registrerad före generering 2026-12-06. Fiktiv skogsbygd, nord–sydlig genomgående väg, sjö, gårdar och stigar. Status: originalbild genererad och sparad i biblioteket (4054618 byte, Git-blob 3afdcf73dc8f660c57a7ab81a857417a29ab62ae); VÄNTAR MANUELL UPPLADDNING. Geometri, världsmodul och integration i index förberedda; explicit bildgrind avstängd tills PNG verifierats. Ingen ny värld räknas innan spelbar.
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-06 – FOEREMAL-01: privat inkorg fortsatt ett accepted (ad2b1627-837f-4614-9500-86750a965dd2). Kompass/månsten publicerade (Pages 47680349260, assets 47680349972, oberoende start 47680350020 godkända; bred UI 47680350078 underkänd). Frostkronan fryser närmaste behöriga vilda landmonster inom 180 px i 12 s, 45 s omladdning; avbryter landmonstrets pågående attack. Externa specialmonster som draken/Boba/trollet undantas. Solamuletten ger 35 % högre gångfart i 20 s, 60 s omladdning, normal fart med följeslagare. Båda kräver komplett uppsättning och fotläge, speltid (pausad vid dialog), inga nya sparnycklar; återställning och borttagna delar stänger av. Knappar i väskan och tid i HUD. 255 isolerade kontroller godkända inklusive faktiskt fruset Siso i 240 bildsteg; syntax och regressionstester. Ny CI/publicering och verklig browser/mobil/kontosynk kvar, ärendet fortsatt accepted. SODER-01 PNG saknas ännu.
+**Senaste avslutningsnotis:** 2026-12-06 – FOEREMAL-01: privat inkorg fortsatt ett accepted (ad2b1627-837f-4614-9500-86750a965dd2). Samtliga krafter publicerade (Pages 47681937527, assets 47681938576, oberoende start inklusive inventory-enhetstest 47681938572 godkända; bred UI 47681938543 underkänd). Kompletterat verkligt mobilbrowserprov i befintlig 33-fyndsresa: låsta knappar, kompassens Siso-sökning, månstenens tomma sökresultat, frysning av Siso, oförändrad position, paus i väskan, solamulettens fart/normal följeslagarfart, omladdningsspärr samt återstart med bevarade föremål och nollställda tillfälliga krafter. Syntaxkontroll godkänd; nytt browserresultat och kontosynkspecifik verifiering kvar. Ärendet fortsatt accepted. SODER-01 PNG saknas ännu.
 
 ## Kvar att göra – aktiv arbetskö (10)
 

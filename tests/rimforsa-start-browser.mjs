@@ -530,7 +530,8 @@ try {
     assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};}),before);
     assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collectedParts().includes('lost-compass-7')),true);
     await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/1\/7 delar hittade/);
-    const clue=heathPage.locator('[data-collection-clue="lost-compass"]'),clueText=heathPage.locator('#collection-clue-lost-compass');
+    assert.equal(await heathPage.locator('[data-collection-power]').count(),0,'Incomplete collections must not expose power buttons');
+     const clue=heathPage.locator('[data-collection-clue="lost-compass"]'),clueText=heathPage.locator('#collection-clue-lost-compass');
     assert.equal(await clueText.isVisible(),false);await clue.tap();assert.equal(await clue.getAttribute('aria-expanded'),'true');
     assert.match(await clueText.textContent(),/Ängsbacken \(2\)/);assert.match(await clueText.textContent(),/Tallheden \(1\)/);
     assert.doesNotMatch(await clueText.textContent(),/Ekokammaren/);await clue.tap();assert.equal(await clueText.isVisible(),false);
@@ -686,8 +687,39 @@ try {
     for(const p of parts.filter(p=>p.region==='kisa'))await collect(p);
     await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/7\/7 delar hittade – komplett/);assert.match(await heathPage.locator('#collectionShelf').textContent(),/6\/6 delar hittade – komplett/);assert(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collections().find(s=>s.id==='moon-stone').found.every(Boolean)));await heathPage.waitForFunction(()=>[...document.querySelectorAll('#collectionShelf img')].every(i=>i.complete&&i.naturalWidth>0));
     assert.equal(await heathPage.locator('[data-collection-clue]').count(),0,'Completed collections have no clues');
+    // Real mobile taps after gathering all 33 parts on the normal maps.
+    const power=id=>heathPage.locator('[data-collection-power="'+id+'"]');
+    assert.equal(await heathPage.locator('[data-collection-power]').count(),4);
+    await power('lost-compass').tap();
+    assert.match(await power('lost-compass').locator('..').textContent(),/Siso:/);
+    await power('moon-stone').tap();
+    assert.match(await power('moon-stone').locator('..').textContent(),/Inga saknade fynd/);
+    await heathPage.locator('#closeBag').tap();
+    const spot=await heathPage.evaluate(()=>{
+     const t=window.__rimforsaTest,m=t.monsters.getMonster('siso');
+     for(const [dx,dy] of [[-90,0],[90,0],[0,90],[0,-90],[-65,65],[65,-65]])if(t.canStand(m.x+dx,m.y+dy)){t.moveTo(m.x+dx,m.y+dy);return true;}
+     return false;
+    });assert(spot,'Reachable frost activation position');
+    await heathPage.locator('#showBag').tap();await power('frost-crown').tap();
+    await heathPage.waitForFunction(()=>{const t=window.__rimforsaTest;return t.powers.frozen(t.monsters.getMonster('siso'),'kisa')&&!document.getElementById('powerStatus').hidden;});
+    const frozenAt=await heathPage.evaluate(()=>{const m=window.__rimforsaTest.monsters.getMonster('siso');return {x:m.x,y:m.y};});
+    await heathPage.waitForTimeout(300);
+    assert.deepEqual(await heathPage.evaluate(()=>{const m=window.__rimforsaTest.monsters.getMonster('siso');return {x:m.x,y:m.y};}),frozenAt);
+    await heathPage.locator('#showBag').tap();assert(await power('frost-crown').isDisabled());
+    const pauseAt=await heathPage.evaluate(()=>window.__rimforsaTest.powers.remaining('frost-crown'));
+    await heathPage.waitForTimeout(1200);
+    assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.powers.remaining('frost-crown')),pauseAt,'Powers pause with bag open');
+    await power('sun-amulet').tap();
+    await heathPage.waitForFunction(()=>window.__rimforsaTest.powers.walkMultiplier()===1.35);
+    assert.match(await heathPage.locator('#powerStatus').textContent(),/☀️/);
+    await heathPage.locator('#showBag').tap();assert(await power('sun-amulet').isDisabled());
+    assert(await heathPage.evaluate(()=>window.__rimforsaTest.powers.walkMultiplier(true)===1),'Followers use ordinary walking speed');
+    console.log('COLLECTION POWERS MOBILE TAPS SEARCH FREEZE SUN PAUSE AND COOLDOWN OK');
+
     await heathPage.locator('#closeBag').tap();await heathPage.reload({waitUntil:'load'});await heathPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
     assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collectedParts().length),33);assert(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collections().every(s=>s.found.every(Boolean))));
+    assert(await heathPage.evaluate(()=>window.__rimforsaTest.powers.walkMultiplier()===1&&window.__rimforsaTest.powers.remaining('frost-crown')===0));
+    await heathPage.locator('#showBag').tap();assert.equal(await heathPage.locator('[data-collection-power]').count(),4);assert.equal(await heathPage.locator('[data-collection-power]:disabled').count(),0);await heathPage.locator('#closeBag').tap();
     console.log('COMPASS LANTERN MOON STONE SUN AMULET AND FROST CROWN 33 PARTS ALL MAPS ECHO AND RELOAD OK');
    }
    console.log('TALLHEDEN ROAD ROUNDTRIP',mode,checks);

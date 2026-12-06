@@ -2,7 +2,7 @@ name: Rimforsa independent start smoke
 on:
   push:
     branches: [main]
-    paths: ['spel/rimforsa/**', 'tests/rimforsa-start-browser.mjs', 'tests/rimforsa-audio-webkit.mjs', 'tests/rimforsa-cloud-recovery.test.mjs', 'tests/rimforsa-sodraskogsbygden.test.mjs', '.github/workflows/rimforsa-start.yml']
+    paths: ['spel/rimforsa/**', 'tests/rimforsa-start-browser.mjs', 'tests/rimforsa-audio-webkit.mjs', 'tests/rimforsa-cloud-recovery.test.mjs', 'tests/rimforsa-sodraskogsbygden.test.mjs', 'tests/rimforsa-inventory.test.mjs', '.github/workflows/rimforsa-start.yml']
   workflow_dispatch:
 permissions:
   contents: read
