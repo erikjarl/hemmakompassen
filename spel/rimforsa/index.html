@@ -95,12 +95,42 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 </style>
 <style>
 #lageAccountGate{display:none;position:fixed;inset:0;z-index:2147483647;background:#173c32;color:#fff1c9;padding:24px;align-items:center;justify-content:center;text-align:center;overflow:auto}html.lage-account-locked #lageAccountGate{display:flex}html.lage-account-locked body > :not(#lageAccountGate),html.lage-account-locked body > :not(#lageAccountGate) *{visibility:hidden!important;pointer-events:none!important}#lageAccountGate a{color:#ffe5a7}
+/* START-LOAD-01: no new network assets; the account gate retains priority. */
+#lageStartup{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#345d48,#102b25 72%);text-align:center;overflow:auto}
+#lageStartup[hidden]{display:none!important}
+#lageStartup .start-card{width:min(100%,360px);padding:24px 18px;border:3px solid #d6a960;border-radius:12px;background:#193b30;box-shadow:0 6px #0a2119}
+#lageStartup h2{margin:8px 0;font-size:clamp(23px,6vw,32px)}
+#lageStartup p{line-height:1.5;margin:12px 0}
+#lageStartup .start-orb{display:inline-block;font-size:42px;animation:lage-start-bob 1.5s ease-in-out infinite}
+#lageStartup .start-track{height:10px;border-radius:8px;background:#0b241c;overflow:hidden}
+#lageStartup .start-track span{display:block;width:35%;height:100%;background:#e6c16a;border-radius:8px;animation:lage-start-slide 1.6s ease-in-out infinite alternate}
+#lageStartup[data-failed] .start-track span{animation:none;background:#bd786b;width:100%}
+#lageStartup button{min-height:44px;margin-top:12px;white-space:normal}
+@keyframes lage-start-bob{50%{transform:translateY(-5px)}}@keyframes lage-start-slide{to{transform:translateX(185%)}}
+@media(prefers-reduced-motion:reduce){#lageStartup .start-orb,#lageStartup .start-track span{animation:none}}
 </style>
 <script>try{if(sessionStorage.getItem('lage-cloud-active-v1'))document.documentElement.classList.add('lage-account-locked')}catch{}</script>
 </head>
 <body>
 <section id="lageAccountGate" aria-label="Kontokontroll"><div style="max-width:380px"><h2>Kontrollerar spelkontot</h2><p id="lageAccountGateStatus" role="status">Din sparfil visas först när kontot har kontrollerats.</p><p><a href="../../konto.html" target="_blank" rel="noopener">Logga in på samma konto i en ny flik</a></p><button class="smallBtn" type="button" id="lageAccountRetry">Kontrollera igen</button> <button class="smallBtn" type="button" id="lageAccountLeave">Spela som gäst</button></div></section>
-<main class="shell">
+<section id="lageStartup" role="dialog" aria-modal="true" aria-labelledby="lageStartupTitle">
+ <div class="start-card"><div class="start-orb" aria-hidden="true">🌲</div><h2 id="lageStartupTitle">Lage i Rimforsa</h2><p id="lageStartupStatus" role="status" aria-live="polite">Äventyret laddas…</p><div class="start-track" aria-hidden="true"><span></span></div><p id="lageStartupSlow" hidden>Det tar lite längre tid än vanligt.</p><button id="lageStartupRetry" class="smallBtn" type="button" hidden>Ladda om spelet</button></div>
+</section>
+<script>
+(function(){
+ const panel=document.getElementById('lageStartup'),status=document.getElementById('lageStartupStatus'),slow=document.getElementById('lageStartupSlow'),retry=document.getElementById('lageStartupRetry');
+ let finished=false,failed=false;
+ const timer=setTimeout(()=>{if(!finished&&!failed){slow.hidden=false;retry.hidden=false;}},15000);
+ retry.addEventListener('click',()=>location.reload());
+ window.RimforsaStartup={
+  update(map,mask){if(finished||failed)return;const next=map&&mask?'Förbereder äventyret…':map?'Förbereder gångvägarna…':mask?'Laddar Rimforsas karta…':'Äventyret laddas…';if(status.textContent!==next)status.textContent=next;},
+  fail(message){if(finished||failed)return;failed=true;clearTimeout(timer);panel.dataset.failed='';status.textContent=message;slow.hidden=true;retry.hidden=false;},
+  finish(){if(finished||failed)return;finished=true;clearTimeout(timer);panel.hidden=true;const main=document.querySelector('main.shell');if(main)main.removeAttribute('inert');},
+  ready(){return finished;}
+ };
+})();
+</script>
+<main class="shell" inert>
  <header class="head"><div><h1>🌲 Lage i Rimforsa</h1><p class="subtitle">Ett 16-bitars promenadäventyr genom Rimforsa</p></div><div class="head-actions"><button type="button" class="smallBtn sound-toggle" data-sound-toggle aria-label="Slå på spelljud" aria-pressed="false">🔈 Ljud på</button><button type="button" class="smallBtn" id="showBag">🎒 Väska <span id="bagCount">0</span></button><button type="button" class="smallBtn" id="showMonsterIndex">Monster <span id="monsterIndexCount"></span></button><button class="smallBtn" id="showMap">🗺️ Karta</button></div></header>
  <section class="world-status" aria-label="Spelstatus utanför kartan">
   <div class="world-status-info"><div class="status-top"><div class="area" id="area">Rimforsa</div><span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span></div>
@@ -1175,7 +1205,7 @@ let coinCandidates=[],coins=[],coinCount=0,coinNoticeUntil=0;
 let poops=[],hurtUntil=0;
 const JUMP_DURATION=.46,JUMP_HEIGHT=24;
 let jumpTime=0,jumpCooldown=0;
-function worldIsPlaying(){return !document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsterIndexDialog.open&&!echoDialog.open&&!stoneDialog.open&&!lampDialog.open&&!butterflyDialog.open&&!squirrelDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen();}
+function worldIsPlaying(){return window.RimforsaStartup.ready()&&!document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsterIndexDialog.open&&!echoDialog.open&&!stoneDialog.open&&!lampDialog.open&&!butterflyDialog.open&&!squirrelDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen();}
 function jumpHeight(){return jumpTime>0?Math.round(JUMP_HEIGHT*Math.sin(Math.PI*(1-jumpTime/JUMP_DURATION))):0;}
 function startJump(){if(performance.now()<sleepUntil)return false;
  if(!worldIsPlaying()||state.inCar||state.inHeli||jumpTime>0||jumpCooldown>0)return false;
@@ -1242,7 +1272,8 @@ function loadMask(){if(maskLoaded||!maskImage.complete||!maskImage.naturalWidth)
  g.save();g.scale(off.width/W,off.height/H);window.RimforsaTerrain.paintRimObstacles(g);g.restore();
  collision=g.getImageData(0,0,off.width,off.height).data;maskW=off.width;maskH=off.height;buildEdgeDistance();maskLoaded=true;buildCoinCandidates();if(!restoreLandProgress())scatterCoins();npcSystem.reset();message.innerHTML='<strong>Skattjakten börjar!</strong> Leta efter '+COIN_TARGET+' guldmynt och utforska både vägar och natur.'}
 maskImage.addEventListener('load',loadMask);tiles.addEventListener('load',()=>{imageLoaded=true;if(maskLoaded)syncWildNpcs();});sprite.addEventListener('load',()=>spriteLoaded=true);
-maskImage.addEventListener('error',()=>{message.textContent='Gångkartan kunde inte laddas. Ladda om sidan.';});
+maskImage.addEventListener('error',()=>{message.textContent='Gångkartan kunde inte laddas. Ladda om sidan.';window.RimforsaStartup.fail('Gångkartan kunde inte laddas. Försök igen.');});
+tiles.addEventListener('error',()=>window.RimforsaStartup.fail('Rimforsas karta kunde inte laddas. Försök igen.'));
 // Start requests only after all listeners and game declarations are installed (see end of script).
 boatChart.addEventListener('load',()=>{
  // Collision pixels must use the same NATURAL image dimensions as the rendered map.
@@ -3204,6 +3235,7 @@ function tick(now){
  state.camX+=(clampedX-state.camX)*Math.min(1,dt*14);
  state.camY+=(clampedY-state.camY)*Math.min(1,dt*14);
  refreshCancelWalkRoute(worldIsPlaying());draw();refreshDetailedMapArtwork();frameCount++;
+ if(!window.RimforsaStartup.ready()){window.RimforsaStartup.update(imageLoaded,maskLoaded);if(imageLoaded&&maskLoaded)window.RimforsaStartup.finish();}
  }catch(err){if(!tickErrorReported){tickErrorReported=true;console.error('Rimforsa tick',err);}try{draw();}catch(drawErr){if(!reportedDrawErrors.has('recovery')){reportedDrawErrors.add('recovery');console.error('Rimforsa recovery',drawErr);}}}
 }
 requestAnimationFrame(tick);
