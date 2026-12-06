@@ -1,3 +1,7 @@
+## 2026-12-06 – Verkligt laddningsförlopp och inputspärr
+
+2026-12-06 – START-LOAD-01: verkligt laddningsförlopp för karta, gångmask och Lage-sprite (0–3 resurser), tillgänglig progressbar, tydligt spritefel och omstart. Tangentinput spärras vid laddning/kontogate/saga och pågående rörelse avbryts när sagan öppnas (d21a86af). 15 isolerade assertioner mot faktisk kod med simulerad DOM godkända; ny CI/WebKit/Pages kvar. Föregående ljudpass: start/WebKit 47708295348, served assets 47708295333 och Pages 47708295016 godkända; bred UI 47708295412 röd. Inkorg inga nya pending, två accepterade kvar. Södra skogsbygden: exakt original i bibliotek och materialiserad PNG (4054618 byte); bildläsaren returnerade endast en bildreferens, inte överförbara råbytes till GitHub-anslutningen; PNG saknas ännu på main.
+
 ## 2026-12-06 – Adaptiv monstermusik och hypnosljud
 
 2026-12-06 – LJUD-03: adaptiv originalsyntetiserad landmusik med avståndsgrad, mjuk tonövergång och hysteres (240/300 kartpixlar), endast vilda aktiva ofrusna monster, separat draktema. Fem hypnos-/hemkomstljud kopplade till faktiska händelser (10e86847). 14 isolerade assertioner mot faktisk ljudkod med simulerad AudioContext godkända; ny CI/WebKit/Pages och hörbar kvalitetskontroll kvar. Föregående FOEREMAL-01 start/WebKit 47706701416, served assets 47706701380 och Pages 47706700965 godkända; bred UI 47706701411 röd. JULHUS-01 gångbarhet, odling och kartknapp ingår i godkänt starttest; visuell granskning kvar. Inkorg inga nya pending, två accepterade kvar. Södra skogsbygdens PNG saknas ännu på main.
