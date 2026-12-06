@@ -166,7 +166,7 @@ async function persist(manual=false){
   if(row&&row.revision===pendingWrite.revision+1&&fingerprint(row.progress)===pendingWrite.serialized){
    return finishConfirmedSave(row.revision,pendingWrite.serialized);
   }
-  if(!row||row.revision!==rev){blocked=true;const backed=checkpointLatest();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
+  if(!row||row.revision!==rev||fingerprint(row.progress)!==baseline){blocked=true;const backed=checkpointLatest();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
   pendingWrite=null;
   // The earlier write was not applied. Capture again after its network check
   // so progress made while waiting is included in the replacement write.
@@ -182,7 +182,7 @@ async function persist(manual=false){
   const row=await getRow(u.id);
   if(epoch!==authEpoch)return false;
   if(row&&row.revision===rev+1&&fingerprint(row.progress)===serialized)data={revision:row.revision};
-  else if(row&&row.revision===rev){pendingWrite=null;const backed=checkpointLatest();say('Sparningen kunde inte bekräftas. '+(backed?'Dina senaste framsteg är säkerhetskopierade lokalt. ':'En fullständig lokal säkerhetskopia kunde inte bekräftas. Behåll fliken öppen. ')+'Försöker igen automatiskt.');return false;}
+  else if(row&&row.revision===rev&&fingerprint(row.progress)===baseline){pendingWrite=null;const backed=checkpointLatest();say('Sparningen kunde inte bekräftas. '+(backed?'Dina senaste framsteg är säkerhetskopierade lokalt. ':'En fullständig lokal säkerhetskopia kunde inte bekräftas. Behåll fliken öppen. ')+'Försöker igen automatiskt.');return false;}
   else{blocked=true;const backed=checkpointLatest();say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;}
  }
  return finishConfirmedSave(data.revision,serialized);
