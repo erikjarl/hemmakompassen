@@ -1203,6 +1203,8 @@ window.addEventListener('storage',e=>{if(window.RimforsaCloudSlot?.active)return
 function drawIce(){for(const b of iceShots){const x=Math.round(b.x-state.camX+canvas.width/2),y=Math.round(b.y-state.camY+canvas.height/2);ctx.fillStyle='#326e99';ctx.fillRect(x-5,y-5,10,10);ctx.fillStyle='#9de8ff';ctx.fillRect(x-3,y-3,6,6);ctx.fillStyle='#ffffff';ctx.fillRect(x-2,y-3,3,2);}}
 let coinCandidates=[],coins=[],coinCount=0,coinNoticeUntil=0;
 let poops=[],hurtUntil=0;
+const reduceDamageMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+function damageOpacity(now,until,reducedMotion=false){if(reducedMotion||!Number.isFinite(now)||!Number.isFinite(until)||now>=until)return 1;return Math.floor((until-now)/250)%2===0?.45:1;}
 const JUMP_DURATION=.46,JUMP_HEIGHT=24;
 let jumpTime=0,jumpCooldown=0;
 function worldIsPlaying(){return window.RimforsaStartup.ready()&&!document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsterIndexDialog.open&&!echoDialog.open&&!stoneDialog.open&&!lampDialog.open&&!butterflyDialog.open&&!squirrelDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen();}
@@ -2839,7 +2841,7 @@ function drawTroll(){
  }
  ctx.restore();
 }
-function drawPlayer(){const x=Math.round(state.x-state.camX+canvas.width/2),y=Math.round(state.y-state.camY+canvas.height/2);ctx.fillStyle='#162d2588';ctx.beginPath();ctx.ellipse(x,y-2,11,4,0,0,2*Math.PI);ctx.fill();ctx.save();ctx.translate(0,-jumpHeight());if(spriteLoaded){const row=state.dir==='down'?0:state.dir==='left'?1:state.dir==='right'?2:3,frame=Math.floor(state.phase)%4;ctx.drawImage(sprite,frame*56,row*56,56,56,x-22,y-47,44,44)}else{ctx.fillStyle='#f6d3aa';ctx.fillRect(x-7,y-33,14,15);ctx.fillStyle='#f6e8c5';ctx.fillRect(x-12,y-18,24,17);ctx.fillStyle='#b65c63';ctx.fillRect(x-9,y-2,7,9);ctx.fillRect(x+3,y-2,7,9)}ctx.restore();}
+function drawPlayer(){const x=Math.round(state.x-state.camX+canvas.width/2),y=Math.round(state.y-state.camY+canvas.height/2);ctx.fillStyle='#162d2588';ctx.beginPath();ctx.ellipse(x,y-2,11,4,0,0,2*Math.PI);ctx.fill();ctx.save();ctx.globalAlpha*=damageOpacity(performance.now(),hurtUntil,!!reduceDamageMotion?.matches);ctx.translate(0,-jumpHeight());if(spriteLoaded){const row=state.dir==='down'?0:state.dir==='left'?1:state.dir==='right'?2:3,frame=Math.floor(state.phase)%4;ctx.drawImage(sprite,frame*56,row*56,56,56,x-22,y-47,44,44)}else{ctx.fillStyle='#f6d3aa';ctx.fillRect(x-7,y-33,14,15);ctx.fillStyle='#f6e8c5';ctx.fillRect(x-12,y-18,24,17);ctx.fillStyle='#b65c63';ctx.fillRect(x-9,y-2,7,9);ctx.fillRect(x+3,y-2,7,9)}ctx.restore();}
 // Keep travelling companions visually distinct from wild monsters on the three detailed maps.
 function isDetailedMapMonsterVisible(m,W,H){
  return !!m?.ready&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<=W&&m.y<=H&&['wild','follow'].includes(m.mode);
