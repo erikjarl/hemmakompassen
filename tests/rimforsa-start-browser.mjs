@@ -701,7 +701,8 @@ try {
     await heathPage.locator('#stopTracking').tap();assert(!(await heathPage.locator('#trackingHint').isVisible()));
     await heathPage.locator('#showBag').tap();
     await power('moon-stone').tap();
-    assert.match(await power('moon-stone').locator('..').textContent(),/Inga saknade fynd/);
+    assert.match(await power('moon-stone').locator('..').textContent(),/Alla samlarfynd är hittade!/);
+    assert(!(await heathPage.locator('#trackingHint').isVisible()),'No live target after all collectibles are found');
     await heathPage.locator('#closeBag').tap();
     const spot=await heathPage.evaluate(()=>{
      const t=window.__rimforsaTest,m=t.monsters.getMonster('siso');
