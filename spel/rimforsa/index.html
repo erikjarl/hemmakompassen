@@ -135,6 +135,14 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  function showProgress(n){if(n===progress)return;progress=n;const label=n+' av 3 delar klara';track.setAttribute('aria-valuenow',String(n));track.setAttribute('aria-valuetext',label);track.firstElementChild.style.width=(100*n/3)+'%';parts.textContent=label;}
  const timer=setTimeout(()=>{if(!finished&&!failed){slow.hidden=false;retry.hidden=false;}},15000);
  retry.addEventListener('click',()=>location.reload());
+ // A failed local game script otherwise leaves the loading screen waiting forever.
+ window.addEventListener('error',event=>{
+  const target=event.target;
+  if(finished||failed||target?.tagName!=='SCRIPT')return;
+  const source=target.getAttribute('src')||'';
+  if(!/^\.\/[^/]+\.js(?:\?|$)/.test(source))return;
+  window.RimforsaStartup.fail('En del av spelet kunde inte laddas. Ladda om spelet och försök igen.');
+ },true);
  window.RimforsaStartup={
   update(map,mask,sprite){if(finished||failed)return;showProgress(Number(!!map)+Number(!!mask)+Number(!!sprite));const next=!map?'Laddar Rimforsas karta…':!mask?'Förbereder gångvägarna…':!sprite?'Laddar Lage…':'Förbereder äventyret…';if(status.textContent!==next)status.textContent=next;},
   fail(message){if(finished||failed)return;failed=true;clearTimeout(timer);panel.dataset.failed='';status.textContent=message;slow.hidden=true;retry.hidden=false;},
