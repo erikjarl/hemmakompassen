@@ -232,7 +232,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./cave-world.js?v=8"></script>
 <script src="./kisa-world.js?v=26"></script>
 <script src="./forest-world.js?v=17"></script>
-<script src="./meadow-world.js?v=22"></script>
+<script src="./meadow-world.js?v=23"></script>
 <script src="./heath-world.js?v=17"></script>
 <script src="./ranch-world.js?v=11"></script>
 <script src="./birch-world.js?v=3"></script>
@@ -3657,6 +3657,13 @@ function chooseMapPoint(ev){
   const leftY=meadow.roadY(20),rightY=meadow.roadY(W-20);
   if(Math.hypot((x-leftX)*sx,(y-leftY)*sy)<=18){beginMapPortalRoute({region,x:24,y:meadow.roadY(24),dx:-1,dy:0});return;}
   if(Math.hypot((x-rightX)*sx,(y-rightY)*sy)<=18){beginMapPortalRoute({region,x:W-24,y:meadow.roadY(W-24),dx:1,dy:0});return;}
+  // A tap on actual lettering must win over the larger nearby marker halo.
+  const onDot=Object.values(meadow.landmarks).some(p=>Math.hypot((p.x-x)*sx,(p.y-y)*sy)<=4)||
+   monsters.all.some(m=>m.region===region&&m.mode==='wild'&&isDetailedMapMonsterVisible(m,W,H)&&Math.hypot((m.x-x)*sx,(m.y-y)*sy)<=4);
+  const exactLabel=onDot?null:originalMapLabelTarget(wc,meadow,region,x,y,whole.width,whole.height,scale,true);
+  if(exactLabel?.monster){routeToWildMonster(exactLabel.monster);return;}
+  if(exactLabel?.portal){beginMapPortalRoute(exactLabel.portal);return;}
+  if(exactLabel?.landmark){routeFromMap(exactLabel.landmark.x,exactLabel.landmark.y);return;}
   let landmark=null,best=16;
   for(const p of Object.values(meadow.landmarks)){
    const distance=Math.hypot((p.x-x)*sx,(p.y-y)*sy);
