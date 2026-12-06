@@ -2,6 +2,9 @@
 (function(root){
 'use strict';
 const X=770,Y=174;
+const approach=Object.freeze({x:770,y:216});
+// Use the roof marker, not a wide touch halo over the potato plots.
+function mapHit(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=X-44&&x<=X+44&&y>=Y-38&&y<=Y+10;}
 const footprint=Object.freeze([[724,169],[738,141],[797,141],[815,165],[815,206],[724,206]].map(Object.freeze));
 function paint(g,time=0,snow=false){
  g.save();g.translate(X,Y);g.imageSmoothingEnabled=false;
@@ -33,5 +36,5 @@ function paint(g,time=0,snow=false){
  if(snow){for(let i=0;i<12;i++){const x=-55+(i*29+Math.floor(time*5))%110,y=-58+(i*17+Math.floor(time*16))%90;rect(x,y,2,2,i%3?'#fff':'#cfe8f3');}}
  g.restore();
 }
-root.RimforsaGingerHouse={X,Y,footprint,paint};
+root.RimforsaGingerHouse={X,Y,footprint,approach,mapHit,paint};
 })(typeof window!=='undefined'?window:globalThis);

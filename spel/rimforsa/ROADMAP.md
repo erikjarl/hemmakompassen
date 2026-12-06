@@ -33,11 +33,11 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: FOEREMAL-01 – Kontoöverföringsprov och frysmarkering på huvudkartan; JULHUS-01 djupordning.**
+**SENAST BEARBETAD HUVUDUPPGIFT: JULHUS-01 – Kartmarkör och säker gångdestination.**
 
 **NÄSTA ROTATIONSPOSITION: verifiera ny CI och julhusets mobilskärmbild; FOEREMAL-01 kontoöverföring; SODER-01 när PNG uppladdad. Inkorgen först.**
 
-- [ ] **JULHUS-01 – Snötäckt pepparkakshus norr om potatislanden** (inkorg 7c403f74-7727-4892-a621-7defbae9b423). Byggnad, inte monster; egen handritad pixelgrafik med godisdetaljer efter referens, snöanimation, huskollision och bevarad odling. Publicerad, browser av gångmask och odling godkänd; djupordning förbättrad och mobilskärmbild tillagd, ny visuell kontroll kvar.
+- [ ] **JULHUS-01 – Snötäckt pepparkakshus norr om potatislanden** (inkorg 7c403f74-7727-4892-a621-7defbae9b423). Byggnad, inte monster; egen handritad pixelgrafik med godisdetaljer efter referens, snöanimation, huskollision och bevarad odling. Publicerad, browser av gångmask och odling godkänd; djupordning förbättrad och mobilskärmbild tillagd; egen kartknapp, taktryck och säker gångdestination tillagda, nytt browserprov och visuell kontroll kvar.
 
 - [ ] **FOEREMAL-01 – Praktiska krafter för kompletta samlarföremål** (inkorg ad2b1627-837f-4614-9500-86750a965dd2). Kompass: närmaste vilda monster; månsten: närmaste saknade kartfynd; lykta: befintligt ljus. Frostkrona fryser ett närliggande vilt landmonster (12 s/45 s), solamulett ökar gångfarten 35 % (20 s/60 s), ej fordon eller följeslagarresor. Alla fem krafter implementerade i kod. Bevara spar-ID, testa ofullständigt/komplett, omstart, mobil och konto; implementation publicerad, mobilbrowserprov godkänt 47685083304; kontoöverföring isolerat verifierad med simulerad lagring, frysmarkering förbättrad; tidigare nedkylning publicerad, levande kompass-/månstenstöd publicerat och separat start godkänd; tydliga visuella pilar/närhet tillagda; ny CI och verklig kontoinloggning kvar, inte done.
 
@@ -45,7 +45,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-06 – FOEREMAL-01: levande kompass/månsten får åtta tydliga riktningspilar, stjärna vid målet samt fyra nivåer för närhet utanför spelplanen; text och avbrytknapp bevarade. Cache v21. 15 isolerade funktionskontroller och 5 inline-script syntax godkända; ny regression och utökat mobilt browserprov av synlig vägledning/avbrytning. Föregående main ba2cc377: Pages 47689593397, assets 47689595231, separat start 47689595270 godkända (49 enhetstest, 0 fel, WebKit/33 fynd); bred UI 47689595169 underkänd. Ny CI, fysisk mobil och kontoinloggning ej verifierade. Inkorgen två tidigare accepted, inga pending, inga statusändringar. SODER-01 PNG saknas ännu i GitHub, original bevarat; ingen ny kartdel räknas.
+**Senaste avslutningsnotis:** 2026-12-06 – JULHUS-01: pepparkakshuset får egen kartmarkör, namnet på storkartan, kartknapp och säker gångdestination framför huset (770,216), även tryck på taket leder dit; inga breda träffytor över odlingen. 9 isolerade kontroller och 5 inline-script syntax godkända, nytt mobilprov av faktisk gång till entrén tillagt. Föregående main 164d7600: Pages 47691159809, assets 47691160882, separat start 47691160995 godkända (50 enhetstest, 0 fel, WebKit/33 fynd och kompassens synliga vägledning/avbrytning); bred UI 47691160930 underkänd. Ny CI och fysisk mobil/visuell kontroll ej verifierade. Inkorgen två tidigare accepted, inga pending, inga statusändringar. SODER-01 PNG saknas ännu i GitHub, tidigare original bevarat; ingen ny kartdel räknas.
 
 ## Kvar att göra – aktiv arbetskö (10)
 
