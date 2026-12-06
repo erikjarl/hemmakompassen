@@ -1,7 +1,7 @@
 /* Rävstugans lyktkammare: tänd nio lyktor genom att växla grannar. */
 (function(root){
 'use strict';
-const entrance=Object.freeze({x:305,y:455,radius:28}),all=511;
+const entrance=Object.freeze({x:345,y:495,radius:28}),all=511;
 const masks=Object.freeze(Array.from({length:9},(_,i)=>{const x=i%3,y=Math.floor(i/3);let mask=0;for(let j=0;j<9;j++)if(Math.abs(j%3-x)+Math.abs(Math.floor(j/3)-y)<=1)mask|=1<<j;return mask;}));
 const patterns=Object.freeze([[0,4,8],[1,3,7],[0,2,4,6,8]].map(seq=>seq.reduce((m,i)=>m^masks[i],all)));
 function near(region,x,y,car,heli){return region==='ravangen'&&!car&&!heli&&Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-entrance.x,y-entrance.y)<=entrance.radius;}
