@@ -114,3 +114,19 @@ test('moon stone ignores collected parts and non-map rewards',()=>{
  assert.notEqual(f('kisa',{x:280,y:800},new Set(['forest-lantern-6'])).id,'forest-lantern-6');
  assert.equal(f('echo-chamber',{x:0,y:0},new Set()),null);
 });
+
+test('temporary powers require complete sets, have bounded duration and cooldown, and do not affect followers',()=>{
+ const c={};vm.runInNewContext(script,c);const p=c.RimforsaInventory.createPowers();
+ const m={id:'siso',region:'kisa',mode:'wild',ready:true,x:100,y:100};
+ const opts={unlocked:true,region:'kisa',from:{x:50,y:50},monsters:[m]};
+ assert.equal(p.activate('frost-crown',{...opts,unlocked:false}),null);
+ assert.equal(p.activate('frost-crown',{...opts,riding:true}),null);
+ assert.equal(p.activate('frost-crown',{...opts,monsters:[{...m,external:true}]}),null);
+ assert.equal(p.activate('frost-crown',opts),'siso');assert(p.frozen(m,'kisa'));assert(!p.frozen({...m,mode:'follow'},'kisa'));assert(!p.frozen(m,'south'));
+ assert.equal(p.activate('frost-crown',opts),null);
+ assert.equal(p.activate('sun-amulet',opts),true);assert.equal(p.walkMultiplier(),1.35);assert.equal(p.walkMultiplier(true),1);
+ for(let i=0;i<121;i++)p.tick(.1);assert(!p.frozen(m,'kisa'));assert(p.cooldown('frost-crown')>0);
+ for(let i=0;i<80;i++)p.tick(.1);assert.equal(p.walkMultiplier(),1);
+ for(let i=0;i<400;i++)p.tick(.1);assert.equal(p.cooldown('sun-amulet'),0);assert.equal(p.activate('frost-crown',opts),'siso');
+ p.revoke('frost-crown');assert(!p.frozen(m,'kisa'));p.reset();assert.equal(p.cooldown('frost-crown'),0);
+});

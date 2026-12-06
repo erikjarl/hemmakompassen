@@ -193,9 +193,11 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(wildGoal){pose('walk');if(wildStep(wildGoal,dt,isRobot?19:25)){wildGoal=null;wildWait=1.2+random()*2;pose('idle');}return;}
   wildWait-=dt;if(wildWait<=0){wildGoal=chooseWildGoal();wildWait=1.5+random()*2;if(wildGoal)pose('walk');}
  }
- function update(dt,region,x,y,riding=false,followGap=28){
+ function update(dt,region,x,y,riding=false,followGap=28,frozen=false){
   landedAttack=false;
-  if(dudda.region!==region)return false;dt=Math.max(0,Math.min(.1,Number(dt)||0));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
+  if(dudda.region!==region)return false;
+  if(frozen&&dudda.mode==='wild'){wildGoal=null;dudda.attackTarget=null;dudda.moving=false;powerCooldown=Math.max(2,powerCooldown);pose('idle');return false;}
+  dt=Math.max(0,Math.min(.1,Number(dt)||0));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
   if(dudda.mode==='wild'){if(!spec.external||spec.nativeWild)updateWild(dt,x,y,riding);return false;}
   if(dudda.mode==='collected'){
    // Residents notice a nearby visitor inside the pen, without walking into
@@ -302,7 +304,7 @@ function makeCollection(storage,canStand,random,findRoute,straight,habitat=null)
  advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>{const original=b.takeAttack(),second=byId('robot-macken').takeAttack();return original||second;},takeBrobroiljoAttack:()=>byId('brobroiljo').takeAttack(),takeSlokisAttack:()=>byId('slokis').takeAttack(),takeSisoAttack:()=>byId('siso').takeAttack(),takeSistbaAttack:()=>byId('sistba').takeAttack(),takeLeegooAttack:()=>byId('leegoo').takeAttack(),
  cross:(...args)=>systems.filter(s=>s.dudda.region!=='boat').forEach(s=>s.cross(...args)),
  reset:()=>{systems.forEach(s=>s.reset());current=a;},
- update(dt,region,x,y,riding=false){let rank=0;const found=[];for(const s of systems){const m=s.dudda;const gap=m.mode==='follow'&&m.region===region?28+30*rank++:28;if(s.update(dt,region,x,y,riding,gap))found.push(s);}lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
+ update(dt,region,x,y,riding=false,isFrozen=()=>false){let rank=0;const found=[];for(const s of systems){const m=s.dudda;const gap=m.mode==='follow'&&m.region===region?28+30*rank++:28;if(s.update(dt,region,x,y,riding,gap,isFrozen(m,region)))found.push(s);}lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
  };
 }
 const brobroiljoArt=new Image();brobroiljoArt.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAoCAMAAAA8EaFZAAAAkFBMVEUgXuFmINssmfAtJ9JcZ99ZKKRYn/IkLa2TU91fWKOaI+vZXvsTGWYcSbJUy/2Nm/uikKsSADyKUqyMN7zb2N06Qn1XS33JK/bGqb7DvcUAAAAqBHI1Bo5ICrUaAVFSDMhvGOdRFdGOKPVyJe2NGOo5CapqFtWoOfWMNMuRNffPVvxPFa9sJbG1RvhSJ+UhAllZnvJWAAAAMHRSTlP//////////////////////////////////wD///////////////////////////839p0/AAACX0lEQVR42l2TV4LkIAxEJZJjhwmbhmhwTn3/263cE3Z6+cJ+IFEqCd4+l3PZ6VR/fb7B50ZzYOczCPkfcRYPwCBH1A9EtpwzBTBVEyb9jeiyjUIBz+dqm6flH3GhH0ZZ7ljNq1y3yXyRpUlyXZc9n8f1ZcVpdx9ENxzxpVgx3wZ5fR5SMh9k4bCv19efuG1j/Xpdp9i/E1ICSb7+qMe5ymv3R07peB6RGhhH+Turt/w5z+qrHFKUd5IpxRMWErGsxlHKYcPU3wljvInbMGyynxac53lL6G9EauA2xG0c59J0sqrydUhNr4lo7tGHaZR5Nc9V9bIMEbPeEDG+bX2ThmFZ8/xZrkMMHMLyBs62WCbepBjLcRynKTUoGJY3uHlvUABvmlDGYUrYNOWFifYG2nSGM/B9W4Z93znnsUJQ6MAZ33EmAoVHnlE5YE/kFSdiAygGMTbZiTEGJwACrKNo7X5mPJRNRm6rs1InoI5Aq0FSA3Af8cSUUGdRKJXRrRY1aErf9fEAQilVkOnASaIBB9B0PTL6+SwuRVEoxnfrkfRknkqQ0ZVrXVyKurhrs/Z4NWJYgDFVFCIXRX45eQJH3bQ1VgKwS34pFnHJRda3HvU76ZoMmJD0gosUsJRtsE+Hc0Z34SC5lEQhK1vf3+6eus7aRAgELcja0NmPrnoyXReQ9FFtQP5q6eDto9+c6Wwglp2yvgx+sfpfXxPyITQ2kDTbfZ8Fp8mmxt+FmMf5cUY7bQyd0O5x5nTw5uk+e8E8EDkP/T2vseU8um+kjzF6fQTt2yk+TKOhBMfmSX9l+gsV6FVf4uVEPAAAAABJRU5ErkJggg==';
