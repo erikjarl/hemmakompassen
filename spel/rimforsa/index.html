@@ -362,6 +362,7 @@ for(const button of document.querySelectorAll('[data-sound-toggle]'))button.addE
  showAudioState();
 });
 function resumeAudioGesture(ev){
+ if(window.RimforsaSaga?.isOpen())return;
  if(ev.target&&ev.target.closest&&ev.target.closest('[data-sound-toggle]'))return;
  if(!soundWanted||ev.isTrusted===false)return;
  // Touch börjar inte nödvändigtvis med transient aktivering. Vänta på
@@ -383,14 +384,14 @@ document.addEventListener('pointerup',resumeAudioGesture,{capture:true,passive:t
 document.addEventListener('keydown',resumeAudioGesture,true);
 document.addEventListener('click',resumeAudioGesture,true);
 window.addEventListener('rimforsa-audio-state',showAudioState);
-document.addEventListener('visibilitychange',()=>{audio.setVisible(!document.hidden);showAudioState();});
+document.addEventListener('visibilitychange',()=>{audio.setVisible(!document.hidden&&!window.RimforsaSaga?.isOpen());showAudioState();});
 // Safari kan skicka pagehide, inklusive vid bfcache, utan visibilitychange.
 // Stoppa scenljud och tal när sidan lämnas; återstart kräver vid behov en gest.
 window.addEventListener('pagehide',()=>{audio.setVisible(false);showAudioState();});
 // Safari kan återställa sidan från back/forward-cache utan visibilitychange.
 // Återbygg ljudscenen om kontexten fortfarande kör; avbruten kontext kräver ny gest.
-window.addEventListener('pageshow',()=>{audio.setVisible(!document.hidden);showAudioState();});
-window.addEventListener('focus',()=>{audio.setVisible(!document.hidden);showAudioState();});
+window.addEventListener('pageshow',()=>{audio.setVisible(!document.hidden&&!window.RimforsaSaga?.isOpen());showAudioState();});
+window.addEventListener('focus',()=>{audio.setVisible(!document.hidden&&!window.RimforsaSaga?.isOpen());showAudioState();});
 showAudioState();
 const boatChart=new Image(); boatChart.src='./boat-minigame-map.webp?v=9';
 const boatSprite=new Image(); boatSprite.src='./lage-motorboat.png?v=9';
@@ -3891,8 +3892,8 @@ if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
  function seen(){try{return localStorage.getItem(key())==='1';}catch{return false;}}
  function remember(){try{localStorage.setItem(key(),'1');}catch{}}
  function cancelVoice(){generation++;if(utterance){utterance.onend=null;utterance.onerror=null;utterance=null;try{window.speechSynthesis?.cancel();}catch{}}}
- function close(){cancelVoice();remember();offered=true;if(dialog.open)dialog.close();replay.focus();}
- function show(){if(dialog.open||locked()||!window.RimforsaStartup.ready())return false;index=-1;voiced=false;offered=true;art.hidden=true;practice.hidden=true;caption.textContent='Vill du höra hur äventyret började?';status.textContent='';play.hidden=false;silent.hidden=false;next.hidden=true;skip.textContent='Hoppa över';dialog.showModal();return true;}
+ function close(){cancelVoice();remember();offered=true;if(dialog.open)dialog.close();window.RimforsaAudio?.setVisible(!document.hidden);replay.focus();}
+ function show(){if(dialog.open||locked()||!window.RimforsaStartup.ready())return false;index=-1;voiced=false;offered=true;art.hidden=true;practice.hidden=true;caption.textContent='Vill du höra hur äventyret började?';status.textContent='';play.hidden=false;silent.hidden=false;next.hidden=true;skip.textContent='Hoppa över';dialog.showModal();window.RimforsaAudio?.setVisible(false);return true;}
  function render(){cancelVoice();if(index>=scenes.length){close();return;}const scene=scenes[index];caption.textContent=scene.text;practice.hidden=!scene.practice;art.hidden=!scene.image;if(scene.image)art.src='./'+scene.image;status.textContent=(index+1)+' av '+scenes.length;play.hidden=true;silent.hidden=true;next.hidden=false;next.textContent=index===scenes.length-1?'Börja äventyret':'Nästa';if(!voiced)return;
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){voiced=false;status.textContent+=' · Uppläsning saknas. Läs texten istället.';return;}
   const token=generation;
