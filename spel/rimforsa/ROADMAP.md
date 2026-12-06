@@ -33,11 +33,11 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: JULHUS-01 – Kartmarkör och säker gångdestination.**
+**SENAST BEARBETAD HUVUDUPPGIFT: BIL-REGRESSION – reservförare och väg-/vattentest.**
 
-**NÄSTA ROTATIONSPOSITION: verifiera ny CI och julhusets mobilskärmbild; FOEREMAL-01 kontoöverföring; SODER-01 när PNG uppladdad. Inkorgen först.**
+**NÄSTA ROTATIONSPOSITION: SODER-01 när PNG uppladdad; verifiera biltest och julhusets visuella kontroll, fortsätt äldre regressioner samt FOEREMAL-01 kontoinloggning. Inkorgen först.**
 
-- [ ] **JULHUS-01 – Snötäckt pepparkakshus norr om potatislanden** (inkorg 7c403f74-7727-4892-a621-7defbae9b423). Byggnad, inte monster; egen handritad pixelgrafik med godisdetaljer efter referens, snöanimation, huskollision och bevarad odling. Publicerad, browser av gångmask och odling godkänd; djupordning förbättrad och mobilskärmbild tillagd; egen kartknapp, taktryck och säker gångdestination tillagda, nytt browserprov och visuell kontroll kvar.
+- [ ] **JULHUS-01 – Snötäckt pepparkakshus norr om potatislanden** (inkorg 7c403f74-7727-4892-a621-7defbae9b423). Byggnad, inte monster; egen handritad pixelgrafik med godisdetaljer efter referens, snöanimation, huskollision och bevarad odling. Publicerad, browser av gångmask och odling godkänd; djupordning förbättrad och mobilskärmbild tillagd; egen kartknapp, taktryck och säker gångdestination tillagda, browserprov godkänt 47692705036; visuell kontroll kvar.
 
 - [ ] **FOEREMAL-01 – Praktiska krafter för kompletta samlarföremål** (inkorg ad2b1627-837f-4614-9500-86750a965dd2). Kompass: närmaste vilda monster; månsten: närmaste saknade kartfynd; lykta: befintligt ljus. Frostkrona fryser ett närliggande vilt landmonster (12 s/45 s), solamulett ökar gångfarten 35 % (20 s/60 s), ej fordon eller följeslagarresor. Alla fem krafter implementerade i kod. Bevara spar-ID, testa ofullständigt/komplett, omstart, mobil och konto; implementation publicerad, mobilbrowserprov godkänt 47685083304; kontoöverföring isolerat verifierad med simulerad lagring, frysmarkering förbättrad; tidigare nedkylning publicerad, levande kompass-/månstenstöd publicerat och separat start godkänd; tydliga visuella pilar/närhet tillagda; ny CI och verklig kontoinloggning kvar, inte done.
 
@@ -45,7 +45,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-06 – JULHUS-01: pepparkakshuset får egen kartmarkör, namnet på storkartan, kartknapp och säker gångdestination framför huset (770,216), även tryck på taket leder dit; inga breda träffytor över odlingen. 9 isolerade kontroller och 5 inline-script syntax godkända, nytt mobilprov av faktisk gång till entrén tillagt. Föregående main 164d7600: Pages 47691159809, assets 47691160882, separat start 47691160995 godkända (50 enhetstest, 0 fel, WebKit/33 fynd och kompassens synliga vägledning/avbrytning); bred UI 47691160930 underkänd. Ny CI och fysisk mobil/visuell kontroll ej verifierade. Inkorgen två tidigare accepted, inga pending, inga statusändringar. SODER-01 PNG saknas ännu i GitHub, tidigare original bevarat; ingen ny kartdel räknas.
+**Senaste avslutningsnotis:** 2026-12-06 – BIL-REGRESSION: main b26dd2a3 publicerad (Pages 47692704816, assets 47692705032, separat start 47692705036 godkända: 50 enhetstest, 0 fel, mobilkrafter och 33 fynd; julhusets entréprov i godkänd svit, skärmbild producerad men ej visuellt granskad). Bred UI 47692705039 underkänd, game-contracts 120/144 godkända. Ny konkret ändring: den kodritade reservbilens sidovyer visar nu Lage i kupén även om båda spritesheets saknas. Fyra bilregressionstester körda med faktisk car.js, 235 godkända assertioner, native kartmått och syntetisk strand; verifierar väg/parkering, förbjuden terräng, hela hitboxen vid vatten, diagonal rörelse, framåtrörelse vid lång bildruta, reservföraren och inkoppling. Gamla textkontrakt uppdaterade till nuvarande vägkrav; hela biltestfilen tillagd i separat start-CI. Tre övriga bildfilstester ej körda lokalt. Ny CI/publicering kvar; övriga 22 äldre underkända game-contracts utreds separat. Inkorg två accepted, inga pending, inga statusändringar. SODER-01 PNG saknas ännu.
 
 ## Kvar att göra – aktiv arbetskö (10)
 

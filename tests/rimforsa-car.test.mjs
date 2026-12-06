@@ -10,53 +10,52 @@ function fixture(){
  const context={window:{}};
  vm.runInNewContext(code,context);
  const car=context.window.RimforsaCar;
- const data=new Uint8ClampedArray(10*10*4);
- // Right-hand part of the map is water. The left side, including buildings and woods, is land.
- for(let y=0;y<10;y++)for(let x=7;x<10;x++)data[(y*10+x)*4]=255;
- car.setWaterMask(data,10,10,100,100);
+ const data=new Uint8ClampedArray(145*109*4);
+ // Use native world dimensions and a synthetic shoreline across the main road.
+ for(let y=60;y<109;y++)for(let x=0;x<145;x++)data[(y*145+x)*4]=255;
+ car.setWaterMask(data,145,109,1448,1086);
  return car;
 }
 
-test('Vit bil får köra över all landterräng men aldrig genom vatten',()=>{
+test('Vit bil kör på vägar och parkeringar, aldrig genom vatten eller terräng',()=>{
  const car=fixture();
  assert.equal(car.ready(),true);
- assert.equal(car.canDrive(40,50),true);
- assert.equal(car.canDrive(60,50),false); // front of the car touches the shoreline
- assert.equal(car.canDrive(96,50),false);
+ assert.equal(car.canDrive(630,100),true);
+ assert.equal(car.canDrive(430,342),true,'Home parking');
+ assert.equal(car.roadAt(200,100),false);
+ assert.equal(car.waterAt(200,100),false);
+ assert.equal(car.canDrive(200,100),false,'Dry terrain is not a road');
+ assert.equal(car.roadAt(550,590),true);
+ assert.equal(car.waterAt(550,590),false);
+ assert.equal(car.canDrive(550,590),false,'Front of hitbox touches the shoreline');
  assert.equal(car.canDrive(-1,50),false);
- assert.equal(car.waterAt(45,50),false);
- assert.equal(car.waterAt(80,50),true);
+ assert.equal(car.waterAt(550,650),true);
 });
 
 test('Rörelse hindrar genomkörning av vatten även vid stora frame-tider',()=>{
  const car=fixture();
- const onLand=car.move(30,50,1,0,.05);
- assert.ok(onLand.moved);
- assert.ok(onLand.x>30);
- assert.ok(onLand.speed>0);
- let p={x:30,y:50};
- for(let i=0;i<50;i++)p=car.move(p.x,p.y,1,0,.05);
- assert.ok(p.x<55,'Boat-sized vehicle must remain wholly on land');
- assert.equal(car.canDrive(p.x,p.y),true);
- const blocked=car.move(p.x,p.y,1,0,.05);
- assert.equal(blocked.moved,false);
+ const onLand=car.move(630,100,0,1,.05);
+ assert.ok(onLand.moved&&onLand.y>100&&onLand.speed>0);
+ let p={x:630,y:100};
+ for(let i=0;i<200;i++){p=car.move(p.x,p.y,-.08,1,.05);assert(car.canDrive(p.x,p.y));}
+ assert(p.y>550&&p.y<590,'Car reaches the shoreline without entering water');
+ assert.equal(car.move(p.x,p.y,0,1,5).moved,false,'Even a delayed frame cannot cross');
+ let q={x:630,y:100};for(let i=0;i<50;i++)q=car.move(q.x,q.y,1,0,.05);
+ assert(q.x>630&&q.x<680&&car.canDrive(q.x,q.y),'Cannot leave the road to the east');
 });
 
 test('Rörelse normaliserar diagonal styrning och bilen ritas separat',()=>{
  const car=fixture();
- const a=car.move(25,25,0,1,.04);
- const b=car.move(25,25,1,1,.04);
+ const a=car.move(630,100,0,1,.04);
+ const b=car.move(630,100,1,1,.04);
  assert.ok(a.moved&&b.moved);
- assert.ok(Math.hypot(b.x-25,b.y-25)<=Math.hypot(a.x-25,a.y-25)+.01);
- let drawn=0;
- const ctx={save(){},translate(){},rotate(){},scale(){},restore(){},fillRect(){drawn++}};
- car.draw(ctx,10,10,'left',true);
- assert.ok(drawn>8,'The white car, wheels and seated Lage should be rendered');
+ assert.ok(Math.hypot(b.x-630,b.y-100)<=Math.hypot(a.x-630,a.y-100)+.01);
+ const painted=[];const ctx={save(){},translate(){},rotate(){},scale(){},restore(){},fillRect(){painted.push(this.fillStyle)}};
+ for(const dir of ['left','right']){painted.length=0;car.draw(ctx,10,10,dir,false);const parked=painted.slice();painted.length=0;car.draw(ctx,10,10,dir,true);assert(painted.length>parked.length);assert(painted.includes('#d9ae86')&&painted.includes('#bb5851'),'Fallback shows driver face and shirt');}
 });
 
 test('Huvudspelet har påstigning, avstigning, motorljud och återställning',()=>{
  for(const phrase of [
-  '<script src="./car.js?v=4"></script>',
   'car-water-mask.png?v=1',
   'function enterCar(){',
   'function exitCar(){',
@@ -65,11 +64,12 @@ test('Huvudspelet har påstigning, avstigning, motorljud och återställning',()
   'audio.setCarActive(true)',
   'audio.setCarActive(false)',
   "carDrive.move(state.x,state.y,dx,dy,dt)",
-  "if(state.inCar){carDrive.draw",
   'carPos.x=carDrive.HOME.x'
  ])assert.ok(html.includes(phrase),'Missing car integration '+phrase);
+ assert.match(html,/<script src="\.\/car\.js\?v=\d+"><\/script>/);
+ assert.match(html,/state\.inCar[\s\S]{0,160}carDrive\.draw\(/);
  assert.match(html,/function scatterCoins\(\)/);
- assert.match(html,/function reachableBoatPoints\(\)/);
+ assert.match(html,/function reachableBoatPoints\(avoidHazards=false\)/);
  assert.match(html,/boatW=boatChart\.naturalWidth;boatH=boatChart\.naturalHeight/);
 });
 

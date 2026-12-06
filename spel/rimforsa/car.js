@@ -154,6 +154,8 @@ function draw(ctx,x,y,dir='right',occupied=false){
   rect(-23,-20,36,13,'#f5f6ef');rect(-18,-17,26,10,'#7bb9d4');
   rect(-26,17,13,8,'#2b3033');rect(17,17,13,8,'#2b3033');
   rect(29,-5,5,7,'#f5e39a');rect(-34,-5,5,7,'#bf4645');
+  // The driver remains visible even when both image sheets fail to load.
+  if(occupied){rect(1,-16,10,9,'#354954');rect(3,-15,6,6,'#d9ae86');rect(2,-16,8,2,'#6b482f');rect(7,-12,1,1,'#24323a');rect(3,-9,6,2,'#bb5851');}
   ctx.restore();return;
  }
  const diagonal=dir.includes('-'),up=dir.startsWith('up');
