@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const source=fs.readFileSync(new URL('../spel/rimforsa/cloud-save.js',import.meta.url),'utf8').replace(/^import .*\n/,'');
-async function setup(mode){
+async function setup(mode,server={row:{revision:0,progress:{a:'1',b:'2'}}}){
  const id='11111111-1111-4111-8111-111111111111';
- let onRead=null,rev=0,local={b:'2',a:'1'},row={revision:0,progress:{a:'1',b:'2'}},writes=0,reads=0,failedRead=false;
+ let onRead=null,rev=server.row.revision,local=Object.fromEntries(Object.entries(server.row.progress).reverse()),writes=0,reads=0,failedRead=false;
  const els=new Map(),el=k=>{if(!els.has(k))els.set(k,{hidden:false,disabled:false,textContent:'',scrolled:0,focused:0,scrollIntoView(){this.scrolled++;},focus(){this.focused++;},addEventListener(e,fn){this[e]=fn;}});return els.get(k);};
  let draft=null;const slot={active:{id},marker:()=>({revision:rev}),snapshot:()=>({...local}),advance:n=>{rev=n;},readRecovery:()=>draft,ownsRecovery:()=>!!draft,writeRecovery:(id,revision,progress,pending)=>{draft=structuredClone({revision,progress,pending});return true;},clearRecovery:()=>{draft=null;}};
- const client={auth:{getUser:async()=>({data:{user:{id}}}),onAuthStateChange(){}},from(){let update=null,expected=null;const q={select(){return q;},eq(k,v){if(k==='revision')expected=v;return q;},update(v){update=v;return q;},async maybeSingle(){if(!update){reads++;if(onRead){const callback=onRead;onRead=null;callback();}if(failedRead){failedRead=false;throw Error('offline');}return {data:structuredClone(row)};}writes++;if(mode==='failed-offline'&&writes===1){failedRead=true;throw Error('offline before write');}if(mode==='other-same'){row={revision:expected,progress:{a:'external'}};return {data:null};}if(mode==='other'){row={revision:expected+1,progress:{a:'external'}};return {data:null};}if(expected!==row.revision)return {data:null};row={revision:update.revision,progress:Object.fromEntries(Object.entries(update.progress).reverse())};if(mode==='lost-offline'&&writes===1){failedRead=true;throw Error('lost response');}if(mode==='lost'&&writes===1)throw Error('lost response');return {data:{revision:row.revision}};}};return q;}};
+ const client={auth:{getUser:async()=>({data:{user:{id}}}),onAuthStateChange(){}},from(){let update=null,expected=null;const q={select(){return q;},eq(k,v){if(k==='revision')expected=v;return q;},update(v){update=v;return q;},async maybeSingle(){if(!update){reads++;if(onRead){const callback=onRead;onRead=null;callback();}if(failedRead){failedRead=false;throw Error('offline');}return {data:structuredClone(server.row)};}writes++;if(mode==='failed-offline'&&writes===1){failedRead=true;throw Error('offline before write');}if(mode==='other-same'){server.row={revision:expected,progress:{a:'external'}};return {data:null};}if(mode==='other'){server.row={revision:expected+1,progress:{a:'external'}};return {data:null};}if(expected!==server.row.revision)return {data:null};server.row={revision:update.revision,progress:Object.fromEntries(Object.entries(update.progress).reverse())};if(mode==='lost-offline'&&writes===1){failedRead=true;throw Error('lost response');}if(mode==='lost'&&writes===1)throw Error('lost response');return {data:{revision:server.row.revision}};}};return q;}};
  const context={window:{HEMMAKOMPASSEN_BACKEND:{},RimforsaCloudSlot:slot,RimforsaCaptureProgress:()=>true,addEventListener(){}},document:{getElementById:el,documentElement:{classList:{add(){},remove(){}}},addEventListener(){}},createClient:()=>client,setInterval(){},confirm:()=>false,Date,JSON,Object,Number,structuredClone};
  vm.runInNewContext(source+'\nwindow.api={check,persist,checkpoint};',context);
  await new Promise(resolve=>setImmediate(resolve));
- return {api:context.window.api,el,edit:v=>{local.a=v;},rev:()=>rev,writes:()=>writes,reads:()=>reads,row:()=>row,draft:()=>draft,external:(revision,progress)=>{row={revision,progress};},duringRead:fn=>{onRead=fn;},offline:()=>{failedRead=true;}};
+ return {api:context.window.api,el,edit:v=>{local.a=v;},rev:()=>rev,writes:()=>writes,reads:()=>reads,row:()=>server.row,draft:()=>draft,external:(revision,progress)=>{server.row={revision,progress};},duringRead:fn=>{onRead=fn;},offline:()=>{failedRead=true;}};
 }
 test('key order does not cause a redundant write; lost response is confirmed by exact readback',async()=>{const s=await setup('lost');assert.equal(await s.api.persist(true),true);assert.equal(s.writes(),0);s.edit('3');assert.equal(await s.api.persist(true),true);assert.equal(s.rev(),1);assert.equal(s.writes(),1);assert.equal(s.row().progress.a,'3');});
 test('offline after commit recovers original revision without discarding newer local changes',async()=>{const s=await setup('lost-offline');s.edit('3');assert.equal(await s.api.persist(true),false);assert.equal(s.rev(),0);s.edit('4');assert.equal(await s.api.persist(true),false);assert.equal(s.rev(),1);assert.equal(s.row().progress.a,'3');assert.equal(await s.api.persist(true),true);assert.equal(s.rev(),2);assert.equal(s.row().progress.a,'4');assert.equal(s.writes(),2);});
@@ -116,3 +116,28 @@ test('offline dirty preflight preserves local progress and retries safely',async
 test('periodic idle check detects another device without a local edit or cloud write',async()=>{const s=await setup('normal');s.external(1,{a:'other device',b:'2'});assert.equal(await s.api.persist(false,true),false);assert.equal(s.writes(),0);assert.equal(s.rev(),0);assert.equal(s.el('lageCloudConflictNotice').hidden,false);assert.equal(s.draft().progress.a,'1');assert.equal(s.row().progress.a,'other device');});
 test('idle verification is quiet and includes a monster caught while waiting',async()=>{const s=await setup('normal');const before=s.el('lageCloudStatus').textContent,n=s.reads();assert.equal(await s.api.persist(false,true),true);assert.equal(s.reads(),n+1);assert.equal(s.writes(),0);assert.equal(s.el('lageCloudStatus').textContent,before);s.duringRead(()=>s.edit('new monster'));assert.equal(await s.api.persist(false,true),true);assert.equal(s.writes(),1);assert.equal(s.row().progress.a,'new monster');});
 test('offline idle verification does not falsely announce a conflict',async()=>{const s=await setup('normal');s.offline();assert.equal(await s.api.persist(false,true),false);assert.equal(s.el('lageCloudConflictNotice').hidden,true);assert.equal(s.writes(),0);assert.equal(await s.api.persist(false,true),true);});
+
+test('two independent game sessions share one server and never overwrite a stale device',async()=>{
+ const server={row:{revision:0,progress:{a:'1',b:'2'}}};
+ const a=await setup('normal',server),b=await setup('normal',server);
+ a.edit('monster from A');assert.equal(await a.api.persist(true),true);assert.equal(server.row.revision,1);
+ b.edit('monster from B');assert.equal(await b.api.persist(true),false);
+ assert.equal(b.writes(),0);assert.equal(b.rev(),0);assert.equal(b.draft().progress.a,'monster from B');
+ assert.equal(server.row.progress.a,'monster from A');
+ const fresh=await setup('normal',server);assert.equal(fresh.rev(),1);assert.equal(await fresh.api.persist(true),true);
+ assert.equal(fresh.writes(),0);fresh.edit('both monsters');assert.equal(await fresh.api.persist(true),true);
+ assert.equal(server.row.revision,2);assert.equal(await a.api.persist(false,true),false);
+ assert.equal(a.el('lageCloudConflictNotice').hidden,false);assert.equal(server.row.progress.a,'both monsters');
+});
+test('simultaneous saves from two sessions accept exactly one revision and preserve losing progress',async()=>{
+ const server={row:{revision:0,progress:{a:'1',b:'2'}}};
+ const a=await setup('normal',server),b=await setup('normal',server);
+ a.edit('A');b.edit('B');const outcomes=await Promise.all([a.api.persist(true),b.api.persist(true)]);
+ assert.equal(outcomes.filter(Boolean).length,1);assert.equal(server.row.revision,1);
+ const winner=outcomes[0]?a:b,loser=outcomes[0]?b:a;
+ assert.equal(winner.rev(),1);assert.equal(loser.rev(),0);
+ assert.equal(loser.draft().progress.a,outcomes[0]?'B':'A');
+ assert.equal(server.row.progress.a,outcomes[0]?'A':'B');
+ assert.equal(loser.el('lageCloudConflictNotice').hidden,false);
+ assert.equal(await loser.api.persist(true),false);assert.equal(server.row.revision,1);
+});
