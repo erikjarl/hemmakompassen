@@ -362,6 +362,8 @@ try {
     assert.equal(await forestPage.locator('#mapZoomToggle').getAttribute('aria-pressed'),'true');
     const angsbackenZoomTools=await forestPage.locator('#mapZoomTools').evaluate(el=>{const a=el.querySelector('#mapZoomToggle').getBoundingClientRect(),b=el.querySelector('#mapZoomCenter').getBoundingClientRect(),p=el.getBoundingClientRect();return {sameRow:Math.abs(a.top-b.top)<2,minHeight:a.height>=44&&b.height>=44,within:a.left>=p.left-1&&b.right<=p.right+1,separate:a.right<=b.left};});
     assert(Object.values(angsbackenZoomTools).every(Boolean),JSON.stringify(angsbackenZoomTools));
+    const angsbackenPickerVisible=await forestPage.locator('#mapOverlay').evaluate(el=>{const panel=el.getBoundingClientRect(),picker=el.querySelector('#detailedMapDestination').getBoundingClientRect(),go=el.querySelector('#goDetailedDestination').getBoundingClientRect();return {picker:picker.top>=panel.top&&picker.bottom<=panel.bottom+1,go:go.top>=panel.top&&go.bottom<=panel.bottom+1,height:picker.height>=44&&go.height>=44};});
+    assert(Object.values(angsbackenPickerVisible).every(Boolean),JSON.stringify(angsbackenPickerVisible));
     await forestPage.screenshot({path:'rimforsa-angsbacken-zoom-mobile.png'});
     await forestPage.locator('#mapZoomToggle').tap();
     assert.equal(await forestPage.locator('#mapZoomToggle').getAttribute('aria-pressed'),'false');
@@ -471,6 +473,8 @@ try {
     assert(zoomInfo.width>normalWidth&&zoomInfo.scrollable&&!zoomInfo.overflow,JSON.stringify(zoomInfo));
     const tallhedenZoomTools=await heathPage.locator('#mapZoomTools').evaluate(el=>{const a=el.querySelector('#mapZoomToggle').getBoundingClientRect(),b=el.querySelector('#mapZoomCenter').getBoundingClientRect(),p=el.getBoundingClientRect();return {sameRow:Math.abs(a.top-b.top)<2,minHeight:a.height>=44&&b.height>=44,within:a.left>=p.left-1&&b.right<=p.right+1,separate:a.right<=b.left};});
     assert(Object.values(tallhedenZoomTools).every(Boolean),JSON.stringify(tallhedenZoomTools));
+    const tallhedenPickerVisible=await heathPage.locator('#mapOverlay').evaluate(el=>{const panel=el.getBoundingClientRect(),picker=el.querySelector('#detailedMapDestination').getBoundingClientRect(),go=el.querySelector('#goDetailedDestination').getBoundingClientRect();return {picker:picker.top>=panel.top&&picker.bottom<=panel.bottom+1,go:go.top>=panel.top&&go.bottom<=panel.bottom+1,height:picker.height>=44&&go.height>=44};});
+    assert(Object.values(tallhedenPickerVisible).every(Boolean),JSON.stringify(tallhedenPickerVisible));
     await heathPage.screenshot({path:'rimforsa-tallheden-zoom-mobile.png'});
     const dragSafe=await heathPage.evaluate(()=>{const v=document.getElementById('mapZoomViewport'),c=document.getElementById('wholeMap'),t=window.__rimforsaTest,before=JSON.stringify(t.state.path),r=v.getBoundingClientRect(),x=r.left+40,y=r.top+40;const event=(type,dx)=>c.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:22,isPrimary:true,button:0,clientX:x+dx,clientY:y}));event('pointerdown',0);event('pointermove',30);v.scrollLeft=Math.max(0,v.scrollLeft-30);event('pointerup',30);return document.getElementById('mapOverlay').classList.contains('show')&&JSON.stringify(t.state.path)===before;});assert(dragSafe,'Dragging enlarged map must not start a walk');
     await heathPage.locator('#mapZoomToggle').tap();
