@@ -141,8 +141,21 @@ async function persist(manual=false){
  try{const u=await user();if(epoch!==authEpoch)return false;if(!u||u.id!==slot.active.id){lockAccount('Kontot har ändrats. Logga in på samma konto igen eller välj gästläge.');return false;}
  if(!window.RimforsaCaptureProgress()){if(manual)say('Vänta tills kartan har laddats.');return false;}
  let progress=slot.snapshot(),serialized=fingerprint(progress);
- if(serialized===baseline&&!pendingWrite){if(manual)say('Sparfilen är redan aktuell.');return true;}
  const rev=slot.marker()?.revision;if(!Number.isSafeInteger(rev))throw Error('Missing revision');
+ if(serialized===baseline&&!pendingWrite){
+  if(!manual)return true;
+  // A manual save must verify the server even when this device has not changed.
+  const row=await getRow(u.id);
+  if(epoch!==authEpoch)return false;
+  if(!row||row.revision!==rev||fingerprint(row.progress)!==baseline){
+   blocked=true;const backed=checkpointLatest();
+   say('Sparfilen har ändrats på en annan enhet. '+(backed?'En lokal återställningskopia finns. ':'Behåll fliken öppen; lokal säkerhetskopia kunde inte bekräftas. ')+'Ladda från molnet för att byta.');return false;
+  }
+  // Gameplay may have advanced while the verification was in flight.
+  if(!window.RimforsaCaptureProgress()){checkpoint();say('Kunde inte kontrollera de senaste framstegen. Försök igen.');return false;}
+  progress=slot.snapshot();serialized=fingerprint(progress);
+  if(serialized===baseline){say('Sparfilen är redan aktuell.');return true;}
+ }
  // Resolve any earlier uncertain write before attempting a newer revision.
  if(pendingWrite){
   const row=await getRow(u.id);
