@@ -24,7 +24,7 @@ function crossing(region,x,y,dy,kisa){
  if(region==='kisa'&&!artworkReady())return null;
  return geometryCrossing(region,x,y,dy,kisa);
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./sodraskogsbygden.png?v=1';
+const art=root.RimforsaSouthernMapEnabled!==false&&typeof root.Image==='function'?new root.Image():null;if(art)art.src='./sodraskogsbygden.png?v=1';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 // Original PNG: rasterize once at native size, reuse for world/minimap.
 let raster=null,rasterAttempted=false;
