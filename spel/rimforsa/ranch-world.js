@@ -2,15 +2,18 @@
 (function(root){root.RimforsaRanchWorld=(function createRanch(root){
 'use strict';
 const W=1448,H=1086,entryX=635,roadX=724;
-const fields=[[90,110,550,450],[900,110,1358,450],[90,555,550,970],[900,555,1358,970]];
-const buildings=[[600,95,850,245],[595,330,680,440],[770,330,855,440]];
-const pond={x:1110,y:790,rx:112,ry:68};
-const delivery=Object.freeze({x:320,y:762,w:420,h:370,gate:80});
+// Geometry traced from ranchen.png at its native 1448×1086 resolution.
+const fields=[[99,125,532,468],[912,125,1347,468],[99,545,642,945],[806,545,1347,945]];
+const buildings=[[582,49,864,225],[554,316,669,459],[779,316,893,459]];
+const pond={x:1108,y:777,rx:103,ry:54};
+// Visible stone groups, including the banks; trees, flowers and fences remain passable.
+const rocks=[[218,96,23,14],[146,342,30,22],[1135,88,37,15],[1293,409,34,19],[18,625,35,27],[196,869,18,14],[222,881,17,10],[1274,891,29,18],[1391,731,22,23],[310,1040,24,17],[417,1034,40,25],[27,1028,25,31],[1404,1040,40,28]];
+const delivery=Object.freeze({x:370,y:745,w:510,h:360,gate:80});
 // Stable slots are deliberately separated; water monsters have dry banks beside the pond.
 const residentSlots=Object.freeze({
  dudda:[970,790,3],slobido:[1250,790,3],robot:[205,205,0],boba:[420,205,0],
  humpvind:[205,350,0],troll:[420,350,0],dragon:[1015,205,1],brobroiljo:[1240,205,1],
- 'robot-macken':[1015,350,1],slokis:[1240,350,1],siso:[205,650,2],sistba:[420,650,2],leegoo:[205,880,2]
+ 'robot-macken':[1015,350,1],slokis:[1240,350,1],siso:[205,650,2],sistba:[420,650,2],leegoo:[300,880,2]
 });
 // Allocate extra residents across all four paddocks. Existing named homes
 // stay fixed; extra homes are generated once, with generous separation.
@@ -46,14 +49,14 @@ const extraResidentSlots=buildExtraResidentSlots();
 function residentHome(id,index){
  const fixed=Object.hasOwn(residentSlots,id)?residentSlots[id]:null;
  const n=extraResidentSlots.length,offset=Number.isSafeInteger(index)?index-Object.keys(residentSlots).length:0;
- const slot=fixed||extraResidentSlots[((offset%n)+n)%n]||[320,762,2];
+ const slot=fixed||extraResidentSlots[((offset%n)+n)%n]||[delivery.x,delivery.y,2];
  return {x:slot[0],y:slot[1],field:slot[2]};
 }
 function residentContains(home,x,y){const [l,t,r,b]=fields[home.field];return x>l+12&&x<r-12&&y>t+12&&y<b-12&&canStand(x,y);}
 const landmarks=Object.freeze({
  northWest:Object.freeze({x:320,y:280,label:'Norra hagen',field:0}),
  northEast:Object.freeze({x:1129,y:280,label:'Östra hagen',field:1}),
- delivery:Object.freeze({x:320,y:762,label:'Mottagningshagen',field:2}),
+ delivery:Object.freeze({x:delivery.x,y:delivery.y,label:'Mottagningshagen',field:2}),
  pondBank:Object.freeze({x:1110,y:900,label:'Dammhagen',field:3}),
  barn:Object.freeze({x:724,y:279,label:'Ladan'})
 });
@@ -72,7 +75,7 @@ const homeward=Object.freeze({rimforsa:'ranch',south:'rimforsa',kisa:'south',...
 function routeToRanch(region){if(!Object.hasOwn(worldNames,region))return [];const route=[region];while(region!=='ranch'){region=homeward[region];if(!region||route.includes(region))return [];route.push(region);}return route;}
 const habitat=Object.freeze({region:'ranch',pen:delivery,residentHome,residentContains,roamX:220,roamY:180});
 
-function blocked(x,y){return buildings.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)||((x-pond.x)/pond.rx)**2+((y-pond.y)/pond.ry)**2<=1;}
+function blocked(x,y){return buildings.some(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)||((x-pond.x)/pond.rx)**2+((y-pond.y)/pond.ry)**2<=1||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&y>=8&&x<W-8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([dx,dy])=>!blocked(x+dx,y+dy));}
 function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&y>=270&&Math.abs(x-roadX)<=23&&canStand(x,y);}
 function drive(x,y,dx,dy,dt){const len=Math.hypot(dx,dy);if(!len)return{x,y,moved:false};const distance=210*Math.max(0,Math.min(.05,dt)),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;for(let i=0;i<n;i++){if(canDrive(x+vx,y+vy)){x+=vx;y+=vy;moved=true;}else if(vx&&canDrive(x+vx,y)){x+=vx;moved=true;}else if(vy&&canDrive(x,y+vy)){y+=vy;moved=true;}else break;}return{x,y,moved};}
@@ -85,7 +88,7 @@ function crossing(region,x,y,dy,mode='walk',rimDrive=null){
 function safeLanding(x,y){const sy=Math.max(280,Math.min(H-28,Number.isFinite(y)?y:H-54));return{x:roadX,y:sy};}
 function target(region){return region==='rimforsa'?{region,x:entryX,y:26,dx:0,dy:-1}:region==='ranch'?{region,x:roadX,y:H-26,dx:0,dy:1}:null;}
 let cache=null,artCache=null,artAttempted=false;
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./ranch-original.svg?v=2';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./ranchen.png?v=1';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 function artworkSource(){if(!artAttempted&&artworkReady()){artAttempted=true;try{const c=root.document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');if(g){g.imageSmoothingEnabled=false;g.drawImage(art,0,0,W,H);artCache=c;cache=null;}}catch{}}return artCache||art;}
 function paintArt(g){
@@ -104,12 +107,13 @@ function paintArt(g){
  }
  // Gravel road and cross paths; only the main corridor is drivable.
  rect(690,255,68,H-255,'#a68a62');rect(696,255,56,H-255,'#d1b78b');
- for(const [x,y,w,h] of [[550,255,140,34],[758,255,142,34],[550,745,140,32],[758,745,142,32]]){rect(x,y,w,h,'#ad936b');rect(x,y+4,w,h-8,'#c7af84');}
+ for(const [x,y,w,h] of [[532,275,158,34],[758,275,154,34],[642,725,48,32],[758,725,48,32]]){rect(x,y,w,h,'#ad936b');rect(x,y+4,w,h-8,'#c7af84');}
  for(let i=0;i<480;i++){const x=698+Math.floor(rnd()*52),y=257+Math.floor(rnd()*(H-257));rect(x,y,2,2,i%2?'#b8a077':'#e0cba3');}
  function house([l,t,r,b],large){const w=r-l,h=b-t;rect(l+10,t+9,w,h,'#52733e');rect(l,t,w,h,'#6c3832');rect(l+5,t+6,w-10,h-12,'#b65340');rect(l+5,t+6,w-10,h*.57,'#70423b');for(let y=t+12;y<t+h*.57;y+=10)rect(l+9,y,w-18,3,'#a15e4b');rect(l+3,t+h*.57,w-6,5,'#edd3a1');for(let x=l+12;x<r-10;x+=12)rect(x,t+h*.64,2,h*.28,'#914137');let dw=large?68:32;rect((l+r-dw)/2,b-h*.29,dw,h*.29,'#49362e');rect((l+r-dw)/2+4,b-h*.29+4,dw-8,h*.29-4,'#78533d');for(let x of [l+14,r-31]){rect(x,b-h*.27,17,15,'#f5dfb1');rect(x+3,b-h*.27+3,11,9,'#617e89');}}
  buildings.forEach((b,i)=>house(b,i===0));
  const ellipse=(rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(pond.x,pond.y,rx,ry,0,0,Math.PI*2);g.fill();};
  ellipse(pond.rx+7,pond.ry+7,'#acb478');ellipse(pond.rx,pond.ry,'#397e88');ellipse(pond.rx-10,pond.ry-10,'#4e9ba4');ellipse(pond.rx-24,pond.ry-18,'#3f8699');for(let i=0;i<24;i++){let x=pond.x+(rnd()-.5)*140,y=pond.y+(rnd()-.5)*67;rect(x,y,8+rnd()*14,2,'#83bdbe');}
+ for(const [x,y,rx,ry] of rocks){g.fillStyle='#777d72';g.beginPath();g.ellipse(x,y,rx,ry,0,Math.PI*2);g.fill();}
  function tree(x,y){rect(x-3,y,9,15,'#6b4c32');rect(x-13,y-12,31,20,'#5c803d');rect(x-13,y-31,27,27,'#376d3f');rect(x-18,y-23,36,19,'#3f7e43');rect(x-10,y-31,21,17,'#5a934d');rect(x-9,y-29,9,6,'#77a65b');}
  for(let i=0;i<68;i++){const x=i%2?34+Math.floor(rnd()*25):W-35-Math.floor(rnd()*25),y=35+Math.floor(rnd()*(H-70));tree(x,y);}
  for(let i=0;i<18;i++)tree(65+i*76,55+Math.floor(rnd()*22));
@@ -118,5 +122,5 @@ function paintArt(g){
 }
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(artworkSource(),0,0,W,H);return;}if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
 function marker(g,w,h,full,region){const returning=region==='ranch',x=(returning?roadX:entryX)/W*w,y=returning?h-9:9;g.save();g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y+(returning?6:-6));g.lineTo(x-6,y+(returning?-6:6));g.lineTo(x+6,y+(returning?-6:6));g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.strokeStyle='#183b30';g.lineWidth=3;g.strokeText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));g.fillText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));}g.restore();}
-return {W,H,entryX,roadX,fields,buildings,pond,habitat,worldNames,westChain,routeToRanch,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,safeLanding,target,paint,marker,artworkReady};
+return {W,H,entryX,roadX,fields,buildings,pond,rocks,habitat,worldNames,westChain,routeToRanch,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,safeLanding,target,paint,marker,artworkReady};
 })(root);})(typeof window!=='undefined'?window:globalThis);
