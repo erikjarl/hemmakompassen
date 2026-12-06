@@ -291,13 +291,26 @@
   return {update,draw,snapshot,hazards,consume,strikeObject,pauseAttacks,resetAttacks,home,insideForest:inside,hitIce,isAway};
  }
  function drawTamed(ctx,m,camX,camY,w,h){
-  if(!dragonSprite?.complete||dragonSprite.naturalWidth!==92)return;
   const x=Math.round(m.x-camX+w/2),y=Math.round(m.y-camY+h/2),size=m.mode==='collected'?42:66,hh=Math.round(size*75/92);
   if(x<-size||x>w+size||y<-size||y>h+size)return;
-  const lift=6+Math.round(3*Math.sin(m.clock*5));
+  const lift=6+Math.round(3*Math.sin((Number(m.clock)||0)*5));
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#182d2366';ctx.beginPath();ctx.ellipse(x,y-2,size*.29,4,0,0,Math.PI*2);ctx.fill();
   ctx.translate(x,y-lift);if(m.dir==='left')ctx.scale(-1,1);
-  ctx.drawImage(dragonSprite,-size/2,-hh,size,hh);ctx.restore();
+  if(dragonSprite?.complete&&dragonSprite.naturalWidth===92&&dragonSprite.naturalHeight===75&&typeof ctx.drawImage==='function')ctx.drawImage(dragonSprite,-size/2,-hh,size,hh);
+  else{
+   // Keep the captured dragon visible and recognizable during failed image loads.
+   ctx.scale(size/92,size/92);ctx.translate(0,-38);
+   const poly=(p,c)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill();};
+   poly([[-10,-5],[-44,-32],[-35,3],[-12,16]],'#285b46');poly([[7,-4],[38,-27],[43,2],[13,17]],'#55ac76');
+   poly([[-17,10],[-45,21],[-34,28],[-9,24]],'#31825d');
+   poly([[-21,-8],[-12,-23],[13,-20],[23,1],[14,27],[-14,26],[-23,13]],'#31825d');
+   poly([[-5,4],[12,-3],[17,13],[5,24],[-10,16]],'#d7bb74');
+   poly([[6,-17],[16,-35],[28,-31],[31,-13],[42,-9],[40,0],[17,0]],'#51a876');
+   poly([[17,-28],[20,-38],[26,-28]],'#e6d29c');
+   ctx.fillStyle='#ffdf6c';ctx.fillRect(22,-22,5,4);ctx.fillStyle='#1b1a1b';ctx.fillRect(25,-21,2,3);
+   ctx.fillStyle='#16392f';ctx.fillRect(-15,23,7,10);ctx.fillRect(8,23,7,10);
+  }
+  ctx.restore();
  }
  root.RimforsaDragon={createDragon,drawTamed};
 })(typeof window!=='undefined'?window:globalThis);

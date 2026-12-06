@@ -16,8 +16,8 @@ test('dragon flies around its forest home and proximity changes with player posi
 });
 test('dragon fire breath is cyclic, drawing works with mobile canvas',()=>{
  const d=create(),calls=[];
- const ctx={save(){},restore(){},translate(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){calls.push('fill')},ellipse(){},fillRect(){calls.push('rect')},set fillStyle(v){},set imageSmoothingEnabled(v){}};
- for(let i=0;i<80;i++){d.update(.05,500,820);d.draw(ctx,500,820,384,316);}
+ const ctx={save(){},restore(){},translate(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},fill(){calls.push('fill')},ellipse(){},stroke(){},fillRect(){calls.push('rect')},set fillStyle(v){},set imageSmoothingEnabled(v){}};
+ for(let i=0;i<80;i++){d.update(.05,70,800);d.draw(ctx,85,920,384,316);}
  assert.ok(calls.length>300);
  assert.equal(d.snapshot().proximity,235);
 });
@@ -39,10 +39,20 @@ test('dragon fireball artwork stops before the gas station at x=394',()=>{
  };
  // Viewport origin aligned to world coordinates so drawn x is world x.
  for(let i=0;i<200;i++){
-  d.update(.05,380,780);
-  d.draw(ctx,200,200,400,400);
+  d.update(.05,140,1030);
+  d.draw(ctx,200,900,400,400);
  }
- assert.ok(fireRects.length>0,'the dragon should fire toward Lage near the station');
+ assert.ok(fireRects.length>0,'the dragon should fire at a valid target inside the forest');
  assert.ok(fireRects.every(({x,w})=>x+w<=394),
   'the painted fireball body must remain west of the gas station');
+});
+
+test('dragon never targets Lage outside the forest or on protected roads',()=>{
+ const d=create();for(let i=0;i<400;i++){assert.equal(d.update(.05,380,780),false);assert.equal(d.snapshot().shots.length,0);assert.equal(d.snapshot().warning,false);}
+ const c={};vm.runInNewContext(source,c);const road=c.RimforsaDragon.createDragon((x,y)=>y<850);
+ for(let i=0;i<400;i++){assert.equal(road.update(.05,70,800),false);assert.equal(road.snapshot().shots.length,0);}
+});
+test('captured dragon is drawn for followers and ranch residents without image assets',()=>{
+ const c={};vm.runInNewContext(source,c);const draws=[];const ctx={save(){},restore(){},translate(){},scale(){},beginPath(){},ellipse(){},moveTo(){},lineTo(){},closePath(){},fill(){draws.push('shape')},fillRect(){draws.push('rect')}};
+ for(const mode of ['follow','collected']){draws.length=0;c.RimforsaDragon.drawTamed(ctx,{x:100,y:100,mode,dir:'left',clock:0},100,100,384,316);assert(draws.length>=10);}
 });

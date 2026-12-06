@@ -2,7 +2,7 @@ name: Rimforsa independent start smoke
 on:
   push:
     branches: [main]
-    paths: ['spel/rimforsa/**', 'tests/rimforsa-start-browser.mjs', 'tests/rimforsa-audio-webkit.mjs', 'tests/rimforsa-cloud-recovery.test.mjs', 'tests/rimforsa-sodraskogsbygden.test.mjs', 'tests/rimforsa-inventory.test.mjs', 'tests/rimforsa-car.test.mjs', '.github/workflows/rimforsa-start.yml']
+    paths: ['spel/rimforsa/**', 'tests/rimforsa-start-browser.mjs', 'tests/rimforsa-audio-webkit.mjs', 'tests/rimforsa-cloud-recovery.test.mjs', 'tests/rimforsa-sodraskogsbygden.test.mjs', 'tests/rimforsa-inventory.test.mjs', 'tests/rimforsa-car.test.mjs', 'tests/rimforsa-dragon.test.mjs', '.github/workflows/rimforsa-start.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/rimforsa-cloud-recovery.test.mjs tests/rimforsa-sodraskogsbygden.test.mjs tests/rimforsa-inventory.test.mjs tests/rimforsa-car.test.mjs
+      - run: node --test tests/rimforsa-cloud-recovery.test.mjs tests/rimforsa-sodraskogsbygden.test.mjs tests/rimforsa-inventory.test.mjs tests/rimforsa-car.test.mjs tests/rimforsa-dragon.test.mjs
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium webkit
       - run: |

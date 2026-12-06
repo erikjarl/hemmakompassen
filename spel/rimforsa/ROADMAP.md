@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: BIL-REGRESSION – reservförare och väg-/vattentest.**
+**SENAST BEARBETAD HUVUDUPPGIFT: DRAKE-REGRESSION – reservgrafik och skogssäkra eldtester.**
 
-**NÄSTA ROTATIONSPOSITION: SODER-01 när PNG uppladdad; verifiera biltest och julhusets visuella kontroll, fortsätt äldre regressioner samt FOEREMAL-01 kontoinloggning. Inkorgen först.**
+**NÄSTA ROTATIONSPOSITION: SODER-01 när PNG uppladdad; verifiera draktest och julhusets visuella kontroll, fortsätt äldre regressioner samt FOEREMAL-01 kontoinloggning. Inkorgen först.**
 
 - [ ] **JULHUS-01 – Snötäckt pepparkakshus norr om potatislanden** (inkorg 7c403f74-7727-4892-a621-7defbae9b423). Byggnad, inte monster; egen handritad pixelgrafik med godisdetaljer efter referens, snöanimation, huskollision och bevarad odling. Publicerad, browser av gångmask och odling godkänd; djupordning förbättrad och mobilskärmbild tillagd; egen kartknapp, taktryck och säker gångdestination tillagda, browserprov godkänt 47692705036; visuell kontroll kvar.
 
@@ -45,7 +45,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-06 – BIL-REGRESSION: main b26dd2a3 publicerad (Pages 47692704816, assets 47692705032, separat start 47692705036 godkända: 50 enhetstest, 0 fel, mobilkrafter och 33 fynd; julhusets entréprov i godkänd svit, skärmbild producerad men ej visuellt granskad). Bred UI 47692705039 underkänd, game-contracts 120/144 godkända. Ny konkret ändring: den kodritade reservbilens sidovyer visar nu Lage i kupén även om båda spritesheets saknas. Fyra bilregressionstester körda med faktisk car.js, 235 godkända assertioner, native kartmått och syntetisk strand; verifierar väg/parkering, förbjuden terräng, hela hitboxen vid vatten, diagonal rörelse, framåtrörelse vid lång bildruta, reservföraren och inkoppling. Gamla textkontrakt uppdaterade till nuvarande vägkrav; hela biltestfilen tillagd i separat start-CI. Tre övriga bildfilstester ej körda lokalt. Ny CI/publicering kvar; övriga 22 äldre underkända game-contracts utreds separat. Inkorg två accepted, inga pending, inga statusändringar. SODER-01 PNG saknas ännu.
+**Senaste avslutningsnotis:** 2026-12-06 – DRAKE-REGRESSION: föregående biländring publicerad (Pages 47695840916, assets 47695841649, separat start 47695841623 godkända; bred UI 47695841638 underkänd). Infångad drake syns nu även utan originalsprite, både som följeslagare och i ranchhagen; originalbild oförändrad. Sex draktest körda med verklig dragon.js, 2013 godkända assertioner: korrigerade gamla mål utanför skogen till giltiga skogsmål, synlig eld, skydd för macken/vägar, blockerad attack utanför skog och reservgrafik. Draktesten anslutna till separat start-CI. Ingen förändring av räckvidd eller fångstregler. Ny CI/publicering och verklig visuell kontroll kvar. Inkorg två accepted, inga pending, inga statusändringar. SODER-01 PNG saknas ännu.
 
 ## Kvar att göra – aktiv arbetskö (10)
 
