@@ -33,11 +33,11 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: NPC-REGRESSION – nåbara promenader och dialogtest.**
+**SENAST BEARBETAD HUVUDUPPGIFT: JULHUS-01 – precis tryckyta för takkupans kartmarkör.**
 
 **NÄSTA ROTATIONSPOSITION: SODER-01 när PNG uppladdad; verifiera NPC-test och julhusets visuella kontroll, fortsätt äldre regressioner samt FOEREMAL-01 kontoinloggning. Inkorgen först.**
 
-- [ ] **JULHUS-01 – Snötäckt pepparkakshus norr om potatislanden** (inkorg 7c403f74-7727-4892-a621-7defbae9b423). Byggnad, inte monster; egen handritad pixelgrafik med godisdetaljer efter referens, snöanimation, huskollision och bevarad odling. Publicerad, browser av gångmask och odling godkänd; djupordning förbättrad och mobilskärmbild tillagd; egen kartknapp, taktryck och säker gångdestination tillagda, browserprov godkänt 47692705036; visuell kontroll kvar.
+- [ ] **JULHUS-01 – Snötäckt pepparkakshus norr om potatislanden** (inkorg 7c403f74-7727-4892-a621-7defbae9b423). Byggnad, inte monster; egen handritad pixelgrafik med godisdetaljer efter referens, snöanimation, huskollision och bevarad odling. Publicerad, browser av gångmask och odling godkänd; djupordning förbättrad och mobilskärmbild tillagd; egen kartknapp, taktryck och säker gångdestination tillagda, browserprov godkänt 47692705036; takkupans tryckyta korrigerad (c7e85181/824a8b0b), 18 476 isolerade speglade koordinatprov godkända; ny browser/visuell kontroll kvar.
 
 - [ ] **FOEREMAL-01 – Praktiska krafter för kompletta samlarföremål** (inkorg ad2b1627-837f-4614-9500-86750a965dd2). Kompass: närmaste vilda monster; månsten: närmaste saknade kartfynd; lykta: befintligt ljus. Frostkrona fryser ett närliggande vilt landmonster (12 s/45 s), solamulett ökar gångfarten 35 % (20 s/60 s), ej fordon eller följeslagarresor. Alla fem krafter implementerade i kod. Bevara spar-ID, testa ofullständigt/komplett, omstart, mobil och konto; implementation publicerad, mobilbrowserprov godkänt 47685083304; kontoöverföring isolerat verifierad med simulerad lagring, frysmarkering förbättrad; tidigare nedkylning publicerad, levande kompass-/månstenstöd publicerat och separat start godkänd; tydliga visuella pilar/närhet tillagda; ny CI och verklig kontoinloggning kvar, inte done.
 
@@ -45,7 +45,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-06 – NPC-REGRESSION: drakändring publicerad (Pages 47697387519, assets 47697388402, separat start 47697388299 godkända; bred UI 47697388391 underkänd). Maja, Oliver och Saga kontrollerar nu Lages nåbarhetsmask även under promenad, inte bara vid spawn; behåll befintlig terräng- och entrésäkerhet. Sju NPC-test körda med verklig npc.js, 946 godkända assertioner, inklusive gång på avgränsad mark, nåbarhetsgräns, återställning när masken blir redo, dialog och grafik. Gamla testantaganden om spawnzon och skriptversion korrigerade; testfilen i separat start-CI. Ny CI/publicering och verklig browserkontroll kvar. Inkorg två accepted, inga pending, inga statusändringar. SODER-01 PNG saknas ännu.
+**Senaste avslutningsnotis:** 2026-12-06 – JULHUS-01: takkupans tryckyta på kartan korrigerad (c7e85181, scriptcache v3 824a8b0b); gamla träffytan och gångdestinationen bevarade, ingen utvidgning ned mot odlingen. Återläst på main, exakt källjämförelse och 18 476 isolerade speglade koordinatprov godkända (324 tillagda heltalskoordinater); browser/visuell slutkontroll kvar. Inkorg två accepted, inga pending, inga statusändringar. SODER-01 PNG och dess blob saknas på GitHub (404); exakt original verifierat i biblioteket 4 054 618 byte, bildläsning ger endast bildreferens, inte överförbara originalbytes. Ingen dubblett genererad. NPC-testets nya CI kvar att granska.
 
 ## Kvar att göra – aktiv arbetskö (10)
 
