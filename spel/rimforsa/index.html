@@ -116,6 +116,17 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <section id="lageStartup" role="dialog" aria-modal="true" aria-labelledby="lageStartupTitle">
  <div class="start-card"><div class="start-orb" aria-hidden="true">🌲</div><h2 id="lageStartupTitle">Lage i Rimforsa</h2><p id="lageStartupStatus" role="status" aria-live="polite">Äventyret laddas…</p><div class="start-track" aria-hidden="true"><span></span></div><p id="lageStartupSlow" hidden>Det tar lite längre tid än vanligt.</p><button id="lageStartupRetry" class="smallBtn" type="button" hidden>Ladda om spelet</button></div>
 </section>
+<dialog id="lageSaga" aria-labelledby="lageSagaTitle" style="width:min(92vw,480px);max-height:90vh;overflow:auto;background:#193b30;color:#fff2c0;border:3px solid #d6a960;border-radius:12px;padding:16px;text-align:center">
+ <h2 id="lageSagaTitle">Sagan om Lage</h2>
+ <img id="lageSagaArt" alt="" width="360" height="180" style="width:100%;height:clamp(90px,24vh,180px);object-fit:cover;border-radius:8px;image-rendering:pixelated" hidden>
+ <div id="lageSagaPractice" hidden aria-label="Exempel: vitt streck i den gyllene zonen" style="position:relative;height:28px;background:#172d36;border:2px solid #a7d6e7;margin:12px 0"><div style="position:absolute;left:39.5%;width:21%;height:100%;background:#c9a65388"></div><div style="position:absolute;left:50%;width:5px;height:100%;background:#eaffff"></div></div>
+ <p id="lageSagaText" style="font-size:clamp(16px,4vw,20px);line-height:1.5" aria-live="polite">Vill du höra hur äventyret började?</p>
+ <p id="lageSagaStatus" role="status" style="font-size:13px"></p>
+ <button type="button" class="smallBtn" id="lageSagaPlay">▶ Berätta sagan</button>
+ <button type="button" class="smallBtn" id="lageSagaSilent">Läs utan ljud</button>
+ <button type="button" class="smallBtn" id="lageSagaNext" hidden>Nästa</button>
+ <button type="button" class="smallBtn" id="lageSagaSkip">Hoppa över</button>
+</dialog>
 <script>
 (function(){
  const panel=document.getElementById('lageStartup'),status=document.getElementById('lageStartupStatus'),slow=document.getElementById('lageStartupSlow'),retry=document.getElementById('lageStartupRetry');
@@ -131,7 +142,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 })();
 </script>
 <main class="shell" inert>
- <header class="head"><div><h1>🌲 Lage i Rimforsa</h1><p class="subtitle">Ett 16-bitars promenadäventyr genom Rimforsa</p></div><div class="head-actions"><button type="button" class="smallBtn sound-toggle" data-sound-toggle aria-label="Slå på spelljud" aria-pressed="false">🔈 Ljud på</button><button type="button" class="smallBtn" id="showBag">🎒 Väska <span id="bagCount">0</span></button><button type="button" class="smallBtn" id="showMonsterIndex">Monster <span id="monsterIndexCount"></span></button><button class="smallBtn" id="showMap">🗺️ Karta</button></div></header>
+ <header class="head"><div><h1>🌲 Lage i Rimforsa</h1><p class="subtitle">Ett 16-bitars promenadäventyr genom Rimforsa</p></div><div class="head-actions"><button type="button" class="smallBtn sound-toggle" data-sound-toggle aria-label="Slå på spelljud" aria-pressed="false">🔈 Ljud på</button><button type="button" class="smallBtn" id="lageSagaReplay" aria-label="Se sagan om Lage igen">📖 Saga</button><button type="button" class="smallBtn" id="showBag">🎒 Väska <span id="bagCount">0</span></button><button type="button" class="smallBtn" id="showMonsterIndex">Monster <span id="monsterIndexCount"></span></button><button class="smallBtn" id="showMap">🗺️ Karta</button></div></header>
  <section class="world-status" aria-label="Spelstatus utanför kartan">
   <div class="world-status-info"><div class="status-top"><div class="area" id="area">Rimforsa</div><span class="heart" id="landHearts" aria-label="Hjärtan kvar">♥♥♥</span></div>
   <span class="coinScore" id="coinScore" aria-label="Myntsaldo och insamlade guldmynt">🪙 0 · Hittade 0/20</span>
@@ -1207,7 +1218,7 @@ const reduceDamageMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')
 function damageOpacity(now,until,reducedMotion=false){if(reducedMotion||!Number.isFinite(now)||!Number.isFinite(until)||now>=until)return 1;return Math.floor((until-now)/250)%2===0?.45:1;}
 const JUMP_DURATION=.46,JUMP_HEIGHT=24;
 let jumpTime=0,jumpCooldown=0;
-function worldIsPlaying(){return window.RimforsaStartup.ready()&&!document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsterIndexDialog.open&&!echoDialog.open&&!stoneDialog.open&&!lampDialog.open&&!butterflyDialog.open&&!squirrelDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen();}
+function worldIsPlaying(){return window.RimforsaStartup.ready()&&!window.RimforsaSaga?.isOpen()&&!document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsterIndexDialog.open&&!echoDialog.open&&!stoneDialog.open&&!lampDialog.open&&!butterflyDialog.open&&!squirrelDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen();}
 function jumpHeight(){return jumpTime>0?Math.round(JUMP_HEIGHT*Math.sin(Math.PI*(1-jumpTime/JUMP_DURATION))):0;}
 function startJump(){if(performance.now()<sleepUntil)return false;
  if(!worldIsPlaying()||state.inCar||state.inHeli||jumpTime>0||jumpCooldown>0)return false;
@@ -3237,7 +3248,7 @@ function tick(now){
  state.camX+=(clampedX-state.camX)*Math.min(1,dt*14);
  state.camY+=(clampedY-state.camY)*Math.min(1,dt*14);
  refreshCancelWalkRoute(worldIsPlaying());draw();refreshDetailedMapArtwork();frameCount++;
- if(!window.RimforsaStartup.ready()){window.RimforsaStartup.update(imageLoaded,maskLoaded);if(imageLoaded&&maskLoaded)window.RimforsaStartup.finish();}
+ if(!window.RimforsaStartup.ready()){window.RimforsaStartup.update(imageLoaded,maskLoaded);if(imageLoaded&&maskLoaded)window.RimforsaStartup.finish();}if(window.RimforsaStartup.ready())window.RimforsaSaga?.maybeOpen();
  }catch(err){if(!tickErrorReported){tickErrorReported=true;console.error('Rimforsa tick',err);}try{draw();}catch(drawErr){if(!reportedDrawErrors.has('recovery')){reportedDrawErrors.add('recovery');console.error('Rimforsa recovery',drawErr);}}}
 }
 requestAnimationFrame(tick);
@@ -3862,6 +3873,36 @@ if(sprite.complete&&sprite.naturalWidth)spriteLoaded=true;
 if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
 })();
 
+</script>
+<script>
+(function(){
+ 'use strict';
+ const get=id=>document.getElementById(id),dialog=get('lageSaga'),art=get('lageSagaArt'),practice=get('lageSagaPractice'),caption=get('lageSagaText'),status=get('lageSagaStatus'),play=get('lageSagaPlay'),silent=get('lageSagaSilent'),next=get('lageSagaNext'),skip=get('lageSagaSkip'),replay=get('lageSagaReplay');
+ const scenes=[
+  {image:'rimforsa-karta.webp',text:'Det var en gång en pojke som hette Lage. Han bodde i Rimforsa, bland skogar, röda hus och glittrande sjöar.'},
+  {image:'helvetets-portar.png',text:'En dag dök märkliga monster upp över hela riket. Några var rädda, andra sprutade vatten och eld. Lage ville bli deras vän.'},
+  {image:'skogsvagen.png',text:'I en djup skog mötte Lage en vänlig trollkarl. Trollkarlen lärde honom en hemlig konst: att hypnotisera monster så att de blev lugna och vänliga.'},
+  {practice:true,text:'När du möter ett monster, välj Hypnotisera. Tryck på Pricka när det vita strecket är i den gyllene zonen. Tre träffar, så blir monstret din vän!'},
+  {image:'ranchen.png',text:'Monstret följer nu med dig. Öppna kartan och ta med din nya vän till Monsterranchen. Där får alla monster ett tryggt hem. Nu börjar ditt äventyr!'}
+ ];
+ let offered=false,index=-1,voiced=false,generation=0,utterance=null;
+ const locked=()=>document.documentElement.classList.contains('lage-account-locked');
+ const key=()=>{const id=window.RimforsaCloudSlot?.active?.id;return 'lage-saga-seen-v1:'+(id||'guest');};
+ function seen(){try{return localStorage.getItem(key())==='1';}catch{return false;}}
+ function remember(){try{localStorage.setItem(key(),'1');}catch{}}
+ function cancelVoice(){generation++;if(utterance){utterance.onend=null;utterance.onerror=null;utterance=null;try{window.speechSynthesis?.cancel();}catch{}}}
+ function close(){cancelVoice();remember();offered=true;if(dialog.open)dialog.close();replay.focus();}
+ function show(){if(dialog.open||locked()||!window.RimforsaStartup.ready())return false;index=-1;voiced=false;offered=true;art.hidden=true;practice.hidden=true;caption.textContent='Vill du höra hur äventyret började?';status.textContent='';play.hidden=false;silent.hidden=false;next.hidden=true;skip.textContent='Hoppa över';dialog.showModal();return true;}
+ function render(){cancelVoice();if(index>=scenes.length){close();return;}const scene=scenes[index];caption.textContent=scene.text;practice.hidden=!scene.practice;art.hidden=!scene.image;if(scene.image)art.src='./'+scene.image;status.textContent=(index+1)+' av '+scenes.length;play.hidden=true;silent.hidden=true;next.hidden=false;next.textContent=index===scenes.length-1?'Börja äventyret':'Nästa';if(!voiced)return;
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){voiced=false;status.textContent+=' · Uppläsning saknas. Läs texten istället.';return;}
+  const token=generation;
+  try{const u=new SpeechSynthesisUtterance(scene.text);utterance=u;u.lang='sv-SE';u.rate=.88;const voices=speechSynthesis.getVoices();const sv=voices.find(v=>v.lang.toLowerCase().startsWith('sv'));if(sv)u.voice=sv;u.onend=()=>{if(token!==generation||!dialog.open||document.hidden)return;utterance=null;if(index<scenes.length-1){index++;render();}else{status.textContent='Sagan är slut. Börja äventyret!';}};u.onerror=()=>{if(token!==generation)return;utterance=null;voiced=false;status.textContent='Uppläsningen avbröts. Du kan läsa och gå vidare.';};speechSynthesis.speak(u);}catch{voiced=false;status.textContent='Uppläsningen kunde inte starta. Läs och gå vidare.';}
+ }
+ play.addEventListener('click',()=>{voiced=true;index=0;render();});silent.addEventListener('click',()=>{voiced=false;index=0;render();});next.addEventListener('click',()=>{index++;render();});skip.addEventListener('click',close);replay.addEventListener('click',show);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+ document.addEventListener('visibilitychange',()=>{if(dialog.open&&document.hidden){cancelVoice();voiced=false;status.textContent='Uppläsningen pausades. Fortsätt med Nästa.';}});
+ window.RimforsaSaga={isOpen:()=>dialog.open,maybeOpen(){if(offered||locked()||document.hidden)return;if(seen()){offered=true;return;}show();}};
+})();
 </script>
 <script src="../../backend-config.js"></script>
 <script type="module" src="./cloud-save.js?v=21"></script>
