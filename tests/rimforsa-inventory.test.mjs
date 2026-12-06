@@ -162,3 +162,11 @@ test('moon tracking ends on collecting the chosen part, revoking the set or canc
  t.select('moon-stone','kisa',hint);assert.equal(t.read('kisa',from,[],new Set(),false),null);
  t.select('moon-stone','kisa',hint);t.clear();assert.equal(t.kind(),null);
 });
+
+test('visual guidance gives eight compass arrows and a four-level proximity indicator',()=>{
+ const c={};vm.runInNewContext(script,c);const inv=c.RimforsaInventory,from={x:500,y:500};
+ const get=(dx,dy)=>inv.monsterHint('kisa',from,[{id:'m',name:'M',region:'kisa',ready:true,mode:'wild',x:500+dx,y:500+dy}]);
+ for(const [dx,dy,arrow] of [[100,0,'→'],[100,100,'↘'],[0,100,'↓'],[-100,100,'↙'],[-100,0,'←'],[-100,-100,'↖'],[0,-100,'↑'],[100,-100,'↗']])assert.equal(get(dx,dy).arrow,arrow);
+ for(const [distance,level] of [[24,4],[25,3],[90,3],[91,2],[240,2],[241,1]])assert.equal(get(distance,0).proximity,level);
+ assert.equal(get(0,0).arrow,'★');
+});

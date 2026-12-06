@@ -46,7 +46,9 @@
  function bearing(from,to){
   const dx=to.x-from.x,dy=to.y-from.y,distance=Math.hypot(dx,dy);
   const directions=['öster','sydost','söder','sydväst','väster','nordväst','norr','nordost'];
-  return {distance,direction:distance<=24?'alldeles intill':directions[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8],range:distance<=90?'mycket nära':distance<=240?'ganska nära':distance<=500?'en bit bort':'långt bort'};
+  const octant=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8;
+  const arrows=['→','↘','↓','↙','←','↖','↑','↗'];
+  return {distance,direction:distance<=24?'alldeles intill':directions[octant],arrow:distance<=24?'★':arrows[octant],proximity:distance<=24?4:distance<=90?3:distance<=240?2:1,range:distance<=90?'mycket nära':distance<=240?'ganska nära':distance<=500?'en bit bort':'långt bort'};
  }
  function nearestTarget(region,from,candidates){
   if(!Number.isFinite(from?.x)||!Number.isFinite(from?.y))return null;

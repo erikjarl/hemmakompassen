@@ -693,6 +693,12 @@ try {
     assert.equal(await heathPage.locator('[data-collection-power]').count(),4);
     await power('lost-compass').tap();
     assert.match(await power('lost-compass').locator('..').textContent(),/Siso:/);
+    await heathPage.locator('#closeBag').tap();
+    assert(await heathPage.locator('#trackingHint').isVisible(),'Live compass stays visible outside the bag');
+    assert.match(await heathPage.locator('#trackingArrow').textContent(),/^[→↘↓↙←↖↑↗★]$/);
+    assert.match(await heathPage.locator('#trackingProximity').textContent(),/^●{1,4}○{0,3}$/);
+    await heathPage.locator('#stopTracking').tap();assert(!(await heathPage.locator('#trackingHint').isVisible()));
+    await heathPage.locator('#showBag').tap();
     await power('moon-stone').tap();
     assert.match(await power('moon-stone').locator('..').textContent(),/Inga saknade fynd/);
     await heathPage.locator('#closeBag').tap();
