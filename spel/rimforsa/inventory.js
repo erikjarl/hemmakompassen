@@ -42,6 +42,23 @@
  const MAX_STACK=99;
  const isFood=id=>Object.prototype.hasOwnProperty.call(FOOD,id);
  const stackable=id=>isFood(id)||id==='reservdunk';
+ // Completed sets unlock reusable powers; no new persisted keys.
+ function bearing(from,to){
+  const dx=to.x-from.x,dy=to.y-from.y,distance=Math.hypot(dx,dy);
+  const directions=['öster','sydost','söder','sydväst','väster','nordväst','norr','nordost'];
+  return {distance,direction:distance<=24?'alldeles intill':directions[(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8],range:distance<=90?'mycket nära':distance<=240?'ganska nära':distance<=500?'en bit bort':'långt bort'};
+ }
+ function nearestTarget(region,from,candidates){
+  if(!Number.isFinite(from?.x)||!Number.isFinite(from?.y))return null;
+  let best=null;for(const p of candidates){if(p.region!==region||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const dir=bearing(from,p);if(!best||dir.distance<best.distance)best={id:p.id,name:p.name, ...dir};}
+  return best;
+ }
+ function monsterHint(region,from,monsters){
+  return nearestTarget(region,from,monsters.filter(m=>m.ready&&m.mode==='wild'));
+ }
+ function missingPartHint(region,from,found){
+  return nearestTarget(region,from,SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName}))));
+ }
  function createInventory(storage){
   let ids=[],available=!!storage;
   const count=id=>ids.filter(value=>value===id).length;
@@ -70,6 +87,7 @@
   return {
    items(){sync();return [...new Set(ids)].filter(id=>!parts.has(id)).map(id=>({...known.get(id),count:count(id),hearts:FOOD[id]||0}));},
    collections(){sync();return SETS.map(s=>{const found=s.parts.map(p=>ids.includes(p.id));return {id:s.id,name:s.name,partName:s.partName,art:s.art,total:s.parts.length,found,missingRegions:missingRegions(s,found)};});},
+   completedSet(id){sync();const s=SETS.find(s=>s.id===id);return !!s&&s.parts.every(p=>ids.includes(p.id));},
    collectedParts(){sync();return ids.filter(id=>parts.has(id));},
    collectPart(id){sync();if(!available||!parts.has(id)||ids.includes(id))return {added:false,saved:available};ids.push(id);if(save())return {added:true,saved:true};ids.pop();return {added:false,saved:false};},
    available:()=>available,
@@ -97,5 +115,5 @@
    total:()=>ITEMS.length
   };
  }
- root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY};
+ root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,missingPartHint};
 })(typeof window!=='undefined'?window:globalThis);

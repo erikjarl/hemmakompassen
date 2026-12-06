@@ -255,7 +255,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=38"></script>
-<script src="./inventory.js?v=16"></script>
+<script src="./inventory.js?v=17"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=12"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -719,6 +719,21 @@ let homeTreasureBalance=0;
     details.textContent='Leta vidare i: '+set.missingRegions.map(p=>p.label+' ('+p.count+')').join(', ')+'. Siffran visar hur många delar som finns kvar där.';
     clue.addEventListener('click',()=>{details.hidden=!details.hidden;clue.setAttribute('aria-expanded',String(!details.hidden));clue.textContent=details.hidden?'💡 Visa ledtråd':'Dölj ledtråd';clue.setAttribute('aria-label',(details.hidden?'Visa':'Dölj')+' ledtråd för '+set.name);});
     section.append(clue,details);
+   }
+   if(set.id==='lost-compass'||set.id==='moon-stone'){
+    const compass=set.id==='lost-compass',hint=document.createElement('p');
+    hint.textContent=compass?'Kompassen visar riktningen till närmaste vilda monster på kartan.':'Månstenen visar riktningen till närmaste samlarfynd som du saknar.';
+    section.append(hint);
+    if(n===set.total){
+     const use=document.createElement('button'),result=document.createElement('p');
+     use.type='button';use.className='smallBtn';use.dataset.collectionPower=set.id;use.textContent=compass?'🧭 Sök monster':'🌙 Sök samlarfynd';
+     result.setAttribute('role','status');result.style.marginTop='8px';
+     use.addEventListener('click',()=>{
+      if(bagOverlay.hidden||!bag.completedSet(set.id))return;
+      const hint=compass?window.RimforsaInventory.monsterHint(region,state,monsters.all):window.RimforsaInventory.missingPartHint(region,state,new Set(bag.collectedParts()));
+      result.textContent=hint?hint.name+': '+hint.direction+(hint.distance<=24?'!':' – '+hint.range+'.'):compass?'Inget vilt monster på den här kartan. Prova en annan kartdel!':'Inga saknade fynd på den här kartan. Prova en annan kartdel eller ledtrådarna!';
+     });section.append(use,result);
+    }
    }
    if(set.id==='forest-lantern'){const hint=document.createElement('p');hint.textContent=n===set.total?'Lyktan tänds automatiskt i mörka miljöer.':'Samla alla sex delar för att lysa upp mörka miljöer.';section.append(hint);}shelf.append(section);
   }

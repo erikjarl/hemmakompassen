@@ -33,15 +33,17 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SODER-01 – Villkorad huvudspelets integration och kartmeny.**
+**SENAST BEARBETAD HUVUDUPPGIFT: FOEREMAL-01 – Kompass och månsten får praktiska krafter.**
 
-**NÄSTA ROTATIONSPOSITION: SODER-01 – verifiera uppladdad sodraskogsbygden.png och integrera första nya kartdelen söderut. Inkorgen först.**
+**NÄSTA ROTATIONSPOSITION: FOEREMAL-01 – Frostkronans och Solens amuletts krafter samt browserprov; SODER-01 när PNG uppladdad. Inkorgen först.**
+
+- [ ] **FOEREMAL-01 – Praktiska krafter för kompletta samlarföremål** (inkorg ad2b1627-837f-4614-9500-86750a965dd2). Kompass: närmaste vilda monster; månsten: närmaste saknade kartfynd; lykta: befintligt ljus. Frostkrona och solamulett ska få egna balanserade funktioner som hjälper monsterfångst/resande. Bevara spar-ID, testa ofullständigt/komplett, omstart, mobil och konto; delvis implementerad, inte done.
 
 - [ ] **SODER-01 – Södra skogsbygden**, första nya kartdelen söder om Kisa. Kart-ID `sodraskogsbygden`; exakt originalfil `sodraskogsbygden.png`, mål `spel/rimforsa/sodraskogsbygden.png`. Bildbeställning registrerad före generering 2026-12-06. Fiktiv skogsbygd, nord–sydlig genomgående väg, sjö, gårdar och stigar. Status: originalbild genererad och sparad i biblioteket (4054618 byte, Git-blob 3afdcf73dc8f660c57a7ab81a857417a29ab62ae); VÄNTAR MANUELL UPPLADDNING. Geometri, världsmodul och integration i index förberedda; explicit bildgrind avstängd tills PNG verifierats. Ingen ny värld räknas innan spelbar.
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-06 – SODER-01: privat inkorg inga pending/accepted. Förra världsmodulen publicerad (Pages 47677297371, assets 47677298284, oberoende start 47677298267 godkända; bred UI 47677298300 underkänd). PNG saknas ännu på main. Huvudspelets integration förberedd i index: gångmask, bil, nödlandning, grafik, minimap, elva kartknappar, tryckbara kartmål, nord/sydportal och hemväg via Kisa till Monsterranchen. Explicit RimforsaSouthernMapEnabled=false förhindrar bildanrop och inträde innan exakt originalbild verifierats. Ändra flagga först efter verifierad uppladdning. JS-syntax kontrollerad för 5 inline-script och båda ändrade moduler; webbläsartest tillagt för stängd portal och dold kartknapp. Ny CI/publicering kvar; ännu inte spelbar och räknas inte som ny levererad värld. Nästa: verifiera sodraskogsbygden.png (Git-blob 3afdcf73dc8f660c57a7ab81a857417a29ab62ae), aktivera flaggan och testa verklig bild, dubbelriktad passage i gång/bil/heli, kartmål och följeslagare.
+**Senaste avslutningsnotis:** 2026-12-06 – FOEREMAL-01: privat inkorg ett godtaget avgränsat spelönskemål (ad2b1627-837f-4614-9500-86750a965dd2), registrerat i ROADMAP. Första etapp: komplett kompass ger återanvändbar riktning/avståndskategori till närmaste vilda redo monster i aktuell värld; komplett månsten ger riktning till närmaste saknade kartfynd. Knappar i väskan, endast vid full uppsättning, inga nya sparnycklar; lyktans ljusfunktion bevarad. 96 isolerade kontroller och JS-syntax godkända; enhetstest tillagt. Frostkronan och Solens amulett kvar, verkligt browserprov och publicering kvar; ärendet får inte markeras done än. SODER-01 avvaktar fortfarande PNG; föregående integration publicerad (Pages 47678957748, assets 47678958535, oberoende start 47678958595 godkända; bred UI 47678958545 underkänd).
 
 ## Kvar att göra – aktiv arbetskö (10)
 

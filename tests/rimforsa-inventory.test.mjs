@@ -96,3 +96,21 @@ test('Kisa findings retain their identifiers and are reachable on the active ori
  for(const id of ids){assert(bag.has(id));assert.equal(bag.collectPart(id).added,false);}
  assert.deepEqual(Array.from(bag.collectedParts()),ids);
 });
+
+test('completed powers unlock only after every unique part, persist and reset',()=>{
+ const s=storage(),bag=boot(s);assert(!bag.completedSet('lost-compass'));
+ for(let i=1;i<=6;i++)bag.collectPart('lost-compass-'+i);
+ assert(!bag.completedSet('lost-compass'));bag.collectPart('lost-compass-7');assert(boot(s).completedSet('lost-compass'));
+ assert(!bag.completedSet('unknown'));bag.clear();assert(!bag.completedSet('lost-compass'));
+});
+test('compass selects nearest ready wild monster in current world and reports direction',()=>{
+ const c={};vm.runInNewContext(script,c);const f=c.RimforsaInventory.monsterHint;
+ const ms=[{id:'far',name:'Far',mode:'wild',ready:true,region:'kisa',x:200,y:200},{id:'near',name:'Near',mode:'wild',ready:true,region:'kisa',x:100,y:50},{id:'caught',mode:'collected',ready:true,region:'kisa',x:51,y:50},{id:'other',mode:'wild',ready:true,region:'south',x:50,y:50},{id:'notready',mode:'wild',ready:false,region:'kisa',x:50,y:50}];
+ assert.equal(f('kisa',{x:50,y:50},ms).id,'near');assert.equal(f('kisa',{x:50,y:50},ms).direction,'öster');assert.equal(f('west',{x:50,y:50},ms),null);
+});
+test('moon stone ignores collected parts and non-map rewards',()=>{
+ const c={};vm.runInNewContext(script,c);const f=c.RimforsaInventory.missingPartHint;
+ assert.equal(f('kisa',{x:280,y:800},new Set()).id,'forest-lantern-6');
+ assert.notEqual(f('kisa',{x:280,y:800},new Set(['forest-lantern-6'])).id,'forest-lantern-6');
+ assert.equal(f('echo-chamber',{x:0,y:0},new Set()),null);
+});
