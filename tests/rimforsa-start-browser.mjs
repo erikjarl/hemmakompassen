@@ -450,6 +450,17 @@ try {
     assert.match(await heathPage.locator('#wholeMap').getAttribute('aria-label'),/Tallheden/);
     await heathPage.locator('#wholeMap').screenshot({path:'rimforsa-tallheden-map.png'});
     await heathPage.screenshot({path:'rimforsa-tallheden-map-mobile.png'});
+    const normalWidth=await heathPage.locator('#wholeMap').evaluate(el=>el.getBoundingClientRect().width);
+    await heathPage.locator('#mapZoomToggle').tap();
+    assert.equal(await heathPage.locator('#mapZoomToggle').getAttribute('aria-pressed'),'true');
+    const zoomInfo=await heathPage.evaluate(()=>{const v=document.getElementById('mapZoomViewport'),c=document.getElementById('wholeMap');return {width:c.getBoundingClientRect().width,scrollable:v.scrollWidth>v.clientWidth&&v.scrollHeight>v.clientHeight,overflow:document.documentElement.scrollWidth>innerWidth};});
+    assert(zoomInfo.width>normalWidth&&zoomInfo.scrollable&&!zoomInfo.overflow,JSON.stringify(zoomInfo));
+    await heathPage.screenshot({path:'rimforsa-tallheden-zoom-mobile.png'});
+    const dragSafe=await heathPage.evaluate(()=>{const v=document.getElementById('mapZoomViewport'),c=document.getElementById('wholeMap'),t=window.__rimforsaTest,before=JSON.stringify(t.state.path),r=v.getBoundingClientRect(),x=r.left+40,y=r.top+40;const event=(type,dx)=>c.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:22,isPrimary:true,button:0,clientX:x+dx,clientY:y}));event('pointerdown',0);event('pointermove',30);v.scrollLeft=Math.max(0,v.scrollLeft-30);event('pointerup',30);return document.getElementById('mapOverlay').classList.contains('show')&&JSON.stringify(t.state.path)===before;});assert(dragSafe,'Dragging enlarged map must not start a walk');
+    await heathPage.locator('#mapZoomToggle').tap();
+    assert.equal(await heathPage.locator('#mapZoomToggle').getAttribute('aria-pressed'),'false');
+    assert(Math.abs(await heathPage.locator('#wholeMap').evaluate(el=>el.getBoundingClientRect().width)-normalWidth)<2);
+    console.log('TALLHEDEN MOBILE ZOOM DRAG GUARD AND RESET OK');
     await heathPage.locator('#closeMap').tap();
     const stamp=await heathPage.evaluate(()=>{const memory=new Map(),storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},api=window.RimforsaMonsters;const make=()=>api.create(storage,()=>true,()=>.9,()=>[],()=>true);const m=make(),d=m.leegoo;let warned=false,hit=false,repeat=false;for(let i=0;i<100;i++){m.update(.1,'tallheden',d.x+20,d.y,false);warned||=d.pose==='stamp-charge';if(m.takeLeegooAttack()==='stamp'){hit=true;repeat=!!m.takeLeegooAttack();break;}}m.open('leegoo');for(let i=0;i<3;i++){m.game.elapsed=i+1;m.game.position=.5;m.strike();}const follow=d.mode==='follow';m.cross('rimforsa',m.pen.x,m.pen.y);for(let i=0;i<40;i++)m.update(.05,'rimforsa',m.pen.x,m.pen.y);return {warned,hit,oneShot:!repeat,follow,collected:d.mode==='collected',reload:make().leegoo.mode==='collected'};});assert(Object.values(stamp).every(Boolean),JSON.stringify(stamp));console.log('LEEGOO STAMP HYPNOSIS PEN AND RELOAD OK',stamp);
     // A real tap must guide Lage out of the unlit forest without teleporting.
@@ -465,7 +476,9 @@ try {
     await heathPage.evaluate(()=>window.__rimforsaTest.moveTo(187,349));
     await heathPage.locator('#miniMapBtn').tap();
     assert(await heathPage.locator('#goHeathEcho').isVisible());
-    await heathPage.locator('#goHeathEcho').tap();
+    await heathPage.locator('#detailedMapDestination').selectOption('goHeathEcho');
+    assert(await heathPage.locator('#goDetailedDestination').isEnabled());
+    await heathPage.locator('#goDetailedDestination').tap();
     // Opening the map pauses a real walking route rather than deleting it.
     await heathPage.locator('#miniMapBtn').tap();
     const paused=await heathPage.evaluate(()=>{const s=window.__rimforsaTest.state;return {x:s.x,y:s.y,path:JSON.stringify(s.path)};});
