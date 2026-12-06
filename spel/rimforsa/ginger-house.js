@@ -4,7 +4,12 @@
 const X=770,Y=174;
 const approach=Object.freeze({x:770,y:216});
 // Use the roof marker, not a wide touch halo over the potato plots.
-function mapHit(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=X-44&&x<=X+44&&y>=Y-38&&y<=Y+10;}
+function mapHit(x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+ const dx=x-X,dy=y-Y;
+ // The dormer extends above the main roof; include it without widening the hit area over the fields.
+ return (dx>=-44&&dx<=44&&dy>=-38&&dy<=10)||(dx>=-12&&dx<=14&&dy>=-50&&dy< -38);
+}
 const footprint=Object.freeze([[724,169],[738,141],[797,141],[815,165],[815,206],[724,206]].map(Object.freeze));
 function paint(g,time=0,snow=false){
  g.save();g.translate(X,Y);g.imageSmoothingEnabled=false;
