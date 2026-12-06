@@ -20,7 +20,7 @@
   {region:'echo-chamber'}
  ].map((p,i)=>Object.freeze({...p,id:'lost-compass-'+(i+1)}))},
  {id:'forest-lantern',name:'Skogens lykta',partName:'lyktdel',art:'./forest-lantern.svg?v=1',parts:[
-  {region:'skogsvagen',x:1050,y:935},{region:'skogsvagen',x:450,y:125},
+  {region:'skogsvagen',x:1100,y:955},{region:'skogsvagen',x:450,y:125},
   {region:'angsbacken',x:325,y:942},{region:'tallheden',x:280,y:240},
   {region:'tallheden',x:1080,y:217},{region:'kisa',x:225,y:760}
  ].map((p,i)=>Object.freeze({...p,id:'forest-lantern-'+(i+1)}))},
