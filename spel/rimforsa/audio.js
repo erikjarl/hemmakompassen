@@ -569,6 +569,14 @@
     tone(783.99,t+.11,.18,.045,'triangle');
     tone(1174.66,t+.24,.24,.029,'sine');
   }
+  // Short, distinct original cues for successfully activated collection powers.
+  function collectionPower(id){
+    if(!enabled||hidden||!ctx||ctx.state!=='running')return;
+    const notes={'frost-crown':[1046.5,783.99,523.25],'sun-amulet':[392,523.25,659.25,880],'lost-compass':[440,659.25],'moon-stone':[659.25,880,659.25]}[id];
+    if(!Array.isArray(notes))return;
+    const t=now()+.012;
+    notes.forEach((f,i)=>tone(f,t+i*.085,.15,.028,id==='frost-crown'||id==='moon-stone'?'sine':'triangle'));
+  }
   // Drakeld träffar parkerad helikopter: dov smäll + kort metallisk efterklang.
   function helicopterHit(){
     if(!enabled||hidden||!ctx||ctx.state!=='running')return;
@@ -834,5 +842,5 @@
     }catch(_){speechMusicVolume(volume);return false;}
   }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
-  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,stopSpeech,setVisible,status};
+  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,stopSpeech,setVisible,status};
 })(window);
