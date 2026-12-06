@@ -3688,23 +3688,26 @@ function chooseMapPoint(ev){
  routeFromMap(place?place.x:x,place?place.y:y);
 }
 whole.addEventListener('pointerdown',ev=>{
- if(!mapZoomViewport.classList.contains('zoomed')){chooseMapPoint(ev);return;}
- if(ev.button!==0||ev.isPrimary===false)return;
- mapZoomPress={id:ev.pointerId,x:ev.clientX,y:ev.clientY,left:mapZoomViewport.scrollLeft,top:mapZoomViewport.scrollTop,mouse:ev.pointerType==='mouse',dragged:false};
- if(mapZoomPress.mouse)whole.setPointerCapture?.(ev.pointerId);
+ // A swipe on the detailed overview must not start a walk before release.
+ const zoomed=mapZoomViewport.classList.contains('zoomed'),detailed=!!detailedPickerGroups[region];
+ if(ev.isPrimary===false){mapZoomPress=null;return;}
+ if(ev.button!==0)return;
+ if(!zoomed&&!detailed){chooseMapPoint(ev);return;}
+ mapZoomPress={id:ev.pointerId,x:ev.clientX,y:ev.clientY,left:mapZoomViewport.scrollLeft,top:mapZoomViewport.scrollTop,overlayTop:overlay.scrollTop,region,zoomed,mouse:ev.pointerType==='mouse',dragged:false};
+ if(zoomed&&mapZoomPress.mouse)whole.setPointerCapture?.(ev.pointerId);
 });
 whole.addEventListener('pointermove',ev=>{
  const p=mapZoomPress;
  if(!p||p.id!==ev.pointerId)return;
  const dx=ev.clientX-p.x,dy=ev.clientY-p.y;
  if(Math.hypot(dx,dy)>8)p.dragged=true;
- if(p.dragged&&p.mouse){mapZoomViewport.scrollLeft=p.left-dx;mapZoomViewport.scrollTop=p.top-dy;}
+ if(p.dragged&&p.mouse&&p.zoomed){mapZoomViewport.scrollLeft=p.left-dx;mapZoomViewport.scrollTop=p.top-dy;}
  else if(p.dragged)mapZoomPress=null;
 });
 whole.addEventListener('pointercancel',()=>{mapZoomPress=null;});
 whole.addEventListener('pointerup',ev=>{
  const p=mapZoomPress;mapZoomPress=null;
- if(!p||p.id!==ev.pointerId||p.dragged||!mapZoomViewport.classList.contains('zoomed')||Math.hypot(ev.clientX-p.x,ev.clientY-p.y)>8||Math.abs(mapZoomViewport.scrollLeft-p.left)>2||Math.abs(mapZoomViewport.scrollTop-p.top)>2)return;
+ if(!p||p.id!==ev.pointerId||p.dragged||p.region!==region||p.zoomed!==mapZoomViewport.classList.contains('zoomed')||Math.hypot(ev.clientX-p.x,ev.clientY-p.y)>8||Math.abs(mapZoomViewport.scrollLeft-p.left)>2||Math.abs(mapZoomViewport.scrollTop-p.top)>2||Math.abs(overlay.scrollTop-p.overlayTop)>2)return;
  chooseMapPoint(ev);
 });
 mini.addEventListener('click',openMap);overlay.addEventListener('click',e=>{if(e.target===overlay)closeMap()});
