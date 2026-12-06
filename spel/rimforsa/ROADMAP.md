@@ -33,17 +33,19 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: FOEREMAL-01 – Mobilbrowserprov av alla krafter.**
+**SENAST BEARBETAD HUVUDUPPGIFT: JULHUS-01 – Pepparkakshus norr om potatislanden.**
 
-**NÄSTA ROTATIONSPOSITION: FOEREMAL-01 – kontrollera nytt browserresultat och kontosynk; SODER-01 när PNG uppladdad. Inkorgen först.**
+**NÄSTA ROTATIONSPOSITION: JULHUS-01 och FOEREMAL-01 – verifiera ny browser/publicering och kontosynk; SODER-01 när PNG uppladdad. Inkorgen först.**
 
-- [ ] **FOEREMAL-01 – Praktiska krafter för kompletta samlarföremål** (inkorg ad2b1627-837f-4614-9500-86750a965dd2). Kompass: närmaste vilda monster; månsten: närmaste saknade kartfynd; lykta: befintligt ljus. Frostkrona fryser ett närliggande vilt landmonster (12 s/45 s), solamulett ökar gångfarten 35 % (20 s/60 s), ej fordon eller följeslagarresor. Alla fem krafter implementerade i kod. Bevara spar-ID, testa ofullständigt/komplett, omstart, mobil och konto; implementation publicerad, nytt mobilbrowserprov tillagt; resultat och kontosynk kvar, inte done.
+- [ ] **JULHUS-01 – Snötäckt pepparkakshus norr om potatislanden** (inkorg 7c403f74-7727-4892-a621-7defbae9b423). Byggnad, inte monster; egen handritad pixelgrafik med godisdetaljer efter referens, snöanimation, huskollision och bevarad odling. Implementerad i kod, browser och visuell kontroll kvar.
+
+- [ ] **FOEREMAL-01 – Praktiska krafter för kompletta samlarföremål** (inkorg ad2b1627-837f-4614-9500-86750a965dd2). Kompass: närmaste vilda monster; månsten: närmaste saknade kartfynd; lykta: befintligt ljus. Frostkrona fryser ett närliggande vilt landmonster (12 s/45 s), solamulett ökar gångfarten 35 % (20 s/60 s), ej fordon eller följeslagarresor. Alla fem krafter implementerade i kod. Bevara spar-ID, testa ofullständigt/komplett, omstart, mobil och konto; implementation publicerad, mobilbrowserprov passerade sökning/frys/paus men underkänd sol-HUD för tidig avläsning, korrigerat väntvillkor; nytt resultat och kontosynk kvar, inte done.
 
 - [ ] **SODER-01 – Södra skogsbygden**, första nya kartdelen söder om Kisa. Kart-ID `sodraskogsbygden`; exakt originalfil `sodraskogsbygden.png`, mål `spel/rimforsa/sodraskogsbygden.png`. Bildbeställning registrerad före generering 2026-12-06. Fiktiv skogsbygd, nord–sydlig genomgående väg, sjö, gårdar och stigar. Status: originalbild genererad och sparad i biblioteket (4054618 byte, Git-blob 3afdcf73dc8f660c57a7ab81a857417a29ab62ae); VÄNTAR MANUELL UPPLADDNING. Geometri, världsmodul och integration i index förberedda; explicit bildgrind avstängd tills PNG verifierats. Ingen ny värld räknas innan spelbar.
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
-**Senaste avslutningsnotis:** 2026-12-06 – FOEREMAL-01: privat inkorg fortsatt ett accepted (ad2b1627-837f-4614-9500-86750a965dd2). Samtliga krafter publicerade (Pages 47681937527, assets 47681938576, oberoende start inklusive inventory-enhetstest 47681938572 godkända; bred UI 47681938543 underkänd). Kompletterat verkligt mobilbrowserprov i befintlig 33-fyndsresa: låsta knappar, kompassens Siso-sökning, månstenens tomma sökresultat, frysning av Siso, oförändrad position, paus i väskan, solamulettens fart/normal följeslagarfart, omladdningsspärr samt återstart med bevarade föremål och nollställda tillfälliga krafter. Syntaxkontroll godkänd; nytt browserresultat och kontosynkspecifik verifiering kvar. Ärendet fortsatt accepted. SODER-01 PNG saknas ännu.
+**Senaste avslutningsnotis:** 2026-12-06 – JULHUS-01: privat inkorg nytt godtaget avgränsat byggnadsönskemål (7c403f74-7727-4892-a621-7defbae9b423), registrerat i ROADMAP; referensfoto granskat men inte publicerat. Egen handritad pixelgrafik i ginger-house.js med bruna pepparkaksväggar, vit glasyr/snö, hjärtan, godisknappar, takfönster, dörr, snöanimation; placerad norr om potatislanden (770,174). Gångmask har samma huspolygon, snö runt huset är gångbar; bild även i minimap. 168 isolerade grafik/terrängkontroller godkända, browserprov av hus/hinder/odling tillagt, verklig visuell och browserkontroll kvar. FOEREMAL-01 fortsatt accepted: Pages 47683343112 och assets 47683343693 godkända, oberoende start 47683343799 underkänd på sol-HUD:s en-bildruta-fördröjning efter godkända kompass/månsten/frys/pausprov; väntar nu explicit på HUD. Bred UI 47683343702 underkänd. Ny CI/publicering kvar; inget inkorgärende markeras done. SODER-01 PNG saknas ännu.
 
 ## Kvar att göra – aktiv arbetskö (10)
 

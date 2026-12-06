@@ -1,0 +1,37 @@
+/* Decorative gingerbread cottage, hand-drawn game sprite; no source photo is published. */
+(function(root){
+'use strict';
+const X=770,Y=174;
+const footprint=Object.freeze([[724,169],[738,141],[797,141],[815,165],[815,206],[724,206]].map(Object.freeze));
+function paint(g,time=0,snow=false){
+ g.save();g.translate(X,Y);g.imageSmoothingEnabled=false;
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+ const poly=(p,c)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};
+ // Snow is ground decoration and remains walkable outside the house.
+ poly([[-55,27],[-44,19],[38,20],[54,29],[48,38],[-46,38]],'#dcecef');
+ poly([[-48,-5],[-33,-33],[27,-33],[45,-9],[45,32],[-46,32]],'#543720');
+ rect(-43,-3,83,34,'#a6693b');rect(25,-3,15,34,'#83502d');
+ for(let i=0;i<5;i++)rect(-38+i*14,26,10,2,'#bb8146');
+ poly([[-50,-6],[-35,-35],[29,-35],[47,-8],[43,2],[-46,2]],'#734323');
+ poly([[-47,-9],[-33,-32],[27,-32],[43,-9],[39,-4],[-43,-4]],'#b77c40');
+ // Snow and icing at the ridge and eaves; leave brown roof tiles visible.
+ poly([[-36,-35],[-27,-38],[26,-38],[32,-32],[25,-29],[14,-32],[3,-29],[-9,-32],[-20,-29],[-31,-29]],'#f7fbff');
+ for(let j=0;j<3;j++){const y=-25+j*8;for(let i=0;i<6;i++){const x=-30+i*11;rect(x,y,9,2,'#e1b278');rect(x+3,y+2,4,1,'#fff2dc');}}
+ rect(-46,-5,89,5,'#fff7e6');for(let i=0;i<9;i++)rect(-43+i*10,0,4,3+(i%3)*2,'#fff7e6');
+ // Tiny roof dormer and chocolate round window from the reference.
+ poly([[-10,-33],[1,-50],[13,-34]],'#694026');poly([[-7,-34],[1,-46],[10,-34]],'#ad7440');rect(-3,-40,8,7,'#563721');rect(-2,-39,6,5,'#7f4e2c');rect(-10,-49,5,4,'#e98c91');rect(2,-50,5,4,'#e98c91');
+ // Two dark windows and a candy-trimmed door/awning.
+ for(const x of [-32,15]){rect(x-2,7,18,15,'#fff2dc');rect(x,9,14,11,'#3e2c26');rect(x+6,9,2,11,'#ba834b');rect(x,13,14,2,'#ba834b');}
+ rect(-8,10,17,22,'#674026');rect(-5,12,11,20,'#88502e');rect(3,22,2,3,'#e7bb67');
+ rect(-13,6,27,5,'#fff4e8');for(let i=0;i<5;i++)rect(-11+i*5,5,3,5,i%2?'#f8f2e7':'#ce6871');
+ const candy=['#e46679','#e7c342','#6eae9d','#9c9ad8','#e89046','#d14e51'];
+ function sweet(x,y,c){rect(x-2,y-2,6,5,'#70442a');rect(x-2,y-2,5,4,c);rect(x-1,y-2,2,1,'#fff2e4');}
+ for(let i=0;i<10;i++)sweet(-39+i*8,-7,candy[i%6]);for(let i=0;i<7;i++){sweet(-43,2+i*4,candy[i%6]);sweet(38,2+i*4,candy[(i+2)%6]);}
+ function heart(x,y){poly([[x-7,y],[x-7,y-4],[x-3,y-6],[x,y-3],[x+3,y-6],[x+7,y-4],[x+7,y],[x,y+7]],'#da718a');rect(x-4,y-4,2,2,'#ffcee0');rect(x+3,y-3,2,2,'#ffcee0');}
+ heart(-22,-20);heart(19,-20);heart(2,1);
+ for(let i=0;i<4;i++){sweet(-31+i*20,34,candy[i]);}
+ if(snow){for(let i=0;i<12;i++){const x=-55+(i*29+Math.floor(time*5))%110,y=-58+(i*17+Math.floor(time*16))%90;rect(x,y,2,2,i%3?'#fff':'#cfe8f3');}}
+ g.restore();
+}
+root.RimforsaGingerHouse={X,Y,footprint,paint};
+})(typeof window!=='undefined'?window:globalThis);

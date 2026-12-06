@@ -43,6 +43,7 @@ try {
    await hudPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
    await hudPage.evaluate(()=>window.__rimforsaTest.moveTo(630,18));
    await hudPage.waitForFunction(()=>window.__rimforsaTest.state.camY<=document.getElementById('world').height/2+1);
+   if(width===390){const house=await hudPage.evaluate(()=>{const t=window.__rimforsaTest,h=window.RimforsaGingerHouse;return {blocked:!t.canStand(h.X,h.Y),farms:[710,770,830].every(x=>t.canStand(x,237)),approach:t.canStand(770,216),road:t.canStand(680,250)};});assert(Object.values(house).every(Boolean),JSON.stringify(house));}
    const layout=await hudPage.evaluate(()=>{
     const canvas=document.getElementById('world'),r=canvas.getBoundingClientRect();
     const ids=['area','landHearts','coinScore','fuelHud','mini','miniMapBtn'];
@@ -711,7 +712,7 @@ try {
     assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.powers.remaining('frost-crown')),pauseAt,'Powers pause with bag open');
     await power('sun-amulet').tap();
     await heathPage.waitForFunction(()=>window.__rimforsaTest.powers.walkMultiplier()===1.35);
-    assert.match(await heathPage.locator('#powerStatus').textContent(),/☀️/);
+    await heathPage.waitForFunction(()=>document.getElementById('powerStatus').textContent.includes('☀️'));
     await heathPage.locator('#showBag').tap();assert(await power('sun-amulet').isDisabled());
     assert(await heathPage.evaluate(()=>window.__rimforsaTest.powers.walkMultiplier(true)===1),'Followers use ordinary walking speed');
     console.log('COLLECTION POWERS MOBILE TAPS SEARCH FREEZE SUN PAUSE AND COOLDOWN OK');
