@@ -16,15 +16,15 @@
  const SETS=Object.freeze([{id:'lost-compass',name:'Den försvunna kompassen',partName:'kompassdel',art:'./lost-compass.svg?v=1',parts:[
   {region:'skogsvagen',x:1100,y:1020},{region:'skogsvagen',x:85,y:460},
   {region:'angsbacken',x:1040,y:225},{region:'angsbacken',x:90,y:1000},
-  {region:'tallheden',x:720,y:957},{region:'kisa',x:1160,y:1035},
+  {region:'tallheden',x:720,y:957},{region:'kisa',x:1120,y:985},
   {region:'echo-chamber'}
  ].map((p,i)=>Object.freeze({...p,id:'lost-compass-'+(i+1)}))},
  {id:'forest-lantern',name:'Skogens lykta',partName:'lyktdel',art:'./forest-lantern.svg?v=1',parts:[
   {region:'skogsvagen',x:1100,y:955},{region:'skogsvagen',x:450,y:125},
   {region:'angsbacken',x:325,y:942},{region:'tallheden',x:280,y:240},
-  {region:'tallheden',x:1080,y:217},{region:'kisa',x:225,y:760}
+  {region:'tallheden',x:1080,y:217},{region:'kisa',x:280,y:800}
  ].map((p,i)=>Object.freeze({...p,id:'forest-lantern-'+(i+1)}))},
- {id:'moon-stone',name:'Månstenen',partName:'månstenens skärva',art:'./moon-stone.svg?v=1',parts:[{"region":"skogsvagen","x":1300,"y":980},{"region":"angsbacken","x":108,"y":105},{"region":"tallheden","x":950,"y":950},{"region":"bjorkdalen","x":100,"y":990},{"region":"bjorkdalen","x":1320,"y":155},{"region":"kisa","x":1330,"y":1030}].map((p,i)=>Object.freeze({...p,id:'moon-stone-'+(i+1)}))},
+ {id:'moon-stone',name:'Månstenen',partName:'månstenens skärva',art:'./moon-stone.svg?v=1',parts:[{"region":"skogsvagen","x":1300,"y":980},{"region":"angsbacken","x":108,"y":105},{"region":"tallheden","x":950,"y":950},{"region":"bjorkdalen","x":100,"y":990},{"region":"bjorkdalen","x":1320,"y":155},{"region":"kisa","x":1370,"y":960}].map((p,i)=>Object.freeze({...p,id:'moon-stone-'+(i+1)}))},
  {id:'sun-amulet',name:'Solens amulett',partName:'solskärva',art:'./sun-amulet.svg?v=1',parts:[{"region":"tallheden","x":1280,"y":990},{"region":"angsbacken","x":1330,"y":1000},{"region":"bjorkdalen","x":1350,"y":995},{"region":"ravangen","x":1130,"y":1000},{"region":"granmyren","x":1240,"y":970},{"region":"vassjon","x":1150,"y":995},{"region":"skogsvagen","x":180,"y":960}].map((p,i)=>Object.freeze({...p,id:'sun-amulet-'+(i+1)}))}
 ,
  {id:'frost-crown',name:'Frostkronan',partName:'frostkristall',art:'./frost-crown.svg?v=1',parts:[{"region":"mossdalen","x":110,"y":115},{"region":"mossdalen","x":1295,"y":970},{"region":"alvangen","x":85,"y":990},{"region":"alvangen","x":1350,"y":110},{"region":"vassjon","x":110,"y":110},{"region":"vassjon","x":1380,"y":980},{"region":"granmyren","x":100,"y":990}].map((p,i)=>Object.freeze({...p,id:'frost-crown-'+(i+1)}))}

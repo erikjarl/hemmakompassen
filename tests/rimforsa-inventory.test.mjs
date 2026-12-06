@@ -72,3 +72,26 @@ test('food stacks cap at 99, consumption removes one and non-food cannot be eate
  for(let j=1;j<=6;j++){const id='moon-stone-'+j;assert.equal(bag.collectPart(id).added,true);assert.equal(bag.collectPart(id).added,false);assert.equal(boot(s).collections().find(x=>x.id==='moon-stone').found.filter(Boolean).length,j);}
  const restored=boot(s);assert.equal(restored.collections().find(x=>x.id==='moon-stone').found.every(Boolean),true);assert.equal(restored.collectedParts().length,8);assert.equal(restored.count('vaniljglass'),1);assert.equal(restored.items().length,1);assert.equal(restored.collectPart('moon-stone-7').added,false);
  });
+
+test('Kisa findings retain their identifiers and are reachable on both map geometries',()=>{
+ const context={};vm.runInNewContext(script,context);
+ for(const name of ['kisa-world.js','kisa-original-geometry.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
+ const inventory=context.RimforsaInventory,parts=inventory.sets.flatMap(s=>s.parts).filter(p=>p.region==='kisa');
+ const ids=['lost-compass-6','forest-lantern-6','moon-stone-6'];
+ assert.deepEqual(Array.from(parts,p=>p.id),ids);
+ for(const g of [context.RimforsaKisaWorld,context.RimforsaKisaOriginalGeometry]){
+  const queue=[[Math.round(g.roadX(56)/8)*8,56]],seen=new Set();
+  for(let i=0;i<queue.length;i++){
+   const [x,y]=queue[i],key=x+','+y;if(seen.has(key)||!g.canStand(x,y))continue;seen.add(key);
+   for(const [dx,dy] of [[8,0],[-8,0],[0,8],[0,-8]]){const nx=x+dx,ny=y+dy;if(nx>=8&&nx<1440&&ny>=8&&ny<1078&&!seen.has(nx+','+ny))queue.push([nx,ny]);}
+  }
+  for(const p of [...parts,{id:'siso',x:1370,y:900}]){
+   assert(g.canStand(p.x,p.y),p.id+' walkable');
+   let found=false;for(let dx=-8;dx<=8;dx++)for(let dy=-8;dy<=8;dy++)if(seen.has((p.x+dx)+','+(p.y+dy)))found=true;
+   assert(found,p.id+' reachable from the northern portal');
+  }
+ }
+ const s=storage();s.setItem(inventory.key,JSON.stringify(ids));const bag=boot(s);
+ for(const id of ids){assert(bag.has(id));assert.equal(bag.collectPart(id).added,false);}
+ assert.deepEqual(Array.from(bag.collectedParts()),ids);
+});
