@@ -716,7 +716,7 @@ try {
    return {south,offroad,enter,checks,route};
   });
   assert(result.south&&result.offroad&&result.enter&&result.checks.every(Boolean)&&result.route>0,JSON.stringify(result));
-  await kisaPage.locator('#miniMapBtn').click();assert.equal(await kisaPage.locator('#goKisa').textContent(),'Till Helvetets portar');assert(await kisaPage.locator('#goKisa').isVisible());await kisaPage.locator('#closeMap').click();
+  await kisaPage.locator('#miniMapBtn').click();assert.equal(await kisaPage.locator('#goKisa').textContent(),'Till Helvetets portar');assert(await kisaPage.locator('#goKisa').isVisible());assert(await kisaPage.locator('#goKisaSouthRoad').isVisible());await kisaPage.locator('#closeMap').click();
   const back=await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(500,26);if(t.crossSouthPortal(-1))return false;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';});assert(back);
   console.log('KISA ARTWORK AND ROAD ROUNDTRIP',result,back);
   const edgeCases=await kisaPage.evaluate(()=>{
