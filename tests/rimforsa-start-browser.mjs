@@ -570,8 +570,9 @@ try {
     assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};}),stoneBefore);
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,b=window.RimforsaBirchWorld;t.moveTo(24,b.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='ravangen';}));
     await heathPage.waitForFunction(()=>window.RimforsaFoxWorld.artworkReady());
+    await verifyStaticRaster(heathPage,'RimforsaFoxWorld','./ravangen.png?v=1','RAVANGEN');
     for(const p of parts.filter(p=>p.region==='ravangen'))await collect(p);
-    const lampBefore=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(305,455);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};});
+    const lampBefore=await heathPage.evaluate(()=>{const t=window.__rimforsaTest;t.moveTo(345,495);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};});
     await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i lyktkammaren'&&!document.getElementById('interact').hidden);
     await heathPage.locator('#interact').tap();await heathPage.locator('#lampChamber[open]').waitFor({state:'visible'});
     const lampAt=n=>heathPage.locator('[data-lamp="'+n+'"]');
@@ -583,7 +584,7 @@ try {
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaFoxWorld;t.moveTo(24,100);if(t.crossSouthPortal(0,-1))return false;t.moveTo(24,f.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='granmyren';}));
     await heathPage.waitForFunction(()=>window.RimforsaGranWorld.artworkReady());
     for(const p of parts.filter(p=>p.region==='granmyren'))await collect(p);
-    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,g=window.RimforsaGranWorld,f=window.RimforsaFoxWorld;return g.roadY(g.W)===f.roadY(0)&&t.canStand(t.state.x,t.state.y)&&!g.canStand(345,800)&&!g.canStand(870,310)&&!g.canStand(325,180)&&Object.values(g.landmarks).every(p=>g.canStand(p.x,p.y));}));
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,g=window.RimforsaGranWorld,f=window.RimforsaFoxWorld;return g.crossing('ravangen',24,f.roadY(24),-1,f)?.region==='granmyren'&&g.crossing('granmyren',g.W-24,g.roadY(g.W-24),1,f)?.region==='ravangen'&&t.canStand(t.state.x,t.state.y)&&!g.canStand(345,800)&&!g.canStand(870,310)&&!g.canStand(325,180)&&Object.values(g.landmarks).every(p=>g.canStand(p.x,p.y));}));
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,g=window.RimforsaGranWorld,v=window.RimforsaVassWorld;t.moveTo(24,g.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='vassjon'&&v.roadY(v.W)===g.roadY(0)&&!v.canStand(420,250)&&Object.values(v.landmarks).every(q=>v.canStand(q.x,q.y));}));
     await heathPage.waitForFunction(()=>window.RimforsaVassWorld.artworkReady());
     for(const p of parts.filter(p=>p.region==='vassjon'))await collect(p);
