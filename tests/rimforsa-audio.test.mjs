@@ -100,7 +100,7 @@ test('Spelet har två ljudknappar och ljud kopplat till båda miljöerna',()=>{
   "document.addEventListener('visibilitychange'"
  ]) assert.ok(html.includes(required),'Missing sound integration: '+required);
  assert.match(html,/function scatterCoins\(\)/);
- assert.match(html,/function reachableBoatPoints\(\)/);
+ assert.match(html,/function reachableBoatPoints\(avoidHazards=false\)/);
  assert.match(html,/boatW=boatChart\.naturalWidth;boatH=boatChart\.naturalHeight/);
 });
 

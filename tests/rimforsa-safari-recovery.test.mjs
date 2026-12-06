@@ -112,5 +112,5 @@ test('Sound Off then On creates a fresh audio engine even if the old one appeare
 });
 
 test('The game requests the updated audio.js after the Safari fix',()=>{
- assert.match(html,/<script src="\.\/audio\.js\?v=29"><\/script>/);
+ assert.match(html,/<script src="\.\/audio\.js\?v=(?:29|[3-9]\d|\d{3,})"><\/script>/);
 });

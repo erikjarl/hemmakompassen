@@ -39,15 +39,16 @@ test('repeat launches update record; reset keeps record',()=>{
  g.reset();assert.equal(g.snapshot().state,'ready');assert.equal(g.snapshot().record,record);
 });
 test('map integration uses preschool site and hides main game movement',()=>{
- for(const marker of ["name:'Förskolan Hackel'","Åk rutschkana 🛝","RimforsaSlideMinigame.start","!window.RimforsaSlideMinigame.isOpen()","./slide-minigame.js?v=2"])assert.ok(page.includes(marker),marker);
+ for(const marker of ["name:'Förskolan Hackel'","Åk rutschkana 🛝","RimforsaSlideMinigame.start","!window.RimforsaSlideMinigame.isOpen()","./slide-minigame.js?v=12"])assert.ok(page.includes(marker),marker);
 });
 
-test('preschool yard contains three original pixel friends without changing the physics API',()=>{
+test('preschool yard contains four original pixel friends without changing the physics API',()=>{
  assert.ok(script.includes('function drawPreschoolFriend('));
- assert.equal((script.match(/drawPreschoolFriend\(\d+,198,/g)||[]).length,3);
- assert.ok(script.includes("drawPreschoolFriend(310,198"));
- assert.ok(script.includes("drawPreschoolFriend(377,198"));
- assert.ok(script.includes("drawPreschoolFriend(446,198"));
+ assert.equal((script.match(/drawPreschoolFriend\(\d+,198,/g)||[]).length,4);
+ assert.ok(script.includes("drawPreschoolFriend(272,198"));
+ assert.ok(script.includes("drawPreschoolFriend(330,198"));
+ assert.ok(script.includes("drawPreschoolFriend(391,198"));
+ assert.ok(script.includes("drawPreschoolFriend(451,198"));
  const g=session();
  assert.equal(g.snapshot().state,'ready');
  assert.equal(g.snapshot().distance,0);
@@ -60,7 +61,7 @@ test('preschool audio is isolated, respects sound toggle and returns to map',()=
  assert.match(audio,/scene==='preschool'/);
  assert.match(audio,/preschoolInterval=root.setInterval\(preschoolSound,4800\)/);
  assert.match(audio,/root.clearInterval\(preschoolInterval\)/);
- assert.match(audio,/if\(!enabled\|\|scene!=='preschool'\|\|hidden\|\|!ctx\)return/);
+ assert.match(audio,/if\(!enabled\|\|scene!=='preschool'\|\|hidden\|\|!ctx\|\|ctx.state!=='running'\)return/);
  assert.match(script,/RimforsaAudio.setScene\('preschool'\)/);
  assert.match(script,/RimforsaAudio.setScene\('land'\)/);
 });

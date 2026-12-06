@@ -82,9 +82,9 @@ test('shore trail is drawn on world, minimap and overview',()=>{
 test('large map can plan a route to Åsundabadet by button or touch',()=>{
  assert.match(html,/id="goBeach"/);
  assert.match(html,/id="mapRouteHint" role="status"/);
- assert.match(html,/function routeFromMap\(x,y\)/);
- assert.match(html,/const route=pathTo\(x,y\)/);
- assert.match(html,/state\.path=route;closeMap\(\)/);
+ assert.match(html,/function routeFromMap\(x,y,homeConnected=false\)/);
+ assert.match(html,/const route=pathTo\(x,y,homeConnected\)/);
+ assert.match(html,/state\.path=route;routeRetriesLeft=1;closeMap\(true\)/);
  assert.match(html,/getElementById\('goBeach'\)\.addEventListener\('click',\(\)=>routeFromMap\(1220,740\)\)/);
  assert.match(html,/whole\.addEventListener\('pointerdown'/);
  assert.match(html,/\(ev\.clientX-rect\.left\)\/rect\.width\*W/);

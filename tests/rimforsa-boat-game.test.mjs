@@ -17,7 +17,7 @@ test('Båtens hjärtan, grund och mynt finns och kan återställas', () => {
   assert.match(page, /hearts:3/);
   assert.match(page, /function boatHitsHazard\(x,y\)/);
   assert.match(page, /function spawnBoatCoins\(\)/);
-  assert.match(page, /function reachableBoatPoints\(\)/);
+  assert.match(page, /function reachableBoatPoints\(avoidHazards=false\)/);
   assert.match(page, /boatState\.hearts--/);
   assert.match(page, /function resetBoatGame\(\)/);
   assert.match(page, /kartan får aldrig användas vid riktig båtfärd/);
