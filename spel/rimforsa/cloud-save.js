@@ -139,7 +139,7 @@ function finishConfirmedSave(revision,submitted){
  say('Molnet har bekräftat den tidigare sparningen. '+(latest!==null&&backed?'Nyare framsteg är säkerhetskopierade lokalt och sparas vid nästa försök.':'Alla senaste framsteg kunde inte bekräftas; behåll fliken öppen och försök spara igen.'));
  return false;
 }
-async function persist(manual=false){
+async function persist(manual=false,verifyIdle=false){
  if(leavingPage||!slot.active||busy||blocked||!verified||localStorageUnsafe||!window.RimforsaCaptureProgress)return false;
  busy=true;toggle();const epoch=authEpoch;
  try{const u=await user();if(epoch!==authEpoch)return false;if(!u||u.id!==slot.active.id){lockAccount('Kontot har ändrats. Logga in på samma konto igen eller välj gästläge.');return false;}
@@ -147,8 +147,8 @@ async function persist(manual=false){
  let progress=slot.snapshot(),serialized=fingerprint(progress);
  const rev=slot.marker()?.revision;if(!Number.isSafeInteger(rev))throw Error('Missing revision');
  if(serialized===baseline&&!pendingWrite){
-  if(!manual)return true;
-  // A manual save must verify the server even when this device has not changed.
+  if(!manual&&!verifyIdle)return true;
+  // Manual saves and periodic idle checks verify even an unchanged device.
   const row=await getRow(u.id);
   if(epoch!==authEpoch)return false;
   if(!row||row.revision!==rev||fingerprint(row.progress)!==baseline){
@@ -158,7 +158,7 @@ async function persist(manual=false){
   // Gameplay may have advanced while the verification was in flight.
   if(!window.RimforsaCaptureProgress()){checkpoint();say('Kunde inte kontrollera de senaste framstegen. Försök igen.');return false;}
   progress=slot.snapshot();serialized=fingerprint(progress);
-  if(serialized===baseline){say('Sparfilen är redan aktuell.');return true;}
+  if(serialized===baseline){if(manual)say('Sparfilen är redan aktuell.');return true;}
  }
  // Resolve any earlier uncertain write before attempting a newer revision.
  if(pendingWrite){
@@ -244,7 +244,10 @@ function leaveLockedAccount(){
  leavingPage=true;busy=true;toggle();window.location.reload();return true;
 }
 gateLeave.onclick=leaveLockedAccount;
-setInterval(()=>{if(slot.active){checkpointLatest();if(!verified&&!busy)check();else persist();}},10000);
+// Check unchanged devices every third autosave tick (about 30 seconds in a foreground tab).
+// Never replace local progress automatically when another device saves.
+let idlePollTicks=0;
+setInterval(()=>{if(slot.active){checkpointLatest();if(!verified&&!busy)check();else persist(false,++idlePollTicks%3===0);}},10000);
 window.addEventListener('pagehide',()=>{checkpointLatest();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&slot.active){checkpointLatest();persist();}});
 gateRetry.addEventListener('click',()=>localStorageUnsafe?loadAccount():check());
