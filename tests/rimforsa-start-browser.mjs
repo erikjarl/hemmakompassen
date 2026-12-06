@@ -313,6 +313,10 @@ try {
     return {image:m.artworkReady(),arrival:t.canStand(t.state.x,t.state.y),vehicle:mode==='walk'||t.vehicleRegions()[mode]==='angsbacken',
      field:m.canStand(500,100),water:!m.canStand(320,270),house:!m.canStand(680,340),rock:!m.canStand(1093,123),offroad:!m.canDrive(500,100)};
    },mode);assert(Object.values(meadowChecks).every(Boolean),JSON.stringify(meadowChecks));
+   if(mode==='walk'){
+    await forestPage.waitForFunction(()=>document.getElementById('world').getAttribute('aria-label').includes('Ängsbacken'));
+    await forestPage.screenshot({path:'rimforsa-angsbacken-arrival.png'});
+   }
    const meadowReturn=await forestPage.evaluate(mode=>{
     const t=window.__rimforsaTest,m=window.RimforsaMeadowWorld;
     t.moveTo(m.W-24,200);if(t.crossSouthPortal(0,1))return false;
@@ -352,6 +356,13 @@ try {
     await forestPage.locator('#miniMapBtn').click();
     assert(await forestPage.locator('#cancelPausedMapRoute').isHidden());
     console.log('ANGSBACKEN CANCEL PAUSED MAP ROUTE OK');
+    await forestPage.locator('#wholeMap').screenshot({path:'rimforsa-angsbacken-map.png'});
+    await forestPage.screenshot({path:'rimforsa-angsbacken-map-mobile.png'});
+    await forestPage.locator('#mapZoomToggle').tap();
+    assert.equal(await forestPage.locator('#mapZoomToggle').getAttribute('aria-pressed'),'true');
+    await forestPage.screenshot({path:'rimforsa-angsbacken-zoom-mobile.png'});
+    await forestPage.locator('#mapZoomToggle').tap();
+    assert.equal(await forestPage.locator('#mapZoomToggle').getAttribute('aria-pressed'),'false');
     const mapLayout=await forestPage.locator('#mapOverlay').evaluate(panel=>{const close=panel.querySelector('#closeMap'),canvas=panel.querySelector('#wholeMap');return {top:panel.scrollTop===0,sticky:getComputedStyle(close).position==='sticky',nonshrinking:getComputedStyle(canvas).flexShrink==='0',closeHeight:close.getBoundingClientRect().height>=44};});
     assert(Object.values(mapLayout).every(Boolean),JSON.stringify(mapLayout));
     assert(await forestPage.locator('#goSlokis').isVisible());
@@ -445,6 +456,7 @@ try {
     await heathPage.waitForFunction(()=>document.getElementById('world').getAttribute('aria-label').includes('Tallheden'));
     assert.match(await heathPage.locator('#mini').getAttribute('aria-label'),/Tallheden/);
     await heathPage.screenshot({path:'rimforsa-tallheden-arrival.png'});
+    assert(await heathPage.evaluate(points=>points.every(([x,y])=>!window.RimforsaHeathWorld.canStand(x,y)),[[82,398],[499,562],[476,570],[652,582],[787,984],[1045,942]]),'Tallheden visible small stones block walking');
     await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goLeegoo').isVisible());
     assert.equal(await heathPage.locator('#mapOverlay').getAttribute('aria-label'),'Karta över Tallheden');
     assert.match(await heathPage.locator('#wholeMap').getAttribute('aria-label'),/Tallheden/);
