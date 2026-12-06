@@ -785,7 +785,17 @@ let homeTreasureBalance=0;
   const compass=id==='lost-compass';
   const hint=compass?window.RimforsaInventory.monsterHint(region,state,monsters.all):window.RimforsaInventory.missingPartHint(region,state,new Set(bag.collectedParts()));
   tracker.select(id,region,hint);refreshTracking();
-  return hint?hint.name+': '+hint.direction+(hint.distance<=24?'!':' – '+hint.range+'.'):compass?'Inget vilt monster på den här kartan. Prova en annan kartdel!':'Inga saknade fynd på den här kartan. Prova en annan kartdel!';
+  if(hint)return hint.name+': '+hint.direction+(hint.distance<=24?'!':' – '+hint.range+'.');
+  if(compass)return 'Inget vilt monster på den här kartan. Prova en annan kartdel!';
+  const destinations=new Map();
+  for(const set of bag.collections())for(const entry of set.missingRegions){
+   if(entry.region===region)continue;
+   const previous=destinations.get(entry.region);
+   destinations.set(entry.region,{label:entry.label,count:(previous?.count||0)+entry.count});
+  }
+  const choices=[...destinations.values()].sort((a,b)=>b.count-a.count);
+  if(!choices.length)return 'Alla samlarfynd är hittade!';
+  return 'Inga saknade fynd på den här kartan. Leta i '+choices.slice(0,3).map(p=>p.label+' ('+p.count+')').join(', ')+(choices.length>3?' med flera platser.':'.');
  }
  function refreshQuickPowers(playing){
   const panel=document.getElementById('quickPowers');
