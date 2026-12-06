@@ -6,6 +6,9 @@
   let recoveryNeeded=false, clockSample=null;
   let musicInterval=null,gullInterval=null,preschoolInterval=null,engine=null,waves=null,carEngine=null,carActive=false,melodyStep=0,volume=.55,dragonNearby=false;
   let rotor=null,heliActive=false;
+  let monsterThreat=0,monsterMusicMix=0,monsterNear=false;
+  const monsterMelody=[220,0,261.63,233.08,196,0,207.65,0,220,246.94,233.08,0,196,174.61,196,0];
+  const monsterBass=[110,98,87.31,98];
   let sceneStarted=false,resumePending=false,resumeStartedAt=0,resumeSerial=0,resumeFailed=false,startChimePending=false;
   const melody=[392,440,523.25,440,392,329.63,349.23,392,440,392,329.63,293.66,329.63,349.23,392,0,
                  349.23,392,440,523.25,587.33,523.25,440,392,349.23,329.63,293.66,329.63,349.23,392,329.63,0];
@@ -140,10 +143,15 @@
       if(note)tone(note,t,.32,.036,'sawtooth');
       if(i%4===0)tone(dangerBass[Math.floor(i/4)%dangerBass.length],t,.78,.035,'triangle');
     }else{
-      const note=melody[i%melody.length];
-      if(note)tone(note,t,.27,.028,'triangle');
-      if(i%4===0)tone(bass[(Math.floor(i/4))%bass.length],t,.58,.021,'sine');
-      if(i%8===4)tone(261.63,t,.27,.010,'sine');
+      // Crossfade two original motifs on the same beat; never restart the loop.
+      monsterMusicMix+=Math.max(-.14,Math.min(.14,monsterThreat-monsterMusicMix));
+      const calm=1-monsterMusicMix,danger=monsterMusicMix;
+      const note=melody[i%melody.length],shadow=monsterMelody[i%monsterMelody.length];
+      if(note&&calm>.01)tone(note,t,.27,.028*calm,'triangle');
+      if(i%4===0&&calm>.01)tone(bass[Math.floor(i/4)%bass.length],t,.58,.021*calm,'sine');
+      if(i%8===4&&calm>.01)tone(261.63,t,.27,.010*calm,'sine');
+      if(shadow&&danger>.01)tone(shadow,t,.31,.028*danger,'triangle');
+      if(i%4===0&&danger>.01)tone(monsterBass[Math.floor(i/4)%monsterBass.length],t,.70,.026*danger,'sine');
     }
   }
   function stopScene(){
@@ -381,6 +389,19 @@
     const next=!!value;
     if(next===dragonNearby)return;
     dragonNearby=next;melodyStep=0;
+  }
+  function setMonsterDistance(distance){
+    // Enter at 240 map pixels, leave at 300 to avoid flicker at the boundary.
+    if(!Number.isFinite(distance)||distance<0){monsterNear=false;monsterThreat=0;return;}
+    monsterNear=distance<=(monsterNear?300:240);
+    monsterThreat=monsterNear?Math.max(.18,Math.min(1,(300-distance)/220)):0;
+  }
+  function hypnosisCue(kind){
+    if(!enabled||!ctx||hidden||ctx.state!=='running')return;
+    const phrases={start:[392,523.25],hit:[659.25,783.99],miss:[293.66,246.94],won:[523.25,659.25,783.99,1046.5],home:[392,523.25,659.25]};
+    const notes=phrases[kind];if(!notes)return;
+    const t=now()+.01;
+    notes.forEach((f,i)=>tone(f,t+i*.085,.15,.035,'triangle'));
   }
   function iceShoot(){
     if(!enabled||!ctx||hidden||ctx.state!=='running')return;
@@ -812,6 +833,6 @@
       return true;
     }catch(_){speechMusicVolume(volume);return false;}
   }
-  function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby};}
-  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,iceShoot,dragonIceHit,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,stopSpeech,setVisible,status};
+  function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
+  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,stopSpeech,setVisible,status};
 })(window);

@@ -265,7 +265,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 </script>
 <script src="./save-storage.js?v=11"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
-<script src="./audio.js?v=49"></script>
+<script src="./audio.js?v=50"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=3"></script>
@@ -1119,8 +1119,8 @@ hypnosis.innerHTML='<div style="background:#294b43;border:3px solid #e4c78b;bord
 document.body.appendChild(hypnosis);
 const hypMarker=document.getElementById('hypMarker'),hypStatus=document.getElementById('hypStatus');
 function closeHypnosis(){monsters.close();hypnosis.hidden=true;hypnosis.style.display='none';stop();state.nearKey=null;updateMessage();if(isBoatOpen())boatMonsterHud();}
-function startHypnosis(id){if(performance.now()<sleepUntil)return;if(id==='dragon'||id==='boba'){if(region!=='rimforsa')return;syncWildNpcs();}if(id==='troll'){if(region!=='rimforsa'||!nearTroll()||state.inCar||state.inHeli||!worldIsPlaying()||monsters.troll.mode!=='wild')return;monsters.syncNpc('troll',{ready:true,x:state.x,y:state.y,dir:'down',phase:0});}else if(isBoatOpen()){if(id!=='slobido'||boatState.done||!monsters.canHypnotize(id,'boat',boatState.x,boatState.y))return;}else if(!worldIsPlaying()||state.inCar||state.inHeli||!monsters.canHypnotize(id,region,state.x,state.y))return;if(!monsters.open(id))return;if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
-function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;if(result==='won'){if(monsters.activeName==='Draken'){dragon.resetAttacks();iceShots.length=0;audio.setDragonNearby(false);}closeHypnosis();if(isBoatOpen()){boatTip.textContent='Slobido följer båten! Välj Tillbaka för att ta med monstret till Rimforsa.';return;}message.textContent=monsters.activeName+' följer dig! '+(region!=='rimforsa'?'Öppna kartan och välj Ta hem monstret så går ni hela vägen till Monsterranchen.':'Öppna kartan och välj Gå till Monsterranchen.');coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
+function startHypnosis(id){if(performance.now()<sleepUntil)return;if(id==='dragon'||id==='boba'){if(region!=='rimforsa')return;syncWildNpcs();}if(id==='troll'){if(region!=='rimforsa'||!nearTroll()||state.inCar||state.inHeli||!worldIsPlaying()||monsters.troll.mode!=='wild')return;monsters.syncNpc('troll',{ready:true,x:state.x,y:state.y,dir:'down',phase:0});}else if(isBoatOpen()){if(id!=='slobido'||boatState.done||!monsters.canHypnotize(id,'boat',boatState.x,boatState.y))return;}else if(!worldIsPlaying()||state.inCar||state.inHeli||!monsters.canHypnotize(id,region,state.x,state.y))return;if(!monsters.open(id))return;audio.hypnosisCue?.('start');if(isBoatOpen()){boatState.vx=boatState.vy=0;audio.setBoatSpeed(0);}const label='Hypnotisera '+monsters.activeName;document.getElementById('hypTitle').textContent=label;hypnosis.setAttribute('aria-label',label);stop();hypStatus.textContent='Träffar: 0/3';hypMarker.style.left='0%';hypnosis.hidden=false;hypnosis.style.display='flex';document.getElementById('hypHit').focus();}
+function hitHypnosis(){const result=monsters.strike();if(result==='locked')return;audio.hypnosisCue?.(result==='won'?'won':result==='hit'?'hit':'miss');if(result==='won'){if(monsters.activeName==='Draken'){dragon.resetAttacks();iceShots.length=0;audio.setDragonNearby(false);}closeHypnosis();if(isBoatOpen()){boatTip.textContent='Slobido följer båten! Välj Tillbaka för att ta med monstret till Rimforsa.';return;}message.textContent=monsters.activeName+' följer dig! '+(region!=='rimforsa'?'Öppna kartan och välj Ta hem monstret så går ni hela vägen till Monsterranchen.':'Öppna kartan och välj Gå till Monsterranchen.');coinNoticeUntil=performance.now()+4000;return;}hypStatus.textContent=(result==='hit'?'Bra! ':'Försök igen! ')+'Träffar: '+monsters.game.hits+'/3';}
 document.getElementById('hypTroll').addEventListener('click',()=>startHypnosis('troll'));
 document.getElementById('hypHit').addEventListener('click',hitHypnosis);document.getElementById('hypCancel').addEventListener('click',closeHypnosis);
 let humpvindGrassPixels=null,humpvindReachable=null;
@@ -3111,7 +3111,7 @@ function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(now-lastPartSync>1000){lastPartSync=now;refreshParts();for(const id of ['frost-crown','sun-amulet'])if(!bag.completedSet(id))powers.revoke(id);}
  if(now-lastMonsterIndexRefresh>500){lastMonsterIndexRefresh=now;refreshMonsterIndex();}
- if(document.documentElement.classList.contains('lage-account-locked')){stop();audio.setBoatSpeed(0);audio.setDragonNearby(false);return;}
+ if(document.documentElement.classList.contains('lage-account-locked')){stop();audio.setBoatSpeed(0);audio.setDragonNearby(false);audio.setMonsterDistance?.(Infinity);return;}
  if(monsters.game.active&&!document.hidden){monsters.advance(dt);hypMarker.style.left=(monsters.game.position*100)+'%';}
  // Långvarigt öppna flikar kan missa storage/focus/pageshow på vissa enheter.
  // Kontrollera omgångssignalen varje sekund, även mitt under spel eller båtresa.
@@ -3223,7 +3223,7 @@ function tick(now){
   }
    if(crossSouthPortal(dy,dx)||finishMapPortalRoute())previousHeli=null;
    findMapPart();
-   if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli,(m,r)=>powers.frozen(m,r))){message.textContent=monsters.lastCollected+' är nu hemma i Monsterranchen!';coinNoticeUntil=performance.now()+3500;}else if(region==='ranch'&&!state.inCar&&!state.inHeli&&monsters.inPen(state.x,state.y)&&monsters.all.some(m=>m.mode==='follow'&&m.region===region&&m.saveBlocked)){message.textContent='Kunde inte spara monstret ännu. Stanna i hagen så försöker vi igen.';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
+   if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli,(m,r)=>powers.frozen(m,r))){audio.hypnosisCue?.('home');message.textContent=monsters.lastCollected+' är nu hemma i Monsterranchen!';coinNoticeUntil=performance.now()+3500;}else if(region==='ranch'&&!state.inCar&&!state.inHeli&&monsters.inPen(state.x,state.y)&&monsters.all.some(m=>m.mode==='follow'&&m.region===region&&m.saveBlocked)){message.textContent='Kunde inte spara monstret ännu. Stanna i hagen så försöker vi igen.';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
    if(region==='south'||region==='rimforsa')checkRobotAttack();if(region==='south')checkBrobroiljoAttack();checkNewMonsterAttack();checkSistbaAttack();
   }
   // Bajskorvar får inte ta hjärtan medan huvudkartan är pausad bakom
@@ -3261,6 +3261,15 @@ function tick(now){
   dragon.pauseAttacks();
   audio.setDragonNearby(false);
  }
+ // Only ready, wild, unfrozen land monsters contribute to the suspense music.
+ let monsterDistance=Infinity;
+ if(worldPlaying&&!state.inHeli){
+  for(const m of monsters.all){
+   if(!m.ready||m.mode!=='wild'||m.region!==region||m.id==='dragon'||powers.frozen(m,region)||!Number.isFinite(m.x)||!Number.isFinite(m.y))continue;
+   monsterDistance=Math.min(monsterDistance,Math.hypot(m.x-state.x,m.y-state.y));
+  }
+ }
+ audio.setMonsterDistance?.(monsterDistance);
  // A moving monster can enter or leave hypnosis range while Lage stands still.
  if(worldPlaying&&!state.inCar&&!state.inHeli){
   const next=monsters.nearby(region,state.x,state.y);
