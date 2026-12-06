@@ -360,6 +360,8 @@ try {
     await forestPage.screenshot({path:'rimforsa-angsbacken-map-mobile.png'});
     await forestPage.locator('#mapZoomToggle').tap();
     assert.equal(await forestPage.locator('#mapZoomToggle').getAttribute('aria-pressed'),'true');
+    const angsbackenZoomTools=await forestPage.locator('#mapZoomTools').evaluate(el=>{const a=el.querySelector('#mapZoomToggle').getBoundingClientRect(),b=el.querySelector('#mapZoomCenter').getBoundingClientRect(),p=el.getBoundingClientRect();return {sameRow:Math.abs(a.top-b.top)<2,minHeight:a.height>=44&&b.height>=44,within:a.left>=p.left-1&&b.right<=p.right+1,separate:a.right<=b.left};});
+    assert(Object.values(angsbackenZoomTools).every(Boolean),JSON.stringify(angsbackenZoomTools));
     await forestPage.screenshot({path:'rimforsa-angsbacken-zoom-mobile.png'});
     await forestPage.locator('#mapZoomToggle').tap();
     assert.equal(await forestPage.locator('#mapZoomToggle').getAttribute('aria-pressed'),'false');
@@ -467,6 +469,8 @@ try {
     assert.equal(await heathPage.locator('#mapZoomToggle').getAttribute('aria-pressed'),'true');
     const zoomInfo=await heathPage.evaluate(()=>{const v=document.getElementById('mapZoomViewport'),c=document.getElementById('wholeMap');return {width:c.getBoundingClientRect().width,scrollable:v.scrollWidth>v.clientWidth&&v.scrollHeight>v.clientHeight,overflow:document.documentElement.scrollWidth>innerWidth};});
     assert(zoomInfo.width>normalWidth&&zoomInfo.scrollable&&!zoomInfo.overflow,JSON.stringify(zoomInfo));
+    const tallhedenZoomTools=await heathPage.locator('#mapZoomTools').evaluate(el=>{const a=el.querySelector('#mapZoomToggle').getBoundingClientRect(),b=el.querySelector('#mapZoomCenter').getBoundingClientRect(),p=el.getBoundingClientRect();return {sameRow:Math.abs(a.top-b.top)<2,minHeight:a.height>=44&&b.height>=44,within:a.left>=p.left-1&&b.right<=p.right+1,separate:a.right<=b.left};});
+    assert(Object.values(tallhedenZoomTools).every(Boolean),JSON.stringify(tallhedenZoomTools));
     await heathPage.screenshot({path:'rimforsa-tallheden-zoom-mobile.png'});
     const dragSafe=await heathPage.evaluate(()=>{const v=document.getElementById('mapZoomViewport'),c=document.getElementById('wholeMap'),t=window.__rimforsaTest,before=JSON.stringify(t.state.path),r=v.getBoundingClientRect(),x=r.left+40,y=r.top+40;const event=(type,dx)=>c.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:22,isPrimary:true,button:0,clientX:x+dx,clientY:y}));event('pointerdown',0);event('pointermove',30);v.scrollLeft=Math.max(0,v.scrollLeft-30);event('pointerup',30);return document.getElementById('mapOverlay').classList.contains('show')&&JSON.stringify(t.state.path)===before;});assert(dragSafe,'Dragging enlarged map must not start a walk');
     await heathPage.locator('#mapZoomToggle').tap();
