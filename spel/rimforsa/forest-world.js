@@ -1,14 +1,14 @@
 /* Skogsvägen – originalillustrerad första kartetapp väster om Ulrika. */
 (function(root){
 'use strict';
-const W=1448,H=1086,road=[[0,750],[100,750],[240,700],[350,630],[500,610],[690,650],[850,590],[1000,530],[1140,535],[1280,570],[1448,570]],lake=[[120,150],[185,110],[273,100],[363,130],[420,195],[435,275],[403,340],[333,386],[251,380],[180,350],[126,295],[96,228]],houses=[[520,423,110,83],[714,755,100,74],[1120,690,88,68]],rocks=[[1110,184,63,45],[1000,900,58,39],[355,910,45,30]];
+const W=1448,H=1086,road=[[0,755],[50,754],[100,757],[150,751],[200,736],[250,711],[300,687],[350,661],[400,644],[450,637],[500,634],[550,636],[600,645],[650,657],[700,664],[750,650],[800,630],[850,612],[900,593],[950,571],[1000,553],[1050,546],[1100,548],[1150,547],[1200,555],[1250,569],[1300,583],[1350,583],[1400,572],[1448,563]],lake=[[62,154],[100,125],[155,117],[200,105],[263,106],[320,109],[360,137],[400,158],[445,184],[469,204],[465,231],[431,258],[397,279],[361,300],[337,322],[347,349],[316,380],[294,411],[260,435],[212,442],[174,430],[145,411],[111,400],[77,379],[46,361],[18,343],[33,320],[74,297],[110,285],[124,270],[104,253],[94,228],[83,202],[65,180]],houses=[[505,422,161,150],[703,701,148,150],[1122,648,124,118]],rocks=[[1100,164,35,25],[1149,192,42,22],[1080,190,25,15],[1007,920,41,31],[969,951,35,19],[1041,950,26,19],[341,945,30,27],[320,962,22,17],[368,971,30,17],[404,935,10,9],[132,674,25,15],[402,278,33,22],[146,416,33,21],[358,354,15,12],[243,107,14,9],[336,112,23,11],[120,130,13,9],[443,189,17,13],[585,593,10,8],[583,612,10,7],[901,653,12,8],[718,611,8,7],[1286,539,7,6]];
 // Safe walking destinations on the existing paths, outside the water and buildings.
-const landmarks=Object.freeze({cabin:Object.freeze({x:574,y:523,label:'Skogsstugan'}),lake:Object.freeze({x:240,y:402,label:'Skogssjön'}),rocks:Object.freeze({x:1038,y:215,label:'Stenbacken'}),farm:Object.freeze({x:764,y:851,label:'Skogsgården'})});
+const landmarks=Object.freeze({cabin:Object.freeze({x:610,y:585,label:'Skogsstugan'}),lake:Object.freeze({x:240,y:470,label:'Skogssjön'}),rocks:Object.freeze({x:1038,y:230,label:'Stenbacken'}),farm:Object.freeze({x:780,y:875,label:'Skogsgården'})});
 function inside(x,y,p){let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;}
 function roadY(x){for(let i=1;i<road.length;i++){const [a,b]=road[i-1],[c,d]=road[i];if(x<=c)return b+(d-b)*Math.max(0,(x-a)/(c-a));}return road.at(-1)[1];}
 function blocked(x,y){return inside(x,y,lake)||houses.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h)||rocks.some(([a,b,rx,ry])=>((x-a)/rx)**2+((y-b)/ry)**2<=1);}
 function canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&x<W-8&&y>=8&&y<H-8&&[[0,0],[-5,0],[5,0],[0,-4]].every(([a,b])=>!blocked(x+a,y+b));}
-function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&Math.abs(y-roadY(x))<=18&&canStand(x,y);}
+function canDrive(x,y){return x>=20&&y>=20&&x<W-20&&y<H-20&&Math.abs(y-roadY(x))<=14&&canStand(x,y);}
 function drive(x,y,dx,dy,dt){
  const len=Math.hypot(dx,dy);if(!len||dt<=0||![x,y,dx,dy,dt].every(Number.isFinite))return{x,y,moved:false};
  const distance=210*Math.min(.05,dt),n=Math.max(1,Math.ceil(distance/2)),vx=dx/len*distance/n,vy=dy/len*distance/n;let moved=false;
@@ -35,7 +35,7 @@ function crossing(region,x,y,dx,west){
  if(region==='skogsvagen'&&dx>0&&x>=W-36&&Math.abs(y-roadY(x))<=21.5){const next={region:'west',x:54,y:west.roadY(54)};return west.canStand(next.x,next.y)&&west.canDrive(next.x,next.y)?next:null;}
  return null;
 }
-const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./skogsvagen-karta-v1.svg?v=11';
+const art=typeof root.Image==='function'?new root.Image():null;if(art)art.src='./skogsvagen.png?v=1';
 function artworkReady(){return !!(art?.complete&&art.naturalWidth===W&&art.naturalHeight===H);}
 // The artwork is static, but the world and minimap draw it every frame.
 // Rasterize the complex SVG once, preserving its full native resolution.
