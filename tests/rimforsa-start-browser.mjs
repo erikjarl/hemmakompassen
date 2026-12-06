@@ -593,6 +593,7 @@ try {
     await heathPage.waitForFunction(()=>window.RimforsaMossWorld.artworkReady());
      await verifyStaticRaster(heathPage,'RimforsaMossWorld','./mossdalen.png?v=1','MOSSDALEN');
      await verifyStaticRaster(heathPage,'RimforsaElfWorld','./alvangen.png?v=1','ALVANGEN');
+     await verifyStaticRaster(heathPage,'RimforsaSilverWorld','./silverdalen.png?v=1','SILVERDALEN');
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,m=window.RimforsaMossWorld,e=window.RimforsaElfWorld;t.moveTo(24,m.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='alvangen'&&e.canDrive(t.state.x,t.state.y)&&m.canDrive(54,m.roadY(54))&&e.crossing('alvangen',e.W-24,e.roadY(e.W-24),1,m)?.region==='mossdalen'&&Object.values(e.landmarks).every(p=>e.canStand(p.x,p.y))&&!e.canStand(1050,850);}));
     await heathPage.waitForFunction(()=>window.RimforsaElfWorld.artworkReady());
     await heathPage.waitForFunction(()=>window.RimforsaElfWorld.artworkReady());
@@ -615,11 +616,11 @@ try {
     await collectFrost('alvangen');
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,e=window.RimforsaElfWorld;t.moveTo(24,e.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='silverdalen';}));
     await heathPage.waitForFunction(()=>window.RimforsaSilverWorld.artworkReady());
-    assert(await heathPage.evaluate(()=>{const w=window.RimforsaSilverWorld;return Object.values(w.landmarks).every(p=>w.canStand(p.x,p.y))&&!w.canStand(360,250)&&w.roadY(w.W)===window.RimforsaElfWorld.roadY(0);}));
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaSilverWorld,e=window.RimforsaElfWorld,p=w.crossing('silverdalen',w.W-24,w.roadY(w.W-24),1,e);return Object.values(w.landmarks).every(p=>w.canStand(p.x,p.y))&&!w.canStand(360,250)&&w.canDrive(t.state.x,t.state.y)&&p?.region==='alvangen'&&e.canDrive(p.x,p.y);}));
     await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goSilverLake').isVisible());assert.match(await heathPage.locator('#goSilver').textContent(),/Älvängen/);await heathPage.locator('#closeMap').tap();
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,s=window.RimforsaSilverWorld;t.moveTo(24,s.roadY(24));return t.crossSouthPortal(0,-1)&&t.region()==='kopparskogen';}));
     await heathPage.waitForFunction(()=>window.RimforsaCopperWorld.artworkReady());
-    assert(await heathPage.evaluate(()=>{const w=window.RimforsaCopperWorld;return Object.values(w.landmarks).every(p=>w.canStand(p.x,p.y))&&!w.canStand(940,850)&&w.roadY(w.W)===window.RimforsaSilverWorld.roadY(0);}));
+    assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaCopperWorld,s=window.RimforsaSilverWorld,p=w.crossing('kopparskogen',w.W-24,w.roadY(w.W-24),1,s);return Object.values(w.landmarks).every(p=>w.canStand(p.x,p.y))&&!w.canStand(940,850)&&w.canDrive(t.state.x,t.state.y)&&p?.region==='silverdalen'&&s.canDrive(p.x,p.y);}));
     await heathPage.locator('#miniMapBtn').tap();assert(await heathPage.locator('#goCopperLake').isVisible());assert.match(await heathPage.locator('#goCopper').textContent(),/Silverdalen/);await heathPage.locator('#closeMap').tap();
     const squirrelBefore=await heathPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaSquirrelStore.entrance;t.moveTo(p.x,p.y);return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent,parts:t.bag.collectedParts().slice().sort()};});
     await heathPage.waitForFunction(()=>document.getElementById('interact').textContent==='Gå in i ekorrens förråd');
