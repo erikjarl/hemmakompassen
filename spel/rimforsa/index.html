@@ -831,7 +831,9 @@ let homeTreasureBalance=0;
  for(const [id,buttonId] of [['lost-compass','quickCompass'],['moon-stone','quickMoon']]){
   document.getElementById(buttonId).addEventListener('click',()=>{
    if(!worldIsPlaying())return;
-   document.getElementById('quickPowerNotice').textContent=activateTrackingPower(id);
+   const feedback=activateTrackingPower(id);
+   // Active guidance is already shown live above the controls; avoid a stale duplicate.
+   document.getElementById('quickPowerNotice').textContent=tracker.kind()===id?'':feedback;
    refreshQuickPowers(worldIsPlaying());
   });
  }
