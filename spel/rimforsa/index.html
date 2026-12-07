@@ -3806,6 +3806,13 @@ function originalMapLabelTarget(ctx,world,region,x,y,w,h,cssScale=1,exact=false)
  }
  ctx.restore();return best;
 }
+// The southern exit is a real portal, not just a landmark. The last map
+// still has a normal southern road marker until another world is available.
+function southernExitMarkerTarget(region,world,x,y,sx,sy,targetFor=extendedPortalTarget){
+ if(!world||!['sodraskogsbygden','vinterbygden'].includes(region)||![x,y,sx,sy].every(Number.isFinite)||sx<=0||sy<=0)return null;
+ const p=world.landmarks?.southRoad;if(!p||Math.hypot((p.x-x)*sx,(p.y-y)*sy)>18)return null;
+ return targetFor(region,region==='sodraskogsbygden'?'vinterbygden':'bilvarlden');
+}
 function chooseMapPoint(ev){
  if(!overlay.classList.contains('show'))return;
  ev.preventDefault();
@@ -3833,7 +3840,7 @@ function chooseMapPoint(ev){
   wc.save();wc.font='bold 17px sans-serif';const p=ranch.pickLandmark(x/W*whole.width,y/H*whole.height,whole.width,whole.height,ranch.counts(monsters.all),label=>wc.measureText(label).width);wc.restore();if(p){routeFromMap(p.x,p.y);return;}
  }
  if(extendedSouthWorlds[region]){
-   const sx=rect.width/W,sy=rect.height/H,local=extendedSouthWorlds[region];let best=18,target=null;
+   const sx=rect.width/W,sy=rect.height/H,local=extendedSouthWorlds[region];const exit=southernExitMarkerTarget(region,local,x,y,sx,sy);if(exit){beginMapPortalRoute(exit);return;}let best=18,target=null;
    for(const p of Object.values(local.landmarks)){if(p===local.landmarks.northRoad||!local.canStand(p.x,p.y))continue;const d=Math.hypot((p.x-x)*sx,(p.y-y)*sy);if(d<best){best=d;target={landmark:p};}}
    for(const m of monsters.all){if(m.region!==region||m.mode!=='wild'||!isDetailedMapMonsterVisible(m,W,H))continue;const d=Math.hypot((m.x-x)*sx,(m.y-y)*sy);if(d<=best){best=d;target={monster:m};}}
    if(target?.monster){routeToWildMonster(target.monster);return;}
@@ -3844,6 +3851,7 @@ function chooseMapPoint(ev){
   // Kisa: tap the actual north arrow or one of the safe landmark markers.
  if(region==='kisa'||region==='sodraskogsbygden'){
   const sx=rect.width/W,sy=rect.height/H,local=region==='kisa'?kisa:sodra;
+ const exit=southernExitMarkerTarget(region,local,x,y,sx,sy);if(exit){beginMapPortalRoute(exit);return;}
  if(region==='kisa'&&sodra.artworkReady()&&Math.hypot((x-kisa.roadX(H-24))*sx,(y-H*(1-9/whole.height))*sy)<=18){beginMapPortalRoute({region,x:kisa.roadX(H-24),y:H-24,dx:0,dy:1});return;}
   const markerX=local.roadX(18),markerY=Math.max(7,18/H*whole.height)*H/whole.height;
   if(Math.hypot((x-markerX)*sx,(y-markerY)*sy)<=18){

@@ -772,7 +772,12 @@ try {
    const [id,world,button]=chain[index],to=chain[index+dy][0],buttonId=dy>0?button:chain[index-1][2];
    assert(await kisaPage.evaluate(({id,world,dy})=>{const t=window.__rimforsaTest,w=window[world],y=dy>0?w.H-24:26;if(t.region()!==id)return false;t.moveTo(w.roadX(y),y);return t.canStand(t.state.x,t.state.y);},{id,world,dy}));
    await kisaPage.locator('#miniMapBtn').click();assert(await kisaPage.locator('#'+buttonId).isVisible(),buttonId);
-   await kisaPage.locator('#'+buttonId).click();await kisaPage.waitForFunction(id=>window.__rimforsaTest.region()===id,to,{timeout:5000});
+   if(dy>0&&index>0){
+    // Use actual canvas bounds and the same letterbox geometry as the game.
+    const point=await kisaPage.evaluate(world=>{const c=document.getElementById('wholeMap'),r=c.getBoundingClientRect(),st=getComputedStyle(c),l=parseFloat(st.borderLeftWidth)||0,rr=parseFloat(st.borderRightWidth)||0,top=parseFloat(st.borderTopWidth)||0,bottom=parseFloat(st.borderBottomWidth)||0,w=r.width-l-rr,h=r.height-top-bottom,scale=Math.min(w/c.width,h/c.height),ww=c.width*scale,hh=c.height*scale,g=window[world],p=g.landmarks.southRoad;return {x:r.left+l+(w-ww)/2+p.x/g.W*ww,y:r.top+top+(h-hh)/2+p.y/g.H*hh};},world);
+    await kisaPage.touchscreen.tap(point.x,point.y);
+   }else await kisaPage.locator('#'+buttonId).click();
+   await kisaPage.waitForFunction(id=>window.__rimforsaTest.region()===id,to,{timeout:5000});
    assert(await kisaPage.evaluate(world=>{const t=window.__rimforsaTest;return t.canStand(t.state.x,t.state.y)&&window[world].canDrive(t.state.x,t.state.y);},chain[index+dy][1]));
   }
   await southShortcut(0,1);await southShortcut(1,1);
