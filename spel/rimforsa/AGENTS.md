@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – FOEREMAL-01: frostkrona och solamulett visar aktiv återstående tid på snabbknappar och i väskan före separat omladdning; solamuletten visar vilande vid monsterfölje. Ingen ändring av krafttider eller sparning. 18 isolerade assertioner mot verklig kraftmotor och etikettkod godkända (0d41bcad); ny browser/WebKit/Pages och verklig kontoinloggning kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Pepparkakshusets föregående start 47740371459 och assets 47740371573 godkända, bred UI 47740371562 underkänd.
+**Senaste avslutningsnotis:** 2026-12-07 – START-LOAD-01: laddningsindikatorn uppdateras direkt vid varje resurs händelse; fel i bearbetning av gångmask eller kartans NPC-initiering visar återhämtningsbart besked. Första ritade spelbilden krävs fortfarande. 31 isolerade assertioner mot verklig händelsekod i alla sex laddningsordningar och två felvägar godkända (0dcf63d9); ny browser/WebKit/Pages och verklig nätverksfelssimulering kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående kraftstatus: start 47742114194 och assets 47742114005 godkända, bred UI 47742114037 underkänd.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
