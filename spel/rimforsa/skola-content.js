@@ -15,8 +15,15 @@ function choose(pool,previous,key,isNew,rng){
  return group[Math.floor(rng()*group.length)]||available[0];
 }
 function question(mode,level=1,rng=Math.random,previous=null){
- if(!['count','letter','compare','add','subtract','initial'].includes(mode))throw new Error('Unknown activity');
- const tier=Math.max(1,Math.min(mode==='letter'||mode==='initial'?5:3,Math.floor(Number(level)||1)));
+ if(!['count','letter','compare','add','subtract','initial','case'].includes(mode))throw new Error('Unknown activity');
+ const tier=Math.max(1,Math.min(mode==='letter'||mode==='initial'||mode==='case'?5:3,Math.floor(Number(level)||1)));
+ if(mode==='case'){
+  const sizes=[3,5,8,16,29],pool=alphabet.slice(0,sizes[tier-1]),prior=tier>1?sizes[tier-2]:0;
+  const target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=prior,rng);
+  const lowerCue=tier>=3&&rng()<.5;
+  const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
+  return {mode,target:target.symbol,options,cue:lowerCue?target.symbol.toLocaleLowerCase('sv-SE'):target.symbol,lowerCue,visualPrompt:lowerCue?'Hitta den stora bokstaven!':'Hitta den lilla bokstaven!',prompt:(lowerCue?'Här är en liten bokstav. Hitta samma stora bokstav.':'Här är en stor bokstav. Hitta samma lilla bokstav.'),guide:'Stor och liten bokstav hör ihop. Bokstaven: ... '+target.symbol+'. Titta på paret och försök igen.',success:'Ja! Stor och liten bokstav: ... '+target.symbol+'.'};
+ }
  if(mode==='initial'){
   const pool=initialAlphabet.slice(0,[3,5,8,16,24][tier-1]);
   const oldSize=tier>1?[3,5,8,16,24][tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=oldSize,rng);

@@ -1,7 +1,7 @@
 import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 const base='http://127.0.0.1:8765/spel/rimforsa/';
-const modes=['count','letter','initial','compare','add','subtract'];
+const modes=['count','letter','initial','case','compare','add','subtract'];
 // Real browser interaction, deterministic fake Swedish speech engine.
 // This tests timing and UI wiring, NOT audible voice quality or physical iOS.
 function speechStub(){
@@ -32,6 +32,12 @@ async function completeMode(page,mode){
   assert(second.at-first.at>=490,'Expected explicit speech pause');
   assert.equal(await page.locator('#prompt').textContent(),mode==='letter'?'Lyssna! Vilken bokstav hör du?':'Lyssna! Vilken bokstav kommer först?');
   target=second.text[0].toUpperCase();
+ }else if(mode==='case'){
+  const cue=await page.locator('.case-cue').textContent();
+  target=cue.toLocaleUpperCase('sv-SE');
+  const labels=await choices.locator('.answer').allTextContents();
+  assert(labels.every(x=>x===x.toLocaleLowerCase('sv-SE')));
+  assert(labels.includes(cue.toLocaleLowerCase('sv-SE')));
  }else if(mode==='compare'){
   const sizes=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>({option:b.dataset.option,n:b.querySelectorAll('span').length})));
   const more=(await page.locator('#prompt').textContent()).includes('flest');
@@ -123,14 +129,14 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await completeMode(page,mode);
   }
   await page.reload({waitUntil:'load'});
-  assert.equal(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('lage-school-local-v1'))).filter(v=>v.rounds===1).length),6);
+  assert.equal(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('lage-school-local-v1'))).filter(v=>v.rounds===1).length),7);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow');
   await page.screenshot({path:'rimforsa-school-'+name+'.png'});
   await higherLevel(page);
   console.log('SCHOOL HIGHER LEVEL / ADAPTIVE REVIEW',name);
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('SCHOOL ALL SIX ACTIVITIES / PERSISTENCE',name);
+  console.log('SCHOOL ALL SEVEN ACTIVITIES / PERSISTENCE',name);
   if(name==='chromium'){
    const game=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    await game.addInitScript(()=>localStorage.setItem('lage-saga-seen-v1:guest','1'));
