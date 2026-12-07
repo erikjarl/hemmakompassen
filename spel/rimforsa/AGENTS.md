@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – FOEREMAL-01: Kompass och månsten visar nytt sökbesked när tidigare mål försvinner; avsiktligt stopp rensar beskedet. Frostkronans knapp även i väskan visar aktuellt frysbart monster. 19 isolerade assertioner mot faktisk UI-kod godkända (67c52371). Föregående frostknapp: start/WebKit 47767592890, assets 47767592956 godkända; bred UI 47767593067 underkänd (game-contracts godkänt). Ny browser/Pages och visuell kontroll kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG fortsatt 404 på main; befintlig biblioteksbild bevaras.
+**Senaste avslutningsnotis:** 2026-12-07 – START-LOAD-01: cachade kart-, mask- och spritebilder använder samma skyddade startfunktioner som vanliga load-händelser; dubletter ignoreras efter lyckad initiering, mask-/kartfel återställer resursflaggan. 18 isolerade assertioner mot faktisk händelsekod godkända (0deecd82). Föregående start 47769486784 klarade samlarkrafterna men timeout vid omladdning på rad 728; grundorsak ej fastställd, nytt browserprov krävs. Assets 47769486950 godkänt; bred UI 47769486945 underkänt. Inkorg inga pending, två accepted kvar. SODER-01 PNG fortsatt 404 på main; befintlig biblioteksbild bevaras.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
