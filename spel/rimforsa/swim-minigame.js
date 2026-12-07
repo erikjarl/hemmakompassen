@@ -9,7 +9,7 @@ function createSession(){
  const snapshot=()=>({x,y,hearts,invul,gameOver:finished,sharks:sharks.map(s=>({...s})),found:coins.filter(c=>c.taken).length,total:coins.length,coins:coins.map(c=>({...c})),complete:coins.every(c=>c.taken)});
  function step(dt,controls={}){
   const t=clamp(Number(dt)||0,0,.05);elapsed+=t;
-  if(finished)return {...snapshot(),gained:0,damaged:false};
+  if(finished||coins.every(c=>c.taken))return {...snapshot(),gained:0,damaged:false};
   const dx=(!!controls.right)-(!!controls.left),dy=(!!controls.down)-(!!controls.up);
   x=clamp(x+dx*145*t,15,W-15);y=clamp(y+dy*120*t+(!dy?8*t:0),55,BOTTOM-22);
   for(const shark of sharks){
@@ -165,7 +165,7 @@ function render(){
 function frame(t){
  if(!session||dialog.hidden)return;
  const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
- const before=session.snapshot().found,after=session.step(dt,keys);
+ const before=session.snapshot(),after=session.step(dt,keys);
  if(after.damaged&&root.RimforsaAudio)(root.RimforsaAudio.sharkBump?root.RimforsaAudio.sharkBump():root.RimforsaAudio.hit());
  for(const coin of after.coins)if(coin.taken&&!paidInRun.has(coin.id)){
   const earned=typeof onCoin==='function'&&onCoin(coin.id)===true;
@@ -173,7 +173,12 @@ function frame(t){
   if(confirmed)paidInRun.add(coin.id);
   updateWallet(earned?'Nytt sjömynt! +1':confirmed?'Det här myntet är redan inräknat':'Myntet kunde inte sparas ännu.');
  }
- if(after.found>before&&root.RimforsaAudio)root.RimforsaAudio.coin();
+ if(root.RimforsaAudio){
+  const sound=root.RimforsaAudio;
+  if(after.complete&&!before.complete){if(typeof sound.victory==='function')sound.victory();}
+  else if(after.gameOver&&!before.gameOver){if(typeof sound.gameOver==='function')sound.gameOver();}
+  else if(after.found>before.found&&typeof sound.coin==='function')sound.coin();
+ }
  render();raf=root.requestAnimationFrame(frame);
 }
 function start(options){
