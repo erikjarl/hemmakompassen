@@ -4017,10 +4017,12 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
  // Prefer explicitly advertised high-quality voices; never silently change voices between chapters.
  function voiceScore(v){const name=v.name||'';return (/natural|neural|premium|enhanced|online/i.test(name)?100:0)+(/^sv[-_]SE$/i.test(v.lang||'')?10:0)+(v.default?2:0)+(v.localService?1:0);}
  function rankedVoices(){return swedishVoices().slice().sort((a,b)=>voiceScore(b)-voiceScore(a));}
- function refreshVoiceChoices(){const selected=voiceSelect.value;const voices=rankedVoices();voiceSelect.replaceChildren();const auto=document.createElement('option');auto.value='';auto.textContent='Automatiskt (svenska)';voiceSelect.append(auto);for(const v of voices){const option=document.createElement('option');option.value=v.voiceURI;option.textContent=v.name;voiceSelect.append(option);}voiceSelect.value=voices.some(v=>v.voiceURI===selected)?selected:'';voiceRow.hidden=voices.length===0;}
- function chooseNarrator(){const voices=rankedVoices();narrator=voices.find(v=>v.voiceURI===voiceSelect.value)||voices[0]||null;}
+ function savedNarrator(){try{return localStorage.getItem('lage-saga-voice-v1')||'';}catch{return '';}}
+ function saveNarrator(value){try{if(value)localStorage.setItem('lage-saga-voice-v1',value);else localStorage.removeItem('lage-saga-voice-v1');}catch{}}
+ function refreshVoiceChoices(){const selected=savedNarrator();const voices=rankedVoices();voiceSelect.replaceChildren();const auto=document.createElement('option');auto.value='';auto.textContent='Automatiskt (svenska)';voiceSelect.append(auto);for(const v of voices){const option=document.createElement('option');option.value=v.voiceURI;option.textContent=v.name;voiceSelect.append(option);}voiceSelect.value=voices.some(v=>v.voiceURI===selected)?selected:'';voiceRow.hidden=voices.length===0;}
+ function chooseNarrator(){const voices=rankedVoices();narrator=voices.find(v=>v.voiceURI===(voiceSelect.value||savedNarrator()))||voices[0]||null;}
  synth?.addEventListener?.('voiceschanged',()=>{if(dialog.open&&index<0)refreshVoiceChoices();});
- voiceSelect.addEventListener('change',()=>{chooseNarrator();if(dialog.open&&index>=0&&voiced)render();});
+ voiceSelect.addEventListener('change',()=>{saveNarrator(voiceSelect.value);chooseNarrator();if(dialog.open&&index>=0&&voiced)render();});
  let practiceFrame=0,practiceElapsed=0,practiceLast=0,practiceAttempt=-Infinity,practicePosition=.5,practiceHits=0,practicing=false;
  function stopPractice(){if(practiceFrame)cancelAnimationFrame(practiceFrame);practiceFrame=0;practicing=false;}
  function resetPractice(){stopPractice();practiceElapsed=0;practiceAttempt=-Infinity;practicePosition=.5;practiceHits=0;marker.style.left='50%';practiceStatus.textContent='Övning: 0/3 träffar';practiceHit.textContent='Prova hypnos!';}
