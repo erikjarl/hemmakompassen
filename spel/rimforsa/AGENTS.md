@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: spelbart fristående slädgränssnitt med tre körfält, pixelritad snöbana, julklappar, stenhinder, touch/tangentbord, hjärtan, vinst/förlust, omstart, ljudhändelser och paus vid dold flik (691162ee). Separat förhandsvisningssida sleigh.html med ljudval och säker återgång till Rimforsa (fe734d94). 17 simulerade UI-/spelloopsassertioner och syntax godkända; verklig browser, hörbart ljud, Pages och vintervärldens portal återstår. Tre kart-PNG saknas ännu på main. Inkorg inga pending, fyra accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: slädspel med lugnt standardtempo (25 s i stället för 12,5 s), valbar snabb utmaning och direktknappar för alla tre körfält; piltangenter bevarade (9ea4d999), previewversion 3 (8017f65b). 157 isolerade regel-/källkontroller godkända. Föregående start 47789952097, assets 47789952091 och game-contracts 146529432899 godkända; bred UI-test 47789952208 föll på Hemmakompassens andra funktioner, inte bevis för slädtest. Ny browser/Pages och hörbar kontroll kvar. Tre kart-PNG saknas ännu på main; portalintegration kvar. Inkorg inga pending, fyra accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
