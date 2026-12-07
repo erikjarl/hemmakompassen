@@ -1,3 +1,7 @@
+## 2026-12-07 – Södra världarnas monsterkartor
+
+2026-12-07 – VINTER-01: vilda och följande monster med separata markörer, namn och legend samt tryck på säkra landmärken, vilda monster och nordportal i Vinterbygden/Bilvärlden (254ab28e); 16 isolerade legend/synlighetsassertioner och 7 syntaxkontroller godkända. Bildgrind fortsatt av; tre PNG saknas på main och SODER-blob ej tillgänglig (404). Förra passets start/WebKit 47805015030, assets 47805015013 och Pages 47805013526 godkända, bred UI 47805015033 underkänd. Ny browser, visuell kontroll och test av tryck/rutt kvar. Inkorg inga pending, fyra accepted.
+
 ## 2026-12-07 – Pausa tomtens släde
 
 VINTER-01: spelmotorn får explicit paus/återupptagning, knapp och P-tangent. Distans, hjärtan, gåvor, körfält och nästa hinder bevaras; ingen omstart eller fartväxling under paus. 614 isolerade assertioner vid båda hastigheterna godkända. Spelcommit 3f9ad64a, script v5 i båda sidorna fa7e085c/20f4777b. Browser/WebKit, fysisk hörbar kontroll och Pages kvar. Tre kartoriginal verifierade i biblioteket och hämtade till arbetsmiljön; direkt git-överföring saknar DNS. Ingen aktivering av otestade kartor. Inkorg inga pending, fyra accepted.
