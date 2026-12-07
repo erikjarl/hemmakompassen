@@ -281,7 +281,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./audio.js?v=54"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
-<script src="./ginger-house.js?v=4"></script>
+<script src="./ginger-house.js?v=5"></script>
 <script src="./terrain-collision.js?v=2"></script>
 <script src="./west-world.js?v=5"></script>
 <script src="./cave-world.js?v=8"></script>
@@ -2842,7 +2842,9 @@ canvas.addEventListener('pointerdown',ev=>{
  if(!maskLoaded||overlay.classList.contains('show')||!icaOverlay.hidden||!pizzaOverlay.hidden||!bagOverlay.hidden||window.RimforsaSlideMinigame.isOpen()||window.RimforsaSwimMinigame.isOpen()||window.RimforsaTrollMinigame.isOpen()||window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen()||window.RimforsaCave.isOpen())return;
  ev.preventDefault();if(state.inCar||state.inHeli)return;
  const r=canvas.getBoundingClientRect(),sx=(ev.clientX-r.left)*canvas.width/r.width,sy=(ev.clientY-r.top)*canvas.height/r.height;
- const x=state.camX-canvas.width/2+sx,y=state.camY-canvas.height/2+sy;
+ const tapX=state.camX-canvas.width/2+sx,tapY=state.camY-canvas.height/2+sy;
+ const houseTarget=region==='rimforsa'?window.RimforsaGingerHouse.tapDestination(tapX,tapY):null;
+ const x=houseTarget?.x??tapX,y=houseTarget?.y??tapY;
  const route=pathTo(x,y);
  bobaRoute=null;state.path=route;
  routeRetriesLeft=route.length?1:0;

@@ -10,6 +10,12 @@ function mapHit(x,y){
  // The dormer extends above the main roof; include it without widening the hit area over the fields.
  return (dx>=-44&&dx<=44&&dy>=-38&&dy<=10)||(dx>=-12&&dx<=14&&dy>=-50&&dy< -38);
 }
+// A tap on the visible house (including the facade) leads to its safe entrance.
+function tapDestination(x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+ const dx=x-X,dy=y-Y;
+ return mapHit(x,y)||(dx>=-43&&dx<=40&&dy>10&&dy<=32)?approach:null;
+}
 const footprint=Object.freeze([[724,169],[738,141],[797,141],[815,165],[815,206],[724,206]].map(Object.freeze));
 // Local snowfall, with varied speeds, gentle drift and a fade at the edges.
 function snowflakes(time=0){
@@ -56,5 +62,5 @@ function paint(g,time=0,snow=false){
  }g.restore();}
  g.restore();
 }
-root.RimforsaGingerHouse={X,Y,footprint,approach,mapHit,paint,snowflakes,visible};
+root.RimforsaGingerHouse={X,Y,footprint,approach,mapHit,tapDestination,paint,snowflakes,visible};
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,3 +1,7 @@
+## 2026-12-07 – Direkttryck på pepparkakshuset
+
+2026-12-07 – JULHUS-01: direkt tryck på pepparkakshusets tak eller fasad på spelplanen leder till säker entré (770,216), inte huskollision; odlingsytorna och övriga världars tryck oförändrade. 6535 assertioner mot verklig husmodul och uttagen tryckkod godkända. Ny visuell browser/WebKit/Pages kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående startförbättring: start 47731995327, assets 47731995350 och Pages 47731994114 godkända; UI 47731995303: game-contracts godkänt, visual föll i Hemmakompassens Schyssta-listan/FUN-03 kontrakt (ReferenceError), ej ändrat i spelpass.
+
 ## 2026-12-07 – Återhämtningsbart besked vid uppstartsfel
 
 2026-12-07 – START-LOAD-01: tre upprepade fel i speluppstartens tick ger omedelbart begripligt startbesked och omladdningsknapp; ingen permanent spärr, nästa lyckade uppstart kan fortsätta. Räknaren nollställs vid lyckad uppdatering. 23 assertioner mot verklig startmodul i simulerad DOM och källkontroll godkända. Ny browser/WebKit/Pages och verklig nätverksfelsimulering kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående kompass: start 47730404699, assets 47730404666 och Pages 47730404281 godkända; bred UI 47730404667 underkänd.
