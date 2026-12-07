@@ -77,6 +77,7 @@
    select(kind,region,hint){selected=hint&&['lost-compass','moon-stone'].includes(kind)?{kind,region,id:hint.id}:null;},
    clear(){selected=null;},
    kind(){return selected?.kind||null;},
+   target(){return selected?{...selected}:null;},
    read(region,from,monsters,found,unlocked){
     if(!selected)return null;
     if(!unlocked||selected.region!==region){selected=null;return null;}
