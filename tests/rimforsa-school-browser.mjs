@@ -56,13 +56,24 @@ async function completeMode(page,mode){
  const wrongValue=values.find(v=>v!==target);
  await choices.locator('[data-option="'+wrongValue+'"]').tap();
  assert((await page.locator('#feedback').textContent()).includes('Försök igen'));
- if(mode==='compare')assert(await correct.evaluate(b=>b.classList.contains('hint')));
+ if(mode==='compare'){
+  assert(await correct.evaluate(b=>b.classList.contains('hint')));
+  const labels=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>Array.from(b.children,x=>x.dataset.countHint)));
+  for(const list of labels)assert.deepEqual(list,list.map((_,i)=>String(i+1)));
+ }else if(['count','add','subtract'].includes(mode)){
+  const labels=await page.locator('#objects [data-count-hint]').evaluateAll(xs=>xs.map(x=>x.dataset.countHint));
+  const n=Number(target);
+  assert.deepEqual(labels,n===0?['0']:Array.from({length:n},(_,i)=>String(i+1)));
+ }else{
+  assert.equal(await page.locator('[data-count-hint]').count(),0);
+ }
  await correct.tap();
  assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
  assert(await correct.evaluate(b=>b.classList.contains('correct')));
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')));
  assert.equal(saved[mode].rounds,1);assert.equal(saved[mode].streak,0);
  await page.locator('#next').tap();
+ assert.equal(await page.locator('[data-count-hint]').count(),0);
  assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
  await page.locator('#homeButton').tap();
  await waitVisible(page.locator('#home'));

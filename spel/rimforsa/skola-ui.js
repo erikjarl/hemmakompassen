@@ -42,9 +42,19 @@ $('changeFruit').addEventListener('click',()=>{
  $('changeFruit').hidden=true;$('changeFruit').disabled=true;choices.hidden=false;
  prompt.textContent=q.mode==='add'?'Hur många äpplen finns nu tillsammans?':'Hur många äpplen är kvar?';speakQuestion(prompt.textContent);
 });
+// Count labels appear only after a mistake and stay for that question.
+function showCountingModel(){
+ if(q.mode==='count'||q.mode==='add'||q.mode==='subtract'){
+  Array.from(objects.children).forEach((item,i)=>{item.dataset.countHint=item.classList.contains('empty-basket')?'0':String(i+1);});
+ }else if(q.mode==='compare'){
+  for(const basket of choices.children){
+   Array.from(basket.children).forEach((item,i)=>{item.dataset.countHint=String(i+1);});
+  }
+ }
+}
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
- if(option!==q.target){assisted=true;button.disabled=true;feedback.textContent='Försök igen! '+q.guide;if(q.mode==='compare'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}speak(q.guide);return;}
+ if(option!==q.target){assisted=true;button.disabled=true;showCountingModel();feedback.textContent='Försök igen! '+q.guide;if(q.mode==='compare'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}speak(q.guide);return;}
  solved=true;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;next.hidden=false;next.textContent=round===4?'🏠 Klart!':'➡️ Nästa';speak(q.success);
 }
 function start(activity){audio.cancel();mode=activity;previous=null;round=0;home.hidden=true;exercise.hidden=false;makeQuestion();}
