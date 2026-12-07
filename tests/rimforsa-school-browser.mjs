@@ -66,6 +66,15 @@ async function completeMode(page,mode){
   assert.deepEqual(labels,n===0?['0']:Array.from({length:n},(_,i)=>String(i+1)));
  }else{
   assert.equal(await page.locator('[data-count-hint]').count(),0);
+  const model=page.locator('.letter-model');
+  assert(await model.isVisible());
+  assert.equal(await model.locator('.letter-shapes').textContent(),target+' '+target.toLocaleLowerCase('sv-SE'));
+  if(mode==='initial')assert.equal(await model.locator('.letter-example strong').textContent(),target);
+  else assert.equal(await model.locator('.letter-example').count(),0);
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await model.tap();
+  await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+  assert((await page.evaluate(()=>window.__schoolSpeech[0].text)).includes(mode==='initial'?'Lyssna på ordet':'Bokstaven'));
  }
  await correct.tap();
  assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
@@ -74,6 +83,7 @@ async function completeMode(page,mode){
  assert.equal(saved[mode].rounds,1);assert.equal(saved[mode].streak,0);
  await page.locator('#next').tap();
  assert.equal(await page.locator('[data-count-hint]').count(),0);
+ assert.equal(await page.locator('.letter-model').count(),0);
  assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
  await page.locator('#homeButton').tap();
  await waitVisible(page.locator('#home'));

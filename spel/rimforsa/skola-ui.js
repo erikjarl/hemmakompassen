@@ -52,9 +52,25 @@ function showCountingModel(){
   }
  }
 }
+// A tappable model connects capital/lowercase shapes and the spoken example.
+function showLetterModel(){
+ if(!q||!['letter','initial'].includes(q.mode))return;
+ const model=document.createElement('button');model.type='button';model.className='letter-model';
+ model.setAttribute('aria-label','Lyssna på bokstaven '+q.target+(q.word?', i ordet '+q.word:''));
+ const shapes=document.createElement('span');shapes.className='letter-shapes';shapes.textContent=q.target+' '+q.target.toLocaleLowerCase('sv-SE');model.append(shapes);
+ if(q.mode==='initial'&&q.word){
+  const example=document.createElement('span');example.className='letter-example';
+  const first=document.createElement('strong');first.textContent=q.word[0].toLocaleUpperCase('sv-SE');
+  example.append(first,document.createTextNode(q.word.slice(1)));model.append(example);
+ }
+ const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');model.append(speaker);
+ const message=q.mode==='initial'&&q.word?'Lyssna på ordet: ... '+q.word+'. Det börjar med bokstaven: ... '+q.target+'.':'Bokstaven: ... '+q.target+'. Stor och liten bokstav.';
+ model.addEventListener('click',()=>speak(message));
+ objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstavshjälp');objects.replaceChildren(model);
+}
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
- if(option!==q.target){assisted=true;button.disabled=true;showCountingModel();feedback.textContent='Försök igen! '+q.guide;if(q.mode==='compare'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}speak(q.guide);return;}
+ if(option!==q.target){assisted=true;button.disabled=true;showCountingModel();feedback.textContent='Försök igen! '+q.guide;if(q.mode==='compare'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='letter'||q.mode==='initial'){showLetterModel();}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}speak(q.guide);return;}
  solved=true;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;next.hidden=false;next.textContent=round===4?'🏠 Klart!':'➡️ Nästa';speak(q.success);
 }
 function start(activity){audio.cancel();mode=activity;previous=null;round=0;home.hidden=true;exercise.hidden=false;makeQuestion();}
