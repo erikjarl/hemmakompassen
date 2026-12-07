@@ -5,6 +5,7 @@ let panel=null,session=null,frame=0,last=null,callback=null,returnFocus=null,gas
 const geom=()=>root.RimforsaBilvarldenGeometry,engine=()=>root.RimforsaRaceMinigame;
 const crop={x:75,y:264,w:445,h:500},CW=356,CH=400;
 function isOpen(){return !!panel?.open;}
+function nearEntrance(region,x,y,inCar=false,inHeli=false){const g=geom(),p=g?.landmarks?.race;return !!(region==='bilvarlden'&&!inCar&&!inHeli&&p&&Number.isFinite(x)&&Number.isFinite(y)&&g.canStand(x,y)&&Math.hypot(x-p.x,y-p.y)<=38);}
 function audio(name){try{root.RimforsaAudio?.[name]?.();}catch{}}
 function button(name){return panel.querySelector('[data-race-'+name+']');}
 function stop(){if(frame)root.cancelAnimationFrame(frame);frame=0;last=null;}
@@ -33,5 +34,5 @@ function setup(){if(panel)return;const d=root.document,style=d.createElement('st
  if(typeof root.Image==='function'){art=new root.Image();art.onload=()=>{if(isOpen())render();};art.src='./bilvarlden.png?v=1';}
 }
 function open(options={}){if(!geom()||!engine())return false;setup();if(isOpen())return false;returnFocus=root.document.activeElement;callback=typeof options.onClose==='function'?options.onClose:null;session=engine().create(geom().raceCircuit);release();message='Redo att tävla?';panel.showModal();render();button('start').focus();return true;}
-root.RimforsaRaceUI={open,close,isOpen,formatTime};
+root.RimforsaRaceUI={open,close,isOpen,formatTime,nearEntrance};
 })(typeof window!=='undefined'?window:globalThis);

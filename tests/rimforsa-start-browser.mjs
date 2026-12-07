@@ -788,7 +788,18 @@ try {
   assert(await kisaPage.locator('.sleigh-dialog [data-restart]').isVisible());
   await kisaPage.locator('.sleigh-dialog [data-close]').click();
   assert(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaVinterbygdenWorld.landmarks.sleigh;return !window.RimforsaSleighMinigame.isOpen()&&t.region()==='vinterbygden'&&Math.hypot(t.state.x-p.x,t.state.y-p.y)<38;}));
-  await southShortcut(2,1);await southShortcut(3,1);await southShortcut(4,-1);await southShortcut(3,-1);await southShortcut(2,-1);await southShortcut(1,-1);
+  await southShortcut(2,1);
+  const raceStart=await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaBilvarldenWorld.landmarks.race;t.moveTo(p.x,p.y);return {x:t.state.x,y:t.state.y,region:t.region()};});
+  await kisaPage.waitForFunction(()=>!document.getElementById('interact').hidden&&document.getElementById('interact').textContent.includes('Kör racerbilen'));
+  await kisaPage.locator('#interact').tap();await kisaPage.locator('.race-dialog[open]').waitFor({state:'visible'});
+  await kisaPage.locator('[data-race-start]').tap();await kisaPage.locator('[data-race-gas]').tap();
+  await kisaPage.waitForFunction(()=>/Fart [1-9]\\d* %/.test(document.querySelector('[data-race-metrics]').textContent));
+  await kisaPage.locator('[data-race-pause]').tap();assert(await kisaPage.locator('[data-race-restart]').isVisible());
+  const pausedMetrics=await kisaPage.locator('[data-race-metrics]').textContent();await kisaPage.waitForTimeout(200);assert.equal(await kisaPage.locator('[data-race-metrics]').textContent(),pausedMetrics);
+  await kisaPage.locator('[data-race-close]').tap();
+  assert.deepEqual(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region()};}),raceStart);
+  assert(!(await kisaPage.locator('.race-dialog').isVisible()));console.log('RACE ENTRY GAS PAUSE AND SAME LOCATION RETURN OK');
+  await southShortcut(3,1);await southShortcut(4,-1);await southShortcut(3,-1);await southShortcut(2,-1);await southShortcut(1,-1);
   assert(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';}));
   console.log('SOUTHERN ORIGINAL MAPS REAL BROWSER SHORTCUT ROUNDTRIP AND SLEIGH RETURN OK');
   const edgeCases=await kisaPage.evaluate(()=>{

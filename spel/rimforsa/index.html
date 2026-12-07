@@ -298,6 +298,8 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./southern-worlds.js?v=2"></script>
 <script src="./southern-portals.js?v=2"></script>
 <script src="./sleigh-minigame.js?v=10"></script>
+<script src="./race-minigame.js?v=1"></script>
+<script src="./race-ui.js?v=2"></script>
 <script src="./forest-world.js?v=18"></script>
 <script src="./meadow-world.js?v=24"></script>
 <script src="./heath-world.js?v=19"></script>
@@ -1302,7 +1304,7 @@ const reduceDamageMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')
 function damageOpacity(now,until,reducedMotion=false){if(reducedMotion||!Number.isFinite(now)||!Number.isFinite(until)||now>=until)return 1;return Math.floor((until-now)/250)%2===0?.45:1;}
 const JUMP_DURATION=.46,JUMP_HEIGHT=24;
 let jumpTime=0,jumpCooldown=0;
-function worldIsPlaying(){return window.RimforsaStartup.ready()&&!window.RimforsaSaga?.isOpen()&&!document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsterIndexDialog.open&&!echoDialog.open&&!stoneDialog.open&&!lampDialog.open&&!butterflyDialog.open&&!squirrelDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen()&&!window.RimforsaSleighMinigame.isOpen();}
+function worldIsPlaying(){return window.RimforsaStartup.ready()&&!window.RimforsaSaga?.isOpen()&&!document.documentElement.classList.contains('lage-account-locked')&&!taskDialog.open&&!monsterDialog.open&&!monsterIndexDialog.open&&!echoDialog.open&&!stoneDialog.open&&!lampDialog.open&&!butterflyDialog.open&&!squirrelDialog.open&&!monsters.game.active&&!document.hidden&&maskLoaded&&!overlay.classList.contains('show')&&(!fuelDialog||fuelDialog.hidden)&&!isBoatOpen()&&winOverlay.hidden&&document.getElementById('lossOverlay').hidden&&bagOverlay.hidden&&icaOverlay.hidden&&pizzaOverlay.hidden&&!window.RimforsaSlideMinigame.isOpen()&&!window.RimforsaSwimMinigame.isOpen()&&!window.RimforsaTrollMinigame.isOpen()&&!window.RimforsaFarm.isOpen()&&!window.RimforsaFootball.isOpen()&&!window.RimforsaCave.isOpen()&&!window.RimforsaSleighMinigame.isOpen()&&!window.RimforsaRaceUI.isOpen();}
 function jumpHeight(){return jumpTime>0?Math.round(JUMP_HEIGHT*Math.sin(Math.PI*(1-jumpTime/JUMP_DURATION))):0;}
 function startJump(){if(performance.now()<sleepUntil)return false;
  if(!worldIsPlaying()||state.inCar||state.inHeli||jumpTime>0||jumpCooldown>0)return false;
@@ -2293,6 +2295,7 @@ function resolveMapInteraction(){
  if(echoNear(region,state.x,state.y,state.inCar,state.inHeli))return {key:'echo-chamber'};
  if(window.RimforsaCave.nearEntrance(region,state.x,state.y,state.inCar,state.inHeli))return {key:'ulrika-cave'};
  if(extendedSouthReady('vinterbygden')&&southernPortals.sleighEntrance(region,state.x,state.y))return {key:'sleigh-game'};
+ if(extendedSouthReady('bilvarlden')&&window.RimforsaRaceUI.nearEntrance(region,state.x,state.y,state.inCar,state.inHeli))return {key:'race-game'};
  if(region!=='rimforsa')return {key:region};
  if(nearTroll())return {key:'troll-game'};
  const near=nearestSite();
@@ -2313,6 +2316,7 @@ function updateMessage(){
  const trollHere=key==='troll-game';
  if(monsterAction){const name=monsters[key].name;state.nearKey=key;interact.hidden=false;interact.textContent='Hypnotisera '+name;title.textContent=name;if(!noticeActive)message.textContent='Pricka mittlinjen tre gånger så följer '+name+' med dig!';return;}
  if(key===state.nearKey)return;
+ if(key==='race-game'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Kör racerbilen 🏁';title.textContent='Bilvärldens racingbana';message.textContent='Kör tre varv med den blå blixtbilen!';return;}
  if(key==='sleigh-game'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Kör tomtens släde';title.textContent='Tomtens slädbana';message.textContent='Hjälp tomten samla julklappar i snön!';return;}
  if(key==='squirrel-store'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Gå in i ekorrens förråd';title.textContent='Ekorrens hemliga förråd';message.textContent='Hjälp ekorren sortera tolv skogsfynd i det hemliga förrådet vid Höststugan.';return;}
  if(key==='butterfly-room'){state.nearKey=key;state.near=null;interact.hidden=false;interact.textContent='Gå in i fjärilsrummet';title.textContent='Älvstugans fjärilsrum';message.textContent='En fjärilsskylt vid stugan visar vägen till ett rum med gömda fjärilspar.';return;}
@@ -2356,6 +2360,7 @@ interact.addEventListener('click',()=>{
  if(action.key==='car-exit'){exitCar();return;}
  if(action.key==='car-enter'){enterCar();return;}
  if(action.key==='troll-game'){visitTroll();return;}
+ if(action.key==='race-game'){if(!worldIsPlaying())return;stop();window.RimforsaRaceUI.open({onClose:()=>{stop();state.nearKey=null;updateMessage();}});return;}
  if(action.key==='sleigh-game'){if(!worldIsPlaying())return;stop();window.RimforsaSleighMinigame.open({onClose:()=>{stop();state.nearKey=null;updateMessage();}});return;}
  if(action.key==='squirrel-store'){openSquirrel();return;}
  if(action.key==='butterfly-room'){openButterflies();return;}
@@ -2460,6 +2465,7 @@ function restartAfterGameOver(cause){
  message.innerHTML='<strong>💔 Alla hjärtan tog slut!</strong> '+(cause==='draken'?'Draken':cause==='båten'?'Ett grund i båtspelet':'Bajskorvarna')+' tog det sista hjärtat. Lage förlorade '+lostCoins+' mynt och börjar om hemma med '+remainingCoins+' mynt. Samla nya mynt och försök igen!'+resetWarning;
 }
 function reset({clearMoney=true}={}){
+  window.RimforsaRaceUI.close();
   powers.reset();tracker.clear();refreshTracking();
   region=carRegion=heliRegion="rimforsa";
   sleepUntil=0;monsters.reset();hypnosis.hidden=true;hypnosis.style.display='none';
@@ -2738,7 +2744,7 @@ const iceBtn=document.getElementById('iceBtn');iceBtn.addEventListener('click',s
  jumpBtn.addEventListener("click",ev=>{if(ev.detail===0)startJump();});
  window.addEventListener("keydown",ev=>{if(ev.code!=="Space"||ev.repeat||!worldIsPlaying()||state.inCar||state.inHeli)return;if(["INPUT","TEXTAREA","SELECT","BUTTON"].includes(ev.target?.tagName))return;ev.preventDefault();startJump();});
 const inputMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',a:'left',s:'down',d:'right',W:'up',A:'left',S:'down',D:'right'};
-window.addEventListener('keydown',ev=>{if(!window.RimforsaStartup.ready()||window.RimforsaSaga?.isOpen()||document.documentElement.classList.contains('lage-account-locked'))return;if(taskDialog.open||monsterDialog.open||monsterIndexDialog.open||echoDialog.open||stoneDialog.open||lampDialog.open||butterflyDialog.open||squirrelDialog.open||['INPUT','TEXTAREA','SELECT'].includes(ev.target?.tagName)||ev.target?.isContentEditable)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen()||window.RimforsaCave.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
+window.addEventListener('keydown',ev=>{if(!window.RimforsaStartup.ready()||window.RimforsaSaga?.isOpen()||document.documentElement.classList.contains('lage-account-locked'))return;if(taskDialog.open||monsterDialog.open||monsterIndexDialog.open||echoDialog.open||stoneDialog.open||lampDialog.open||butterflyDialog.open||squirrelDialog.open||['INPUT','TEXTAREA','SELECT'].includes(ev.target?.tagName)||ev.target?.isContentEditable)return;if(monsters.game.active){if(ev.key==='Escape'){ev.preventDefault();closeHypnosis();}return;}const dir=inputMap[ev.key];if(isBoatOpen()){if(ev.key==='Escape'){ev.preventDefault();closeBoatGame();return}if(dir){ev.preventDefault();boatKeys[dir]=true;return}}if(window.RimforsaFarm.isOpen()||window.RimforsaFootball.isOpen()||window.RimforsaCave.isOpen()||window.RimforsaRaceUI.isOpen())return;if(!pizzaOverlay.hidden||!icaOverlay.hidden||!bagOverlay.hidden){if(ev.key==='Escape'){ev.preventDefault();if(!pizzaOverlay.hidden)closePizza();else if(!icaOverlay.hidden)closeIca();else closeBag();}return}if(overlay.classList.contains('show')){if(ev.key==='Escape')closeMap();return}if(!dir)return;ev.preventDefault();clearPath();keys[dir]=true});
 window.addEventListener('keyup',ev=>{let dir=inputMap[ev.key];if(!dir)return;if(isBoatOpen())boatKeys[dir]=false;else keys[dir]=false});
 function resize(){const r=canvas.getBoundingClientRect(),ratio=Math.min(1,450/Math.max(1,r.width));canvas.width=Math.round(Math.max(265,r.width*ratio));canvas.height=Math.round(Math.max(240,r.height*ratio));ctx.imageSmoothingEnabled=false}resize();window.addEventListener('resize',resize);
 // A* makes tapping anywhere on a street route around buildings instead of trying to walk through them.
