@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – START-SAGA-01: spelbar frivillig hypnosövning med samma markörhastighet (.83), träffzon ±.105, minsta tryckintervall .48 s och tre träffar som riktiga hypnosen; inga riktiga monstersparningar. Uppläsningen väntar på övningskapitlet; övningen avbryts vid kapitelbyte, stängning och dold flik. 19 assertioner mot verklig sagamodul med simulerad DOM/TTS/RAF godkända. Ny browser/WebKit/Pages och fysisk röst kvar; inga nya filmillustrationer. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående föremål: start 47735413237, assets 47735413236, game-contracts 146354192211 och Pages 47735412364 godkända; bred visual underkänd.
+**Senaste avslutningsnotis:** 2026-12-07 – LJUD-03: badspelet fryser spelomgången när alla fem sjömynt hittats, så Lage inte kan förlora efter vinst. Befintlig fanfar vid vinst, förlustsignal vid sista hjärtat och myntljud vid övriga fynd, endast vid tillståndsövergång. 209 isolerade assertioner mot verklig modul och signalvillkor godkända; ny browser/WebKit/Pages och hörbar kontroll kvar. Kod 2270e7ab, script v11 cd4da0a2. Inkorg inga pending, två accepted kvar. SODER-01 PNG och dess blob saknas på GitHub (404).
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
