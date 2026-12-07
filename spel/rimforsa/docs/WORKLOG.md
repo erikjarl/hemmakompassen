@@ -2244,3 +2244,9 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 - Fullständigt start/WebKit 47773544633 godkänt efter 34142049, även samtliga 33 samlarfynd och omladdning samt ljudtest. Assets 47773544602 godkänt; bred UI 47773545004 underkänt.
 - Initial renderBag och reset skyddade mot oväntat fel, synligt omladdningsbesked och avbruten resursinitiering (9916d6f5). 24 isolerade tillstånds-/syntaxkontroller godkända; ny browser/Pages kvar.
 - Inkorg inga pending, två accepted; SODER-01 PNG och beräknad blob fortsatt 404 på GitHub.
+
+### 2026-12-07 – VINTER-01: vinterbygd, bilvärld och slädspelets regler
+
+- Ny säker spelidé registrerad i ROADMAP och inkorg accepterad (74de5373). Exakta framtida bildnamn vinterbygden.png, bilvarlden.png, ej genererade.
+- Slädregelmotorn c91b6a9c: tre körfält, 24 gåvomöjligheter, hinder, tre hjärtan, minst 12 gåvor för vinst vid mål, omstart. 117 isolerade assertioner godkända; inte kopplad till spelgränssnittet ännu.
+- SODER-01 PNG fortsatt 404. Föregående start/WebKit 47775654569 och assets 47775654682 godkända; bred UI 47775654652 underkänt. Tre accepted, inga pending efter triage.
