@@ -1,3 +1,7 @@
+## 2026-12-07 – Bokstavsfrågor: tydligare uppläsning
+
+**Senaste avslutningsnotis:** 2026-12-07 – Direkt ägarfeedback SKOLA-01: bokstavsfrågor visade em. På main a887e70d/c88d1a25 visas nu en neutral lyssnafråga utan facit; taltexten använder versal och pausmarkering, exempel Vilken bokstav hör du? ... M. Kolon före bokstav i återkoppling och ordinitialövning. 306 kontroller av faktisk frågegenerator godkända; hörbar uttalskontroll på iOS kvar, skiljetecken garanterar inte viss pauslängd. Nästa: riktat browserprov av skolportal/övningar, hörbar svensk röst och visuell kontroll när tillgängliga; kontrollera inkorg först.
+
 ## 2026-12-07 – Interaktiv addition och subtraktion
 
 **Senaste avslutningsnotis:** 2026-12-07 – SKOLA-01 etapp 7: konkret addition och subtraktion ett äpple i taget, main e58a8545/9aea7782/4e5f18ac. Barnet styr varje steg, aktuell mängd visas utan överstrukna äpplen, muntlig repetition av återstående steg och svarsalternativ först när förändringen är slutförd. Tom korg vid noll. 2163 isolerade kontroller mot faktisk kod med simulerad DOM/talmotor, alla 100 giltiga positiva start-/ändringspar inom 0–10 för addition/subtraktion, skydd mot hopp över steg, övriga fyra övningar och syntax godkända. Filer återlästa med matchande SHA. Etapp 6 start 47922629008 godkänt, assets 47922629233 avbrutet och bred HK-UI 47922628752 underkänt. Inkorg inga pending, två accepted; verklig kontoinloggning och hörbar saga kvar. Nästa: riktat browserprov av skolportal/övningar, hörbar svensk röst och visuell kontroll när tillgängliga.
