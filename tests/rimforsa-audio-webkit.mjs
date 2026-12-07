@@ -36,8 +36,12 @@ try {
   await sagaPage.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));});
   assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');await sagaPage.locator('#lageSagaNext').tap();assert.equal(await spoken(),first);
   await sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).onend());await sagaPage.locator('#lageSagaNext').tap();assert.match(await spoken(),/^Han bodde i Rimforsa/);
+  await sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).onerror({error:'synthesis-failed'}));
+  assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');assert(await sagaPage.locator('#lageSagaSilent').isVisible());
+  await sagaPage.locator('#lageSagaNext').tap();assert.match(await spoken(),/^Han bodde i Rimforsa/);
   await sagaPage.locator('#lageSagaListen').tap();assert.match(await spoken(),/^Han bodde i Rimforsa/);
   await sagaPage.locator('#lageSagaBack').tap();assert.equal(await spoken(),first);
+  await sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).onerror({error:'synthesis-failed'}));await sagaPage.locator('#lageSagaSilent').tap();assert.match(await sagaPage.locator('#lageSagaText').textContent(),/Rimforsa/);assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Nästa');
   await sagaPage.locator('#lageSagaSkip').tap();await sagaPage.locator('#lageSagaReplay').tap();assert(await sagaPage.locator('#lageSagaSentenceVoice').isChecked());
   console.log('SAGA SENTENCE RESUME REPEAT BACK PERSISTENCE OK (MOCK TTS)');
  }finally{await sagaPage.close();}

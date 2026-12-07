@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **78 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 7 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **79 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 7 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (78)
+## Avslutade uppgifter (79)
+
+- [x] **JULHUS-01 – Snötäckt pepparkakshus (2026-12-07).** Godisdekorerad byggnad, snöanimation, kollision, bevarad odling och säker kartknapp. Startbrowser 47890620606 godkänt; faktisk mobilskärmbild från artifact 16090588685 visuellt granskad. Fysisk telefonkontroll separat.
 
 - [x] **BIL-01 – Racingminispelet (2026-12-07).** Blå bildsprite med blixt och dekaler, spelbar racingbana, entré, styrning, två motståndare, övningsläge och motorljud. Browser 47884629750 och assets 47884629610 verifierade; fysisk ljud-/visuell kvalitetskontroll separat.
 - [x] **VINTER-01 – Vinterbygd och Bilvärld med tomtens släde (2026-12-07).** Originalraster, portar, slädminispel, kartknappar och säker retur. Browser 47869522697, 47884629750 och assets 47884629610 godkända; fysisk visuell/hörbar kvalitetskontroll separat.
