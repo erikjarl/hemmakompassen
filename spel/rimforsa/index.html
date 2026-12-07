@@ -805,6 +805,14 @@ let homeTreasureBalance=0;
   if(!choices.length)return 'Alla samlarfynd är hittade!';
   return 'Inga saknade fynd på den här kartan. Leta i '+choices.slice(0,3).map(p=>p.label+' ('+p.count+')').join(', ')+(choices.length>3?' med flera platser.':'.');
  }
+ function timedPowerLabel(id,label){
+  const active=powers.remaining(id),wait=powers.cooldown(id);
+  if(active>0){
+   if(id==='sun-amulet'&&monsters.all.some(m=>m.mode==='follow'&&m.region===region))return '☀️ Vilande ('+active+' s)';
+   return (id==='frost-crown'?'❄️ Fruset':'☀️ Extra fart')+' ('+active+' s)';
+  }
+  return wait>0?'Laddar om ('+wait+' s)':label;
+ }
  function refreshQuickPowers(playing){
   const panel=document.getElementById('quickPowers');
   let visible=false;
@@ -812,7 +820,7 @@ let homeTreasureBalance=0;
    const button=document.getElementById(buttonId),set=collectibleSets.find(s=>s.id===id);
    const unlocked=!!set&&set.parts.every(p=>foundParts.has(p.id));
    if(button.hidden===unlocked)button.hidden=!unlocked;visible=visible||unlocked;
-   const wait=powers.cooldown(id),text=label+(wait?' ('+wait+' s)':'');
+   const wait=powers.cooldown(id),text=timedPowerLabel(id,label);
    if(button.textContent!==text)button.textContent=text;
    const disabled=!playing||state.inCar||state.inHeli||wait>0;if(button.disabled!==disabled)button.disabled=disabled;
   }
@@ -885,7 +893,7 @@ let homeTreasureBalance=0;
     if(n===set.total){
      const use=document.createElement('button'),result=document.createElement('p');
      use.type='button';use.className='smallBtn';use.dataset.collectionPower=set.id;
-     use.textContent=powers.cooldown(set.id)?'Laddar om ('+powers.cooldown(set.id)+' s speltid)':frost?'❄️ Frys monster':'☀️ Spring snabbare';
+     use.textContent=timedPowerLabel(set.id,frost?'❄️ Frys monster':'☀️ Spring snabbare');
      use.disabled=!!powers.cooldown(set.id);result.setAttribute('role','status');
      use.addEventListener('click',()=>{
       if(bagOverlay.hidden||!bag.completedSet(set.id)||game.snapshot().hearts<=0)return;
