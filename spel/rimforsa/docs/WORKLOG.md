@@ -1,3 +1,7 @@
+## 2026-12-07 – Säkra tryckzoner och flikpaus i slädspelet
+
+2026-12-07 – VINTER-01: slädspelets tryckzon följer hela bildens faktiska contain-yta, endast körbanan styr; dold flik pausar tills spelaren aktivt fortsätter (5b5446a0); 202 isolerade koordinat-/spelmotorkontroller godkända, sex skärmformat, script v6 (90f97e90/9a2fbfa8). Ny browser/WebKit och Pages kvar. Föregående saga: start 47812332581, assets 47812332505 och Pages 47812332414 godkända, bred UI 47812332441 underkänd. Tre original-PNG saknas ännu på main, kartor ej aktiverade. Inkorg inga pending, fyra accepted.
+
 ## 2026-12-07 – Provlyssna på sagans berättarröst
 
 2026-12-07 – START-SAGA-01: provlyssning av vald svensk berättarröst före sagan, samma hastighet/röst som sagan, säkert avbrott vid röstbyte/start/stängning och tydliga felbesked (9ef414dc); 16 isolerade provlyssningsassertioner och 7 syntaxkontroller godkända. Hörbar kvalitet på fysisk enhet och ny browser kvar. Förra passets start/WebKit 47809909178, assets 47809909053 och Pages 47809907990 godkända; bred UI 47809908974 underkänd. Tre sydliga PNG saknas ännu, ingen kartaktivering. Inkorg inga pending, fyra accepted.
