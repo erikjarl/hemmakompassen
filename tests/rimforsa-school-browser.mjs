@@ -1,0 +1,127 @@
+import { chromium, webkit } from 'playwright';
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:8765/spel/rimforsa/';
+const modes=['count','letter','initial','compare','add','subtract'];
+// Real browser interaction, deterministic fake Swedish speech engine.
+// This tests timing and UI wiring, NOT audible voice quality or physical iOS.
+function speechStub(){
+ const calls=[];let current=null;
+ window.__schoolSpeech=calls;
+ Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text;}}});
+ const voice={name:'Test Enhanced',lang:'sv-SE',localService:true};
+ Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+  getVoices:()=>[voice],cancel(){current=null;},
+  speak(u){current=u;calls.push({text:u.text,at:performance.now()});setTimeout(()=>{if(current!==u)return;u.onstart?.();setTimeout(()=>{if(current!==u)return;current=null;u.onend?.();},30);},0);}
+ }});
+}
+async function waitVisible(locator){await locator.waitFor({state:'visible',timeout:10000});}
+async function completeMode(page,mode){
+ await page.locator('#'+mode+'Start').tap();
+ await waitVisible(page.locator('#exercise'));
+ assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆☆☆');
+ const choices=page.locator('#choices');
+ let target;
+ if(mode==='count'){
+  target=String(await page.locator('.count-apple').count());
+  await page.locator('.count-apple').first().tap();
+  assert.equal(await page.locator('.count-apple').first().getAttribute('aria-pressed'),'true');
+ }else if(mode==='letter'||mode==='initial'){
+  await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+  const calls=await page.evaluate(()=>window.__schoolSpeech.slice());
+  const first=calls[0],second=calls[1];
+  assert(second.at-first.at>=490,'Expected explicit speech pause');
+  assert.equal(await page.locator('#prompt').textContent(),mode==='letter'?'Lyssna! Vilken bokstav hör du?':'Lyssna! Vilken bokstav kommer först?');
+  target=second.text[0].toUpperCase();
+ }else if(mode==='compare'){
+  const sizes=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>({option:b.dataset.option,n:b.querySelectorAll('span').length})));
+  const more=(await page.locator('#prompt').textContent()).includes('flest');
+  target=sizes.reduce((a,b)=>(more?a.n>b.n:a.n<b.n)?a:b).option;
+ }else{
+  assert.equal(await choices.isVisible(),false);
+  let steps=0;
+  while(await page.locator('#changeFruit').isVisible()){
+   const before=await page.locator('#objects span').evaluateAll(xs=>xs.filter(x=>x.textContent==='🍎').length);
+   await page.locator('#changeFruit').tap();
+   const after=await page.locator('#objects span').evaluateAll(xs=>xs.filter(x=>x.textContent==='🍎').length);
+   assert.equal(after,before+(mode==='add'?1:-1));assert(++steps<=10);
+  }
+  target=String(await page.locator('#objects span').evaluateAll(xs=>xs.filter(x=>x.textContent==='🍎').length));
+ }
+ await waitVisible(choices);
+ const correct=choices.locator('[data-option="'+target+'"]');
+ assert.equal(await correct.count(),1,mode+' target');
+ // Select a wrong answer by its actual option value, not layout position.
+ const bad=choices.locator('.answer');
+ const values=await bad.evaluateAll(bs=>bs.map(b=>b.dataset.option));
+ const wrongValue=values.find(v=>v!==target);
+ await choices.locator('[data-option="'+wrongValue+'"]').tap();
+ assert((await page.locator('#feedback').textContent()).includes('Försök igen'));
+ if(mode==='compare')assert(await correct.evaluate(b=>b.classList.contains('hint')));
+ await correct.tap();
+ assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
+ assert(await correct.evaluate(b=>b.classList.contains('correct')));
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')));
+ assert.equal(saved[mode].rounds,1);assert.equal(saved[mode].streak,0);
+ await page.locator('#next').tap();
+ assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
+ await page.locator('#homeButton').tap();
+ await waitVisible(page.locator('#home'));
+}
+for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+ const browser=await engine.launch({headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(speechStub);
+  await page.goto(base+'skola.html',{waitUntil:'load'});
+  for(const mode of modes){
+   await page.evaluate(()=>window.__schoolSpeech.length=0);
+   await completeMode(page,mode);
+  }
+  await page.reload({waitUntil:'load'});
+  assert.equal(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('lage-school-local-v1'))).filter(v=>v.rounds===1).length),6);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow');
+  await page.screenshot({path:'rimforsa-school-'+name+'.png'});
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('SCHOOL ALL SIX ACTIVITIES / PERSISTENCE',name);
+  if(name==='chromium'){
+   const game=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+   await game.addInitScript(()=>localStorage.setItem('lage-saga-seen-v1:guest','1'));
+   await game.goto(base,{waitUntil:'load'});
+   await game.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
+   // Move to a walkable approach to the existing school, then use real map and portal controls.
+   const approach=await game.evaluate(()=>{
+    const t=window.__rimforsaTest,site=t.sites.find(s=>s.name==='Förskolan Hackel');
+    for(let d=20;d<=65;d+=5)for(let i=0;i<16;i++){
+     const x=Math.round(site.x+d*Math.cos(i*Math.PI/8)),y=Math.round(site.y+d*Math.sin(i*Math.PI/8));
+     if(!t.canStand(x,y))continue;
+     t.moveTo(x,y);
+     if(!document.getElementById('schoolPortal').hidden)return {x,y};
+    }return null;
+   });
+   assert(approach,'No walkable school approach');
+   await game.locator('#miniMapBtn').tap();
+   assert(await game.locator('#goSchool').isVisible());
+   await game.locator('#closeMap').tap();
+   await waitVisible(game.locator('#schoolPortal'));
+   assert((await game.locator('#interact').textContent()).includes('rutschkana'));
+   const before=await game.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y,url:location.href}));
+   await game.locator('#schoolPortal').tap();
+   await waitVisible(game.locator('#schoolPortalDialog'));
+   const frame=game.frameLocator('#schoolPortalFrame');
+   await waitVisible(frame.locator('#countStart'));
+   await frame.locator('#schoolBack').tap();
+   await game.locator('#schoolPortalDialog').waitFor({state:'hidden',timeout:10000});
+   await game.waitForFunction(()=>document.getElementById('schoolPortalFrame').getAttribute('src')==='about:blank');
+   assert.deepEqual(await game.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y,url:location.href})),before);
+   await waitVisible(game.locator('#schoolPortal'));
+   await game.locator('#schoolPortal').tap();
+   await waitVisible(frame.locator('#countStart'));
+   await game.locator('#schoolPortalExit').tap();
+   await game.locator('#schoolPortalDialog').waitFor({state:'hidden',timeout:10000});
+   await game.close();
+   console.log('SCHOOL PORTAL / RETURN',name);
+  }
+ }finally{await browser.close();}
+}
