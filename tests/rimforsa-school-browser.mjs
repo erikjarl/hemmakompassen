@@ -67,6 +67,29 @@ async function completeMode(page,mode){
  await page.locator('#homeButton').tap();
  await waitVisible(page.locator('#home'));
 }
+// Seed a higher count level, then use real taps to promote and adapt downward.
+async function higherLevel(page){
+ await page.evaluate(()=>localStorage.setItem('lage-school-local-v1',JSON.stringify({count:{level:2,streak:3,rounds:10}})));
+ await page.reload({waitUntil:'load'});
+ await page.locator('#countStart').tap();
+ for(let i=0;i<3;i++){
+  const n=await page.locator('.count-apple').count();
+  assert(n>=1&&n<=(i===0?5:10));
+  const buttons=page.locator('#choices .answer');
+  const opts=await buttons.evaluateAll(bs=>bs.map(b=>b.dataset.option));
+  assert.equal(new Set(opts).size,3);
+  assert(opts.includes(String(n)));
+  if(i>0)await page.locator('#choices [data-option="'+opts.find(x=>x!==String(n))+'"]').tap();
+  await page.locator('#choices [data-option="'+n+'"]').tap();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count);
+  assert.equal(saved.level,i===2?2:3);
+  assert.equal(saved.support,i===1?1:0);
+  assert.equal(saved.rounds,11+i);
+  if(i<2)await page.locator('#next').tap();
+ }
+ await page.reload({waitUntil:'load'});
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.level),2);
+}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await engine.launch({headless:true});
  try{
@@ -82,6 +105,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   assert.equal(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('lage-school-local-v1'))).filter(v=>v.rounds===1).length),6);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow');
   await page.screenshot({path:'rimforsa-school-'+name+'.png'});
+  await higherLevel(page);
+  console.log('SCHOOL HIGHER LEVEL / ADAPTIVE REVIEW',name);
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('SCHOOL ALL SIX ACTIVITIES / PERSISTENCE',name);

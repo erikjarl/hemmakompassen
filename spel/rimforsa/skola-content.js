@@ -6,12 +6,20 @@ const alphabet=[...letters,...'BTNUFKDGHÅÄÖPVJCXYZQW'.split('').map(symbol=>(
 const initialWords={"A":["apa","anka","arm"],"O":["ost","orm","ormbo"],"M":["mus","måne","morot"],"S":["sol","säl","socka"],"L":["lampa","löv","låda"],"E":["ek","eld","en"],"I":["is","igelkott","isbjörn"],"R":["ros","räv","ring"],"B":["boll","bil","banan"],"T":["tåg","tand","tårta"],"N":["nos","nalle","nöt"],"U":["uggla","ugn","ull"],"F":["fisk","får","fot"],"K":["ko","katt","kaka"],"D":["docka","dörr","drake"],"G":["gris","groda","gapa"],"H":["hus","hund","hatt"],"Å":["åsna","åra","åker"],"Ä":["äpple","älg","ägg"],"Ö":["öra","öga","ödla"],"P":["pil","päron","penna"],"V":["val","varg","vante"],"J":["jord","juice","jacka"],"Y":["yxa","yoghurt","yngel"]};
 const initialAlphabet=alphabet.filter(letter=>Object.hasOwn(initialWords,letter.symbol));
 const shuffle=(items,rng)=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+// At higher levels, practice newly unlocked items more often while retaining review.
+function choose(pool,previous,key,isNew,rng){
+ const eligible=pool.filter(x=>key(x)!==previous);
+ const available=eligible.length?eligible:pool;
+ const fresh=available.filter(isNew),review=available.filter(x=>!isNew(x));
+ const group=fresh.length&&review.length?(rng()<2/3?fresh:review):available;
+ return group[Math.floor(rng()*group.length)]||available[0];
+}
 function question(mode,level=1,rng=Math.random,previous=null){
  if(!['count','letter','compare','add','subtract','initial'].includes(mode))throw new Error('Unknown activity');
  const tier=Math.max(1,Math.min(mode==='letter'||mode==='initial'?5:3,Math.floor(Number(level)||1)));
  if(mode==='initial'){
   const pool=initialAlphabet.slice(0,[3,5,8,16,24][tier-1]);
-  const candidates=pool.filter(x=>x.symbol!==previous),target=candidates[Math.floor(rng()*candidates.length)]||pool[0];
+  const oldSize=tier>1?[3,5,8,16,24][tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=oldSize,rng);
   const words=initialWords[target.symbol],word=words[Math.floor(rng()*words.length)]||words[0];
   const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
   return {mode,target:target.symbol,options,word,visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:'Lyssna på ordet: ... '+word+'. Vilken bokstav börjar ordet med?',guide:word+' börjar med bokstaven: '+target.symbol+'. Titta på bokstaven och försök igen.',success:'Ja! '+word+' börjar med bokstaven: '+target.symbol+'.'};
@@ -19,7 +27,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
  if(mode==='compare'){
   const max=[3,5,10][tier-1],pairs=[];
   for(let a=1;a<=max;a++)for(let b=1;b<=max;b++)if(a!==b)pairs.push({a,b});
-  const candidates=pairs.filter(p=>p.a+':'+p.b!==previous),pair=candidates[Math.floor(rng()*candidates.length)]||pairs[0];
+  const prior=tier>1?[3,5,10][tier-2]:0,pair=choose(pairs,previous,p=>p.a+':'+p.b,p=>Math.max(p.a,p.b)>prior,rng);
   const more=tier===1||rng()<.5,target=(more?pair.a>pair.b:pair.a<pair.b)?'left':'right';
   const word=more?'flest':'färst';
   return {mode,target,key:pair.a+':'+pair.b,groups:[pair.a,pair.b],options:['left','right'],prompt:'Vilken korg har '+word+' äpplen?',guide:'Här är '+pair.a+' äpplen, och där är '+pair.b+'. Välj korgen med '+word+' äpplen.',success:'Ja! Den korgen har '+word+' äpplen.'};
@@ -27,13 +35,13 @@ function question(mode,level=1,rng=Math.random,previous=null){
  if(mode==='add'||mode==='subtract'){
   const max=[3,5,10][tier-1],pairs=[],add=mode==='add';
   for(let a=1;a<=max;a++)for(let b=1;b<=max;b++)if(add?a+b<=max:b<=a)pairs.push({a,b});
-  const eligible=pairs.filter(p=>p.a+':'+p.b!==previous),p=eligible[Math.floor(rng()*eligible.length)]||pairs[0];
+  const prior=tier>1?[3,5,10][tier-2]:0,p=choose(pairs,previous,p=>p.a+':'+p.b,p=>(add?p.a+p.b:p.a)>prior,rng);
   const total=add?p.a+p.b:p.a-p.b,other=Array.from({length:max+1},(_,i)=>i).filter(i=>i!==total).sort((a,b)=>Math.abs(a-total)-Math.abs(b-total));
   const options=shuffle([total,...other.slice(0,2)],rng).map(String),fruit=n=>n===1?'ett äpple':n+' äpplen';
   return {mode,target:String(total),key:p.a+':'+p.b,initial:p.a,change:p.b,total,options,prompt:add?'Här är '+fruit(p.a)+'. Lägg till '+fruit(p.b)+'. Lägg till ett i taget.':'Här är '+fruit(p.a)+'. Ta bort '+fruit(p.b)+'. Ta bort ett i taget.',guide:add?'Räkna alla äpplena tillsammans. Det blir '+fruit(total)+'.':'Räkna bara äpplena som är kvar. Det är '+fruit(total)+'.',success:'Ja! '+fruit(total)+'.'};
  }
  const pool=mode==='count'?Array.from({length:[3,5,10][tier-1]},(_,i)=>({symbol:String(i+1),name:String(i+1)})):alphabet.slice(0,[3,5,8,16,29][tier-1]);
- const possible=pool.filter(x=>x.symbol!==previous),target=possible[Math.floor(rng()*possible.length)]||pool[0];
+ const prior=tier>1?(mode==='count'?[3,5,10]:[3,5,8,16,29])[tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=prior,rng);
  const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
  const count=mode==='count'?Number(target.symbol):0;
  return {mode,target:target.symbol,options,count,visualPrompt:mode==='letter'?'Lyssna! Vilken bokstav hör du?':undefined,prompt:mode==='count'?'Räkna äpplena. Vilken siffra visar hur många det är?':'Vilken bokstav hör du? ... '+target.symbol+'.',guide:mode==='count'?'Räkna ett äpple i taget. Det är '+count+' äpplen. Hitta siffran '+count+'.':'Titta här. Bokstaven: '+target.symbol+'. Hitta samma bokstav.',success:mode==='count'?'Ja! '+count+' äpplen.':'Ja! Det är bokstaven: '+target.symbol+'.'};
