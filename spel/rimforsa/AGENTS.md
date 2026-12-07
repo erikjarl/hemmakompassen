@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: manuell paus och återupptagning i slädspelet (3f9ad64a), knapp och P-tangent, fryst distans/hjärtan/gåvor/körfält, skydd mot omstart under paus; 614 isolerade faktiska spelmotorassertioner godkända. Script v5 i index och sleigh.html (fa7e085c/20f4777b). Browser/WebKit, hörbar kontroll och Pages kvar. Tre original-PNG saknas på GitHub, exakt namngivna filer verifierade i biblioteket och materialiserade; direkt git blockerad av DNS i körmiljön. Aktiveringsgrind oförändrad. Inkorg inga pending, fyra accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: vilda och följande monster med separata markörer, namn och legend samt tryck på säkra landmärken, vilda monster och nordportal i Vinterbygden/Bilvärlden (254ab28e); 16 isolerade legend/synlighetsassertioner och 7 syntaxkontroller godkända. Bildgrind fortsatt av; tre PNG saknas på main och SODER-blob ej tillgänglig (404). Förra passets start/WebKit 47805015030, assets 47805015013 och Pages 47805013526 godkända, bred UI 47805015033 underkänd. Ny browser, visuell kontroll och test av tryck/rutt kvar. Inkorg inga pending, fyra accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
