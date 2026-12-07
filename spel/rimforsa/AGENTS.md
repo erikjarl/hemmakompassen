@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: ny godtagbar inkorgsidé om vinterbygd, bilvärld och tomtesläde registrerad (74de5373), status accepted bekräftad. Slädspelets separata regelmotor på main (c91b6a9c): tre körfält, gåvor, hinder, tre hjärtan, vinst/förlust/omstart; 117 isolerade assertioner godkända. Ej ännu spelbar: UI, grafik, styrning, ljud och världsportaler återstår. Vinterbilder registrerade, ej genererade; SODER-01 PNG fortsatt 404. Föregående start/WebKit 47775654569 och assets 47775654682 godkända, bred UI 47775654652 underkänt. Inkorg inga pending efter triage, tre accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: originalbild `vinterbygden.png` genererad, 1448×1086, 3670755 byte, Git-blob aa91b0fbb776e8d0fb2c6052e5d2a4d6b7c9c16b. Direkt binäröverföring blockerad då bildläsaren endast returnerar assetpekare; exakt PNG sparad i bibliotekets rot och verifierad (libfile_00205a9528148191b7a1ff1e9e79334c). Ungefärlig kartgeometri med väg, hus, sten, sjö och slädentré på main (3da65952), 1071 isolerade assertioner godkända. Ej integrerad/spelbar; bilvärldens bild ej genererad. SODER-01 PNG fortsatt 404. Inkorg inga pending, tre accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
