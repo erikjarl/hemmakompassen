@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – SODER-01/VINTER-01: Erik laddade upp samtliga tre original-PNG på main, exakta Git-blob-SHA och 1448×1086 verifierade. Visuell grundkontroll av originalbilderna, båda bildgrindar aktiverade med fortsatt krav på färdigladdad korrekt bild före inträde. 687 isolerade rutt-, fordons-, bildgrinds- och syntaxassertioner godkända. Ny publicering, faktisk browser-rutt, kollisionsdetaljer, följande monster och slädretur måste verifieras; inga nya monster eller bilminispel tillagda.
+**Senaste avslutningsnotis:** 2026-12-07 – SODER-01/VINTER-01: föregående served assets grönt, oberoende browserstart 47845116928 föll på avsiktligt inaktuell assertion om avstängd Södra skogsbygden (logg rad 760). Browserkontrakt uppdaterat för uppladdade original, tre rasterprov, sex kartknappsövergångar, säkra ankomster och öppna/pausa/stäng slädspelet på Vinterbygden. Syntax godkänd; verkligt nytt browserresultat kvar. Ingen spelkod ändrad. Inkorg inga pending, fyra accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 

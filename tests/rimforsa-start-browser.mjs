@@ -757,12 +757,35 @@ try {
    return {south,offroad,enter,checks,route};
   });
   assert(result.south&&result.offroad&&result.enter&&result.checks.every(Boolean)&&result.route>0,JSON.stringify(result));
-  assert(await kisaPage.evaluate(()=>!window.RimforsaSodraSkogsbygdenWorld.artworkReady()&&!window.RimforsaSodraSkogsbygdenWorld.crossing('kisa',window.RimforsaKisaWorld.roadX(1060),1060,1,window.RimforsaKisaWorld)));
+  await kisaPage.waitForFunction(()=>['RimforsaSodraSkogsbygdenWorld','RimforsaVinterbygdenWorld','RimforsaBilvarldenWorld'].every(id=>window[id]?.artworkReady()),{},{timeout:25000});
+  for(const [world,asset] of [['RimforsaSodraSkogsbygdenWorld','sodraskogsbygden'],['RimforsaVinterbygdenWorld','vinterbygden'],['RimforsaBilvarldenWorld','bilvarlden']])await verifyStaticRaster(kisaPage,world,'./'+asset+'.png?v=1',asset);
+  assert(await kisaPage.evaluate(()=>{const w=window.RimforsaSodraSkogsbygdenWorld,k=window.RimforsaKisaWorld;return w.crossing('kisa',k.roadX(1060),1060,1,k)?.region==='sodraskogsbygden';}));
   const kisaFinds=await kisaPage.evaluate(()=>window.RimforsaInventory.sets.flatMap(s=>s.parts).filter(p=>p.region==='kisa'));
   for(const p of kisaFinds){assert(await kisaPage.evaluate(p=>window.__rimforsaTest.canStand(p.x,p.y),p));await kisaPage.evaluate(p=>window.__rimforsaTest.moveTo(p.x,p.y),p);await kisaPage.waitForFunction(id=>window.__rimforsaTest.bag.has(id),p.id);}
-  await kisaPage.locator('#miniMapBtn').click();assert.equal(await kisaPage.locator('#goKisa').textContent(),'Till Helvetets portar');assert(await kisaPage.locator('#goKisa').isVisible());assert(await kisaPage.locator('#goKisaSouthRoad').isVisible());assert(!(await kisaPage.locator('#goSodra').isVisible()));await kisaPage.locator('#closeMap').click();
+  await kisaPage.locator('#miniMapBtn').click();assert.equal(await kisaPage.locator('#goKisa').textContent(),'Till Helvetets portar');assert(await kisaPage.locator('#goKisa').isVisible());assert(await kisaPage.locator('#goKisaSouthRoad').isVisible());assert(await kisaPage.locator('#goSodra').isVisible());await kisaPage.locator('#closeMap').click();
   const back=await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(500,26);if(t.crossSouthPortal(-1))return false;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';});assert(back);
   console.log('KISA ARTWORK AND ROAD ROUNDTRIP',result,back);
+  // Real browser, actual map buttons at the road boundaries, forward and back.
+  const chain=[['kisa','RimforsaKisaWorld','goSodra'],['sodraskogsbygden','RimforsaSodraSkogsbygdenWorld','goWinter'],['vinterbygden','RimforsaVinterbygdenWorld','goCarWorld'],['bilvarlden','RimforsaBilvarldenWorld',null]];
+  assert(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaSouthWorld;t.moveTo(w.roadX(1060),1060);return t.crossSouthPortal(1)&&t.region()==='kisa';}));
+  async function southShortcut(index,dy){
+   const [id,world,button]=chain[index],to=chain[index+dy][0],buttonId=dy>0?button:chain[index-1][2];
+   assert(await kisaPage.evaluate(({id,world,dy})=>{const t=window.__rimforsaTest,w=window[world],y=dy>0?w.H-24:26;if(t.region()!==id)return false;t.moveTo(w.roadX(y),y);return t.canStand(t.state.x,t.state.y);},{id,world,dy}));
+   await kisaPage.locator('#miniMapBtn').click();assert(await kisaPage.locator('#'+buttonId).isVisible(),buttonId);
+   await kisaPage.locator('#'+buttonId).click();await kisaPage.waitForFunction(id=>window.__rimforsaTest.region()===id,to,{timeout:5000});
+   assert(await kisaPage.evaluate(world=>{const t=window.__rimforsaTest;return t.canStand(t.state.x,t.state.y)&&window[world].canDrive(t.state.x,t.state.y);},chain[index+dy][1]));
+  }
+  await southShortcut(0,1);await southShortcut(1,1);
+  await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaVinterbygdenWorld.landmarks.sleigh;t.moveTo(p.x,p.y);});
+  await kisaPage.waitForFunction(()=>!document.getElementById('interact').hidden&&document.getElementById('interact').textContent==='Kör tomtens släde');
+  await kisaPage.locator('#interact').tap();await kisaPage.locator('.sleigh-dialog[open]').waitFor({state:'visible'});
+  await kisaPage.locator('.sleigh-dialog [data-start]').click();await kisaPage.locator('.sleigh-dialog [data-pause]').click();
+  assert(await kisaPage.locator('.sleigh-dialog [data-restart]').isVisible());
+  await kisaPage.locator('.sleigh-dialog [data-close]').click();
+  assert(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaVinterbygdenWorld.landmarks.sleigh;return !window.RimforsaSleighMinigame.isOpen()&&t.region()==='vinterbygden'&&Math.hypot(t.state.x-p.x,t.state.y-p.y)<38;}));
+  await southShortcut(2,1);await southShortcut(3,-1);await southShortcut(2,-1);await southShortcut(1,-1);
+  assert(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';}));
+  console.log('SOUTHERN ORIGINAL MAPS REAL BROWSER SHORTCUT ROUNDTRIP AND SLEIGH RETURN OK');
   const edgeCases=await kisaPage.evaluate(()=>{
    const k=window.RimforsaKisaWorld,s=window.RimforsaSouthWorld;
    const sx=s.roadX(1060),kx=k.roadX(26);
