@@ -2206,3 +2206,7 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 
 ### 2026-12-07 – LJUD-03 badspelets slutåterkoppling
 2026-12-07 – LJUD-03: badspelet fryser spelomgången när alla fem sjömynt hittats, så Lage inte kan förlora efter vinst. Befintlig fanfar vid vinst, förlustsignal vid sista hjärtat och myntljud vid övriga fynd, endast vid tillståndsövergång. 209 isolerade assertioner mot verklig modul och signalvillkor godkända; ny browser/WebKit/Pages och hörbar kontroll kvar. Kod 2270e7ab, script v11 cd4da0a2. Inkorg inga pending, två accepted kvar. SODER-01 PNG och dess blob saknas på GitHub (404).
+
+
+### 2026-12-07 – JULHUS-01 karttryck
+2026-12-07 – JULHUS-01: pepparkakshusets fasad, tak och exakt ritad kartetikett leder till samma säkra entré även från kartöversikten. Ingen utvidgad träffyta ned över potatislanden. 70 isolerade assertioner mot verklig modul och koppling vid fyra skalor godkända (54a8f103); ny browser/WebKit/Pages och visuell kontroll kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående badspel: start 47738710768 och assets 47738710775 godkända, bred UI 47738710784 underkänd.
