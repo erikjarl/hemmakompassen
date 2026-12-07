@@ -585,11 +585,16 @@
     else{tone(329.63,t,.075,.025,'triangle');tone(523.25,t+.052,.11,.024,'sine');}
   }
   // Soft alternating footsteps, driven by actual distance walked in the land world.
-  function playerStep(alternate=false){
+  function playerStep(alternate=false,surface='ground'){
     if(!enabled||hidden||!ctx||ctx.state!=='running'||scene!=='land')return;
     const t=now()+.006;
-    tone(alternate?142:170,t,.055,.013,'triangle');
-    tone(alternate?94:110,t+.018,.065,.009,'sine');
+    if(surface==='road'){
+      tone(alternate?230:275,t,.038,.014,'triangle');
+      tone(alternate?135:152,t+.012,.05,.009,'sine');
+    }else{
+      tone(alternate?142:170,t,.055,.013,'triangle');
+      tone(alternate?94:110,t+.018,.065,.009,'sine');
+    }
   }
   // Drakeld träffar parkerad helikopter: dov smäll + kort metallisk efterklang.
   function helicopterHit(){
