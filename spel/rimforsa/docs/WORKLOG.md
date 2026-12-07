@@ -1,3 +1,7 @@
+## 2026-12-07 – Tidsstyrd paus i läräventyret
+
+**Senaste avslutningsnotis:** 2026-12-07 – SKOLA-01 etapp 8: faktisk tidsstyrd paus på 500 ms före bokstav eller ord, main f6be8df7/926b87b6/ff518622. Explicit pausmarkör delas i två taldelar med samma valda lokala svenska röst; repetition och avbrott rensar gamla timers, fel och timeout ger omprovsmeddelande; vanlig taltext oförändrad. 50 kontroller mot faktisk ljud- och frågekod med simulerad talmotor/tid godkända, tre filer återlästa med matchande SHA. Faktisk iOS/Safari-uppläsning av andra taldelen och ljudkvalitet kvar att verifiera. Föregående ägarfeedback start 47926364149 godkänt, assets 47926363874 avbrutet, bred HK-UI 47926363992 underkänt. Inkorg inga pending, två accepted; verkligt konto och hörbar saga kvar. Nästa: riktat browserprov av skolportal/övningar och hörbar svensk röst när tillgängliga.
+
 ## 2026-12-07 – Bokstavsfrågor: tydligare uppläsning
 
 **Senaste avslutningsnotis:** 2026-12-07 – Direkt ägarfeedback SKOLA-01: bokstavsfrågor visade em. På main a887e70d/c88d1a25 visas nu en neutral lyssnafråga utan facit; taltexten använder versal och pausmarkering, exempel Vilken bokstav hör du? ... M. Kolon före bokstav i återkoppling och ordinitialövning. 306 kontroller av faktisk frågegenerator godkända; hörbar uttalskontroll på iOS kvar, skiljetecken garanterar inte viss pauslängd. Nästa: riktat browserprov av skolportal/övningar, hörbar svensk röst och visuell kontroll när tillgängliga; kontrollera inkorg först.
