@@ -1,3 +1,7 @@
+## 2026-12-07 – Solamulett och monsterfölje
+
+2026-12-07 – FOEREMAL-01: solamuletten kan inte längre förbrukas när ett monster följer Lage i aktuell värld; både snabbknapp och väska förklarar varför. 25 isolerade speglade villkorsassertioner godkända; verklig browser/WebKit/Pages kvar. Inkorg: inga pending, två accepted kvar. SODER-01: originalet finns i biblioteket men Git-blob saknas (404), bildläsningen ger endast opak referens; ingen ny kopia eller värld skapad. Föregående ljudändrings start 47723793999, assets 47723794001 och Pages 47723793194 godkända; bred UI 47723794037 underkänd.
+
 ## 2026-12-06 – Underhåll av spelkontrakt
 
 2026-12-06 – TEST-SPEL: hämtade faktiska CI-loggar, game-contracts 132/150 godkända, 18 fel i äldre kontroller; rättade gamla funktionssignaturer, versionskrav, fyra förskolekompisar och trollgrafik/interaktionskontrakt i nio testfiler (559abdbb). 17 extraherade statiska testblock godkända mot aktuell kod; inga tester borttagna och ingen produktionskod ändrad. Full Node/CI kvar. Bred visual-jobb stoppas också av separata Hemmakompassen-fel, inte ändrade inom spelpasset. Föregående laddningsskärm start/WebKit 47709865134, served assets 47709865124 och Pages 47709864392 godkända. Inkorg inga nya pending, två accepterade kvar. Södra skogsbygdens PNG saknas ännu på main.

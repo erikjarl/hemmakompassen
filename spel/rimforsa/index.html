@@ -307,7 +307,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=21"></script>
+<script src="./inventory.js?v=22"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -825,7 +825,7 @@ let homeTreasureBalance=0;
  for(const [id,buttonId] of [['frost-crown','quickFrost'],['sun-amulet','quickSun']]){
   document.getElementById(buttonId).addEventListener('click',()=>{
    if(!worldIsPlaying()||state.inCar||state.inHeli||powers.cooldown(id))return;
-   if(!activateCollectionPower(id))document.getElementById('quickPowerNotice').textContent=id==='frost-crown'?'Gå närmare ett vilt landmonster.':'Kraften är inte tillgänglig just nu.';
+   if(!activateCollectionPower(id))document.getElementById('quickPowerNotice').textContent=id==='frost-crown'?'Gå närmare ett vilt landmonster.':monsters.all.some(m=>m.mode==='follow'&&m.region===region)?'Lämna monstret i hagen först. Solamuletten sparas.':'Kraften är inte tillgänglig just nu.';
    refreshQuickPowers(worldIsPlaying());
   });
  }
@@ -882,7 +882,7 @@ let homeTreasureBalance=0;
      use.disabled=!!powers.cooldown(set.id);result.setAttribute('role','status');
      use.addEventListener('click',()=>{
       if(bagOverlay.hidden||!bag.completedSet(set.id)||game.snapshot().hearts<=0)return;
-      if(!activateCollectionPower(set.id,true))result.textContent='Gå till fots'+(frost?' nära ett vilt landmonster':'')+' och försök igen.';
+      if(!activateCollectionPower(set.id,true))result.textContent=!frost&&monsters.all.some(m=>m.mode==='follow'&&m.region===region)?'Lämna monstret i hagen först. Solamuletten sparas.':'Gå till fots'+(frost?' nära ett vilt landmonster':'')+' och försök igen.';
      });section.append(use,result);
     }
    }

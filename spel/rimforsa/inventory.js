@@ -87,6 +87,8 @@
   return {
    activate(id,{unlocked,region,from,monsters=[],riding=false}={}){
     if(!unlocked||!POWER_RULES[id]||riding||!from||!Number.isFinite(from.x)||!Number.isFinite(from.y)||clock<ready[id])return null;
+    // Do not consume the sun power while a monster is following Lage.
+    if(id==='sun-amulet'&&monsters.some(m=>m.mode==='follow'&&m.region===region))return null;
     const rule=POWER_RULES[id];
     if(id==='frost-crown'){
      const target=monsters.filter(m=>eligible(m,region,from)).sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y))[0];
