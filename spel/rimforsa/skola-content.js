@@ -11,7 +11,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const candidates=pool.filter(x=>x.symbol!==previous),target=candidates[Math.floor(rng()*candidates.length)]||pool[0];
   const words=initialWords[target.symbol],word=words[Math.floor(rng()*words.length)]||words[0];
   const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
-  return {mode,target:target.symbol,options,word,visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:'Lyssna på ordet: '+word+'. Vilken bokstav börjar ordet med?',guide:word+' börjar med bokstaven: '+target.symbol+'. Titta på bokstaven och försök igen.',success:'Ja! '+word+' börjar med bokstaven: '+target.symbol+'.'};
+  return {mode,target:target.symbol,options,word,visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:'Lyssna på ordet: ... '+word+'. Vilken bokstav börjar ordet med?',guide:word+' börjar med bokstaven: '+target.symbol+'. Titta på bokstaven och försök igen.',success:'Ja! '+word+' börjar med bokstaven: '+target.symbol+'.'};
  }
  if(mode==='compare'){
   const max=[3,5,10][tier-1],pairs=[];
