@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – START-LOAD-01/FOEREMAL-01: konkret omladdningsbugg identifierad: initial renderBag kördes före const monsters och läste monsterlistan när Frostkronan redan var komplett. Flyttad första väskrendering efter spelinitialisering (34142049). Sex isolerade ordnings-/tillståndskontroller och sju inline-syntaxkontroller godkända. Föregående start 47771561599 föll åter på reload efter godkända kraftprov; ny fullbrowser/WebKit krävs för verifierad lösning. Assets 47771561731 godkänt, bred UI 47771561543 underkänt. Inkorg inga pending, två accepted kvar; SODER-01 PNG fortsatt 404 på main.
+**Senaste avslutningsnotis:** 2026-12-07 – START-LOAD-01/FOEREMAL-01: föregående rättning 34142049 verifierad med fullständigt start/WebKit 47773544633, inklusive alla 33 samlarfynd och omladdning samt ljudtest; assets 47773544602 godkänt, bred UI 47773545004 underkänt. Ny skyddad initial väskrendering och reset visar omladdningsbesked vid oväntat initieringsfel utan att fortsätta start (9916d6f5); 24 isolerade tillstånds-/syntaxkontroller godkända. Ny browser/Pages kvar. Inkorg inga pending, två accepted; SODER-01 PNG och dess blob fortsatt 404 på GitHub.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
