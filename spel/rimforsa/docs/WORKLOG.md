@@ -1,3 +1,7 @@
+## 2026-12-07 – Kompassens monsterkartor
+
+2026-12-07 – FOEREMAL-01: kompassen föreslår upp till tre andra kartdelar med antal sökbara vilda monster när aktuell karta saknar mål; följande/fångade/ej redo monster, okända regioner och ogiltiga positioner utesluts. 21 assertioner mot faktisk inventarie- och aktiveringskod godkända. Ny browser/WebKit/Pages kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående saga: start 47728763178, assets 47728763212 och Pages 47728762487 godkända; bred UI 47728763186 underkänd.
+
 ## 2026-12-07 – Backa och lyssna igen i sagan
 
 2026-12-07 – START-SAGA-01: föregående kapitel och lyssna igen, även efter tyst läsning eller avbruten uppläsning; tidigare tal avbryts korrekt och gammal callback ignoreras. 28 assertioner mot verklig sagamodul med simulerad DOM/TTS godkända. Ny browser/WebKit/Pages och fysisk svensk röst kvar; inga nya filmillustrationer. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående pepparkakshus: start 47727096300, assets 47727096296 och Pages 47727095328 godkända; bred UI 47727096347 underkänd.

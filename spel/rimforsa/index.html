@@ -309,7 +309,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=22"></script>
+<script src="./inventory.js?v=23"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -789,7 +789,11 @@ let homeTreasureBalance=0;
   const hint=compass?window.RimforsaInventory.monsterHint(region,state,monsters.all):window.RimforsaInventory.missingPartHint(region,state,new Set(bag.collectedParts()));
   tracker.select(id,region,hint);refreshTracking();
   if(hint){audio.collectionPower?.(id);return hint.name+': '+hint.direction+(hint.distance<=24?'!':' – '+hint.range+'.');}
-  if(compass)return 'Inget vilt monster på den här kartan. Prova en annan kartdel!';
+  if(compass){
+   const choices=window.RimforsaInventory.monsterRegions(region,monsters.all,ranch.worldNames);
+   if(!choices.length)return 'Inget vilt monster på den här kartan. Prova en annan kartdel!';
+   return 'Inget vilt monster på den här kartan. Leta i '+choices.slice(0,3).map(p=>p.label+' ('+p.count+')').join(', ')+(choices.length>3?' med flera platser.':'.');
+  }
   const destinations=new Map();
   for(const set of bag.collections())for(const entry of set.missingRegions){
    if(entry.region===region)continue;

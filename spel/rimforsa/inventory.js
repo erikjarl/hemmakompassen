@@ -58,6 +58,15 @@
  function monsterHint(region,from,monsters){
   return nearestTarget(region,from,monsters.filter(m=>m.ready&&m.mode==='wild'));
  }
+ // Report other regions with currently discoverable wild monsters, without revealing coordinates.
+ function monsterRegions(region,monsters,labels){
+  const counts=new Map();
+  for(const m of monsters){
+   if(!m.ready||m.mode!=='wild'||m.region===region||!Object.hasOwn(labels,m.region)||!Number.isFinite(m.x)||!Number.isFinite(m.y))continue;
+   counts.set(m.region,(counts.get(m.region)||0)+1);
+  }
+  return Array.from(counts,([region,count])=>({region,label:labels[region],count})).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label,'sv'));
+ }
  function missingPartHint(region,from,found){
   return nearestTarget(region,from,SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName}))));
  }
@@ -163,5 +172,5 @@
    total:()=>ITEMS.length
   };
  }
- root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,missingPartHint,createHintTracker,createPowers,POWER_RULES};
+ root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,monsterRegions,missingPartHint,createHintTracker,createPowers,POWER_RULES};
 })(typeof window!=='undefined'?window:globalThis);
