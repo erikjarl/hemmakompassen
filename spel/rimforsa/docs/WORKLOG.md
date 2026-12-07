@@ -1,3 +1,7 @@
+## 2026-12-07 – Mjukare snöfall vid pepparkakshuset
+
+2026-12-07 – JULHUS-01: mjukare lokalt snöfall med 18 flingor, varierad fallhastighet, sidodrift och toning; reducerad rörelse visar stilla snötäcke och huset ritas inte utanför kameran. 597 assertioner mot faktiskt exekverad husmodul med simulerad canvas samt källkontroll godkända. Ny visuell browser/WebKit/Pages kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404), befintligt biblioteksexemplar inväntas. Föregående solamulett: start 47725546221, assets 47725546098 och Pages 47725544422 godkända; bred UI 47725546174 underkänd.
+
 ## 2026-12-07 – Solamulett och monsterfölje
 
 2026-12-07 – FOEREMAL-01: solamuletten kan inte längre förbrukas när ett monster följer Lage i aktuell värld; både snabbknapp och väska förklarar varför. 25 isolerade speglade villkorsassertioner godkända; verklig browser/WebKit/Pages kvar. Inkorg: inga pending, två accepted kvar. SODER-01: originalet finns i biblioteket men Git-blob saknas (404), bildläsningen ger endast opak referens; ingen ny kopia eller värld skapad. Föregående ljudändrings start 47723793999, assets 47723794001 och Pages 47723793194 godkända; bred UI 47723794037 underkänd.

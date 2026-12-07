@@ -278,7 +278,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./audio.js?v=54"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
-<script src="./ginger-house.js?v=3"></script>
+<script src="./ginger-house.js?v=4"></script>
 <script src="./terrain-collision.js?v=2"></script>
 <script src="./west-world.js?v=5"></script>
 <script src="./cave-world.js?v=8"></script>
@@ -3046,7 +3046,7 @@ function paintFarmPlots(g){
  }
 }
 function drawFrozenMarkers(){const w=canvas.width,h=canvas.height;for(const m of monsters.all){if(!powers.frozen(m,region))continue;ctx.save();ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText('❄️',m.x-state.camX+w/2,m.y-state.camY+h/2-65);ctx.restore();}}
-function drawGingerHouse(){ctx.save();ctx.translate(Math.round(canvas.width/2-state.camX),Math.round(canvas.height/2-state.camY));window.RimforsaGingerHouse.paint(ctx,performance.now()/1000,true);ctx.restore();}
+function drawGingerHouse(){const house=window.RimforsaGingerHouse;if(!house.visible(state.camX,state.camY,canvas.width,canvas.height))return;ctx.save();ctx.translate(Math.round(canvas.width/2-state.camX),Math.round(canvas.height/2-state.camY));house.paint(ctx,performance.now()/1000,!reduceDamageMotion?.matches);ctx.restore();}
 function drawFarmMarker(){ctx.save();ctx.translate(Math.round(canvas.width/2-state.camX),Math.round(canvas.height/2-state.camY));drawFarmAccess(ctx);paintFarmPlots(ctx);ctx.restore();}
 // A decorative layer must not terminate the game loop or hide the player.
 const reportedDrawErrors=new Set();

@@ -11,6 +11,19 @@ function mapHit(x,y){
  return (dx>=-44&&dx<=44&&dy>=-38&&dy<=10)||(dx>=-12&&dx<=14&&dy>=-50&&dy< -38);
 }
 const footprint=Object.freeze([[724,169],[738,141],[797,141],[815,165],[815,206],[724,206]].map(Object.freeze));
+// Local snowfall, with varied speeds, gentle drift and a fade at the edges.
+function snowflakes(time=0){
+ const t=Number.isFinite(time)?Math.max(0,time):0;
+ return Array.from({length:18},(_,i)=>{
+  const phase=((t*(12+i%4*4)+i*17)%96)/96;
+  return {x:Math.round(-51+(i*29)%103+Math.sin(t*.8+i*1.7)*5),
+   y:Math.round(-58+phase*96),size:i%4===0?2:1,
+   alpha:Math.min(1,phase*9,(1-phase)*9)};
+ });
+}
+function visible(camX,camY,w,h){
+ return X+60>=camX-w/2&&X-60<=camX+w/2&&Y+42>=camY-h/2&&Y-60<=camY+h/2;
+}
 function paint(g,time=0,snow=false){
  g.save();g.translate(X,Y);g.imageSmoothingEnabled=false;
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
@@ -38,8 +51,10 @@ function paint(g,time=0,snow=false){
  function heart(x,y){poly([[x-7,y],[x-7,y-4],[x-3,y-6],[x,y-3],[x+3,y-6],[x+7,y-4],[x+7,y],[x,y+7]],'#da718a');rect(x-4,y-4,2,2,'#ffcee0');rect(x+3,y-3,2,2,'#ffcee0');}
  heart(-22,-20);heart(19,-20);heart(2,1);
  for(let i=0;i<4;i++){sweet(-31+i*20,34,candy[i]);}
- if(snow){for(let i=0;i<12;i++){const x=-55+(i*29+Math.floor(time*5))%110,y=-58+(i*17+Math.floor(time*16))%90;rect(x,y,2,2,i%3?'#fff':'#cfe8f3');}}
+ if(snow){g.save();const originalAlpha=g.globalAlpha;for(const f of snowflakes(time)){
+  g.globalAlpha=originalAlpha*f.alpha;rect(f.x,f.y,f.size,f.size,'#f7fbff');
+ }g.restore();}
  g.restore();
 }
-root.RimforsaGingerHouse={X,Y,footprint,approach,mapHit,paint};
+root.RimforsaGingerHouse={X,Y,footprint,approach,mapHit,paint,snowflakes,visible};
 })(typeof window!=='undefined'?window:globalThis);
