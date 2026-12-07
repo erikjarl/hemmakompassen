@@ -1,3 +1,7 @@
+## 2026-12-07 – Pausa tomtens släde
+
+VINTER-01: spelmotorn får explicit paus/återupptagning, knapp och P-tangent. Distans, hjärtan, gåvor, körfält och nästa hinder bevaras; ingen omstart eller fartväxling under paus. 614 isolerade assertioner vid båda hastigheterna godkända. Spelcommit 3f9ad64a, script v5 i båda sidorna fa7e085c/20f4777b. Browser/WebKit, fysisk hörbar kontroll och Pages kvar. Tre kartoriginal verifierade i biblioteket och hämtade till arbetsmiljön; direkt git-överföring saknar DNS. Ingen aktivering av otestade kartor. Inkorg inga pending, fyra accepted.
+
 ## 2026-12-07 – Spelbar hypnosövning i sagan
 
 2026-12-07 – START-SAGA-01: spelbar frivillig hypnosövning med samma markörhastighet (.83), träffzon ±.105, minsta tryckintervall .48 s och tre träffar som riktiga hypnosen; inga riktiga monstersparningar. Uppläsningen väntar på övningskapitlet; övningen avbryts vid kapitelbyte, stängning och dold flik. 19 assertioner mot verklig sagamodul med simulerad DOM/TTS/RAF godkända. Ny browser/WebKit/Pages och fysisk röst kvar; inga nya filmillustrationer. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående föremål: start 47735413237, assets 47735413236, game-contracts 146354192211 och Pages 47735412364 godkända; bred visual underkänd.
