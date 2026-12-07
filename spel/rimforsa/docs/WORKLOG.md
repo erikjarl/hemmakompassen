@@ -1,3 +1,7 @@
+## 2026-12-07 – Provlyssna på sagans berättarröst
+
+2026-12-07 – START-SAGA-01: provlyssning av vald svensk berättarröst före sagan, samma hastighet/röst som sagan, säkert avbrott vid röstbyte/start/stängning och tydliga felbesked (9ef414dc); 16 isolerade provlyssningsassertioner och 7 syntaxkontroller godkända. Hörbar kvalitet på fysisk enhet och ny browser kvar. Förra passets start/WebKit 47809909178, assets 47809909053 och Pages 47809907990 godkända; bred UI 47809908974 underkänd. Tre sydliga PNG saknas ännu, ingen kartaktivering. Inkorg inga pending, fyra accepted.
+
 ## 2026-12-07 – Södra världarnas monsterkartor
 
 2026-12-07 – VINTER-01: vilda och följande monster med separata markörer, namn och legend samt tryck på säkra landmärken, vilda monster och nordportal i Vinterbygden/Bilvärlden (254ab28e); 16 isolerade legend/synlighetsassertioner och 7 syntaxkontroller godkända. Bildgrind fortsatt av; tre PNG saknas på main och SODER-blob ej tillgänglig (404). Förra passets start/WebKit 47805015030, assets 47805015013 och Pages 47805013526 godkända, bred UI 47805015033 underkänd. Ny browser, visuell kontroll och test av tryck/rutt kvar. Inkorg inga pending, fyra accepted.
