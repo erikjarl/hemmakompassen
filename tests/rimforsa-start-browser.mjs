@@ -792,6 +792,7 @@ try {
   const raceStart=await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaBilvarldenWorld.landmarks.race;t.moveTo(p.x,p.y);return {x:t.state.x,y:t.state.y,region:t.region()};});
   await kisaPage.waitForFunction(()=>!document.getElementById('interact').hidden&&document.getElementById('interact').textContent.includes('Kör racerbilen'));
   await kisaPage.locator('#interact').tap();await kisaPage.locator('.race-dialog[open]').waitFor({state:'visible'});
+  await kisaPage.waitForFunction(()=>window.RimforsaRaceUI.spriteReady());
   const raceMode=kisaPage.locator('[data-race-mode]'),placing=kisaPage.locator('[data-race-placing]');
   assert.equal(await raceMode.inputValue(),'race');assert.equal(await placing.textContent(),'Plats 1 av 3');
   await raceMode.selectOption('practice');assert.equal(await placing.textContent(),'');
