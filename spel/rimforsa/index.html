@@ -275,7 +275,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 </script>
 <script src="./save-storage.js?v=11"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
-<script src="./audio.js?v=53"></script>
+<script src="./audio.js?v=54"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=3"></script>
@@ -1274,10 +1274,15 @@ function startJump(){if(performance.now()<sleepUntil)return false;
 function advanceJump(dt){const airborne=jumpTime>0;jumpTime=Math.max(0,jumpTime-dt);jumpCooldown=Math.max(0,jumpCooldown-dt);if(airborne&&jumpTime===0)audio.playerJump?.(true);}
 function cancelJump(){jumpTime=0;jumpCooldown=0;}
 let footstepDistance=0,footstepAlternate=false;
+function footstepSurface(region,x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return 'ground';
+ const worlds={rimforsa:carDrive,ranch,west,south,sodraskogsbygden:sodra,kisa,skogsvagen:forest,angsbacken:meadow,tallheden:heath,bjorkdalen:birch,ravangen:fox,granmyren:gran,vassjon:vass,mossdalen:moss,alvangen:elf,silverdalen:silver,kopparskogen:copper};
+ return worlds[region]?.canDrive?.(x,y)?'road':'ground';
+}
 function updateFootsteps(distance,grounded){
  if(!grounded||!Number.isFinite(distance)||distance<=0){footstepDistance=0;return;}
  footstepDistance+=Math.min(distance,28);
- if(footstepDistance>=42){footstepDistance%=42;footstepAlternate=!footstepAlternate;audio.playerStep?.(footstepAlternate);}
+ if(footstepDistance>=42){footstepDistance%=42;footstepAlternate=!footstepAlternate;audio.playerStep?.(footstepAlternate,footstepSurface(region,state.x,state.y));}
 }
 const boatKeys={up:false,down:false,left:false,right:false};
 const BOAT_COIN_TARGET=8;
