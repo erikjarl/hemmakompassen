@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const c={};for(const name of ['bilvarlden-geometry.js','race-minigame.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),c);
+const geo=c.RimforsaBilvarldenGeometry,api=c.RimforsaRaceMinigame,create=()=>api.create(geo.raceCircuit);
+test('all lanes follow the traced circuit',()=>{const g=create();for(let d=0;d<g.track.length;d+=2)for(let lane=0;lane<3;lane++){const p=g.track.sample(d,lane);assert(geo.onRaceCircuit(p.x,p.y));assert(geo.canStand(p.x,p.y));}});
+test('race starts stopped, accelerates, brakes and freezes while paused',()=>{const g=create();g.controls(true,false);assert.equal(g.advance(1).distance,0);g.start();g.controls(true,false);for(let i=0;i<100;i++)g.advance(.05);assert.equal(g.snapshot().speed,api.MAX_SPEED);g.pause();const p=g.snapshot();g.controls(true,false);g.steer(-1);assert.equal(g.advance(1).distance,p.distance);assert.equal(g.snapshot().elapsed,p.elapsed);assert.equal(g.snapshot().lane,p.lane);g.resume();g.controls(true,true);for(let i=0;i<30;i++)g.advance(.05);assert.equal(g.snapshot().speed,0);});
+test('three laps, one event per lap, finish and restart',()=>{const g=create(),laps=[];g.start();g.controls(true,false);for(let i=0;i<4000&&g.snapshot().status==='running';i++){if(i%40===0)g.steer(i%80===0?1:-1);for(const e of g.advance(.05).events)if(e.type==='lap')laps.push(e.lap);}assert.deepEqual(laps,[1,2,3]);assert.equal(g.snapshot().status,'finished');assert.equal(g.snapshot().laps,3);assert.equal(g.snapshot().speed,0);const end=g.snapshot();g.advance(1);assert.equal(g.snapshot().elapsed,end.elapsed);g.reset();assert.equal(g.snapshot().status,'ready');assert.equal(g.snapshot().elapsed,0);});
