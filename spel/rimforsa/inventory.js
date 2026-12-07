@@ -94,13 +94,19 @@
   function active(p){return !!p&&p.until>clock;}
   function eligible(m,region,from){return m.ready&&m.mode==='wild'&&m.region===region&&region!=='boat'&&(!m.external||m.nativeWild)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.hypot(m.x-from.x,m.y-from.y)<=180;}
   return {
+   frostTarget(region,from,monsters=[]){
+    if(!Number.isFinite(from?.x)||!Number.isFinite(from?.y))return null;
+    let best=null,dist=Infinity;
+    for(const m of monsters){if(!eligible(m,region,from))continue;const d=Math.hypot(m.x-from.x,m.y-from.y);if(d<dist){best=m;dist=d;}}
+    return best;
+   },
    activate(id,{unlocked,region,from,monsters=[],riding=false}={}){
     if(!unlocked||!Object.hasOwn(POWER_RULES,id)||riding||!from||!Number.isFinite(from.x)||!Number.isFinite(from.y)||clock<ready[id])return null;
     // Do not consume the sun power while a monster is following Lage.
     if(id==='sun-amulet'&&monsters.some(m=>m.mode==='follow'&&m.region===region))return null;
     const rule=POWER_RULES[id];
     if(id==='frost-crown'){
-     const target=monsters.filter(m=>eligible(m,region,from)).sort((a,b)=>Math.hypot(a.x-from.x,a.y-from.y)-Math.hypot(b.x-from.x,b.y-from.y))[0];
+     const target=this.frostTarget(region,from,monsters);
      if(!target)return null;
      frost={id:target.id,region,until:clock+rule.duration};
     }else sun={until:clock+rule.duration};
