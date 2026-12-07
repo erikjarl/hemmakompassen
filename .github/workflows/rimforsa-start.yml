@@ -2,7 +2,7 @@ name: Rimforsa independent start smoke
 on:
   push:
     branches: [main]
-    paths: ['spel/rimforsa/**', 'tests/rimforsa-start-browser.mjs', 'tests/rimforsa-audio-webkit.mjs', 'tests/rimforsa-cloud-recovery.test.mjs', 'tests/rimforsa-sodraskogsbygden.test.mjs', 'tests/rimforsa-inventory.test.mjs', 'tests/rimforsa-car.test.mjs', 'tests/rimforsa-dragon.test.mjs', 'tests/rimforsa-npc.test.mjs', '.github/workflows/rimforsa-start.yml']
+    paths: ['spel/rimforsa/**', 'tests/rimforsa-school-browser.mjs', 'tests/rimforsa-start-browser.mjs', 'tests/rimforsa-audio-webkit.mjs', 'tests/rimforsa-cloud-recovery.test.mjs', 'tests/rimforsa-sodraskogsbygden.test.mjs', 'tests/rimforsa-inventory.test.mjs', 'tests/rimforsa-car.test.mjs', 'tests/rimforsa-dragon.test.mjs', 'tests/rimforsa-npc.test.mjs', '.github/workflows/rimforsa-start.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,7 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: |
           python3 -m http.server 8765 > /tmp/rimforsa-http.log 2>&1 &
+          node tests/rimforsa-school-browser.mjs
           node tests/rimforsa-audio-webkit.mjs
           node tests/rimforsa-start-browser.mjs
       - uses: actions/upload-artifact@v4
@@ -27,6 +28,8 @@ jobs:
         with:
           name: rimforsa-start
           path: |
+            rimforsa-school-chromium.png
+            rimforsa-school-webkit.png
             rimforsa-start.png
             rimforsa-ginger-house-mobile.png
             rimforsa-ranch-arrival.png
