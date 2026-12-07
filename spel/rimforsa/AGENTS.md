@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: permanent tests/rimforsa-sleigh-minigame.test.mjs med 11 testfall och 805 kontrollpunkter godkända i isolerad körning av testkropparna mot faktisk main-kod (a4343cc1); täcker kurs, båda hastigheter, 11/12 gåvor, tre träffar, paus, sex skärmformat, snapshots och versionskontrakt. Befintlig game-contracts glob inkluderar filen, Node CI ännu ej verifierad. Föregående slädpass start 47819878035, assets 47819878170 och Pages 47819876981 godkända, bred UI 47819877932 underkänd. Tre original-PNG saknas ännu, ingen kartaktivering. Inkorg inga pending, fyra accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – START-SAGA-01: valbar uppläsning ett kapitel i taget med ny tryckgest före nästa kapitel som reserv vid robotisk röst. 18 isolerade assertioner mot faktisk sagamodul med simulerad DOM/TTS godkända. Automatisk uppläsning, hypnosstopp, tyst läge och avslut bevarade. Hörbar röstkvalitet och ny browser/Pages ej verifierade. Tre nya original-PNG saknas på main; ingen kartaktivering. Inkorg inga pending, fyra accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
