@@ -124,6 +124,8 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <p id="lageSagaStatus" role="status" style="font-size:13px"></p>
  <button type="button" class="smallBtn" id="lageSagaPlay">▶ Berätta sagan</button>
  <button type="button" class="smallBtn" id="lageSagaSilent">Läs utan ljud</button>
+ <button type="button" class="smallBtn" id="lageSagaBack" hidden>← Förra bilden</button>
+ <button type="button" class="smallBtn" id="lageSagaListen" hidden>🔊 Lyssna igen</button>
  <button type="button" class="smallBtn" id="lageSagaNext" hidden>Nästa</button>
  <button type="button" class="smallBtn" id="lageSagaSkip">Hoppa över</button>
 </dialog>
@@ -3949,7 +3951,7 @@ if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
 <script>
 (function(){
  'use strict';
- const get=id=>document.getElementById(id),dialog=get('lageSaga'),art=get('lageSagaArt'),practice=get('lageSagaPractice'),caption=get('lageSagaText'),status=get('lageSagaStatus'),play=get('lageSagaPlay'),silent=get('lageSagaSilent'),next=get('lageSagaNext'),skip=get('lageSagaSkip'),replay=get('lageSagaReplay');
+ const get=id=>document.getElementById(id),dialog=get('lageSaga'),art=get('lageSagaArt'),practice=get('lageSagaPractice'),caption=get('lageSagaText'),status=get('lageSagaStatus'),play=get('lageSagaPlay'),silent=get('lageSagaSilent'),next=get('lageSagaNext'),back=get('lageSagaBack'),listen=get('lageSagaListen'),skip=get('lageSagaSkip'),replay=get('lageSagaReplay');
  const scenes=[
   {image:'rimforsa-karta.webp',text:'Det var en gång en pojke som hette Lage. Han bodde i Rimforsa, bland skogar, röda hus och glittrande sjöar.'},
   {image:'helvetets-portar.png',text:'En dag dök märkliga monster upp över hela riket. Några var rädda, andra sprutade vatten och eld. Lage ville bli deras vän.'},
@@ -3964,15 +3966,15 @@ if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
  function remember(){try{localStorage.setItem(key(),'1');}catch{}}
  function cancelVoice(){generation++;if(utterance){utterance.onend=null;utterance.onerror=null;utterance=null;try{window.speechSynthesis?.cancel();}catch{}}}
  function close(){cancelVoice();remember();offered=true;if(dialog.open)dialog.close();window.RimforsaAudio?.setVisible(!document.hidden);replay.focus();}
- function show(){if(dialog.open||locked()||!window.RimforsaStartup.ready())return false;index=-1;voiced=false;offered=true;art.hidden=true;practice.hidden=true;caption.textContent='Vill du höra hur äventyret började?';status.textContent='';play.hidden=false;silent.hidden=false;next.hidden=true;skip.textContent='Hoppa över';dialog.showModal();window.dispatchEvent(new Event('lage-saga-open'));window.RimforsaAudio?.setVisible(false);return true;}
- function render(){cancelVoice();if(index>=scenes.length){close();return;}const scene=scenes[index];caption.textContent=scene.text;practice.hidden=!scene.practice;art.hidden=!scene.image;if(scene.image)art.src='./'+scene.image;status.textContent=(index+1)+' av '+scenes.length;play.hidden=true;silent.hidden=true;next.hidden=false;next.textContent=index===scenes.length-1?'Börja äventyret':'Nästa';if(!voiced)return;
+ function show(){if(dialog.open||locked()||!window.RimforsaStartup.ready())return false;index=-1;voiced=false;offered=true;art.hidden=true;practice.hidden=true;caption.textContent='Vill du höra hur äventyret började?';status.textContent='';play.hidden=false;silent.hidden=false;next.hidden=true;back.hidden=true;listen.hidden=true;skip.textContent='Hoppa över';dialog.showModal();window.dispatchEvent(new Event('lage-saga-open'));window.RimforsaAudio?.setVisible(false);return true;}
+ function render(){cancelVoice();if(index>=scenes.length){close();return;}const scene=scenes[index];caption.textContent=scene.text;practice.hidden=!scene.practice;art.hidden=!scene.image;if(scene.image)art.src='./'+scene.image;status.textContent=(index+1)+' av '+scenes.length;play.hidden=true;silent.hidden=true;next.hidden=false;back.hidden=index===0;listen.hidden=!(window.speechSynthesis&&window.SpeechSynthesisUtterance);next.textContent=index===scenes.length-1?'Börja äventyret':'Nästa';if(!voiced)return;
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){voiced=false;status.textContent+=' · Uppläsning saknas. Läs texten istället.';return;}
   const token=generation;
-  try{const u=new SpeechSynthesisUtterance(scene.text);utterance=u;u.lang='sv-SE';u.rate=.88;const voices=speechSynthesis.getVoices();const sv=voices.find(v=>v.lang.toLowerCase().startsWith('sv'));if(sv)u.voice=sv;u.onend=()=>{if(token!==generation||!dialog.open||document.hidden)return;utterance=null;if(index<scenes.length-1){index++;render();}else{status.textContent='Sagan är slut. Börja äventyret!';}};u.onerror=()=>{if(token!==generation)return;utterance=null;voiced=false;status.textContent='Uppläsningen avbröts. Du kan läsa och gå vidare.';};speechSynthesis.speak(u);}catch{voiced=false;status.textContent='Uppläsningen kunde inte starta. Läs och gå vidare.';}
+  try{const u=new SpeechSynthesisUtterance(scene.text);utterance=u;u.lang='sv-SE';u.rate=.88;const voices=speechSynthesis.getVoices();const sv=voices.find(v=>v.lang.toLowerCase().startsWith('sv'));if(sv)u.voice=sv;u.onend=()=>{if(token!==generation||!dialog.open||document.hidden)return;utterance=null;if(index<scenes.length-1){index++;render();}else{status.textContent='Sagan är slut. Börja äventyret!';}};u.onerror=()=>{if(token!==generation)return;utterance=null;voiced=false;status.textContent='Uppläsningen avbröts. Välj Lyssna igen eller läs vidare.';};speechSynthesis.speak(u);}catch{voiced=false;status.textContent='Uppläsningen kunde inte starta. Läs och gå vidare.';}
  }
- play.addEventListener('click',()=>{voiced=true;index=0;render();});silent.addEventListener('click',()=>{voiced=false;index=0;render();});next.addEventListener('click',()=>{index++;render();});skip.addEventListener('click',close);replay.addEventListener('click',show);
+ play.addEventListener('click',()=>{voiced=true;index=0;render();});silent.addEventListener('click',()=>{voiced=false;index=0;render();});next.addEventListener('click',()=>{index++;render();});back.addEventListener('click',()=>{if(dialog.open&&index>0){index--;render();}});listen.addEventListener('click',()=>{if(dialog.open&&index>=0&&index<scenes.length){voiced=true;render();}});skip.addEventListener('click',close);replay.addEventListener('click',show);
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
- document.addEventListener('visibilitychange',()=>{if(dialog.open&&document.hidden){cancelVoice();voiced=false;status.textContent='Uppläsningen pausades. Fortsätt med Nästa.';}});
+ document.addEventListener('visibilitychange',()=>{if(dialog.open&&document.hidden){cancelVoice();voiced=false;status.textContent='Uppläsningen pausades. Välj Lyssna igen eller Nästa.';}});
  window.RimforsaSaga={isOpen:()=>dialog.open,maybeOpen(){if(offered||locked()||document.hidden)return;if(seen()){offered=true;return;}show();}};
 })();
 </script>

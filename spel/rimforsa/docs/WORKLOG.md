@@ -1,3 +1,7 @@
+## 2026-12-07 – Backa och lyssna igen i sagan
+
+2026-12-07 – START-SAGA-01: föregående kapitel och lyssna igen, även efter tyst läsning eller avbruten uppläsning; tidigare tal avbryts korrekt och gammal callback ignoreras. 28 assertioner mot verklig sagamodul med simulerad DOM/TTS godkända. Ny browser/WebKit/Pages och fysisk svensk röst kvar; inga nya filmillustrationer. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående pepparkakshus: start 47727096300, assets 47727096296 och Pages 47727095328 godkända; bred UI 47727096347 underkänd.
+
 ## 2026-12-07 – Mjukare snöfall vid pepparkakshuset
 
 2026-12-07 – JULHUS-01: mjukare lokalt snöfall med 18 flingor, varierad fallhastighet, sidodrift och toning; reducerad rörelse visar stilla snötäcke och huset ritas inte utanför kameran. 597 assertioner mot faktiskt exekverad husmodul med simulerad canvas samt källkontroll godkända. Ny visuell browser/WebKit/Pages kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404), befintligt biblioteksexemplar inväntas. Föregående solamulett: start 47725546221, assets 47725546098 och Pages 47725544422 godkända; bred UI 47725546174 underkänd.
