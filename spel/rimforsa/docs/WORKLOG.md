@@ -2202,3 +2202,7 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 
 ### 2026-12-03 – LYKTA-LJUS-01
 2026-12-03 – LYKTA-LJUS-01: privat inkorg kontrollerad, inga pending/accepted. Direkt önskemål: Skogens lykta tänds automatiskt när alla sex delar finns; Mörkerskogen i nordvästra Tallheden och djupa delen av Ulrikas grotta blir svarta utan lykta och får rund, mjukt avtonad ljusradie med lykta. UI/minikarta och grottans returknapp bevarade; inga lyktdelar i mörkerzonerna. 20 isolerade prov av samma hjälpfunktioner (delkrav, zongränser, Canvas-anrop) godkända; ny browser/visuell kontroll återstår. Föregående samlarversion start/WebKit 47069746659 och Pages 47069746706 godkända, generellt UI-test 47069746693 rött. Dagsmål oförändrade: 0/2 nya kartor, 0/1 ny portal, 1/1 samlaruppsättning. Mörkerzonerna räknas inte som nya kartor eller portal.
+
+
+### 2026-12-07 – LJUD-03 badspelets slutåterkoppling
+2026-12-07 – LJUD-03: badspelet fryser spelomgången när alla fem sjömynt hittats, så Lage inte kan förlora efter vinst. Befintlig fanfar vid vinst, förlustsignal vid sista hjärtat och myntljud vid övriga fynd, endast vid tillståndsövergång. 209 isolerade assertioner mot verklig modul och signalvillkor godkända; ny browser/WebKit/Pages och hörbar kontroll kvar. Kod 2270e7ab, script v11 cd4da0a2. Inkorg inga pending, två accepted kvar. SODER-01 PNG och dess blob saknas på GitHub (404).
