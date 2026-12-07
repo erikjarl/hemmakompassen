@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – BIL-01: deterministisk racingmotor byggd ovanpå Bilvärldens spårade slutna bana, tre körfält, gas/broms, tre varv, tidtagning, paus/omstart och varv-/mål-event. 7245 isolerade kontroller godkända, permanent Node-test tillagt. UI, blå racerbil med blixt och dekaler, ljud, integration och faktiskt browserprov kvar. Sjölandet fortfarande bildblockerat; föregående start och served assets godkända, bred UI underkänd. Inkorg inga pending, fem accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – BIL-01: fristående race.html och race-ui.js, originalbanans bildutsnitt (reservgrafik vid bildfel), kodritad blå pixelbil med gul blixt och dekaler, gas/broms via mobilknappar eller piltangenter, varv/tid, paus, omstart, automatisk paus vid dold flik och stängning. 20 isolerade DOM/RAF-/regelkontroller godkända. Bildbaserad bilsprite, kontinuerligt motorljud, huvudvärldens entré, faktisk browserkontroll och mer utmanande tävlingsmoment kvar. Sjölandet fortfarande bildblockerat; föregående start och assets godkända, bred UI underkänd. Inkorg inga pending, fem accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
