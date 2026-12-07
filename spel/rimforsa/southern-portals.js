@@ -1,8 +1,8 @@
 /* Southern route adapter: original PNGs must be available before entering each new world. */
 (function(root){
 'use strict';
-const chain=['sodraskogsbygden','vinterbygden','bilvarlden'];
-function geometry(id){return {sodraskogsbygden:root.RimforsaSodraSkogsbygdenGeometry,vinterbygden:root.RimforsaVinterbygdenGeometry,bilvarlden:root.RimforsaBilvarldenGeometry}[id];}
+const chain=['sodraskogsbygden','vinterbygden','bilvarlden','sjolandet'];
+function geometry(id){return {sodraskogsbygden:root.RimforsaSodraSkogsbygdenGeometry,vinterbygden:root.RimforsaVinterbygdenGeometry,bilvarlden:root.RimforsaBilvarldenGeometry,sjolandet:root.RimforsaSjolandetGeometry}[id];}
 function crossing(region,x,y,dy,ready){
  if(![x,y,dy].every(Number.isFinite)||!dy||typeof ready!=='function')return null;
  const i=chain.indexOf(region),from=geometry(region),direction=Math.sign(dy),toId=chain[i+direction],to=geometry(toId);

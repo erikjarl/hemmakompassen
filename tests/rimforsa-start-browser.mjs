@@ -757,8 +757,8 @@ try {
    return {south,offroad,enter,checks,route};
   });
   assert(result.south&&result.offroad&&result.enter&&result.checks.every(Boolean)&&result.route>0,JSON.stringify(result));
-  await kisaPage.waitForFunction(()=>['RimforsaSodraSkogsbygdenWorld','RimforsaVinterbygdenWorld','RimforsaBilvarldenWorld'].every(id=>window[id]?.artworkReady()),{},{timeout:25000});
-  for(const [world,asset] of [['RimforsaSodraSkogsbygdenWorld','sodraskogsbygden'],['RimforsaVinterbygdenWorld','vinterbygden'],['RimforsaBilvarldenWorld','bilvarlden']])await verifyStaticRaster(kisaPage,world,'./'+asset+'.png?v=1',asset);
+  await kisaPage.waitForFunction(()=>['RimforsaSodraSkogsbygdenWorld','RimforsaVinterbygdenWorld','RimforsaBilvarldenWorld','RimforsaSjolandetWorld'].every(id=>window[id]?.artworkReady()),{},{timeout:25000});
+  for(const [world,asset] of [['RimforsaSodraSkogsbygdenWorld','sodraskogsbygden'],['RimforsaVinterbygdenWorld','vinterbygden'],['RimforsaBilvarldenWorld','bilvarlden'],['RimforsaSjolandetWorld','sjolandet']])await verifyStaticRaster(kisaPage,world,'./'+asset+'.png?v=1',asset);
   assert(await kisaPage.evaluate(()=>{const w=window.RimforsaSodraSkogsbygdenWorld,k=window.RimforsaKisaWorld;return w.crossing('kisa',k.roadX(1060),1060,1,k)?.region==='sodraskogsbygden';}));
   const kisaFinds=await kisaPage.evaluate(()=>window.RimforsaInventory.sets.flatMap(s=>s.parts).filter(p=>p.region==='kisa'));
   for(const p of kisaFinds){assert(await kisaPage.evaluate(p=>window.__rimforsaTest.canStand(p.x,p.y),p));await kisaPage.evaluate(p=>window.__rimforsaTest.moveTo(p.x,p.y),p);await kisaPage.waitForFunction(id=>window.__rimforsaTest.bag.has(id),p.id);}
@@ -766,7 +766,7 @@ try {
   const back=await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(500,26);if(t.crossSouthPortal(-1))return false;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';});assert(back);
   console.log('KISA ARTWORK AND ROAD ROUNDTRIP',result,back);
   // Real browser, actual map buttons at the road boundaries, forward and back.
-  const chain=[['kisa','RimforsaKisaWorld','goSodra'],['sodraskogsbygden','RimforsaSodraSkogsbygdenWorld','goWinter'],['vinterbygden','RimforsaVinterbygdenWorld','goCarWorld'],['bilvarlden','RimforsaBilvarldenWorld',null]];
+  const chain=[['kisa','RimforsaKisaWorld','goSodra'],['sodraskogsbygden','RimforsaSodraSkogsbygdenWorld','goWinter'],['vinterbygden','RimforsaVinterbygdenWorld','goCarWorld'],['bilvarlden','RimforsaBilvarldenWorld','goLakeWorld'],['sjolandet','RimforsaSjolandetWorld',null]];
   assert(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,w=window.RimforsaSouthWorld;t.moveTo(w.roadX(1060),1060);return t.crossSouthPortal(1)&&t.region()==='kisa';}));
   async function southShortcut(index,dy){
    const [id,world,button]=chain[index],to=chain[index+dy][0],buttonId=dy>0?button:chain[index-1][2];
@@ -788,7 +788,7 @@ try {
   assert(await kisaPage.locator('.sleigh-dialog [data-restart]').isVisible());
   await kisaPage.locator('.sleigh-dialog [data-close]').click();
   assert(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,p=window.RimforsaVinterbygdenWorld.landmarks.sleigh;return !window.RimforsaSleighMinigame.isOpen()&&t.region()==='vinterbygden'&&Math.hypot(t.state.x-p.x,t.state.y-p.y)<38;}));
-  await southShortcut(2,1);await southShortcut(3,-1);await southShortcut(2,-1);await southShortcut(1,-1);
+  await southShortcut(2,1);await southShortcut(3,1);await southShortcut(4,-1);await southShortcut(3,-1);await southShortcut(2,-1);await southShortcut(1,-1);
   assert(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest,k=window.RimforsaKisaWorld;t.moveTo(k.roadX(26),26);return t.crossSouthPortal(-1)&&t.region()==='south';}));
   console.log('SOUTHERN ORIGINAL MAPS REAL BROWSER SHORTCUT ROUNDTRIP AND SLEIGH RETURN OK');
   const edgeCases=await kisaPage.evaluate(()=>{
@@ -835,15 +835,15 @@ try {
   const followerPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try{
    const errors=[];followerPage.on('pageerror',e=>errors.push(e.message));
-   const ready=()=>followerPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&['RimforsaSodraSkogsbygdenWorld','RimforsaVinterbygdenWorld','RimforsaBilvarldenWorld','RimforsaRanchWorld','RimforsaKisaWorld'].every(id=>window[id]?.artworkReady()),{},{timeout:25000});
+   const ready=()=>followerPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&['RimforsaSodraSkogsbygdenWorld','RimforsaVinterbygdenWorld','RimforsaBilvarldenWorld','RimforsaSjolandetWorld','RimforsaRanchWorld','RimforsaKisaWorld'].every(id=>window[id]?.artworkReady()),{},{timeout:25000});
    await followerPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});await ready();
    const trip=await followerPage.evaluate(()=>{
     const t=window.__rimforsaTest,m=t.monsters,saveKey='rimforsa-monsters-robot-v1',out=[];
     if(!m.open('robot'))return {error:'hypnosis failed'};
     for(let i=0;i<3;i++){m.game.elapsed=i+1;m.game.position=.5;m.strike();}
     if(m.robot.mode!=='follow'||localStorage.getItem(saveKey)!==null)return {error:'unexpected initial save'};
-    const worlds={south:window.RimforsaSouthWorld,kisa:window.RimforsaKisaWorld,sodraskogsbygden:window.RimforsaSodraSkogsbygdenWorld,vinterbygden:window.RimforsaVinterbygdenWorld,bilvarlden:window.RimforsaBilvarldenWorld};
-    const legs=[['rimforsa','south',1],['south','kisa',1],['kisa','sodraskogsbygden',1],['sodraskogsbygden','vinterbygden',1],['vinterbygden','bilvarlden',1],['bilvarlden','vinterbygden',-1],['vinterbygden','sodraskogsbygden',-1],['sodraskogsbygden','kisa',-1],['kisa','south',-1],['south','rimforsa',-1],['rimforsa','ranch',-1]];
+    const worlds={south:window.RimforsaSouthWorld,kisa:window.RimforsaKisaWorld,sodraskogsbygden:window.RimforsaSodraSkogsbygdenWorld,vinterbygden:window.RimforsaVinterbygdenWorld,bilvarlden:window.RimforsaBilvarldenWorld,sjolandet:window.RimforsaSjolandetWorld};
+    const legs=[['rimforsa','south',1],['south','kisa',1],['kisa','sodraskogsbygden',1],['sodraskogsbygden','vinterbygden',1],['vinterbygden','bilvarlden',1],['bilvarlden','sjolandet',1],['sjolandet','bilvarlden',-1],['bilvarlden','vinterbygden',-1],['vinterbygden','sodraskogsbygden',-1],['sodraskogsbygden','kisa',-1],['kisa','south',-1],['south','rimforsa',-1],['rimforsa','ranch',-1]];
     for(const [from,to,dy] of legs){
      if(t.region()!==from)return {error:'wrong origin',from,out};
      const y=dy>0?1060:26,x=from==='rimforsa'?(dy>0?490:window.RimforsaRanchWorld.target('rimforsa').x):worlds[from].roadX(y);
@@ -854,14 +854,14 @@ try {
     }
     return {out};
    });
-   assert(!trip.error&&trip.out.length===11&&trip.out.every(x=>x.follow&&x.near&&x.safe&&x.unsaved),JSON.stringify(trip));
+   assert(!trip.error&&trip.out.length===13&&trip.out.every(x=>x.follow&&x.near&&x.safe&&x.unsaved),JSON.stringify(trip));
    await followerPage.locator('#miniMapBtn').tap();await followerPage.locator('#goPenHome').tap();
    await followerPage.waitForFunction(()=>window.__rimforsaTest.monsters.robot.mode==='collected'&&window.__rimforsaTest.region()==='ranch',{},{timeout:35000});
    assert.equal(await followerPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-robot-v1')).robot),true);
    await followerPage.reload({waitUntil:'load'});await ready();
    assert(await followerPage.evaluate(()=>{const t=window.__rimforsaTest,m=t.monsters.robot;return m.mode==='collected'&&m.region==='ranch'&&window.RimforsaRanchWorld.canStand(m.x,m.y);}));
    assert.deepEqual(errors,[]);
-   console.log('SOUTHERN FOLLOWER 11 PORTALS RANCH DELIVERY AND GUEST SAVE RELOAD OK',trip.out.map(x=>x.to));
+   console.log('SOUTHERN FOLLOWER 13 PORTALS RANCH DELIVERY AND GUEST SAVE RELOAD OK',trip.out.map(x=>x.to));
   }finally{await followerPage.close();}
   // Real image decoding, mobile form, failure/reload/idempotency. No live inbox pollution.
  const monsterPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
