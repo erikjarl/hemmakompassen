@@ -1,3 +1,7 @@
+## 2026-12-07 – Permanenta slädregressionstester
+
+2026-12-07 – VINTER-01: permanent tests/rimforsa-sleigh-minigame.test.mjs med 11 testfall och 805 kontrollpunkter godkända i isolerad körning av testkropparna mot faktisk main-kod (a4343cc1); täcker kurs, båda hastigheter, 11/12 gåvor, tre träffar, paus, sex skärmformat, snapshots och versionskontrakt. Befintlig game-contracts glob inkluderar filen, Node CI ännu ej verifierad. Föregående slädpass start 47819878035, assets 47819878170 och Pages 47819876981 godkända, bred UI 47819877932 underkänd. Tre original-PNG saknas ännu, ingen kartaktivering. Inkorg inga pending, fyra accepted.
+
 ## 2026-12-07 – Vägledning till nästa julklapp
 
 2026-12-07 – VINTER-01: slädspelet visar nästa julklapps körfält och meddelar när mållinjen närmar sig; paus/slut hanteras separat (eea69fb4), 156 isolerade spelmotor-/vägledningsassertioner vid båda hastigheterna godkända, script v7 (c2d5af06/2af44acd). Ny browser/WebKit och Pages kvar. Föregående saga: start 47817270783, assets 47817270698, Pages 47817269449 och game-contracts 146622514377 godkända. Bred UI 47817270694 faller före browser på 51 funktionella HK-kontraktstestfel, bl.a. schysstaDecisionUnverified is not defined; inte åtgärdat i separat spelspår. Tre original-PNG saknas ännu, ingen kartaktivering. Inkorg inga pending, fyra accepted.
