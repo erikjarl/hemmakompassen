@@ -322,7 +322,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=25"></script>
+<script src="./inventory.js?v=26"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -738,8 +738,9 @@ let homeTreasureBalance=0;
  const tracker=window.RimforsaInventory.createHintTracker(),trackingHint=document.getElementById('trackingHint'),trackingText=document.getElementById('trackingText'),trackingArrow=document.getElementById('trackingArrow'),trackingProximity=document.getElementById('trackingProximity');
  let lastTrackingUpdate=0;
  function refreshTracking(){
-  const kind=tracker.kind();
-  const hint=kind?tracker.read(region,state,monsters.all,new Set(bag.collectedParts()),bag.completedSet(kind)):null;
+  const target=tracker.target(),kind=target?.kind;
+  const found=kind?new Set(bag.collectedParts()):null;
+  const hint=kind?tracker.read(region,state,monsters.all,found,bag.completedSet(kind)):null;
   const text=hint?(hint.kind==='lost-compass'?'🧭 ':'🌙 ')+hint.name+': '+hint.direction+(hint.distance<=24?'!':' – '+hint.range+'.'):'';
   if(trackingText.textContent!==text)trackingText.textContent=text;
   const arrow=hint?.arrow||'',meter=hint?'●'.repeat(hint.proximity)+'○'.repeat(4-hint.proximity):'';
@@ -748,7 +749,11 @@ let homeTreasureBalance=0;
   trackingHint.hidden=!hint;
   if(kind&&!hint){
    const notice=document.getElementById('quickPowerNotice');
-   if(bag.completedSet(kind))notice.textContent=kind==='lost-compass'?'Kompassen tappade målet. Sök igen för att hitta nästa monster.':'Månstenens mål är inte längre tillgängligt. Sök igen för nästa fynd.';
+   if(!bag.completedSet(kind))return;
+   if(kind==='moon-stone'&&found.has(target.id))notice.textContent='🌙 Du hittade fyndet! Sök igen för nästa fynd.';
+   else if(kind==='lost-compass'&&monsters.all.some(m=>m.id===target.id&&['follow','collected'].includes(m.mode)))notice.textContent='🧭 Du hittade monstret! Sök igen för nästa monster.';
+   else if(target.region!==region)notice.textContent='Du har bytt karta. Sök igen på den här kartan.';
+   else notice.textContent=kind==='lost-compass'?'Kompassen tappade målet. Sök igen för att hitta nästa monster.':'Månstenens mål är inte längre tillgängligt. Sök igen för nästa fynd.';
   }
  }
  document.getElementById('stopTracking').addEventListener('click',()=>{tracker.clear();document.getElementById('quickPowerNotice').textContent='';refreshTracking();});
@@ -3237,7 +3242,7 @@ function tick(now){
  if(worldPlaying)powers.tick(dt);
  refreshQuickPowers(worldPlaying);
  if(now-lastTrackingUpdate>=300){lastTrackingUpdate=now;refreshTracking();}
- const powerStatus=document.getElementById('powerStatus'),powerText=powers.statusText();if(powerStatus.textContent!==powerText)powerStatus.textContent=powerText;powerStatus.hidden=!powerText;
+ const powerStatus=document.getElementById('powerStatus'),powerText=[powers.statusText(),worldPlaying&&hasLantern()&&window.RimforsaDarkness.darkMap(region,state.x,state.y)?'🏮 Lyktan lyser':''].filter(Boolean).join(' · ');if(powerStatus.textContent!==powerText)powerStatus.textContent=powerText;powerStatus.hidden=!powerText;
  document.getElementById('hypTroll').hidden=!(worldPlaying&&region==='rimforsa'&&!state.inHeli&&!state.inCar&&nearTroll()&&monsters.troll.mode==='wild');
  let previousHeli=worldPlaying&&state.inHeli?{...helicopter.position}:null;
  if(worldPlaying&&!state.inCar&&!state.inHeli)advanceJump(dt);else cancelJump();
