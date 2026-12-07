@@ -2233,3 +2233,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 
 - Cachade bilder går via samma startfunktioner som load-händelser, dubletter ignoreras efter lyckad initiering, fel återställer flaggan. Spelcommit 0deecd82; 18 isolerade händelseassertioner godkända.
 - Start 47769486784 klarade samlarkrafter men timeout vid omladdning (rad 728), grundorsak inte fastställd. Assets 47769486950 godkänt, bred UI 47769486945 underkänt. Ny browser/Pages och ljud-WebKit kvar. Inkorg inga pending, två accepted; SODER-01 PNG fortsatt 404.
+
+### 2026-12-07 – START-LOAD-01/FOEREMAL-01: återstart med komplett Frostkrona
+
+- Initial renderBag låg före monsterdeklarationen, trots ny läsning av monsters.all vid komplett Frostkrona. Flyttad till slutet av spelinitialiseringen, commit 34142049. Sex isolerade ordnings-/tillståndsprov och sju inline-syntaxkontroller godkända. Ny browser/WebKit/Pages kvar.
+- Föregående start 47771561599 timeout vid reload efter godkända kraftprov; assets 47771561731 godkänt, bred UI 47771561543 underkänt. Inkorg inga pending, två accepted. SODER-01 bild fortsatt 404.
