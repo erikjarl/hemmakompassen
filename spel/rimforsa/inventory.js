@@ -95,7 +95,7 @@
   function eligible(m,region,from){return m.ready&&m.mode==='wild'&&m.region===region&&region!=='boat'&&(!m.external||m.nativeWild)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.hypot(m.x-from.x,m.y-from.y)<=180;}
   return {
    activate(id,{unlocked,region,from,monsters=[],riding=false}={}){
-    if(!unlocked||!POWER_RULES[id]||riding||!from||!Number.isFinite(from.x)||!Number.isFinite(from.y)||clock<ready[id])return null;
+    if(!unlocked||!Object.hasOwn(POWER_RULES,id)||riding||!from||!Number.isFinite(from.x)||!Number.isFinite(from.y)||clock<ready[id])return null;
     // Do not consume the sun power while a monster is following Lage.
     if(id==='sun-amulet'&&monsters.some(m=>m.mode==='follow'&&m.region===region))return null;
     const rule=POWER_RULES[id];

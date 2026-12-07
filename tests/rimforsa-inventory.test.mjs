@@ -170,3 +170,50 @@ test('visual guidance gives eight compass arrows and a four-level proximity indi
  for(const [distance,level] of [[24,4],[25,3],[90,3],[91,2],[240,2],[241,1]])assert.equal(get(distance,0).proximity,level);
  assert.equal(get(0,0).arrow,'★');
 });
+
+test('sun amulet preserves its charge while a monster follows Lage',()=>{
+ const c={};vm.runInNewContext(script,c);const p=c.RimforsaInventory.createPowers();
+ const opts={unlocked:true,region:'kisa',from:{x:50,y:50}};
+ const follower={id:'siso',region:'kisa',mode:'follow',ready:true,x:55,y:50};
+ assert.equal(p.activate('sun-amulet',{...opts,monsters:[follower]}),null);
+ assert.equal(p.cooldown('sun-amulet'),0);
+ assert.equal(p.remaining('sun-amulet'),0);
+ assert.equal(p.walkMultiplier(),1);
+ assert.equal(p.activate('sun-amulet',{...opts,monsters:[{...follower,mode:'collected'}]}),true);
+ assert.equal(p.walkMultiplier(),1.35);
+ assert.equal(p.walkMultiplier(true),1);
+});
+
+test('compass suggests only other known regions with discoverable wild monsters',()=>{
+ const c={};vm.runInNewContext(script,c);const inv=c.RimforsaInventory;
+ const labels={rimforsa:'Rimforsa',kisa:'Kisa',west:'Ulrika',alvangen:'Älvängen'};
+ const m=(region,props={})=>({region,ready:true,mode:'wild',x:10,y:15,...props});
+ const monsters=[m('rimforsa'),m('kisa'),m('kisa'),m('west'),m('alvangen'),
+  m('west',{mode:'follow'}),m('west',{mode:'collected'}),m('west',{ready:false}),
+  m('west',{x:NaN}),m('boat'),m('toString')];
+ const choices=inv.monsterRegions('rimforsa',monsters,labels);
+ assert.deepEqual(Array.from(choices,v=>[v.region,v.count]),[['kisa',2],['west',1],['alvangen',1]]);
+ assert(choices.every(v=>!Object.hasOwn(v,'x')&&!Object.hasOwn(v,'y')));
+ assert(inv.monsterRegions('kisa',monsters,labels).every(v=>v.region!=='kisa'));
+ assert.equal(inv.monsterRegions('rimforsa',[],labels).length,0);
+});
+
+test('frost crown chooses nearest eligible land monster and does not charge on failure',()=>{
+ const c={};vm.runInNewContext(script,c);const p=c.RimforsaInventory.createPowers();
+ const opts={unlocked:true,region:'kisa',from:{x:0,y:0}};
+ const m=(id,x,props={})=>({id,region:'kisa',ready:true,mode:'wild',x,y:0,...props});
+ const excluded=[m('far',181),m('external',10,{external:true}),m('caught',5,{mode:'collected'}),m('not-ready',5,{ready:false}),m('other',5,{region:'west'})];
+ assert.equal(p.activate('frost-crown',{...opts,monsters:excluded}),null);
+ assert.equal(p.cooldown('frost-crown'),0);
+ assert.equal(p.activate('frost-crown',{...opts,monsters:[...excluded,m('ordinary',100),m('native',50,{external:true,nativeWild:true})]}),'native');
+ assert.equal(p.remaining('frost-crown'),12);
+ assert.equal(p.cooldown('frost-crown'),45);
+});
+
+test('unknown or inherited power IDs cannot accidentally activate the sun amulet',()=>{
+ const c={};vm.runInNewContext(script,c);const p=c.RimforsaInventory.createPowers();
+ const opts={unlocked:true,region:'kisa',from:{x:0,y:0}};
+ for(const id of ['unknown','toString','constructor','__proto__'])assert.equal(p.activate(id,opts),null);
+ assert.equal(p.walkMultiplier(),1);assert.equal(p.remaining('sun-amulet'),0);assert.equal(p.cooldown('sun-amulet'),0);
+ assert.equal(p.activate('sun-amulet',opts),true);
+});

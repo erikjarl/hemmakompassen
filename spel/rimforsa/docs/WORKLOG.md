@@ -1,3 +1,7 @@
+## 2026-12-07 – Permanenta regressionstester för föremålens krafter
+
+2026-12-07 – FOEREMAL-01: fyra permanenta regressionstester i tests/rimforsa-inventory.test.mjs för solamulett under monsterfölje, kompassens kartförslag, frostkronans målval/ej förbrukad laddning och ogiltiga kraft-ID. Kraftmotorn avvisar även ärvda objektnamn (Object.hasOwn) istället för oavsiktlig solaktivering. 4 nya testfall, 24 assertioner mot faktisk kod i isolerad JS-körning godkända; ordinarie Node/CI/WebKit/Pages kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående pepparkakshus: start 47733681314, assets 47733681370 och Pages 47733680051 godkända; bred UI 47733681367 underkänd.
+
 ## 2026-12-07 – Direkttryck på pepparkakshuset
 
 2026-12-07 – JULHUS-01: direkt tryck på pepparkakshusets tak eller fasad på spelplanen leder till säker entré (770,216), inte huskollision; odlingsytorna och övriga världars tryck oförändrade. 6535 assertioner mot verklig husmodul och uttagen tryckkod godkända. Ny visuell browser/WebKit/Pages kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående startförbättring: start 47731995327, assets 47731995350 och Pages 47731994114 godkända; UI 47731995303: game-contracts godkänt, visual föll i Hemmakompassens Schyssta-listan/FUN-03 kontrakt (ReferenceError), ej ändrat i spelpass.
