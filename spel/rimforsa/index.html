@@ -275,7 +275,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 </script>
 <script src="./save-storage.js?v=11"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
-<script src="./audio.js?v=51"></script>
+<script src="./audio.js?v=52"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=3"></script>
@@ -1269,9 +1269,9 @@ function worldIsPlaying(){return window.RimforsaStartup.ready()&&!window.Rimfors
 function jumpHeight(){return jumpTime>0?Math.round(JUMP_HEIGHT*Math.sin(Math.PI*(1-jumpTime/JUMP_DURATION))):0;}
 function startJump(){if(performance.now()<sleepUntil)return false;
  if(!worldIsPlaying()||state.inCar||state.inHeli||jumpTime>0||jumpCooldown>0)return false;
- jumpTime=JUMP_DURATION;jumpCooldown=JUMP_DURATION+.14;return true;
+ jumpTime=JUMP_DURATION;jumpCooldown=JUMP_DURATION+.14;audio.playerJump?.(false);return true;
 }
-function advanceJump(dt){jumpTime=Math.max(0,jumpTime-dt);jumpCooldown=Math.max(0,jumpCooldown-dt);}
+function advanceJump(dt){const airborne=jumpTime>0;jumpTime=Math.max(0,jumpTime-dt);jumpCooldown=Math.max(0,jumpCooldown-dt);if(airborne&&jumpTime===0)audio.playerJump?.(true);}
 function cancelJump(){jumpTime=0;jumpCooldown=0;}
 const boatKeys={up:false,down:false,left:false,right:false};
 const BOAT_COIN_TARGET=8;
