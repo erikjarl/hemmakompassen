@@ -726,8 +726,12 @@ let homeTreasureBalance=0;
   if(trackingArrow.textContent!==arrow)trackingArrow.textContent=arrow;
   if(trackingProximity.textContent!==meter)trackingProximity.textContent=meter;
   trackingHint.hidden=!hint;
+  if(kind&&!hint){
+   const notice=document.getElementById('quickPowerNotice');
+   if(bag.completedSet(kind))notice.textContent=kind==='lost-compass'?'Kompassen tappade målet. Sök igen för att hitta nästa monster.':'Månstenens mål är inte längre tillgängligt. Sök igen för nästa fynd.';
+  }
  }
- document.getElementById('stopTracking').addEventListener('click',()=>{tracker.clear();refreshTracking();});
+ document.getElementById('stopTracking').addEventListener('click',()=>{tracker.clear();document.getElementById('quickPowerNotice').textContent='';refreshTracking();});
  const bagOverlay=document.getElementById('bagOverlay'),bagList=document.getElementById('bagList'),bagCount=document.getElementById('bagCount'),bagStatus=document.getElementById('bagStatus');
  function useReserve(target){
   if(![carFuel,boatFuel,heliFuel].includes(target)||target.snapshot().level>=100)return false;
@@ -895,7 +899,8 @@ let homeTreasureBalance=0;
     if(n===set.total){
      const use=document.createElement('button'),result=document.createElement('p');
      use.type='button';use.className='smallBtn';use.dataset.collectionPower=set.id;
-     use.textContent=timedPowerLabel(set.id,frost?'❄️ Frys monster':'☀️ Spring snabbare');
+     const target=frost&&!state.inCar&&!state.inHeli&&!powers.cooldown(set.id)?powers.frostTarget?.(region,state,monsters.all):null;
+     use.textContent=timedPowerLabel(set.id,frost?(target?.name?'❄️ Frys '+target.name:'❄️ Frys monster'):'☀️ Spring snabbare');
      use.disabled=!!powers.cooldown(set.id);result.setAttribute('role','status');
      use.addEventListener('click',()=>{
       if(bagOverlay.hidden||!bag.completedSet(set.id)||game.snapshot().hearts<=0)return;
