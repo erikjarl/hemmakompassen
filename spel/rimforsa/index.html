@@ -1367,16 +1367,21 @@ function loadMask(){if(maskLoaded||!maskImage.complete||!maskImage.naturalWidth)
 // Report each actual resource immediately, even before the next animation frame.
 // A decoded mask can still fail while constructing its collision data.
 function reportStartupResources(){window.RimforsaStartup.update(imageLoaded,maskLoaded,spriteLoaded);}
-maskImage.addEventListener('load',()=>{
+function onStartupMaskLoad(){
+ if(maskLoaded)return;
  try{loadMask();reportStartupResources();}
- catch(err){console.error('Rimforsa gångkarta',err);window.RimforsaStartup.fail('Gångkartan kunde inte förberedas. Ladda om spelet och försök igen.');}
-});
-tiles.addEventListener('load',()=>{
+ catch(err){maskLoaded=false;console.error('Rimforsa gångkarta',err);window.RimforsaStartup.fail('Gångkartan kunde inte förberedas. Ladda om spelet och försök igen.');}
+}
+function onStartupMapLoad(){
+ if(imageLoaded)return;
  imageLoaded=true;
  try{if(maskLoaded)syncWildNpcs();reportStartupResources();}
- catch(err){console.error('Rimforsa karta',err);window.RimforsaStartup.fail('Rimforsas karta kunde inte förberedas. Ladda om spelet och försök igen.');}
-});
-sprite.addEventListener('load',()=>{spriteLoaded=true;reportStartupResources();});
+ catch(err){imageLoaded=false;console.error('Rimforsa karta',err);window.RimforsaStartup.fail('Rimforsas karta kunde inte förberedas. Ladda om spelet och försök igen.');}
+}
+function onStartupSpriteLoad(){if(spriteLoaded)return;spriteLoaded=true;reportStartupResources();}
+maskImage.addEventListener('load',onStartupMaskLoad);
+tiles.addEventListener('load',onStartupMapLoad);
+sprite.addEventListener('load',onStartupSpriteLoad);
 maskImage.addEventListener('error',()=>{message.textContent='Gångkartan kunde inte laddas. Ladda om sidan.';window.RimforsaStartup.fail('Gångkartan kunde inte laddas. Försök igen.');});
 tiles.addEventListener('error',()=>window.RimforsaStartup.fail('Rimforsas karta kunde inte laddas. Försök igen.'));
 sprite.addEventListener('error',()=>window.RimforsaStartup.fail('Lages bild kunde inte laddas. Försök igen.'));
@@ -3980,9 +3985,10 @@ reset({clearMoney:false});
 southArt.src='./helvetets-portar.png?v=3';
 if(southArt.complete&&southArt.naturalWidth)southArt.onload();
  tiles.src='./rimforsa-karta.webp?v=2';maskImage.src='./car-water-mask.png?v=1';sprite.src='./lage-sprites.png';
-if(tiles.complete&&tiles.naturalWidth)imageLoaded=true;
-if(sprite.complete&&sprite.naturalWidth)spriteLoaded=true;
-if(!maskLoaded&&maskImage.complete&&maskImage.naturalWidth)loadMask();
+// Cached resources must follow the same guarded initialization as load events.
+if(tiles.complete&&tiles.naturalWidth)onStartupMapLoad();
+if(sprite.complete&&sprite.naturalWidth)onStartupSpriteLoad();
+if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
 })();
 
 </script>
