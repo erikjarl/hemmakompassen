@@ -2218,3 +2218,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 
 ### 2026-12-07 – START-LOAD-01 resurshändelser
 2026-12-07 – START-LOAD-01: laddningsindikatorn uppdateras direkt vid varje resurs händelse; fel i bearbetning av gångmask eller kartans NPC-initiering visar återhämtningsbart besked. Första ritade spelbilden krävs fortfarande. 31 isolerade assertioner mot verklig händelsekod i alla sex laddningsordningar och två felvägar godkända (0dcf63d9); ny browser/WebKit/Pages och verklig nätverksfelssimulering kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående kraftstatus: start 47742114194 och assets 47742114005 godkända, bred UI 47742114037 underkänd.
+
+### 2026-12-07 – FOEREMAL-01: Frostkronans mål på snabbknappen
+
+- Gemensamt målval i inventory.js, namngiven knapp i index.html; commits 3afed3b4 och b9dfa136. 9 faktiska inventarieassertioner och 8 simulerade DOM-assertioner godkända. Ny browser/WebKit/Pages och mobilvisuell kontroll kvar.
+- SODER-01 originalfil ännu 404 på main; befintlig biblioteksbild bevaras. Inkorg: inga pending, två accepted.
