@@ -275,7 +275,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 </script>
 <script src="./save-storage.js?v=11"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
-<script src="./audio.js?v=52"></script>
+<script src="./audio.js?v=53"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=3"></script>
@@ -1273,6 +1273,12 @@ function startJump(){if(performance.now()<sleepUntil)return false;
 }
 function advanceJump(dt){const airborne=jumpTime>0;jumpTime=Math.max(0,jumpTime-dt);jumpCooldown=Math.max(0,jumpCooldown-dt);if(airborne&&jumpTime===0)audio.playerJump?.(true);}
 function cancelJump(){jumpTime=0;jumpCooldown=0;}
+let footstepDistance=0,footstepAlternate=false;
+function updateFootsteps(distance,grounded){
+ if(!grounded||!Number.isFinite(distance)||distance<=0){footstepDistance=0;return;}
+ footstepDistance+=Math.min(distance,28);
+ if(footstepDistance>=42){footstepDistance%=42;footstepAlternate=!footstepAlternate;audio.playerStep?.(footstepAlternate);}
+}
 const boatKeys={up:false,down:false,left:false,right:false};
 const BOAT_COIN_TARGET=8;
 const boatState={active:false,x:374,y:283,vx:0,vy:0,angle:0,hearts:3,coins:[],collected:0,message:'',flash:0,invul:0,done:false};
@@ -3160,6 +3166,7 @@ function tick(now){
  document.getElementById('hypTroll').hidden=!(worldPlaying&&region==='rimforsa'&&!state.inHeli&&!state.inCar&&nearTroll()&&monsters.troll.mode==='wild');
  let previousHeli=worldPlaying&&state.inHeli?{...helicopter.position}:null;
  if(worldPlaying&&!state.inCar&&!state.inHeli)advanceJump(dt);else cancelJump();
+ if(!worldPlaying||state.inCar||state.inHeli||jumpTime>0)updateFootsteps(0,false);
  iceBtn.hidden=!state.inHeli||region!=="rimforsa";iceBtn.disabled=region!=="rimforsa"||!worldPlaying||heliCrashTime>0||iceCooldown>0||dragon.isAway();
  jumpBtn.disabled=!worldPlaying||state.inCar||state.inHeli||jumpCooldown>0;
  if(worldPlaying){
@@ -3225,7 +3232,9 @@ function tick(now){
       const speed=(jumpTime>0?165:143)*powers.walkMultiplier(monsters.all.some(m=>m.mode==='follow'&&m.region===region));
       const step=Math.min(speed*dt,byKeys?speed*dt:len);
       const direction=byKeys?edgeAssistedDirection(dx,dy):{x:dx,y:dy};
+      const beforeWalkX=state.x,beforeWalkY=state.y;
       const moved=slideMove(direction.x*step,direction.y*step);
+      updateFootsteps(moved?Math.hypot(state.x-beforeWalkX,state.y-beforeWalkY):0,jumpTime===0&&performance.now()>=sleepUntil);
       if(!moved&&!byKeys){
        // Om en liten sidokorrigering har flyttat Lage från den planerade
        // rutten, prova en gång från hans VERKLIGA position till slutmålet.
@@ -3244,9 +3253,9 @@ function tick(now){
         state.phase+=dt*9;stepProgress+=dt;
         if(stepProgress>.11){updateMessage();stepProgress=0;}
       }else state.phase=0;
-    }else state.phase=0;
+    }else{state.phase=0;updateFootsteps(0,false);}
   }
-   if(crossSouthPortal(dy,dx)||finishMapPortalRoute())previousHeli=null;
+   if(crossSouthPortal(dy,dx)||finishMapPortalRoute()){previousHeli=null;updateFootsteps(0,false);}
    findMapPart();
    if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli,(m,r)=>powers.frozen(m,r))){audio.hypnosisCue?.('home');message.textContent=monsters.lastCollected+' är nu hemma i Monsterranchen!';coinNoticeUntil=performance.now()+3500;}else if(region==='ranch'&&!state.inCar&&!state.inHeli&&monsters.inPen(state.x,state.y)&&monsters.all.some(m=>m.mode==='follow'&&m.region===region&&m.saveBlocked)){message.textContent='Kunde inte spara monstret ännu. Stanna i hagen så försöker vi igen.';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
    if(region==='south'||region==='rimforsa')checkRobotAttack();if(region==='south')checkBrobroiljoAttack();checkNewMonsterAttack();checkSistbaAttack();
