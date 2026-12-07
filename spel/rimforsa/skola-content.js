@@ -1,11 +1,12 @@
 (function(root){
 'use strict';
 const letters=[{symbol:'A',name:'a'},{symbol:'O',name:'o'},{symbol:'M',name:'em'},{symbol:'S',name:'ess'},{symbol:'L',name:'ell'},{symbol:'E',name:'e'},{symbol:'I',name:'i'},{symbol:'R',name:'ärr'}];
+const alphabet=[...letters,...'BTNUFKDGHÅÄÖPVJCXYZQW'.split('').map(symbol=>({symbol}))];
 const initialWords={A:['apa','anka'],O:['ost','orm'],M:['mus','måne'],S:['sol','säl'],L:['lampa','löv'],E:['ek','eld'],I:['is','igelkott'],R:['ros','räv']};
 const shuffle=(items,rng)=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function question(mode,level=1,rng=Math.random,previous=null){
  if(!['count','letter','compare','add','subtract','initial'].includes(mode))throw new Error('Unknown activity');
- const tier=Math.max(1,Math.min(3,Number(level)||1));
+ const tier=Math.max(1,Math.min(mode==='letter'?5:3,Math.floor(Number(level)||1)));
  if(mode==='initial'){
   const pool=letters.slice(0,[3,5,8][tier-1]);
   const candidates=pool.filter(x=>x.symbol!==previous),target=candidates[Math.floor(rng()*candidates.length)]||pool[0];
@@ -29,7 +30,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const options=shuffle([total,...other.slice(0,2)],rng).map(String),fruit=n=>n===1?'ett äpple':n+' äpplen';
   return {mode,target:String(total),key:p.a+':'+p.b,initial:p.a,change:p.b,total,options,prompt:add?'Här är '+fruit(p.a)+'. Lägg till '+fruit(p.b)+'. Lägg till ett i taget.':'Här är '+fruit(p.a)+'. Ta bort '+fruit(p.b)+'. Ta bort ett i taget.',guide:add?'Räkna alla äpplena tillsammans. Det blir '+fruit(total)+'.':'Räkna bara äpplena som är kvar. Det är '+fruit(total)+'.',success:'Ja! '+fruit(total)+'.'};
  }
- const pool=mode==='count'?Array.from({length:[3,5,10][tier-1]},(_,i)=>({symbol:String(i+1),name:String(i+1)})):letters.slice(0,[3,5,8][tier-1]);
+ const pool=mode==='count'?Array.from({length:[3,5,10][tier-1]},(_,i)=>({symbol:String(i+1),name:String(i+1)})):alphabet.slice(0,[3,5,8,16,29][tier-1]);
  const possible=pool.filter(x=>x.symbol!==previous),target=possible[Math.floor(rng()*possible.length)]||pool[0];
  const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
  const count=mode==='count'?Number(target.symbol):0;
