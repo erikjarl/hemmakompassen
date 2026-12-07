@@ -2223,3 +2223,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 
 - Gemensamt målval i inventory.js, namngiven knapp i index.html; commits 3afed3b4 och b9dfa136. 9 faktiska inventarieassertioner och 8 simulerade DOM-assertioner godkända. Ny browser/WebKit/Pages och mobilvisuell kontroll kvar.
 - SODER-01 originalfil ännu 404 på main; befintlig biblioteksbild bevaras. Inkorg: inga pending, två accepted.
+
+### 2026-12-07 – FOEREMAL-01: tydligt avslutad vägledning och frostmål i väskan
+
+- Kompass/månsten får besked vid försvunnet mål och avsiktligt stopp rensar beskedet. Frostkronans knapp i väskan använder gemensamt målval. Spelcommit 67c52371; 19 isolerade UI-assertioner godkända. Ny browser/Pages och visuell kontroll kvar.
+- Föregående frostknapp: start/WebKit 47767592890 och assets 47767592956 godkända; bred UI 47767593067 underkänd, game-contracts godkänt. Inkorg inga pending, två accepted; SODER-01 bild fortsatt 404.
