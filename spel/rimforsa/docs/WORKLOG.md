@@ -2255,3 +2255,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 
 - Vinterbygden original-PNG 1448×1086, 3670755 byte, Git-blob aa91b0fbb776e8d0fb2c6052e5d2a4d6b7c9c16b. Direktöverföring blockerad av assetpekare utan binärdata; bibliotek `/vinterbygden.png` sparad och storlek verifierad. Inget bildbyte eller portal aktiverat.
 - Staged `vinterbygden-geometry.js` (3da65952) med spårad nord–sydväg, blockerade hus/stenar/sjö, säkra landmärken; 1071 isolerade koordinatkontroller godkända. Visuell kontroll, världsintegration, bilvärldens bild och släd-UI återstår. SODER-01 PNG fortsatt 404. Inkorg inga pending, tre accepted.
+
+### 2026-12-07 – VINTER-01: bilvärldens originalbild och väggeometri
+
+- Original-PNG `bilvarlden.png` 1448×1086, 4179652 byte, Git-blob 8e8652616c4a6c26823e6128c976c2f2212b3a84. Direktöverföring blockerad av assetpekare utan binärdata; bibliotekets rot sparad och storlek verifierad.
+- `bilvarlden-geometry.js` (fbb9c12b): ungefärligt spårad huvudväg, byggnader, sten, dammar och landmärken; 1091 isolerade koordinatkontroller godkända. Bilbanans körgeometri och parkering, världsportaler och visuell integration kvar. Samtliga tre nya PNG fortfarande 404 på main. Inkorg inga pending, tre accepted.
