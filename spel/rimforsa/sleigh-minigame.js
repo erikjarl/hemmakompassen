@@ -16,7 +16,7 @@ function course(){
 function create(speed=12){
  const route=course();speed=speed===6?6:12;
  let state;
- function reset(){state={lane:1,distance:0,gifts:0,hearts:3,next:0,status:'ready',events:[]};return snapshot();}
+ function reset(){state={lane:1,distance:0,gifts:0,hearts:3,next:0,status:'ready',events:[],hitFlash:0};return snapshot();}
  function snapshot(){return {...state,events:state.events.map(e=>({...e})),upcoming:route.slice(state.next,state.next+4).map(e=>({...e}))};}
  function start(){if(state.status==='ready')state.status='running';return snapshot();}
  function pause(){if(state.status==='running')state.status='paused';return snapshot();}
@@ -26,11 +26,12 @@ function create(speed=12){
  function advance(dt){
   state.events=[];
   if(state.status!=='running'||!Number.isFinite(dt)||dt<=0)return snapshot();
-  const end=Math.min(LENGTH,state.distance+Math.min(dt,.1)*speed);
+  const elapsed=Math.min(dt,.1);state.hitFlash=Math.max(0,state.hitFlash-elapsed);
+  const end=Math.min(LENGTH,state.distance+elapsed*speed);
   while(state.next<route.length&&route[state.next].at<=end){
    const item=route[state.next++];
    if(state.lane===item.gift){state.gifts++;state.events.push({type:'gift',gifts:state.gifts});}
-   else if(state.lane===item.obstacle){state.hearts--;state.events.push({type:'hit',hearts:state.hearts});}
+   else if(state.lane===item.obstacle){state.hearts--;state.hitFlash=.65;state.events.push({type:'hit',hearts:state.hearts});}
    if(state.hearts<=0){state.distance=item.at;state.status='lost';state.events.push({type:'lost'});return snapshot();}
   }
   state.distance=end;
@@ -68,7 +69,7 @@ for(let i=0;i<12;i++){const x=i*33-10,y=60+i%3*8;r(x+13,y-22,5,30,'#70594c');r(x
 r(46,66,268,234,'#eaf5f5');r(54,66,252,234,'#c7e0e5');r(54+s.lane*84,66,84,234,'#d9ecee');for(let i=0;i<8;i++){const y=66+i*34+(s.distance*11)%34;for(const x of [138,222])r(x,y,3,14,'#f8ffff');}for(let i=0;i<20;i++){const x=i%2?14+i*17%24:324+i*13%24,y=68+(i*37+s.distance*10)%224;r(x,y,5,3,'#f6fcff');}
 const finishY=finishLineY(s.distance);if(finishY!==null){const y=Math.round(finishY);for(let col=0;col<21;col++)for(let row=0;row<2;row++)r(54+col*12,y-12+row*6,12,6,(col+row)%2?'#f8ffff':'#263e4d');r(46,y-32,5,38,'#80572e');r(309,y-32,5,38,'#80572e');r(39,y-36,19,10,'#d94a4a');r(302,y-36,19,10,'#d94a4a');}
 const laneX=i=>96+i*84;for(const item of s.upcoming){const y=244-(item.at-s.distance)*8;if(y<66||y>270)continue;const gx=laneX(item.gift),ox=laneX(item.obstacle);r(gx-12,y-11,24,20,'#af3246');r(gx-14,y-13,28,5,'#df5860');r(gx-3,y-13,6,22,'#ffde72');r(gx-10,y-19,10,5,'#f5c85a');r(gx+1,y-19,9,5,'#f5c85a');r(ox-14,y-7,28,15,'#617a88');r(ox-10,y-13,20,7,'#a8bfc7');r(ox-10,y-13,17,3,'#f5ffff');}
-const x=laneX(s.lane),y=244;r(x-22,y+17,44,4,'#6b8794');r(x-19,y+10,38,7,'#e7bf69');r(x-17,y-5,34,18,'#b83c45');r(x-20,y-8,40,5,'#f0c873');r(x-7,y-24,14,18,'#ce4147');r(x-8,y-30,15,7,'#f5efdf');r(x-5,y-37,11,8,'#ce4147');r(x+6,y-38,5,5,'#fff');r(x-5,y-23,10,7,'#f4d0aa');r(x-7,y-15,14,4,'#f9f3de');}
+const x=laneX(s.lane),y=244;if(s.hitFlash>0){r(x-27,y-43,54,3,'#a52838');r(x-27,y+23,54,3,'#a52838');r(x-27,y-43,3,69,'#a52838');r(x+24,y-43,3,69,'#a52838');r(x+19,y-38,5,12,'#a52838');r(x+19,y-23,5,5,'#a52838');}r(x-22,y+17,44,4,'#6b8794');r(x-19,y+10,38,7,'#e7bf69');r(x-17,y-5,34,18,'#b83c45');r(x-20,y-8,40,5,'#f0c873');r(x-7,y-24,14,18,'#ce4147');r(x-8,y-30,15,7,'#f5efdf');r(x-5,y-37,11,8,'#ce4147');r(x+6,y-38,5,5,'#fff');r(x-5,y-23,10,7,'#f4d0aa');r(x-7,y-15,14,4,'#f9f3de');}
 function render(){const s=session.snapshot(),c=panel.querySelector('canvas').getContext('2d');if(c)draw(c,s);panel.querySelector('[data-metrics]').textContent='Julklappar: '+s.gifts+'/'+GOAL+' · Hjärtan: '+s.hearts+'/3 · '+Math.floor(s.distance/LENGTH*100)+' %';const hint=panel.querySelector('[data-next]'),hintText=nextGiftHint(s);if(hint.textContent!==hintText)hint.textContent=hintText;hint.hidden=!hintText;const m=panel.querySelector('[data-message]');if(m.textContent!==message)m.textContent=message;const start=panel.querySelector('[data-start]');const active=['running','paused'].includes(s.status);panel.querySelector('[data-speed]').disabled=active;start.disabled=active;start.textContent=s.status==='ready'?'Starta':active?'På väg…':'Åk igen';const pause=panel.querySelector('[data-pause]');pause.disabled=!active;pause.textContent=s.status==='paused'?'Fortsätt':'Pausa';pause.setAttribute('aria-pressed',String(s.status==='paused'));const restart=panel.querySelector('[data-restart]');restart.hidden=s.status!=='paused';restart.disabled=s.status!=='paused';panel.querySelector('[data-left]').disabled=s.status!=='running'||s.lane===0;panel.querySelector('[data-right]').disabled=s.status!=='running'||s.lane===2;panel.querySelector('[data-center]').disabled=s.status!=='running'||s.lane===1;}
 
 root.RimforsaSleighMinigame={create,course,LANES,GOAL,LENGTH,laneAt,laneAtPoint,nextGiftHint,finishLineY,open,close,isOpen};

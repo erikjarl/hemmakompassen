@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: synlig rutig mållinje med flaggor som rör sig i samma världsperspektiv som julklapparna. 1522 isolerade geometri-, canvas- och spelmotorassertioner godkända; version 9 i båda ingångar. Föregående ändrings oberoende start och served assets godkända, bred UI underkänd; ny browser/Pages och hörbar kontroll kvar. Tre nya original-PNG saknas på main; ingen kartaktivering. Inkorg inga pending, fyra accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01/LJUD-03: lokal röd skademarkering runt släden i 0,65 sekunders aktiv speltid efter stenkollision, utan helskärmsblinkning; paus och omstart hanteras. 75 isolerade spelmotor-/canvasassertioner godkända; version 10 i båda ingångar. Föregående ändrings oberoende start och served assets godkända, bred UI underkänd; ny browser/Pages och hörbar kontroll kvar. Tre nya original-PNG saknas på main; ingen kartaktivering. Inkorg inga pending, fyra accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
