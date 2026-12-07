@@ -2,13 +2,15 @@
 'use strict';
 const letters=[{symbol:'A',name:'a'},{symbol:'O',name:'o'},{symbol:'M',name:'em'},{symbol:'S',name:'ess'},{symbol:'L',name:'ell'},{symbol:'E',name:'e'},{symbol:'I',name:'i'},{symbol:'R',name:'ärr'}];
 const alphabet=[...letters,...'BTNUFKDGHÅÄÖPVJCXYZQW'.split('').map(symbol=>({symbol}))];
-const initialWords={A:['apa','anka'],O:['ost','orm'],M:['mus','måne'],S:['sol','säl'],L:['lampa','löv'],E:['ek','eld'],I:['is','igelkott'],R:['ros','räv']};
+// Keep initial-letter words concrete and omit uncommon or ambiguous spellings (C, Q, W, X, Z).
+const initialWords={"A":["apa","anka","arm"],"O":["ost","orm","ormbo"],"M":["mus","måne","morot"],"S":["sol","säl","socka"],"L":["lampa","löv","låda"],"E":["ek","eld","en"],"I":["is","igelkott","isbjörn"],"R":["ros","räv","ring"],"B":["boll","bil","banan"],"T":["tåg","tand","tårta"],"N":["nos","nalle","nöt"],"U":["uggla","ugn","ull"],"F":["fisk","får","fot"],"K":["ko","katt","kaka"],"D":["docka","dörr","drake"],"G":["gris","groda","gapa"],"H":["hus","hund","hatt"],"Å":["åsna","åra","åker"],"Ä":["äpple","älg","ägg"],"Ö":["öra","öga","ödla"],"P":["pil","päron","penna"],"V":["val","varg","vante"],"J":["jord","juice","jacka"],"Y":["yxa","yoghurt","yngel"]};
+const initialAlphabet=alphabet.filter(letter=>Object.hasOwn(initialWords,letter.symbol));
 const shuffle=(items,rng)=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function question(mode,level=1,rng=Math.random,previous=null){
  if(!['count','letter','compare','add','subtract','initial'].includes(mode))throw new Error('Unknown activity');
- const tier=Math.max(1,Math.min(mode==='letter'?5:3,Math.floor(Number(level)||1)));
+ const tier=Math.max(1,Math.min(mode==='letter'||mode==='initial'?5:3,Math.floor(Number(level)||1)));
  if(mode==='initial'){
-  const pool=letters.slice(0,[3,5,8][tier-1]);
+  const pool=initialAlphabet.slice(0,[3,5,8,16,24][tier-1]);
   const candidates=pool.filter(x=>x.symbol!==previous),target=candidates[Math.floor(rng()*candidates.length)]||pool[0];
   const words=initialWords[target.symbol],word=words[Math.floor(rng()*words.length)]||words[0];
   const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
