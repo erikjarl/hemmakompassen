@@ -133,9 +133,9 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 (function(){
  const panel=document.getElementById('lageStartup'),status=document.getElementById('lageStartupStatus'),slow=document.getElementById('lageStartupSlow'),retry=document.getElementById('lageStartupRetry');
  const track=document.getElementById('lageStartupTrack'),parts=document.getElementById('lageStartupParts');
- let finished=false,failed=false,progress=-1;
+ let finished=false,failed=false,progress=-1,frameErrors=0;
  function showProgress(n){if(n===progress)return;progress=n;const label=n+' av 3 delar klara';track.setAttribute('aria-valuenow',String(n));track.setAttribute('aria-valuetext',label);track.firstElementChild.style.width=(100*n/3)+'%';parts.textContent=label;}
- const timer=setTimeout(()=>{if(!finished&&!failed){slow.hidden=false;retry.hidden=false;}},15000);
+ const timer=setTimeout(()=>{if(!finished&&!failed){if(frameErrors<3)slow.hidden=false;retry.hidden=false;}},15000);
  retry.addEventListener('click',()=>location.reload());
  // A failed local game script otherwise leaves the loading screen waiting forever.
  window.addEventListener('error',event=>{
@@ -146,7 +146,8 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
   window.RimforsaStartup.fail('En del av spelet kunde inte laddas. Ladda om spelet och försök igen.');
  },true);
  window.RimforsaStartup={
-  update(map,mask,sprite){if(finished||failed)return;showProgress(Number(!!map)+Number(!!mask)+Number(!!sprite));const next=!map?'Laddar Rimforsas karta…':!mask?'Förbereder gångvägarna…':!sprite?'Laddar Lage…':'Förbereder äventyret…';if(status.textContent!==next)status.textContent=next;},
+  update(map,mask,sprite){if(finished||failed)return;frameErrors=0;showProgress(Number(!!map)+Number(!!mask)+Number(!!sprite));const next=!map?'Laddar Rimforsas karta…':!mask?'Förbereder gångvägarna…':!sprite?'Laddar Lage…':'Förbereder äventyret…';if(status.textContent!==next)status.textContent=next;},
+  frameError(){if(finished||failed)return;if(++frameErrors>=3){status.textContent='Spelet har svårt att starta. Du kan ladda om eller vänta lite till.';slow.hidden=true;retry.hidden=false;}},
   fail(message){if(finished||failed)return;failed=true;clearTimeout(timer);panel.dataset.failed='';status.textContent=message;slow.hidden=true;retry.hidden=false;},
   finish(){if(finished||failed)return;showProgress(3);finished=true;clearTimeout(timer);panel.hidden=true;const main=document.querySelector('main.shell');if(main)main.removeAttribute('inert');},
   ready(){return finished;}
@@ -3327,7 +3328,7 @@ function tick(now){
  state.camY+=(clampedY-state.camY)*Math.min(1,dt*14);
  refreshCancelWalkRoute(worldIsPlaying());draw();refreshDetailedMapArtwork();frameCount++;
  if(!window.RimforsaStartup.ready()){window.RimforsaStartup.update(imageLoaded,maskLoaded,spriteLoaded);if(imageLoaded&&maskLoaded&&spriteLoaded)window.RimforsaStartup.finish();}if(window.RimforsaStartup.ready())window.RimforsaSaga?.maybeOpen();
- }catch(err){if(!tickErrorReported){tickErrorReported=true;console.error('Rimforsa tick',err);}try{draw();}catch(drawErr){if(!reportedDrawErrors.has('recovery')){reportedDrawErrors.add('recovery');console.error('Rimforsa recovery',drawErr);}}}
+ }catch(err){if(!tickErrorReported){tickErrorReported=true;console.error('Rimforsa tick',err);}window.RimforsaStartup.frameError();try{draw();}catch(drawErr){if(!reportedDrawErrors.has('recovery')){reportedDrawErrors.add('recovery');console.error('Rimforsa recovery',drawErr);}}}
 }
 requestAnimationFrame(tick);
 function routeFromMap(x,y,homeConnected=false){

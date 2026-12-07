@@ -1,3 +1,7 @@
+## 2026-12-07 – Återhämtningsbart besked vid uppstartsfel
+
+2026-12-07 – START-LOAD-01: tre upprepade fel i speluppstartens tick ger omedelbart begripligt startbesked och omladdningsknapp; ingen permanent spärr, nästa lyckade uppstart kan fortsätta. Räknaren nollställs vid lyckad uppdatering. 23 assertioner mot verklig startmodul i simulerad DOM och källkontroll godkända. Ny browser/WebKit/Pages och verklig nätverksfelsimulering kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående kompass: start 47730404699, assets 47730404666 och Pages 47730404281 godkända; bred UI 47730404667 underkänd.
+
 ## 2026-12-07 – Kompassens monsterkartor
 
 2026-12-07 – FOEREMAL-01: kompassen föreslår upp till tre andra kartdelar med antal sökbara vilda monster när aktuell karta saknar mål; följande/fångade/ej redo monster, okända regioner och ogiltiga positioner utesluts. 21 assertioner mot faktisk inventarie- och aktiveringskod godkända. Ny browser/WebKit/Pages kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående saga: start 47728763178, assets 47728763212 och Pages 47728762487 godkända; bred UI 47728763186 underkänd.
