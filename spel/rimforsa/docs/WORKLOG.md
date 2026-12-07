@@ -2250,3 +2250,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 - Ny säker spelidé registrerad i ROADMAP och inkorg accepterad (74de5373). Exakta framtida bildnamn vinterbygden.png, bilvarlden.png, ej genererade.
 - Slädregelmotorn c91b6a9c: tre körfält, 24 gåvomöjligheter, hinder, tre hjärtan, minst 12 gåvor för vinst vid mål, omstart. 117 isolerade assertioner godkända; inte kopplad till spelgränssnittet ännu.
 - SODER-01 PNG fortsatt 404. Föregående start/WebKit 47775654569 och assets 47775654682 godkända; bred UI 47775654652 underkänt. Tre accepted, inga pending efter triage.
+
+### 2026-12-07 – VINTER-01: originalbild och förberedd geometri
+
+- Vinterbygden original-PNG 1448×1086, 3670755 byte, Git-blob aa91b0fbb776e8d0fb2c6052e5d2a4d6b7c9c16b. Direktöverföring blockerad av assetpekare utan binärdata; bibliotek `/vinterbygden.png` sparad och storlek verifierad. Inget bildbyte eller portal aktiverat.
+- Staged `vinterbygden-geometry.js` (3da65952) med spårad nord–sydväg, blockerade hus/stenar/sjö, säkra landmärken; 1071 isolerade koordinatkontroller godkända. Visuell kontroll, världsintegration, bilvärldens bild och släd-UI återstår. SODER-01 PNG fortsatt 404. Inkorg inga pending, tre accepted.
