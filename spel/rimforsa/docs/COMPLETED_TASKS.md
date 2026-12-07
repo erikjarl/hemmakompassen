@@ -1,10 +1,13 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **76 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 5 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **78 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 7 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (76)
+## Avslutade uppgifter (78)
+
+- [x] **BIL-01 – Racingminispelet (2026-12-07).** Blå bildsprite med blixt och dekaler, spelbar racingbana, entré, styrning, två motståndare, övningsläge och motorljud. Browser 47884629750 och assets 47884629610 verifierade; fysisk ljud-/visuell kvalitetskontroll separat.
+- [x] **VINTER-01 – Vinterbygd och Bilvärld med tomtens släde (2026-12-07).** Originalraster, portar, slädminispel, kartknappar och säker retur. Browser 47869522697, 47884629750 och assets 47884629610 godkända; fysisk visuell/hörbar kvalitetskontroll separat.
 
 - [x] **MONSTER-LEEGOO-01 – Leegoomonster (2026-12-05).** Inkorgs-id `fcd26686-a6ab-4a15-ad21-27f78efb1410`. Egen detaljillustration och stampattack, spawn i Tallheden, kartknapp, hypnos/följning, hage, index och sparning implementerade. Start/WebKit 47516496239 godkänd med sex positiva monsterkontroller, nåbar spawn, kartknapp, index och 13 separata sparade invånare; served assets 47516496237 godkänd. Bredare UI kvar röd med samma 24 spelkontraktsfel som före monsterändringen; visuell kvalitetskontroll separat.
 

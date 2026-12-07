@@ -25,5 +25,21 @@ try {
  assert.equal(await page.evaluate(()=>window.RimforsaAudio.status().enabled),false);
  await button.tap();await running();
  assert.deepEqual(errors,[]);
+ // Mock only TTS delivery: verify actual WebKit DOM/navigation, not audible quality.
+ const sagaPage=await browser.newPage({...devices['iPhone 13']});
+ try{
+  await sagaPage.addInitScript(()=>{const v={voiceURI:'test-sv',name:'Test Swedish',lang:'sv-SE',localService:true};window.__sagaUtterances=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[v],addEventListener(){},cancel(){},speak(u){window.__sagaUtterances.push(u);}}});Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text;}}});});
+  await sagaPage.goto('http://127.0.0.1:8765/spel/rimforsa/');await sagaPage.locator('#lageSaga').waitFor({state:'visible'});
+  await sagaPage.locator('#lageSagaSentenceVoice').check();await sagaPage.locator('#lageSagaPlay').tap();
+  const spoken=()=>sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).text);
+  const first=await spoken();assert.equal(first,'Det var en gång en pojke som hette Lage.');
+  await sagaPage.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));});
+  assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');await sagaPage.locator('#lageSagaNext').tap();assert.equal(await spoken(),first);
+  await sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).onend());await sagaPage.locator('#lageSagaNext').tap();assert.match(await spoken(),/^Han bodde i Rimforsa/);
+  await sagaPage.locator('#lageSagaListen').tap();assert.match(await spoken(),/^Han bodde i Rimforsa/);
+  await sagaPage.locator('#lageSagaBack').tap();assert.equal(await spoken(),first);
+  await sagaPage.locator('#lageSagaSkip').tap();await sagaPage.locator('#lageSagaReplay').tap();assert(await sagaPage.locator('#lageSagaSentenceVoice').isChecked());
+  console.log('SAGA SENTENCE RESUME REPEAT BACK PERSISTENCE OK (MOCK TTS)');
+ }finally{await sagaPage.close();}
  console.log('WebKit touch, audio clock, recovery, persistent mute: OK');
 }finally{await browser.close();}

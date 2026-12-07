@@ -1,3 +1,7 @@
+## 2026-12-07 – Sagaavbrott och avslutade hemsideärenden
+
+**Senaste avslutningsnotis:** 2026-12-07 – START-SAGA-01: avbrott vid dold flik eller ändrat meningsläge återupptar samma mening/kapitel med ny användargest i stället för att hoppa över den; 17 isolerade TTS/DOM/syntaxkontroller godkända. Nytt WebKit-prov med simulerad svensk röst (ej hörbar kvalitet) tillagt. BIL-01 och VINTER-01 ursprungliga hemsidekrav levererade och verifierade: racingbild, entré, gas/paus/retur, tävlings-/övningsval, tre nya originalraster, dubbelriktade portalvägar och slädretur, följarmonster över 13 portaler; browser 47884629750 och assets 47884629610 gröna. Fysisk visuell/hörbar kontroll separat. Arkiverar BIL-01/VINTER-01; sagans röstkvalitet kvar. Inkorg fem accepted vid passets början, inga pending.
+
 ## 2026-12-07 – Permanenta slädregressionstester
 
 2026-12-07 – VINTER-01: permanent tests/rimforsa-sleigh-minigame.test.mjs med 11 testfall och 805 kontrollpunkter godkända i isolerad körning av testkropparna mot faktisk main-kod (a4343cc1); täcker kurs, båda hastigheter, 11/12 gåvor, tre träffar, paus, sex skärmformat, snapshots och versionskontrakt. Befintlig game-contracts glob inkluderar filen, Node CI ännu ej verifierad. Föregående slädpass start 47819878035, assets 47819878170 och Pages 47819876981 godkända, bred UI 47819877932 underkänd. Tre original-PNG saknas ännu, ingen kartaktivering. Inkorg inga pending, fyra accepted.
