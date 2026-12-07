@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – START-LOAD-01/FOEREMAL-01: föregående rättning 34142049 verifierad med fullständigt start/WebKit 47773544633, inklusive alla 33 samlarfynd och omladdning samt ljudtest; assets 47773544602 godkänt, bred UI 47773545004 underkänt. Ny skyddad initial väskrendering och reset visar omladdningsbesked vid oväntat initieringsfel utan att fortsätta start (9916d6f5); 24 isolerade tillstånds-/syntaxkontroller godkända. Ny browser/Pages kvar. Inkorg inga pending, två accepted; SODER-01 PNG och dess blob fortsatt 404 på GitHub.
+**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: ny godtagbar inkorgsidé om vinterbygd, bilvärld och tomtesläde registrerad (74de5373), status accepted bekräftad. Slädspelets separata regelmotor på main (c91b6a9c): tre körfält, gåvor, hinder, tre hjärtan, vinst/förlust/omstart; 117 isolerade assertioner godkända. Ej ännu spelbar: UI, grafik, styrning, ljud och världsportaler återstår. Vinterbilder registrerade, ej genererade; SODER-01 PNG fortsatt 404. Föregående start/WebKit 47775654569 och assets 47775654682 godkända, bred UI 47775654652 underkänt. Inkorg inga pending efter triage, tre accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
