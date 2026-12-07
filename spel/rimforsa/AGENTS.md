@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – SODER-01/VINTER-01: verkligt browserprov 47847718892 godkänt med tre originalraster, sex kartknappsövergångar och slädretur; served assets 47847718844 och game-contracts 146727842113 godkända, bred UI underkänd i övriga HK-funktioner. Södra vägmarkeringarna i Södra skogsbygden och Vinterbygden leder nu direkt till nästa värld vid tryck, med bildgrind bevarad; 62 isolerade hit-/syntaxkontroller godkända. Nytt browserprov för verkliga karttryck sparat, resultat kvar. Inkorg inga pending, fyra accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – SODER-01/VINTER-01: verkligt browserprov 47850728357 och served assets 47850728496 godkända, inklusive direkta södra karttryck och slädretur; bred HK-UI underkänd. Nytt separat browserkontrakt med 11 riktiga portalövergångar för hypnotiserad robot, säker ankomst, ingen förtida sparning, leverans i ranchen och återladdad gästsparning. Syntax godkänd; faktisk ny körning och kontosparning ej verifierade. Inkorg inga pending, fyra accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
