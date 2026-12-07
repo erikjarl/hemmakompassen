@@ -1,3 +1,7 @@
+## 2026-12-07 – Spelbar hypnosövning i sagan
+
+2026-12-07 – START-SAGA-01: spelbar frivillig hypnosövning med samma markörhastighet (.83), träffzon ±.105, minsta tryckintervall .48 s och tre träffar som riktiga hypnosen; inga riktiga monstersparningar. Uppläsningen väntar på övningskapitlet; övningen avbryts vid kapitelbyte, stängning och dold flik. 19 assertioner mot verklig sagamodul med simulerad DOM/TTS/RAF godkända. Ny browser/WebKit/Pages och fysisk röst kvar; inga nya filmillustrationer. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående föremål: start 47735413237, assets 47735413236, game-contracts 146354192211 och Pages 47735412364 godkända; bred visual underkänd.
+
 ## 2026-12-07 – Permanenta regressionstester för föremålens krafter
 
 2026-12-07 – FOEREMAL-01: fyra permanenta regressionstester i tests/rimforsa-inventory.test.mjs för solamulett under monsterfölje, kompassens kartförslag, frostkronans målval/ej förbrukad laddning och ogiltiga kraft-ID. Kraftmotorn avvisar även ärvda objektnamn (Object.hasOwn) istället för oavsiktlig solaktivering. 4 nya testfall, 24 assertioner mot faktisk kod i isolerad JS-körning godkända; ordinarie Node/CI/WebKit/Pages kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404). Föregående pepparkakshus: start 47733681314, assets 47733681370 och Pages 47733680051 godkända; bred UI 47733681367 underkänd.
