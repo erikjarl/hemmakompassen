@@ -2238,3 +2238,9 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 
 - Initial renderBag låg före monsterdeklarationen, trots ny läsning av monsters.all vid komplett Frostkrona. Flyttad till slutet av spelinitialiseringen, commit 34142049. Sex isolerade ordnings-/tillståndsprov och sju inline-syntaxkontroller godkända. Ny browser/WebKit/Pages kvar.
 - Föregående start 47771561599 timeout vid reload efter godkända kraftprov; assets 47771561731 godkänt, bred UI 47771561543 underkänt. Inkorg inga pending, två accepted. SODER-01 bild fortsatt 404.
+
+### 2026-12-07 – START-LOAD-01: verifierad återstart och tydligare initieringsfel
+
+- Fullständigt start/WebKit 47773544633 godkänt efter 34142049, även samtliga 33 samlarfynd och omladdning samt ljudtest. Assets 47773544602 godkänt; bred UI 47773545004 underkänt.
+- Initial renderBag och reset skyddade mot oväntat fel, synligt omladdningsbesked och avbruten resursinitiering (9916d6f5). 24 isolerade tillstånds-/syntaxkontroller godkända; ny browser/Pages kvar.
+- Inkorg inga pending, två accepted; SODER-01 PNG och beräknad blob fortsatt 404 på GitHub.
