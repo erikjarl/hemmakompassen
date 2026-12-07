@@ -289,7 +289,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./cave-world.js?v=8"></script>
 <script src="./kisa-original-geometry.js?v=1"></script>
 <script src="./kisa-world.js?v=30"></script>
-<script>window.RimforsaSouthernMapEnabled=false;</script>
+<script>window.RimforsaSouthernMapEnabled=true;</script>
 <script src="./sodraskogsbygden-geometry.js?v=1"></script>
 <script src="./sodraskogsbygden-world.js?v=2"></script>
 <script src="./vinterbygden-geometry.js?v=1"></script>
@@ -427,7 +427,7 @@ const south=window.RimforsaSouthWorld,southArt=new Image(),west=window.RimforsaW
 const ranch=window.RimforsaRanchWorld;
 // Keep new regions inaccessible until their original artwork is uploaded and verified.
 const winter=window.RimforsaVinterbygdenWorld,carWorld=window.RimforsaBilvarldenWorld,southernPortals=window.RimforsaSouthernPortals;
-const extendedSouthEnabled=false;
+const extendedSouthEnabled=true;
 const extendedSouthWorlds={vinterbygden:winter,bilvarlden:carWorld};
 if(extendedSouthEnabled){winter.enable();carWorld.enable();}
 const extendedSouthReady=id=>extendedSouthEnabled&&!!extendedSouthWorlds[id]?.artworkReady();
