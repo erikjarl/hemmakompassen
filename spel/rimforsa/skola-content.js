@@ -3,7 +3,7 @@
 const letters=[{symbol:'A',name:'a'},{symbol:'O',name:'o'},{symbol:'M',name:'em'},{symbol:'S',name:'ess'},{symbol:'L',name:'ell'},{symbol:'E',name:'e'},{symbol:'I',name:'i'},{symbol:'R',name:'ärr'}];
 const shuffle=(items,rng)=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function question(mode,level=1,rng=Math.random,previous=null){
- if(!['count','letter','compare'].includes(mode))throw new Error('Unknown activity');
+ if(!['count','letter','compare','add','subtract'].includes(mode))throw new Error('Unknown activity');
  const tier=Math.max(1,Math.min(3,Number(level)||1));
  if(mode==='compare'){
   const max=[3,5,10][tier-1],pairs=[];
@@ -12,6 +12,14 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const more=tier===1||rng()<.5,target=(more?pair.a>pair.b:pair.a<pair.b)?'left':'right';
   const word=more?'flest':'färst';
   return {mode,target,key:pair.a+':'+pair.b,groups:[pair.a,pair.b],options:['left','right'],prompt:'Vilken korg har '+word+' äpplen?',guide:'Här är '+pair.a+' äpplen, och där är '+pair.b+'. Välj korgen med '+word+' äpplen.',success:'Ja! Den korgen har '+word+' äpplen.'};
+ }
+ if(mode==='add'||mode==='subtract'){
+  const max=[3,5,10][tier-1],pairs=[],add=mode==='add';
+  for(let a=1;a<=max;a++)for(let b=1;b<=max;b++)if(add?a+b<=max:b<=a)pairs.push({a,b});
+  const eligible=pairs.filter(p=>p.a+':'+p.b!==previous),p=eligible[Math.floor(rng()*eligible.length)]||pairs[0];
+  const total=add?p.a+p.b:p.a-p.b,other=Array.from({length:max+1},(_,i)=>i).filter(i=>i!==total).sort((a,b)=>Math.abs(a-total)-Math.abs(b-total));
+  const options=shuffle([total,...other.slice(0,2)],rng).map(String),fruit=n=>n===1?'ett äpple':n+' äpplen';
+  return {mode,target:String(total),key:p.a+':'+p.b,initial:p.a,change:p.b,total,options,prompt:add?'Här är '+fruit(p.a)+'. Lägg till '+fruit(p.b)+'. Hur många blir det tillsammans?':'Här är '+fruit(p.a)+'. Ta bort '+fruit(p.b)+'. Hur många är kvar?',guide:add?'Räkna alla äpplena tillsammans. Det blir '+fruit(total)+'.':'Räkna bara äpplena som är kvar. Det är '+fruit(total)+'.',success:'Ja! '+fruit(total)+'.'};
  }
  const pool=mode==='count'?Array.from({length:[3,5,10][tier-1]},(_,i)=>({symbol:String(i+1),name:String(i+1)})):letters.slice(0,[3,5,8][tier-1]);
  const possible=pool.filter(x=>x.symbol!==previous),target=possible[Math.floor(rng()*possible.length)]||pool[0];
