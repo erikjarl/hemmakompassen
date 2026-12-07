@@ -16,6 +16,15 @@ function tapDestination(x,y){
  const dx=x-X,dy=y-Y;
  return mapHit(x,y)||(dx>=-43&&dx<=40&&dy>10&&dy<=32)?approach:null;
 }
+// The overview uses the same house hitbox as the game, plus its painted label.
+function overviewHit(x,y,w,h,worldW,worldH,measure){
+ if(![x,y,w,h,worldW,worldH].every(Number.isFinite)||w<=0||h<=0||worldW<=0||worldH<=0||x<0||y<0||x>worldW||y>worldH)return false;
+ if(tapDestination(x,y))return true;
+ const hx=X/worldW*w,hy=Y/worldH*h,px=x/worldW*w,py=y/worldH*h;
+ const labelWidth=typeof measure==='function'?measure('Pepparkakshuset'):0;
+ if(!Number.isFinite(labelWidth)||labelWidth<=0)return false;
+ return Math.abs(px-hx)<=labelWidth/2+1&&py>=hy-33&&py<=hy-18;
+}
 const footprint=Object.freeze([[724,169],[738,141],[797,141],[815,165],[815,206],[724,206]].map(Object.freeze));
 // Local snowfall, with varied speeds, gentle drift and a fade at the edges.
 function snowflakes(time=0){
@@ -62,5 +71,5 @@ function paint(g,time=0,snow=false){
  }g.restore();}
  g.restore();
 }
-root.RimforsaGingerHouse={X,Y,footprint,approach,mapHit,tapDestination,paint,snowflakes,visible};
+root.RimforsaGingerHouse={X,Y,footprint,approach,mapHit,tapDestination,overviewHit,paint,snowflakes,visible};
 })(typeof window!=='undefined'?window:globalThis);

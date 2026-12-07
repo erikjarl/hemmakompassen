@@ -281,7 +281,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./audio.js?v=54"></script>
 <script src="./gameplay.js?v=4"></script>
 <script src="./south-world.js?v=5"></script>
-<script src="./ginger-house.js?v=5"></script>
+<script src="./ginger-house.js?v=6"></script>
 <script src="./terrain-collision.js?v=2"></script>
 <script src="./west-world.js?v=5"></script>
 <script src="./cave-world.js?v=8"></script>
@@ -3914,8 +3914,12 @@ function chooseMapPoint(ev){
   if(label?.portal){beginMapPortalRoute(label.portal);return;}
   if(label?.landmark){routeFromMap(label.landmark.x,label.landmark.y);return;}
  }
- // A tap on the gingerbread roof routes to the safe entrance, not inside the house.
- if(region==='rimforsa'&&window.RimforsaGingerHouse.mapHit(x,y)){routeToGingerHouse();return;}
+ // Tap the house or its actual painted label to walk to the safe entrance.
+ if(region==='rimforsa'){
+  wc.save();wc.font='bold 12px sans-serif';
+  const hit=window.RimforsaGingerHouse.overviewHit(x,y,whole.width,whole.height,W,H,label=>wc.measureText(label).width);
+  wc.restore();if(hit){routeToGingerHouse();return;}
+ }
  // Snap to known destinations so their interaction buttons become reachable.
  const place=region!=='rimforsa'?null:sites.reduce((best,site)=>{const distance=Math.hypot(site.x-x,site.y-y);return distance<42&&(!best||distance<Math.hypot(best.x-x,best.y-y))?site:best;},null);
  routeFromMap(place?place.x:x,place?place.y:y);
