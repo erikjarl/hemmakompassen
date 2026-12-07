@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: originalbild `vinterbygden.png` genererad, 1448×1086, 3670755 byte, Git-blob aa91b0fbb776e8d0fb2c6052e5d2a4d6b7c9c16b. Direkt binäröverföring blockerad då bildläsaren endast returnerar assetpekare; exakt PNG sparad i bibliotekets rot och verifierad (libfile_00205a9528148191b7a1ff1e9e79334c). Ungefärlig kartgeometri med väg, hus, sten, sjö och slädentré på main (3da65952), 1071 isolerade assertioner godkända. Ej integrerad/spelbar; bilvärldens bild ej genererad. SODER-01 PNG fortsatt 404. Inkorg inga pending, tre accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: bilvärldens original `bilvarlden.png` genererad, 1448×1086, 4179652 byte, Git-blob 8e8652616c4a6c26823e6128c976c2f2212b3a84; direktöverföring blockerad av assetpekare utan binärdata, exakt fil sparad och storlek verifierad i bibliotekets rot (libfile_84480521af408191bf467cb0f9f7020a). Förberedd huvudväg, hus, stenar, vatten och landmärken på main (fbb9c12b), 1091 isolerade koordinatkontroller godkända. Bilbana och parkeringsanslutningar, portal, grafik- och spelintegration kvar; ej spelbar. Samtliga tre nya PNG saknas på main (404). Inkorg inga pending, tre accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
