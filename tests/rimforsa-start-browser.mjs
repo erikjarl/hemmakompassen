@@ -793,10 +793,12 @@ try {
   await kisaPage.waitForFunction(()=>!document.getElementById('interact').hidden&&document.getElementById('interact').textContent.includes('Kör racerbilen'));
   await kisaPage.locator('#interact').tap();await kisaPage.locator('.race-dialog[open]').waitFor({state:'visible'});
   await kisaPage.locator('[data-race-start]').tap();await kisaPage.locator('[data-race-gas]').tap();
-  await kisaPage.waitForFunction(()=>/Fart [1-9]\\d* %/.test(document.querySelector('[data-race-metrics]').textContent));
+  await kisaPage.waitForFunction(()=>/Fart [1-9][0-9]* %/.test(document.querySelector('[data-race-metrics]').textContent));
   await kisaPage.locator('[data-race-pause]').tap();assert(await kisaPage.locator('[data-race-restart]').isVisible());
+  assert(await kisaPage.evaluate(()=>!window.RimforsaAudio.status().carActive));
   const pausedMetrics=await kisaPage.locator('[data-race-metrics]').textContent();await kisaPage.waitForTimeout(200);assert.equal(await kisaPage.locator('[data-race-metrics]').textContent(),pausedMetrics);
   await kisaPage.locator('[data-race-close]').tap();
+  assert(await kisaPage.evaluate(()=>!window.RimforsaAudio.status().carActive));
   assert.deepEqual(await kisaPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region()};}),raceStart);
   assert(!(await kisaPage.locator('.race-dialog').isVisible()));console.log('RACE ENTRY GAS PAUSE AND SAME LOCATION RETURN OK');
   await southShortcut(3,1);await southShortcut(4,-1);await southShortcut(3,-1);await southShortcut(2,-1);await southShortcut(1,-1);

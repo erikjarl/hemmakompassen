@@ -6,20 +6,23 @@ const geom=()=>root.RimforsaBilvarldenGeometry,engine=()=>root.RimforsaRaceMinig
 const crop={x:75,y:264,w:445,h:500},CW=356,CH=400;
 function isOpen(){return !!panel?.open;}
 function nearEntrance(region,x,y,inCar=false,inHeli=false){const g=geom(),p=g?.landmarks?.race;return !!(region==='bilvarlden'&&!inCar&&!inHeli&&p&&Number.isFinite(x)&&Number.isFinite(y)&&g.canStand(x,y)&&Math.hypot(x-p.x,y-p.y)<=38);}
-function audio(name){try{root.RimforsaAudio?.[name]?.();}catch{}}
+function audio(name,...args){try{return root.RimforsaAudio?.[name]?.(...args);}catch{}}
+function motorOff(){audio('setCarSpeed',0);audio('setCarActive',false);}
+function motorOn(){audio('resumeFromGesture');audio('setCarActive',true);}
+function motorTick(s){if(s.status==='running'){audio('setCarSpeed',s.speed/engine().MAX_SPEED);}else motorOff();}
 function button(name){return panel.querySelector('[data-race-'+name+']');}
 function stop(){if(frame)root.cancelAnimationFrame(frame);frame=0;last=null;}
 function release(){gas=false;brake=false;session?.controls(false,false);}
 function controls(g,b){if(!isOpen()||session.snapshot().status!=='running')return;gas=!!g;brake=!!b;session.controls(gas,brake);render();}
 function schedule(){if(!frame&&isOpen()&&!root.document.hidden&&session.snapshot().status==='running')frame=root.requestAnimationFrame(tick);}
-function tick(now){frame=0;if(!isOpen()||root.document.hidden)return;const dt=last===null?0:Math.max(0,(now-last)/1000);last=now;const s=session.advance(dt);for(const e of s.events){if(e.type==='lap'&&e.lap<engine().LAPS){audio('coin');message='Varv '+e.lap+' klart!';}if(e.type==='finished'){release();audio('victory');message='Mål! Din tid: '+formatTime(s.elapsed);}}render();schedule();}
+function tick(now){frame=0;if(!isOpen()||root.document.hidden)return;const dt=last===null?0:Math.max(0,(now-last)/1000);last=now;const s=session.advance(dt);motorTick(s);for(const e of s.events){if(e.type==='lap'&&e.lap<engine().LAPS){audio('coin');message='Varv '+e.lap+' klart!';}if(e.type==='finished'){release();audio('victory');message='Mål! Din tid: '+formatTime(s.elapsed);}}render();schedule();}
 function formatTime(seconds){const cs=Math.max(0,Math.floor(seconds*100+1e-6));return Math.floor(cs/6000)+':'+String(Math.floor(cs/100)%60).padStart(2,'0')+'.'+String(cs%100).padStart(2,'0');}
-function begin(){if(!isOpen()||['running','paused'].includes(session.snapshot().status))return;stop();release();session.reset();session.start();message='Tryck Gas för att köra!';audio('resumeFromGesture');render();schedule();}
-function pause(){if(!isOpen()||session.snapshot().status!=='running')return;stop();release();session.pause();message='Pausad. Tryck Fortsätt när du är redo.';render();}
-function togglePause(){if(!isOpen())return;if(session.snapshot().status==='running')pause();else if(session.snapshot().status==='paused'){release();session.resume();audio('resumeFromGesture');message='Tryck Gas för att fortsätta.';render();schedule();}}
-function restart(){if(!isOpen()||session.snapshot().status!=='paused')return;stop();release();session.reset();message='Redo för nästa lopp.';render();button('start').focus();}
+function begin(){if(!isOpen()||['running','paused'].includes(session.snapshot().status))return;stop();release();session.reset();session.start();message='Tryck Gas för att köra!';motorOn();render();schedule();}
+function pause(){if(!isOpen()||session.snapshot().status!=='running')return;stop();release();motorOff();session.pause();message='Pausad. Tryck Fortsätt när du är redo.';render();}
+function togglePause(){if(!isOpen())return;if(session.snapshot().status==='running')pause();else if(session.snapshot().status==='paused'){release();session.resume();motorOn();message='Tryck Gas för att fortsätta.';render();schedule();}}
+function restart(){if(!isOpen()||session.snapshot().status!=='paused')return;stop();release();motorOff();session.reset();message='Redo för nästa lopp.';render();button('start').focus();}
 function steer(d){if(!isOpen())return;session.steer(d);render();}
-function close(){if(!isOpen())return;stop();release();panel.close();const cb=callback;callback=null;try{returnFocus?.focus();}catch{}returnFocus=null;cb?.();}
+function close(){if(!isOpen())return;stop();release();motorOff();panel.close();const cb=callback;callback=null;try{returnFocus?.focus();}catch{}returnFocus=null;cb?.();}
 function drawTrack(c){const g=geom(),sx=CW/crop.w,sy=CH/crop.h;c.imageSmoothingEnabled=false;c.fillStyle='#779754';c.fillRect(0,0,CW,CH);
  if(art?.complete&&art.naturalWidth===g.W&&art.naturalHeight===g.H){if(!artCache){try{const cv=root.document.createElement('canvas');cv.width=CW;cv.height=CH;const cc=cv.getContext('2d');cc.imageSmoothingEnabled=false;cc.drawImage(art,crop.x,crop.y,crop.w,crop.h,0,0,CW,CH);artCache=cv;}catch{}}if(artCache)c.drawImage(artCache,0,0);else c.drawImage(art,crop.x,crop.y,crop.w,crop.h,0,0,CW,CH);}
  else{c.beginPath();for(const [i,p] of g.raceCircuit.entries()){const x=(p[0]-crop.x)*sx,y=(p[1]-crop.y)*sy;i?c.lineTo(x,y):c.moveTo(x,y);}c.closePath();c.lineJoin='round';c.lineWidth=28*sx;c.strokeStyle='#c9c4a4';c.stroke();c.lineWidth=22*sx;c.strokeStyle='#4b5158';c.stroke();}
