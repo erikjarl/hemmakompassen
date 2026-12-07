@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – följartest 47853923489 godkänt: elva portalövergångar, ranchleverans, gästsparning efter reload; served assets 47853923572 godkänt, bred HK-UI underkänd. Ny bildbeställning SODER-02: Sjölandet, söder om Bilvärlden, exakt filnamn sjolandet.png; registrerad före generering. Konto- och visuell slutkontroll kvar. Inkorg inga pending, fyra accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – SODER-02 Sjölandet: original 1448×1086 PNG 3845922 byte, Git-blob fb6897aa66900ed33be46c638f628c7840aa44f2 sparat som /sjolandet.png i biblioteket; väntar manuell GitHub-uppladdning. Spårad väg, sjöar, öar, broar, bryggor, hus och stenar i sjolandet-geometry.js, 2111 isolerade kontroller godkända. Ej aktiverad. Nytt inkorgsärende BIL-01 registrerat: blå racerbil med blixt och reklamdekaler till racingbanan.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
