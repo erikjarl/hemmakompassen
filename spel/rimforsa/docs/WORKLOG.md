@@ -2228,3 +2228,8 @@ Kartöversikten har två nya knappar, Skogsstugan och Skogssjön, som väljer g�
 
 - Kompass/månsten får besked vid försvunnet mål och avsiktligt stopp rensar beskedet. Frostkronans knapp i väskan använder gemensamt målval. Spelcommit 67c52371; 19 isolerade UI-assertioner godkända. Ny browser/Pages och visuell kontroll kvar.
 - Föregående frostknapp: start/WebKit 47767592890 och assets 47767592956 godkända; bred UI 47767593067 underkänd, game-contracts godkänt. Inkorg inga pending, två accepted; SODER-01 bild fortsatt 404.
+
+### 2026-12-07 – START-LOAD-01: skyddad cachad resursinitiering
+
+- Cachade bilder går via samma startfunktioner som load-händelser, dubletter ignoreras efter lyckad initiering, fel återställer flaggan. Spelcommit 0deecd82; 18 isolerade händelseassertioner godkända.
+- Start 47769486784 klarade samlarkrafter men timeout vid omladdning (rad 728), grundorsak inte fastställd. Assets 47769486950 godkänt, bred UI 47769486945 underkänt. Ny browser/Pages och ljud-WebKit kvar. Inkorg inga pending, två accepted; SODER-01 PNG fortsatt 404.
