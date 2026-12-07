@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – FOEREMAL-01: Frostkronans snabbknapp visar namnet på närmaste faktiskt frysbara monster inom räckvidd när kraften är redo; samma målval används vid aktivering. Nio faktiska inventarieassertioner och åtta simulerade DOM-assertioner godkända (3afed3b4/b9dfa136). Ny browser/WebKit/Pages och visuell mobilkontroll kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG saknas på main (404), redan sparad i biblioteket; inte nygenererad.
+**Senaste avslutningsnotis:** 2026-12-07 – FOEREMAL-01: Kompass och månsten visar nytt sökbesked när tidigare mål försvinner; avsiktligt stopp rensar beskedet. Frostkronans knapp även i väskan visar aktuellt frysbart monster. 19 isolerade assertioner mot faktisk UI-kod godkända (67c52371). Föregående frostknapp: start/WebKit 47767592890, assets 47767592956 godkända; bred UI 47767593067 underkänd (game-contracts godkänt). Ny browser/Pages och visuell kontroll kvar. Inkorg inga pending, två accepted kvar. SODER-01 PNG fortsatt 404 på main; befintlig biblioteksbild bevaras.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
