@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: originalet bilvarlden.png återläst från biblioteket och visuellt granskat med koordinatrutnät. Bilbana, verkstadsinfart, parkering och bensinmacksinfart spårade i bilvarlden-geometry.js (5fd12852); 1736 isolerade kontroller på återläst main godkända. Inhägnad bilbana separat från huvudväg eftersom ingen synlig infart finns. Portal, slädgränssnitt, bildöverföring, visuell spelintegration och browserprov kvar. Tre nya PNG saknas på main; direktuppslag av bilbildens blob gav 404. Originalbilderna väntar manuell uppladdning från biblioteket. Inkorg inga pending, tre accepted.
+**Senaste avslutningsnotis:** 2026-12-07 – START-SAGA-01: nytt godtagbart inkorgsförslag om uppläsningskvalitet (0e1d30ef-4016-4789-b738-1d82cf5df583). Svensk röst väljs en gång per saga, annonserade kvalitetsröster prioriteras heuristiskt och tillgängliga svenska röster kan väljas manuellt; samma röst används mellan kapitel (5dd08e70). 13 simulerade DOM/TTS-assertioner och syntax godkända. Verklig ljudkvalitet, fysisk mobil och ny browser/Pages kvar; inga löften om högre kvalitet på alla enheter. Tre nya PNG saknas ännu på main. VINTER-01 slädgränssnitt kvar.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
