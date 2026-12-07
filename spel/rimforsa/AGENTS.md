@@ -43,7 +43,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Stående UI-regel:** Spelstatus (hjärtan, mynt, bränsle, platsnamn och minikarta) ska ligga utanför själva spelplanen, aldrig täcka terräng, karaktärer eller händelser. Bevara synlig kartstorlek och tryckytor även på smala mobilskärmar; avsiktliga dialoger och kartöversikt är undantag.
 
-**Senaste avslutningsnotis:** 2026-12-07 – START-SAGA-01: nytt godtagbart inkorgsförslag om uppläsningskvalitet (0e1d30ef-4016-4789-b738-1d82cf5df583). Svensk röst väljs en gång per saga, annonserade kvalitetsröster prioriteras heuristiskt och tillgängliga svenska röster kan väljas manuellt; samma röst används mellan kapitel (5dd08e70). 13 simulerade DOM/TTS-assertioner och syntax godkända. Verklig ljudkvalitet, fysisk mobil och ny browser/Pages kvar; inga löften om högre kvalitet på alla enheter. Tre nya PNG saknas ännu på main. VINTER-01 slädgränssnitt kvar.
+**Senaste avslutningsnotis:** 2026-12-07 – VINTER-01: spelbart fristående slädgränssnitt med tre körfält, pixelritad snöbana, julklappar, stenhinder, touch/tangentbord, hjärtan, vinst/förlust, omstart, ljudhändelser och paus vid dold flik (691162ee). Separat förhandsvisningssida sleigh.html med ljudval och säker återgång till Rimforsa (fe734d94). 17 simulerade UI-/spelloopsassertioner och syntax godkända; verklig browser, hörbart ljud, Pages och vintervärldens portal återstår. Tre kart-PNG saknas ännu på main. Inkorg inga pending, fyra accepted.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
