@@ -23,6 +23,8 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  function setActivity(next){if(speaking===next)return;speaking=next;try{onActivity(next);}catch{}}
  function isSpeaking(){return speaking;}
  let preferred='',rate=.88;
+ // Shared device-local settings apply to every adventure, including direct entry.
+ try{const saved=JSON.parse(root.localStorage?.getItem('lage-school-audio-v1')||'{}');preferred=typeof saved?.voice==='string'?saved.voice:'';rate=[.75,.88,1].includes(saved?.rate)?saved.rate:.88;}catch{}
  function listVoices(){
   let voices=[];try{voices=(root.speechSynthesis?.getVoices()||[]).filter(v=>v.localService&&/^sv(?:[-_]|$)/i.test(v.lang||''));}catch{}
   return voices.sort((a,b)=>Number(/premium|enhanced|natural/i.test(b.name))-Number(/premium|enhanced|natural/i.test(a.name)));
@@ -32,7 +34,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   if(!id)return null;
   const exact=available.find(v=>voiceKey(v)===id);if(exact)return exact;
   // Migrate old saved URI/name only when it uniquely identifies a voice.
-  const legacy=available.filter(v=>(v.voiceURI||v.name)===id);
+  const legacy=[...new Map(available.filter(v=>(v.voiceURI||v.name)===id).map(v=>[voiceKey(v),v])).values()];
   return legacy.length===1?legacy[0]:null;
  }
  function selectedVoiceId(){const v=resolveVoice(listVoices(),preferred);return v?voiceKey(v):'';}
