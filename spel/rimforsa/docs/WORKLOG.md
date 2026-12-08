@@ -1,3 +1,7 @@
+## 2026-12-08 – Pausa och fortsätt läräventyret
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 50: hemknappen pausar aktuell omgång och erbjuder Fortsätt med aktivitetsnamn och frågenummer; samma fråga, svarsalternativ, räkne-/hjälptillstånd, stjärnor och lokal progression bevaras, även efter rätt svar. Val av ny övning ersätter den pausade omgången. Paus gäller samma öppna skolsida, inte omladdning. Kod b2addcf8/415b6448; 13 isolerade kontroller mot faktiska paus-/återupptagningsfunktioner och UI-syntax godkända; permanent Chromium/WebKit-prov 82df7d6c/5817cfd2 uppdaterat, ny CI/Pages kvar. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll, verkligt konto och visuell slutkontroll kvar.
+
 ## 2026-12-08 – Säkert byte av sagans manuella läsläge
 
 **Senaste avslutningsnotis:** 2026-12-08 – START-SAGA-01: byte av manuellt kapitelläge under pågående uppläsning eller schemalagd automatisk övergång avbryter övergången och ger Fortsätt lyssna för samma del. Redan avslutade delar och tyst läge påverkas inte. 24 isolerade tillståndskontroller godkända, permanent WebKit-prov i c7090d29; ny CI/Pages kvar. Föregående kraftinstruktioner: start 48059792629, assets 48059792801 och Pages 48059791295 godkända; bred UI 48059792620 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
