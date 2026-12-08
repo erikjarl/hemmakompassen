@@ -11,7 +11,7 @@ function refreshSchoolVoices(){
  const voices=audio.voices();voiceSelect.replaceChildren();
  const auto=document.createElement('option');auto.value='';auto.textContent='Automatiskt (svensk röst)';voiceSelect.append(auto);
  for(const voice of voices){const option=document.createElement('option');option.value=voice.id;option.textContent=voice.name;voiceSelect.append(option);}
- voiceSelect.value=voices.some(v=>v.id===audioSettings.voice)?audioSettings.voice:'';
+ voiceSelect.value=audio.selectedVoiceId();
  $('schoolVoiceInfo').textContent=voices.length?'Välj en röst och provlyssna.':'Ingen svensk lokal röst hittades. Kontrollera enhetens talinställningar.';
 }
 function applySchoolAudio(){audio.configure(audioSettings);try{storage?.setItem(audioKey,JSON.stringify(audioSettings));}catch{}}
