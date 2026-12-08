@@ -17,7 +17,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=8/);
+  assert.match(html,/skola-audio\.js\?v=9/);
  }
 });
 
@@ -100,6 +100,7 @@ test('stalled recorded speech falls back promptly and stale callbacks cannot res
  const b=playing.at(-1);
  b.onplaying();assert.equal(timer().ms,10000);
  b.onwaiting();assert.equal(timer().ms,4000);
+ const waitTimer=timer();b.onstalled();b.onwaiting();assert.equal(timer(),waitTimer);
  b.currentTime=1;b.ontimeupdate();assert.equal(timer().ms,10000);
  b.onstalled();timer().f();assert.equal(utterances.length,1);assert.equal(b.paused,true);assert.equal(b.onstalled,null);
  a.cancel();a.say(text);const stale=playing.at(-1).onwaiting;a.cancel();stale();assert.equal(timers.size,0);
