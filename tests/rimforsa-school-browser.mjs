@@ -116,7 +116,7 @@ async function higherLevel(page){
  await page.locator('#countStart').tap();
  for(let i=0;i<3;i++){
   const n=await page.locator('.count-apple').count();
-  assert(n>=1&&n<=(i===0?5:10));
+  assert(n>=(i===0?1:0)&&n<=(i===0?5:10));
   const buttons=page.locator('#choices .answer');
   const opts=await buttons.evaluateAll(bs=>bs.map(b=>b.dataset.option));
   assert.equal(new Set(opts).size,3);
@@ -131,6 +131,48 @@ async function higherLevel(page){
  }
  await page.reload({waitUntil:'load'});
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.level),2);
+}
+async function zeroAndRearrange(page){
+ for(const mode of ['count','quantity','equal']){
+  await page.evaluate(m=>localStorage.setItem('lage-school-local-v1',JSON.stringify({[m]:{level:3}})),mode);
+  await page.reload({waitUntil:'load'});
+  // Choose zero from the newly unlocked range.
+  await page.evaluate(()=>{Math.random=()=>0;});
+  await page.locator('#'+mode+'Start').tap();
+  const correct=page.locator('#choices [data-option="0"]');
+  assert.equal(await correct.count(),1);
+  if(mode==='count'||mode==='equal')assert.equal(await page.locator('#objects .empty-basket').count(),1);
+  if(mode!=='count')assert.equal(await correct.locator('.empty-basket').count(),1);
+  const wrong=page.locator('#choices .answer:not([data-option="0"])').first();
+  await wrong.tap();
+  assert.equal(await page.locator('.empty-basket[data-count-hint="0"]').count(),mode==='equal'?2:1);
+  await correct.tap();
+  assert.equal(await page.locator('#rearrangeFruit').isVisible(),false);
+ }
+ await page.evaluate(()=>localStorage.setItem('lage-school-local-v1',JSON.stringify({count:{level:1}})));
+ await page.reload({waitUntil:'load'});
+ await page.evaluate(()=>{Math.random=()=>.99;});
+ await page.locator('#countStart').tap();
+ const fruits=page.locator('.count-apple');
+ assert.equal(await fruits.count(),3);
+ assert.equal(await page.locator('#rearrangeFruit').isVisible(),false);
+ await fruits.first().tap();
+ await page.locator('#choices [data-option="3"]').tap();
+ const saved=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+ const initial=await page.locator('#objects').getAttribute('data-layout');
+ const patterns=new Set([initial]);
+ for(let i=0;i<3;i++){
+  await page.locator('#rearrangeFruit').tap();
+  patterns.add(await page.locator('#objects').getAttribute('data-layout'));
+  assert.equal(await fruits.count(),3);
+  assert.equal(await fruits.first().getAttribute('aria-pressed'),'true');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
+  assert((await page.locator('#feedback').textContent()).includes('fortfarande 3'));
+ }
+ assert.equal(patterns.size,3);
+ assert.equal(await page.locator('#objects').getAttribute('data-layout'),initial);
+ await page.locator('#next').tap();
+ assert.equal(await page.locator('#rearrangeFruit').isVisible(),false);
 }
 async function bothCases(page){
  await page.evaluate(()=>localStorage.setItem('lage-school-local-v1',JSON.stringify({case:{level:3}})));
@@ -182,6 +224,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await higherLevel(page);
   await bothCases(page);
   await highQuantityAndEquality(page);
+  await zeroAndRearrange(page);
+  console.log('SCHOOL ZERO / REARRANGE',name);
   console.log('SCHOOL HIGH QUANTITY AND EQUALITY',name);
   console.log('SCHOOL BOTH CASE DIRECTIONS',name);
   console.log('SCHOOL HIGHER LEVEL / ADAPTIVE REVIEW',name);
