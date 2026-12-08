@@ -367,6 +367,17 @@ async function surprisePractice(page){
  await page.locator('#lettersSurpriseHelp').tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes('bokstavsövning'));
  await page.locator('#lettersSurprise').tap();assert.equal(await page.locator('#prompt').textContent(),'Lyssna! Vilken bokstav hör du?');await page.locator('#homeButton').tap();
  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),categoryBefore);
+ // Complete a mathematics surprise and continue to a different mathematics activity.
+ await page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('lage-school-local-v1'));data.quantity.rounds=4;localStorage.setItem('lage-school-local-v1',JSON.stringify(data));localStorage.setItem('lage-school-length-v1','3');});await page.reload({waitUntil:'load'});
+ await page.locator('#mathSurprise').tap();
+ for(let i=0;i<3;i++){const n=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+n+'"]').tap();await page.locator('#next').tap();}
+ await waitVisible(page.locator('#finishSurprise'));
+ await page.locator('#finishListen').tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).includes('ny överraskning'));
+ await page.locator('#finishSurprise').tap();await waitVisible(page.locator('.quantity-cue'));assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆');
+ await page.locator('#homeButton').tap();
+ await page.locator('#countStart').tap();for(let i=0;i<3;i++){const n=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+n+'"]').tap();await page.locator('#next').tap();}
+ assert.equal(await page.locator('#finishSurprise').isVisible(),false);await page.locator('#finishHome').tap();
+ await page.evaluate(()=>localStorage.removeItem('lage-school-length-v1'));
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
 async function practiceOverview(page){

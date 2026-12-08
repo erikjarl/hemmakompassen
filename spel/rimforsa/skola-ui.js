@@ -26,9 +26,9 @@ try{if(storage?.getItem(lengthKey)==='3')sessionLength=3;}catch{}
 lengthSelect.value=String(sessionLength);
 lengthSelect.addEventListener('change',()=>{sessionLength=lengthSelect.value==='3'?3:5;try{storage?.setItem(lengthKey,String(sessionLength));}catch{}});
 function roundStars(done){return '★'.repeat(done)+'☆'.repeat(roundLimit-done);}
-function finishMessage(){return 'Bra jobbat! Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor. Vill du spela igen eller välja en annan övning?';}
+function finishMessage(){return 'Bra jobbat! Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor. '+(surpriseSubject?'Vill du spela igen, få en ny överraskning eller välja en annan övning?':'Vill du spela igen eller välja en annan övning?');}
 const home=$('home'),exercise=$('exercise'),objects=$('objects'),choices=$('choices'),prompt=$('prompt'),feedback=$('feedback'),next=$('next'),repeat=$('repeat');
-let mode=null,q=null,solved=false,assisted=false,questionSpeech='',previous=[],round=0,transformed=false,fruitSteps=0,counted=0,countModel=false;
+let mode=null,surpriseSubject=null,q=null,solved=false,assisted=false,questionSpeech='',previous=[],round=0,transformed=false,fruitSteps=0,counted=0,countModel=false;
 const activityDescriptions={"count":"Räkna. Tryck på äpplena och välj hur många det är.","quantity":"Hitta rätt antal. Titta på siffran och välj korgen med rätt antal äpplen.","numberSound":"Lyssna på tal. Lyssna och välj rätt siffra.","sequence":"Vilket tal saknas? Hitta talet som fattas i talraden.","letter":"Bokstäver. Lyssna och välj bokstaven du hör.","case":"Stor och liten. Hitta samma bokstav i stor eller liten form.","initial":"Första bokstaven. Lyssna på ordet och välj bokstaven det börjar med.","compare":"Jämför antal. Hitta korgen med flest eller färst äpplen.","equal":"Lika många. Hitta korgen med lika många päron som det finns äpplen.","add":"Lägg till. Lägg äpplen i korgen och räkna hur många det blir.","subtract":"Ta bort. Ta äpplen ur korgen och räkna hur många som är kvar."};
 for(const [activity,message] of Object.entries(activityDescriptions)){
  const help=document.querySelector('[data-activity-help="'+activity+'"]');
@@ -41,16 +41,17 @@ for(const [id,message] of [['math','Tal och antal. Här kan du räkna, lyssna p�
 const schoolOverviewModes=[['count','Räkna',3],['quantity','Hitta rätt antal',3],['numberSound','Lyssna på tal',3],['sequence','Vilket tal saknas?',3],['compare','Jämför antal',3],['equal','Lika många',3],['add','Lägg till',3],['subtract','Ta bort',3],['letter','Bokstäver',5],['case','Stor och liten',5],['initial','Första bokstaven',5]];
 // Suggest practice based on activity exposure, not a claim about a child's skills.
 const letterModes=['letter','case','initial'];
-function suggestedActivity(rng=Math.random,subject='all'){
+function suggestedActivity(rng=Math.random,subject='all',exclude=null){
  const modes=schoolOverviewModes.filter(([activity])=>subject==='all'||(subject==='letters' ? letterModes.includes(activity) : !letterModes.includes(activity)));
- const entries=modes.map(([activity])=>({activity,rounds:progress.get(activity).rounds}));
+ const alternatives=modes.filter(([activity])=>activity!==exclude);
+ const entries=(alternatives.length?alternatives:modes).map(([activity])=>({activity,rounds:progress.get(activity).rounds}));
  const fewest=Math.min(...entries.map(e=>e.rounds)),pool=entries.filter(e=>e.rounds===fewest);
  return pool[Math.floor(rng()*pool.length)]?.activity||pool[0].activity;
 }
-$('schoolSurprise').addEventListener('click',()=>start(suggestedActivity()));
+$('schoolSurprise').addEventListener('click',()=>start(suggestedActivity(),'all'));
 $('schoolSurpriseHelp').addEventListener('click',()=>speak('Överraskningsövning! Jag väljer något du inte har övat så mycket på. Tryck på stjärnan för att börja.'));
 for(const [subject,message] of [['math','Överraskning med tal och antal! Jag väljer en matteövning du inte har övat så mycket på.'],['letters','Överraskning med bokstäver och ord! Jag väljer en bokstavsövning du inte har övat så mycket på.']]){
- $(subject+'Surprise').addEventListener('click',()=>start(suggestedActivity(Math.random,subject)));
+ $(subject+'Surprise').addEventListener('click',()=>start(suggestedActivity(Math.random,subject),subject));
  $(subject+'SurpriseHelp').addEventListener('click',()=>speak(message));
 }
 function refreshSchoolOverview(){
@@ -68,7 +69,7 @@ $('schoolOverview').addEventListener('toggle',()=>{if($('schoolOverview').open)r
 refreshSchoolOverview();
 function speak(text){audio.say(text);}
 function speakQuestion(text){questionSpeech=text;speak(text);}
-function showHome(){const last=mode;audio.cancel();mode=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
+function showHome(){const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
 function nextLayout(current){const layouts=['compact','rows','wide'];return layouts[(layouts.indexOf(current)+1)%layouts.length];}
 rearrange.addEventListener('click',()=>{
@@ -283,9 +284,9 @@ function answer(option,button){
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
  solved=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();next.hidden=false;next.textContent=round===roundLimit-1?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
 }
-function showFinish(){audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishAgain').focus();speak(finishMessage());}
-function start(activity){audio.cancel();mode=activity;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
-$('finishAgain').addEventListener('click',()=>{if(mode)start(mode);});$('finishHome').addEventListener('click',showHome);$('finishListen').addEventListener('click',()=>speak(finishMessage()));
+function showFinish(){audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishSurprise').hidden=!surpriseSubject;$('finishAgain').focus();speak(finishMessage());}
+function start(activity,subject=null){audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
+$('finishAgain').addEventListener('click',()=>{if(mode)start(mode,surpriseSubject);});$('finishSurprise').addEventListener('click',()=>{if(mode&&surpriseSubject&&!finish.hidden)start(suggestedActivity(Math.random,surpriseSubject,mode),surpriseSubject);});$('finishHome').addEventListener('click',showHome);$('finishListen').addEventListener('click',()=>speak(finishMessage()));
 $('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('numberSoundStart').addEventListener('click',()=>start('numberSound'));$('homeButton').addEventListener('click',showHome);
 $('listenHome').addEventListener('click',()=>speak('Välkommen till Lages läräventyr! Välj tal och antal eller bokstäver och ord. Tryck på en liten högtalare för att höra vad en övning går ut på. Tryck på den stora bilden när du vill börja spela. Du får öva så mycket du vill.'));
 repeat.addEventListener('click',()=>{if(q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!solved)return;if(++round>=roundLimit)showFinish();else makeQuestion();});
