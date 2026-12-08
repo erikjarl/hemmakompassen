@@ -1,0 +1,33 @@
+name: Lage - full Swedish saga review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/lage-tts-saga-request-2026-12-08.txt'
+permissions:
+  contents: read
+concurrency:
+  group: lage-tts-saga
+  cancel-in-progress: false
+jobs:
+  saga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/lage-tts-sample.test.mjs tests/lage-tts-saga.test.mjs
+      - name: Generate five fixed public chapters
+        env:
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_AI_STUDIO || secrets.GEMINI_API_KEY }}
+        run: node scripts/lage-tts-saga.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lage-tts-saga-review
+          path: lage-tts-saga-review/
+          if-no-files-found: warn
+          retention-days: 7
