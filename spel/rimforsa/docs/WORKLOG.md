@@ -1,3 +1,7 @@
+## 2026-12-08 – Nollbegreppet
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 20: nollbegreppet i Räkna, Hitta rätt antal och Lika många på nivå 3 (0–10), tidigare nivåer oförändrade. Tom korg visas som symbol, räknestöd visar 0 efter fel, uppläst vägledning förklarar noll. Kod på main 4d7f6a4f/6bdd45dd/fbdf654a; 27374 isolerade generator-/källkontroller och JS-syntax godkända. Etapp 19 start 47955874882 och served assets 47955874842 godkända, bred UI 47955874805 underkänd; etapp 20 CI pågår vid kontroll. Inkorg inga pending, två accepted; inga statusändringar. Hörbar röst, verkligt konto och ny browserverifiering kvar. Nästa: varierade föremålsarrangemang och riktad browserverifiering av noll.
+
 ## 2026-12-08 – Lika många
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 19: separat nionde övning Lika många, jämför en referensgrupp äpplen med tre päronkorgar utan att visa eller säga antalet före svar. Tre nivåer 1–3, 1–5, 1–10, viktad repetition och egen adaptiv lokal progression; efter fel numreras föremålen i alla grupper och rätt korg markeras. 18008 isolerade generator-/progressionskontroller godkända, JS-syntax godkänd, permanent browserprov utökat för nio aktiviteter och högsta mängdnivå med 10 föremål, ej ännu kört. Etapp 18 start 47953574391, served assets 47953574272 och Pages 47953573207 godkända; bred HK-UI 47953574241 underkänd. Inkorg inga pending, två accepted; hörbar röst och verkligt konto kvar. Nästa: kontrollera ny CI, utveckla mer varierade föremålsarrangemang och nollbegreppet.
