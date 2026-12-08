@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {expected,planReview} from '../scripts/lage-tts-review.mjs';
+function wave(){
+ const b=Buffer.alloc(48044);b.write('RIFF',0);b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(24000,24);b.writeUInt32LE(48000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(48000,40);b.writeInt16LE(1234,44);return b;
+}
+function fixture(ids){
+ const bytes=wave(),digest=createHash('sha256').update(bytes).digest('hex');
+ const approval={approved:Object.fromEntries(ids.map(id=>[id,digest]))};
+ const rows=ids.map(id=>({file:id.split('/')[1],text:expected.get(id),sha256:digest,duration:1}));
+ const load=async id=>id.endsWith('manifest.json')?JSON.stringify(rows):bytes;
+ return {bytes,digest,approval,rows,load};
+}
+test('Review stages valid originals only, with no network',async()=>{
+ const ids=['skola/welcome.wav','skola/resume.wav'],f=fixture(ids);
+ const plan=await planReview(f.approval,f.load);
+ assert.equal(plan.length,2);
+ for(const p of plan){assert.equal(p.record.reviewed,true);assert.match(p.record.file,/^school-audio\//);assert.equal(p.sha256,f.digest);}
+});
+test('Reject missing approvals, unsafe filenames, bad hashes, altered text, corrupted audio and duplicate rows',async()=>{
+ const f=fixture(['skola/welcome.wav']);
+ for(const a of [{},{approved:{}},{approved:{'../welcome.wav':f.digest}},{approved:{'skola/welcome.wav':'x'}},{approved:{'skola/welcome.wav':'b'.repeat(64)}}])await assert.rejects(planReview(a,f.load));
+ await assert.rejects(planReview(f.approval,async id=>id.endsWith('manifest.json')?JSON.stringify([{...f.rows[0],text:'Other'}]):f.bytes));
+ await assert.rejects(planReview(f.approval,async id=>id.endsWith('manifest.json')?JSON.stringify([f.rows[0],f.rows[0]]):f.bytes));
+ const changed=Buffer.from(f.bytes);changed[44]=1;
+ await assert.rejects(planReview(f.approval,async id=>id.endsWith('manifest.json')?JSON.stringify(f.rows):changed));
+});
+test('All five saga chapters are required together',async()=>{
+ const ids=Array.from({length:5},(_,i)=>'saga/chapter-'+(i+1)+'.wav'),f=fixture(ids);
+ assert.equal((await planReview(f.approval,f.load)).length,5);
+ await assert.rejects(planReview({approved:{[ids[0]]:f.digest}},f.load),/all five/);
+});
