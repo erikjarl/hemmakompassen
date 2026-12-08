@@ -78,6 +78,18 @@ export const entries=Object.freeze([
   ["finish-3-surprise","Bra jobbat! Du har klarat tre frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?"],
   ["finish-5","Bra jobbat! Du har klarat fem frågor. Vill du spela igen eller välja en annan övning?"],
   ["finish-5-surprise","Bra jobbat! Du har klarat fem frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?"]
+,
+  ["number-0","Noll."],
+  ["number-1","Ett."],
+  ["number-2","Två."],
+  ["number-3","Tre."],
+  ["number-4","Fyra."],
+  ["number-5","Fem."],
+  ["number-6","Sex."],
+  ["number-7","Sju."],
+  ["number-8","Åtta."],
+  ["number-9","Nio."],
+  ["number-10","Tio."]
 ].map(Object.freeze));
 export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
@@ -96,7 +108,7 @@ export function selectBatch(ids){
 async function main(){
  const batch=selectBatch(process.env.LAGE_TTS_BATCH);
  const key=process.env.GEMINI_API_KEY;if(!key)throw Error('Missing secret');
- checkSources(...await Promise.all(['skola-ui.js','skola-content.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html','skola-bokstavsskogen.html','skola-ljusparken.html','skola-monsterpost.html','skola-monsterraddning.html','skola-parldykarna.html','skola-skattjakt.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
+ checkSources(...await Promise.all(['skola-ui.js','skola-content.js','skola-audio.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html','skola-bokstavsskogen.html','skola-ljusparken.html','skola-monsterpost.html','skola-monsterraddning.html','skola-parldykarna.html','skola-skattjakt.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
  const dir='lage-tts-school-review';await mkdir(dir,{recursive:true});
  const manifest=[];
  for(const [id,text] of batch){
