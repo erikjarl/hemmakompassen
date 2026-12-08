@@ -151,10 +151,21 @@ function showArithmeticModel(){
  model.setAttribute('aria-label','Lyssna: '+message);
  model.addEventListener('click',()=>speak(message));feedback.append(model);
 }
+// One-to-one correspondence: every apple gets exactly one pear after a correct answer.
+function showEqualityModel(){
+ const n=q.count,model=document.createElement('button');model.type='button';model.className='equality-model';
+ const message=n===0?'Båda korgarna är tomma. Noll är lika med noll.':'Ett päron till varje äpple. Inget blir över. Det är lika många.';
+ model.setAttribute('aria-label','Lyssna: '+message);
+ const pairs=document.createElement('span');pairs.className='equality-pairs';pairs.setAttribute('aria-hidden','true');
+ for(let i=0;i<n;i++){const pair=document.createElement('span');pair.className='equality-pair';pair.textContent='🍎↔🍐';pairs.append(pair);}
+ if(n===0){const pair=document.createElement('span');pair.className='equality-empty';pair.textContent='🧺 = 🧺';pairs.append(pair);}
+ const equation=document.createElement('span');equation.className='equality-equation';equation.textContent=n+' = '+n+' 🔊';
+ model.append(pairs,equation);model.addEventListener('click',()=>speak(message));feedback.append(model);
+}
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
- solved=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='numberSound')showNumberSoundModel();else if(!assisted&&['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();next.hidden=false;next.textContent=round===4?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
+ solved=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='numberSound')showNumberSoundModel();else if(!assisted&&['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();next.hidden=false;next.textContent=round===4?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
 }
 function showFinish(){audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishAgain').focus();speak(finishMessage);}
 function start(activity){audio.cancel();mode=activity;previous=[];round=0;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
