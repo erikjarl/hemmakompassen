@@ -164,9 +164,16 @@ async function completeMode(page,mode){
  assert.equal(await page.locator('[data-count-hint]').count(),0);
  assert.equal(await page.locator('.letter-model').count(),0);
  assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
+ const pausedQuestion=await page.locator('#prompt').textContent(),pausedChoices=await choices.locator('.answer').allTextContents();
+ const pausedSave=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
  await page.locator('#homeButton').tap();
  await waitVisible(page.locator('#home'));
- assert.equal(await page.evaluate(()=>document.activeElement.id),mode+'Start');
+ const resume=page.locator('#schoolResume');assert(await resume.isVisible());assert.match(await resume.textContent(),/2 av 5/);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'schoolResume');
+ await resume.tap();await waitVisible(page.locator('#exercise'));
+ assert.equal(await page.locator('#prompt').textContent(),pausedQuestion);assert.deepEqual(await choices.locator('.answer').allTextContents(),pausedChoices);
+ assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),pausedSave);
+ await page.locator('#homeButton').tap();await waitVisible(page.locator('#home'));
 }
 // Seed a higher count level, then use real taps to promote and adapt downward.
 async function higherLevel(page){
