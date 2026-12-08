@@ -7,6 +7,23 @@ const modes=['count','quantity','equal','letter','initial','case','compare','add
 function speechStub(){
  const calls=[];let current=null;
  window.__schoolSpeech=calls;
+ // Observe actual decoded phoneme playback separately from the mocked speech engine.
+ // Do not simulate a successful clip: native decode and source.start must succeed.
+ const clips=new WeakSet();
+ const AC=window.AudioContext||window.webkitAudioContext;
+ const Source=window.AudioBufferSourceNode;
+ if(AC&&Source){
+  const decode=AC.prototype.decodeAudioData, start=Source.prototype.start;
+  AC.prototype.decodeAudioData=function(...args){
+   const pending=decode.apply(this,args);
+   return pending.then(buffer=>{clips.add(buffer);return buffer;});
+  };
+  Source.prototype.start=function(...args){
+   const result=start.apply(this,args);
+   if(this.buffer&&clips.has(this.buffer))calls.push({text:'M.',source:'phoneme-m',at:performance.now()});
+   return result;
+  };
+ }
  Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text;}}});
  const voice={name:'Test Enhanced',lang:'sv-SE',localService:true};
  const standard={name:'Test Standard',voiceURI:'test-standard',lang:'sv-SE',localService:true},remote={name:'Test Remote',lang:'sv-SE',localService:false},english={name:'Test English',lang:'en-US',localService:true};
@@ -751,9 +768,16 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('#start').tap();
   const magicLetters=[];
   for(let i=0;i<5;i++){
-   await page.waitForFunction(()=>['A.','O.','em.','ess.','ell.'].includes(window.__schoolSpeech.at(-1)?.text));
+   await page.waitForFunction(()=>['A.','O.','M.','ess.','ell.'].includes(window.__schoolSpeech.at(-1)?.text));
    const nameSpoken=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
-   const target=({'A.':'A','O.':'O','em.':'M','ess.':'S','ell.':'L'})[nameSpoken];magicLetters.push(target);
+   const target=({'A.':'A','O.':'O','M.':'M','ess.':'S','ell.':'L'})[nameSpoken];magicLetters.push(target);
+    if(target==='M'){
+     assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.source),'phoneme-m');
+     await page.evaluate(()=>window.__schoolSpeech.length=0);
+     await page.locator('#listen').tap();
+     await page.waitForFunction(()=>window.__schoolSpeech.at(-1)?.source==='phoneme-m');
+     assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),'M.');
+    }
    assert.equal(await page.locator('[data-crystal].awake').count(),i);
    await page.locator('#choices button:not([data-letter="'+target+'"])').first().tap();
    assert.match(await page.locator('#feedback').textContent(),/Prova igen/);
