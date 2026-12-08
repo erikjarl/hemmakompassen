@@ -1,3 +1,7 @@
+## 2026-12-08 – Konkret till symbolisk matematik
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 34: efter rätt svar i plus/minus visas en stor tryckbar ekvation med uppläst räknesätt, utan att avslöja resultat före svar eller ändra progression vid repetition. Kod 0b6a0b67/637266d9; 805 isolerade svarstillstånds-/modell-/syntax-/källkontroller godkända, permanent browserprov 7d29f564 tillagt. Föråldrat fast cachekrav på gameplay.js v4 ersatt av krav på numerisk version (343a628b); aktuell v5 verifierad. Etapp 33 start 47990404338, assets 47990404280 och Pages 47990403138 godkända; bred UI 47990404244 underkänd (speltest 172/173 före cachekravsrättning, separata Hemmakompassentestfel kvar). Inkorg inga pending, två accepted; inga statusändringar. Ny CI, hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Positiv bokstavsåterkoppling
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 33: efter självständigt rätt svar i Bokstäver, Första bokstaven och Stor och liten visas tryckbar bokstavsmodell (versal/gemen, i ordövningen även bild och markerad initial); progression oförändrad, ingen ledtråd före svar. Kod b1fb84c1/f596c082, 90 isolerade svarstillstånds-/syntax-/cachekontroller godkända; permanent browserprov f54a99ec tillagt, ny CI och hörbar fysisk kontroll kvar. Etapp 32 oberoende start 47988430435, assets 47988430453 och Pages 47988429612 godkända; bred UI 47988430508 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Nästa: kontrollera ny CI, verkligt konto och hörbar kvalitet när tillgängliga.
