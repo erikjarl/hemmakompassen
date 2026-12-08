@@ -426,6 +426,26 @@ async function positiveLetterFeedback(page){
  }
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
+async function equalityPairs(page){
+ for(const [level,n,random] of [[1,3,.99],[3,0,0],[3,10,.99]]){
+  await page.evaluate(level=>localStorage.setItem('lage-school-local-v1',JSON.stringify({equal:{level}})),level);
+  await page.reload({waitUntil:'load'});
+  await page.evaluate(({level,random})=>{let i=0;Math.random=()=>level===1?random:i++===0?.1:random;},{level,random});
+  await page.locator('#equalStart').tap();
+  const model=page.locator('.equality-model');assert.equal(await model.count(),0);
+  await page.locator('#choices [data-option="'+n+'"]').tap();
+  assert(await model.isVisible());
+  assert.equal(await model.locator('.equality-pair').count(),n);
+  assert.equal(await model.locator('.equality-empty').count(),n===0?1:0);
+  assert.equal(await model.locator('.equality-equation').textContent(),n+' = '+n+' 🔊');
+  const saved=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+  await model.tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes(n?'Ett päron till varje äpple':'Noll är lika med noll'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Equality model overflow');
+  await page.locator('#next').tap();assert.equal(await model.count(),0);
+ }
+ await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+}
 async function variedQuestions(page){
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
  await page.evaluate(()=>{Math.random=()=>0;});
@@ -449,6 +469,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.goto(base+'skola.html',{waitUntil:'load'});
   await positiveLetterFeedback(page);
   console.log('SCHOOL POSITIVE LETTER FEEDBACK',name);
+  await equalityPairs(page);
+  console.log('SCHOOL EQUALITY ONE TO ONE',name);
   await variedQuestions(page);
   console.log('SCHOOL RECENT QUESTION VARIATION',name);
   await voluntaryHelp(page);
