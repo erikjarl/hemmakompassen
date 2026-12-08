@@ -34,7 +34,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  let utterance=null,token=0,timer=null,clipContext=null,clipBuffer=null,clipSource=null,recording=null;
  const synth=root.speechSynthesis;
  function clearTimer(){if(timer!==null){root.clearTimeout(timer);timer=null;}}
- function cancel(){token++;clearTimer();setActivity(false);if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
+ function cancel(){token++;clearTimer();setActivity(false);if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=old.onwaiting=old.onstalled=old.ontimeupdate=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
  function playRecording(path,text){
   const current=token;
   function fallback(){if(current!==token)return;return say(text,false);}
@@ -42,8 +42,13 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    const a=new root.Audio(path);recording=a;
    a.playbackRate=rate/.88;
    const active=()=>current===token&&recording===a;
-   a.onplaying=()=>{if(!active())return;clearTimer();timer=root.setTimeout(fallback,90000);};
-   a.onended=()=>{if(!active())return;clearTimer();recording=null;a.onplaying=a.onended=a.onerror=null;setActivity(false);};
+   // Keep a short progress watchdog; a stalled recording must not hold the lesson hostage.
+   let lastPosition=-1;
+   function arm(delay){clearTimer();timer=root.setTimeout(fallback,delay);}
+   a.onplaying=()=>{if(!active())return;arm(10000);};
+   a.ontimeupdate=()=>{if(!active())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;arm(10000);}};
+   a.onwaiting=a.onstalled=()=>{if(active())arm(4000);};
+   a.onended=()=>{if(!active())return;clearTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;setActivity(false);};
    a.onerror=()=>{if(active())fallback();};
    onStatus('');setActivity(true);timer=root.setTimeout(fallback,10000);
    Promise.resolve(a.play()).catch(()=>{if(active())fallback();});return true;
