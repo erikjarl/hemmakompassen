@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – arkivering av nio exakta original utan API-anrop.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – originalarkiv verifierat, stabilare lokal reservröst i skolan.**
 
 **NÄSTA ROTATIONSPOSITION: granska faktiska ljud via provlyssningssidan; integrera godkända ljud med offline-staging; nästa batch count,equal,uppercase,lowercase när kvot tillåter; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-08 – TTS-KVALITET-01: originalartifakter 16211006627 och 16210618986 bekräftat ej utgångna; löper ut 15 december. Ny arkivvalidering scripts/lage-tts-archive.mjs (c44fb09f) låser exakt nio ursprungliga SHA-256, källtext, WAV-format, duration och reviewed:false. Ny arkiveringsworkflow bd21bc10 hämtar endast befintliga artifakter och begär 30 dagars retention efter verifiering; ingen TTS, inga hemligheter, ingen publicering; körresultat/nytt arkiv ännu ej verifierat. Lokala ZIP-original verifierade (9 klipp, 119,16 s), lyssningsgodkännande kvar. Föregående start 48174106752 och assets 48174106725 godkända, bred UI 48174106888 underkänd; offline-rösttest 48174034885 godkänt. 25 skolrepliker redo; nästa batch count,equal,uppercase,lowercase när kvot tillåter. Inga nya API-anrop efter HTTP 429 eller betalplansbyte. Inkorg inga pending, två accepted; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-08 – TTS-KVALITET-01: arkiveringskörning 48176547332 success; artifact 16225480480 (4 650 675 byte), ej utgånget, retention till 2027-01-07 22:27 UTC. Nio original fortfarande ej hörbart godkända. Skolans lokala reservröst använder sammansatt URI/namn/språk, deduplicerar identiska röster och återställer endast entydigt äldre val; tvetydiga gamla val går till automatiskt val. Kod 21684bd1/fcddaf06/c5c96752, nio isolerade kontroller med faktisk ljudmodul och simulerade röster samt UI-syntax godkända; permanent browserprov ac610fa5 uppdaterat, ny CI/Pages och hörbar kontroll kvar. Inga nya TTS-anrop, inga nya godkända klipp eller betalplansbyte. 25 skolrepliker redo; nästa batch count,equal,uppercase,lowercase när kvot tillåter. Inkorg inga pending, två accepted; inga statusändringar.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
