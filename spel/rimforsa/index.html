@@ -822,6 +822,10 @@ let homeTreasureBalance=0;
    }else{ctx.fillStyle='#59452b';ctx.fillRect(x-4,y-4,9,7);ctx.fillStyle='#d3b86e';ctx.fillRect(x-3,y-5,6,6);ctx.fillStyle='#f7e4a0';ctx.fillRect(x-2,y-5,2,2);}
   }
  }
+ function powerSuccessFeedback(id,name){
+  if(id==='frost-crown')return (name||'Monstret')+' är fruset i tolv sekunder. Passa på att gå fram!';
+  return 'Nu går du snabbare i tjugo sekunder. Du kan springa vidare!';
+ }
  function activateCollectionPower(id,fromBag=false){
   if(!bag.completedSet(id)||game.snapshot().hearts<=0)return false;
   if(fromBag?bagOverlay.hidden:!worldIsPlaying())return false;
@@ -829,9 +833,11 @@ let homeTreasureBalance=0;
   if(!activated)return false;
   if(fromBag)closeBag();
   audio.collectionPower?.(id);
-  document.getElementById('quickPowerNotice').textContent='';
+  const feedback=powerSuccessFeedback(id,id==='frost-crown'?monsters.getMonster(activated)?.name:undefined);
+  document.getElementById('quickPowerNotice').textContent=feedback;
   message.textContent=id==='frost-crown'?(monsters.getMonster(activated)?.name||'Monstret')+' är fruset!':'Solens amulett ger extra fart!';
   coinNoticeUntil=performance.now()+3500;
+  audio.speak?.(feedback,'tracking');
   return true;
  }
  function activateTrackingPower(id){
