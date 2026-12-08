@@ -30,6 +30,11 @@
  {id:'frost-crown',name:'Frostkronan',partName:'frostkristall',art:'./frost-crown.svg?v=1',parts:[{"region":"mossdalen","x":110,"y":115},{"region":"mossdalen","x":1295,"y":970},{"region":"alvangen","x":85,"y":990},{"region":"alvangen","x":1350,"y":110},{"region":"vassjon","x":110,"y":110},{"region":"vassjon","x":1380,"y":980},{"region":"granmyren","x":100,"y":990}].map((p,i)=>Object.freeze({...p,id:'frost-crown-'+(i+1)}))}
  ].map(s=>Object.freeze({...s,parts:Object.freeze(s.parts)})));
  const parts=new Map(SETS.flatMap(s=>s.parts.map(p=>[p.id,p])));
+ const powerTips=Object.freeze({"lost-compass":"Tryck på kompassen för att söka monster.","forest-lantern":"Lyktan lyser automatiskt på mörka platser.","moon-stone":"Tryck på månstenen för att söka saknade fynd.","sun-amulet":"Tryck på solen för att springa snabbare.","frost-crown":"Tryck på snöflingan nära ett vilt landmonster för att frysa det."});
+ function partNotice(set,count){
+ if(count===set.parts.length)return set.name+' är komplett! '+(powerTips[set.id]||'Titta i väskan.');
+ return 'Du hittade en '+set.partName+'! '+count+'/'+set.parts.length+' i väskan.';
+}
  // Optional clues reveal only the destination, never exact coordinates.
  const REGION_LABELS=Object.freeze({rimforsa:'Rimforsa',west:'Ulrika',south:'Helvetets portar',kisa:'Kisa',skogsvagen:'Skogsvägen',angsbacken:'Ängsbacken',tallheden:'Tallheden',bjorkdalen:'Björkdalen',ravangen:'Rävängen',granmyren:'Granmyren',vassjon:'Vassjön',mossdalen:'Mossdalen',alvangen:'Älvängen','echo-chamber':'Ekokammaren'});
  function missingRegions(set,found){
@@ -196,5 +201,5 @@
    total:()=>ITEMS.length
   };
  }
- root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,monsterRegions,missingPartHint,createHintTracker,createPowers,POWER_RULES};
+ root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,monsterRegions,missingPartHint,createHintTracker,createPowers,POWER_RULES,partNotice};
 })(typeof window!=='undefined'?window:globalThis);

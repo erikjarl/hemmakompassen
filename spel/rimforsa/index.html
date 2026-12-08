@@ -323,7 +323,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=28"></script>
+<script src="./inventory.js?v=29"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -793,7 +793,7 @@ let homeTreasureBalance=0;
   for(const set of collectibleSets)for(const p of set.parts){
    if(p.region!==region||foundParts.has(p.id)||Math.hypot(p.x-state.x,p.y-state.y)>16||!canStand(p.x,p.y)||!canWalkStraight(state.x,state.y,p.x,p.y))continue;
    if(collectSetPart(p.id)){const n=bag.collections().find(s=>s.id===set.id).found.filter(Boolean).length;
-    message.textContent=n===set.parts.length?'Du har hittat hela '+set.name.toLowerCase()+'!':'Du hittade en '+set.partName+'! '+n+'/'+set.parts.length+' i väskan.';coinNoticeUntil=performance.now()+3600;}
+    message.textContent=window.RimforsaInventory.partNotice(set,n);coinNoticeUntil=performance.now()+(n===set.parts.length?8000:3600);}
   }
  }
  function paintMapParts(){
@@ -1024,7 +1024,7 @@ function renderEcho(){
 }
 function openEcho(){if(!worldIsPlaying()||!echoNear(region,state.x,state.y,state.inCar,state.inHeli))return false;stop();echoState=echoNew();renderEcho();echoDialog.showModal();document.getElementById('echoStart').focus();return true;}
 document.getElementById('echoStart').addEventListener('click',()=>{if(!echoDialog.open)return;echoState=echoState.phase==='won'?echoNew():echoStep(echoState,'start');renderEcho();if(echoState.phase==='play')echoDialog.querySelector('[data-echo]').focus();});
-for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('click',()=>{if(!echoDialog.open||echoState.phase!=='play')return;const old=echoState;echoState=echoStep(old,Number(b.dataset.echo));renderEcho();if(echoState.phase==='study'&&echoState.round===old.round)document.getElementById('echoStatus').textContent='Nästan! Titta på mönstret igen.';else if(echoState.phase==='won'){const part=collectibleSets.flatMap(s=>s.parts).find(p=>p.region==='echo-chamber'&&!foundParts.has(p.id));if(part){const set=collectibleSets.find(s=>s.parts.includes(part));if(collectSetPart(part.id))document.getElementById('echoStatus').textContent+=' Du hittade en '+set.partName+'!';else if(!bag.available())document.getElementById('echoStatus').textContent+=' Belöningen kunde inte sparas. Försök igen efter omladdning.';}else audio.coin?.();}else audio.coin?.();if(echoState.phase!=='play')document.getElementById('echoStart').focus();});
+for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('click',()=>{if(!echoDialog.open||echoState.phase!=='play')return;const old=echoState;echoState=echoStep(old,Number(b.dataset.echo));renderEcho();if(echoState.phase==='study'&&echoState.round===old.round)document.getElementById('echoStatus').textContent='Nästan! Titta på mönstret igen.';else if(echoState.phase==='won'){const part=collectibleSets.flatMap(s=>s.parts).find(p=>p.region==='echo-chamber'&&!foundParts.has(p.id));if(part){const set=collectibleSets.find(s=>s.parts.includes(part));if(collectSetPart(part.id)){const n=bag.collections().find(s=>s.id===set.id).found.filter(Boolean).length;document.getElementById('echoStatus').textContent+=' '+window.RimforsaInventory.partNotice(set,n);}else if(!bag.available())document.getElementById('echoStatus').textContent+=' Belöningen kunde inte sparas. Försök igen efter omladdning.';}else audio.coin?.();}else audio.coin?.();if(echoState.phase!=='play')document.getElementById('echoStart').focus();});
 function closeEcho(){if(!echoDialog.open)return;stop();echoDialog.close();state.nearKey=null;updateMessage();interact.focus({preventScroll:true});}
 document.getElementById('echoExit').addEventListener('click',closeEcho);
 echoDialog.addEventListener('cancel',e=>{e.preventDefault();closeEcho();});

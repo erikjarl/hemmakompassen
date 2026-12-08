@@ -262,3 +262,9 @@ test('moonstone target position excludes collected or coordinate-free pieces',()
  assert.equal(t.position('kisa',[],found,true).total,2);
  found.add(t.target().id);assert.equal(t.position('kisa',[],found,true),null);
 });
+
+test('every completed collectible announces its practical power, never before completion',()=>{
+ const context={};vm.runInNewContext(script,context);const {sets,partNotice}=context.RimforsaInventory;
+ const tips={"lost-compass":"Tryck på kompassen för att söka monster.","forest-lantern":"Lyktan lyser automatiskt på mörka platser.","moon-stone":"Tryck på månstenen för att söka saknade fynd.","sun-amulet":"Tryck på solen för att springa snabbare.","frost-crown":"Tryck på snöflingan nära ett vilt landmonster för att frysa det."};
+ for(const set of sets){const bag=boot(storage());for(let i=0;i<set.parts.length;i++){assert.equal(bag.collectPart(set.parts[i].id).saved,true);const count=bag.collections().find(s=>s.id===set.id).found.filter(Boolean).length;const notice=partNotice(set,count);assert.equal(count,i+1);if(count===set.parts.length){assert(bag.completedSet(set.id));assert(notice.includes(tips[set.id]));assert(notice.includes('komplett'));}else{assert(!bag.completedSet(set.id));assert(notice.includes(count+'/'+set.parts.length));assert(!notice.includes(tips[set.id]));}}}
+});
