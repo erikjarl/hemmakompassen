@@ -1,3 +1,7 @@
+## 2026-12-08 – Tydligare berättarröst och säkert röstval
+
+**Senaste avslutningsnotis:** 2026-12-08 – START-SAGA-01: röstval visar automatisk aktuell kandidat, lokal/nätverksberoende röst och aktiv berättare. Tidigare vald men saknad röst ersätts inte tyst; automatisk reserv kräver ett medvetet val. Kod 740a1202, 28 isolerade urvals-/etikett-/källkontroller godkända, permanent WebKit-prov 5be8d30c. Ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg inga pending, två accepted; inga statusändringar. Verkligt konto kvar.
+
 ## 2026-12-08 – Målposition i kompass och månsten
 
 **Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: kompass/månsten visar valt måls ordningsnummer och antal giltiga mål på Nästa-knappen, beräknat från stabilt sorterade mål och uppdaterat vid insamling. 209 isolerade syntax-/urvals-/källkontroller godkända, två permanenta inventarietester tillagda. START-SAGA-01 pausversion start 48019679274, assets 48019679286 och Pages 48019677769 godkända; bred UI 48019679228 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Ny CI, verkligt konto och hörbar fysisk kontroll kvar.
