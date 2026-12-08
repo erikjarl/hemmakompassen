@@ -861,6 +861,40 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL LIGHT PARK / PATTERNS / LANTERNS / RETURN',name);
+  await page.locator('#pearlDivers').tap();await page.waitForURL('**/skola-parldykarna.html');
+  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
+  await page.locator('#start').tap();
+  const diveTargets=[];
+  const divePath=(start,goal,blocked)=>{const queue=[[start]],seen=new Set([start]);while(queue.length){const p=queue.shift(),last=p.at(-1);if(last===goal)return p.slice(1);for(let n=0;n<20;n++){if(Math.abs(n%5-last%5)+Math.abs(Math.floor(n/5)-Math.floor(last/5))===1&&!blocked.includes(n)&&!seen.has(n)){seen.add(n);queue.push([...p,n]);}}}throw Error('Unreachable dive cell');};
+  for(let i=0;i<5;i++){
+   const target=Number(await page.locator('#goal').textContent());diveTargets.push(target);
+   assert.equal(await page.locator('#count').textContent(),'0');
+   const blocked=await page.locator('#board .reef').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
+   await page.locator('[data-dir="right"]').tap();assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'16');
+   await page.locator('[data-dir="left"]').tap();assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
+   while(Number(await page.locator('#count').textContent())<target){
+    const from=Number(await page.locator('#board .here').getAttribute('data-cell'));
+    const pearls=await page.locator('#board .pearl').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
+    assert(pearls.length>0);
+    for(const n of divePath(from,pearls[0],blocked)){
+     if(Number(await page.locator('#count').textContent())===target)break;
+     await page.locator('#board [data-cell="'+n+'"]').tap();
+    }
+   }
+   assert.equal(Number(await page.locator('#count').textContent()),target);
+   const from=Number(await page.locator('#board .here').getAttribute('data-cell'));
+   for(const n of divePath(from,15,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
+   await waitVisible(page.locator('#next'));assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
+   assert.equal(Number(await page.locator('#count').textContent()),target);
+   await page.locator('#next').tap();
+  }
+  assert.equal(new Set(diveTargets).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
+  assert.equal(await page.locator('#count').textContent(),'0');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Pearl divers horizontal overflow');
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
+  console.log('SCHOOL PEARL DIVERS / MOVEMENT / COUNT / RETURN',name);
+
 
 
 
