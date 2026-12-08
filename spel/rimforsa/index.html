@@ -122,7 +122,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  <div id="lageSagaPractice" hidden><div aria-label="Öva att träffa den gyllene zonen" style="position:relative;height:28px;background:#172d36;border:2px solid #a7d6e7;margin:12px 0"><div style="position:absolute;left:39.5%;width:21%;height:100%;background:#c9a65388"></div><div id="lageSagaMarker" style="position:absolute;left:50%;width:5px;height:100%;background:#eaffff;transform:translateX(-50%)"></div></div><p id="lageSagaPracticeStatus" role="status">Övning: 0/3 träffar</p><button id="lageSagaPracticeHit" class="smallBtn" type="button">Prova hypnos!</button></div>
  <p id="lageSagaText" style="font-size:clamp(16px,4vw,20px);line-height:1.5" aria-live="polite">Vill du höra hur äventyret började?</p>
  <p id="lageSagaStatus" role="status" style="font-size:13px"></p>
- <label id="lageSagaVoiceRow" hidden style="margin:10px 0;font-size:14px">Berättarröst: <select id="lageSagaVoice" style="max-width:100%;font-size:16px;padding:5px;color:#193b30;background:#fff2c0;border-radius:6px"><option value="">Automatiskt (svenska)</option></select> <button type="button" class="smallBtn" id="lageSagaVoicePreview">🔊 Prova rösten</button></label>
+ <label id="lageSagaVoiceRow" hidden style="margin:10px 0;font-size:14px">Berättarröst: <select id="lageSagaVoice" style="max-width:100%;font-size:16px;padding:5px;color:#193b30;background:#fff2c0;border-radius:6px"><option value="">Automatiskt (svenska)</option></select> <button type="button" class="smallBtn" id="lageSagaVoicePreview">🔊 Prova rösten</button><small style="display:block;margin-top:4px">Lyssna på början av sagan med ditt valda taltempo och läsläge.</small></label>
  <label style="display:block;margin:8px 0;font-size:14px">Taltempo: <select id="lageSagaRate" style="font-size:16px;padding:5px;color:#193b30;background:#fff2c0;border-radius:6px"><option value="0.8">Långsamt</option><option value="0.88" selected>Lugnt</option><option value="1">Naturligt</option></select></label>
  <label style="display:block;margin:8px 0;font-size:14px"><input type="checkbox" id="lageSagaManualVoice"> Läs ett kapitel i taget (om rösten låter konstig)</label><label style="display:block;margin:8px 0;font-size:14px"><input type="checkbox" id="lageSagaSentenceVoice"> Läs en mening i taget (tryck för nästa mening)</label>
  <label style="display:block;margin:8px 0;font-size:14px"><input type="checkbox" id="lageSagaShortVoice"> Korta meningar automatiskt (prova om rösten blir robotlik)</label>
@@ -4113,9 +4113,9 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
  function restoreRate(){try{const saved=localStorage.getItem('lage-saga-rate-v1');rateSelect.value=['0.8','0.88','1'].includes(saved)?saved:'0.88';}catch{rateSelect.value='0.88';}}
  rateSelect.addEventListener('change',()=>{try{localStorage.setItem('lage-saga-rate-v1',String(speechRate()));}catch{}if(!dialog.open)return;cancelVoice();if(index>=0&&voiced){interrupted=true;updateNextLabel();status.textContent='Taltempot har ändrats. Tryck Fortsätt lyssna.';}else if(index<0){status.textContent='Prova rösten med det nya tempot.';}});
  function restoreManualVoice(){try{const saved=localStorage.getItem('lage-saga-manual-voice-v1');if(saved!==null)manualVoice.checked=saved==='1';sentenceVoice.checked=localStorage.getItem('lage-saga-sentence-voice-v1')==='1';shortVoice.checked=localStorage.getItem('lage-saga-short-voice-v1')==='1';}catch{}}
- manualVoice.addEventListener('change',()=>{try{localStorage.setItem('lage-saga-manual-voice-v1',manualVoice.checked?'1':'0');}catch{}updateNextLabel();});
- sentenceVoice.addEventListener('change',()=>{try{localStorage.setItem('lage-saga-sentence-voice-v1',sentenceVoice.checked?'1':'0');}catch{}sentenceIndex=0;if(dialog.open&&index>=0&&voiced){cancelVoice();interrupted=true;status.textContent='Läsläget har ändrats. Tryck Fortsätt lyssna.';}updateNextLabel();});
- shortVoice.addEventListener('change',()=>{try{localStorage.setItem('lage-saga-short-voice-v1',shortVoice.checked?'1':'0');}catch{}if(dialog.open&&index>=0&&voiced){cancelVoice();sentenceIndex=0;interrupted=true;status.textContent='Läsläget har ändrats. Tryck Fortsätt lyssna.';updateNextLabel();}});
+ manualVoice.addEventListener('change',()=>{try{localStorage.setItem('lage-saga-manual-voice-v1',manualVoice.checked?'1':'0');}catch{}if(dialog.open&&index<0){cancelVoice();status.textContent='Prova rösten med det nya läsläget.';}updateNextLabel();});
+ sentenceVoice.addEventListener('change',()=>{try{localStorage.setItem('lage-saga-sentence-voice-v1',sentenceVoice.checked?'1':'0');}catch{}sentenceIndex=0;if(dialog.open&&index<0){cancelVoice();status.textContent='Prova rösten med det nya läsläget.';}else if(dialog.open&&index>=0&&voiced){cancelVoice();interrupted=true;status.textContent='Läsläget har ändrats. Tryck Fortsätt lyssna.';}updateNextLabel();});
+ shortVoice.addEventListener('change',()=>{try{localStorage.setItem('lage-saga-short-voice-v1',shortVoice.checked?'1':'0');}catch{}if(dialog.open&&index<0){cancelVoice();status.textContent='Prova rösten med det nya läsläget.';}else if(dialog.open&&index>=0&&voiced){cancelVoice();sentenceIndex=0;interrupted=true;status.textContent='Läsläget har ändrats. Tryck Fortsätt lyssna.';updateNextLabel();}});
  function updateNextLabel(){if(index>=0&&index<scenes.length)next.textContent=interrupted&&voiced?'Fortsätt lyssna':hasNextSentence()?'Nästa mening – lyssna':index===scenes.length-1?'Börja äventyret':voiced&&(manualVoice.checked||sentenceVoice.checked)?'Nästa – lyssna':'Nästa';}
  function savedNarrator(){try{return localStorage.getItem('lage-saga-voice-v1')||'';}catch{return '';}}
  function saveNarrator(value){try{if(value)localStorage.setItem('lage-saga-voice-v1',value);else localStorage.removeItem('lage-saga-voice-v1');}catch{}}
@@ -4125,7 +4125,32 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
  function narrationUnavailable(){voiced=false;updateNextLabel();status.textContent='Ingen vald svensk röst är tillgänglig. Välj en röst och tryck Lyssna igen, eller läs vidare.';refreshVoiceChoices();}
  synth?.addEventListener?.('voiceschanged',()=>{if(dialog.open)refreshVoiceChoices();});
  voiceSelect.addEventListener('change',()=>{saveNarrator(voiceSelect.value);chooseNarrator();if(dialog.open&&index>=0&&voiced){cancelVoice();interrupted=true;updateNextLabel();status.textContent='Rösten har ändrats. Tryck Fortsätt lyssna.';}else if(index<0){cancelVoice();status.textContent='';}});
- function previewNarrator(){if(!dialog.open||index>=0)return false;cancelVoice();chooseNarrator();if(!synth||!window.SpeechSynthesisUtterance||!narrator){status.textContent='Ingen svensk röst tillgänglig just nu.';return false;}const token=generation;try{const u=new window.SpeechSynthesisUtterance('Hej! Jag ska berätta sagan om Lage. En dag dök magiska monster upp i skogen. Vill du följa med på äventyret?');utterance=u;u.lang=narrator.lang||'sv-SE';u.rate=speechRate();u.voice=narrator;status.textContent='Provlyssnar på '+narrator.name+'…';u.onend=()=>{if(token!==generation||!dialog.open||index>=0)return;clearVoiceTimer();utterance=null;status.textContent='Vald röst: '+narrator.name;};u.onerror=()=>{if(token!==generation)return;clearVoiceTimer();utterance=null;status.textContent='Rösten kunde inte spelas upp. Prova en annan.';};watchVoice(u,token,()=>{status.textContent='Rösten svarar inte. Prova igen eller välj en annan.';});synth.speak(u);return true;}catch{clearVoiceTimer();utterance=null;status.textContent='Rösten kunde inte spelas upp. Prova en annan.';return false;}}
+ function previewNarrator(){
+  if(!dialog.open||index>=0)return false;cancelVoice();chooseNarrator();
+  if(!synth||!window.SpeechSynthesisUtterance||!narrator){status.textContent='Ingen svensk röst tillgänglig just nu.';return false;}
+  // Use two real chapters so the preview crosses the same utterance boundaries as the story.
+  // Preview advances automatically even in manual mode; the story still waits for the child's taps.
+  const chunks=scenes.slice(0,2).flatMap(scene=>splitVoice()?sentences(scene):[scene.text]),token=generation,rate=speechRate();
+  function active(){return token===generation&&dialog.open&&index<0&&!document.hidden;}
+  function fail(message){if(!active())return;cancelVoice();status.textContent=message;}
+  function speakPart(i){
+   if(!active())return false;
+   if(!narratorAvailable()){fail('Den valda rösten försvann. Välj en annan och prova igen.');refreshVoiceChoices();return false;}
+   try{
+    const u=new window.SpeechSynthesisUtterance(chunks[i]);utterance=u;u.lang=narrator.lang||'sv-SE';u.rate=rate;u.voice=narrator;
+    status.textContent='Provlyssnar på '+narrator.name+' · Del '+(i+1)+' av '+chunks.length;
+    const current=()=>active()&&utterance===u;
+    u.onend=()=>{if(!current())return;clearVoiceTimer();utterance=null;
+     if(i+1<chunks.length){speakPart(i+1);return;}
+     status.textContent='Vald röst: '+narrator.name+'. Hörde du skillnad mellan delarna? Prova annars ett annat läsläge eller tempo.';
+    };
+    u.onerror=()=>{if(current())fail('Rösten kunde inte spelas upp. Prova en annan.');};
+    watchVoice(u,token,()=>{status.textContent='Rösten svarar inte. Prova igen eller välj en annan.';});
+    synth.speak(u);return true;
+   }catch{fail('Rösten kunde inte spelas upp. Prova en annan.');return false;}
+  }
+  return speakPart(0);
+ }
  voicePreview.addEventListener('click',previewNarrator);
  let practiceFrame=0,practiceElapsed=0,practiceLast=0,practiceAttempt=-Infinity,practicePosition=.5,practiceHits=0,practicing=false;
  function stopPractice(){if(practiceFrame)cancelAnimationFrame(practiceFrame);practiceFrame=0;practicing=false;}
