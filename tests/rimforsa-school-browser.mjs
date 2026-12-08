@@ -698,6 +698,31 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL BOTH CASE DIRECTIONS',name);
   console.log('SCHOOL HIGHER LEVEL / ADAPTIVE REVIEW',name);
   assert.deepEqual(errors,[]);
+  await page.goto(base+'skola.html');
+  await page.locator('#monsterRestaurant').tap();await page.waitForURL('**/skola-monstermat.html');
+  await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
+  await page.locator('#start').tap();
+  const served=[];
+  for(let i=0;i<5;i++){
+   const target=Number(await page.locator('#target').textContent());served.push(target);
+   assert.equal(await page.locator('#plate .filled').count(),0);
+   assert.match(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),/Jag vill ha/);
+   await page.locator('#serve').tap();assert.match(await page.locator('#feedback').textContent(),/Nästan/);
+   await page.locator('#add').tap();await page.locator('#undo').tap();
+   for(let j=0;j<target;j++)await page.locator('#add').tap();
+   assert.equal(await page.locator('#plate .filled').count(),target);
+   await page.locator('#serve').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('happy')));
+   assert.equal(await page.locator('#trail .done').count(),i+1);
+   assert(await page.locator('#add').isDisabled());
+   await page.locator('#next').tap();
+  }
+  assert.deepEqual(served.sort((a,b)=>a-b),[1,2,3,4,5]);
+  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
+  assert.equal(await page.locator('#plate .filled').count(),0);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert.equal(await page.locator('#monsterRestaurant').count(),1);
+  console.log('SCHOOL MONSTER RESTAURANT / COUNT / RETRY / RETURN',name);
   await page.close();
   console.log('SCHOOL ALL ELEVEN ACTIVITIES / PERSISTENCE',name);
   if(name==='chromium'){
