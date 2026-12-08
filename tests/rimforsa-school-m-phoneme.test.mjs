@@ -17,7 +17,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=7/);
+  assert.match(html,/skola-audio\.js\?v=8/);
  }
 });
 
@@ -80,4 +80,27 @@ test('approved exact local school recordings play before device speech, with can
  window.speechSynthesis.getVoices=()=>[];assert.equal(audio.say(text),true);playing.at(-1).onended();
  assert.equal(audio.isSpeaking(),false);
  assert.equal(audio.say('Okänd fråga.'),false);
+});
+
+test('stalled recorded speech falls back promptly and stale callbacks cannot restart it',()=>{
+ let seq=0,playing=[],utterances=[],timers=new Map();
+ class Audio{
+  constructor(){this.currentTime=0;playing.push(this);}
+  play(){return Promise.resolve();}
+  pause(){this.paused=true;}
+  removeAttribute(){}
+  load(){}
+ }
+ const window={Audio,SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},speechSynthesis:{getVoices:()=>[{lang:'sv-SE',localService:true,name:'Local'}],speak:u=>utterances.push(u),cancel(){}},setTimeout:(f,ms)=>{timers.set(++seq,{f,ms});return seq;},clearTimeout:id=>timers.delete(id)};
+ runInNewContext(source,{window});
+ const text='Räkna äpplena.';
+ const a=window.LageSchoolAudio.create(()=>{},()=>{},[{text,file:'school-audio/count.wav',reviewed:true}]);
+ const timer=()=>[...timers.values()][0];
+ a.say(text);
+ const b=playing.at(-1);
+ b.onplaying();assert.equal(timer().ms,10000);
+ b.onwaiting();assert.equal(timer().ms,4000);
+ b.currentTime=1;b.ontimeupdate();assert.equal(timer().ms,10000);
+ b.onstalled();timer().f();assert.equal(utterances.length,1);assert.equal(b.paused,true);assert.equal(b.onstalled,null);
+ a.cancel();a.say(text);const stale=playing.at(-1).onwaiting;a.cancel();stale();assert.equal(timers.size,0);
 });
