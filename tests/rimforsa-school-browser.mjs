@@ -536,18 +536,23 @@ async function voluntaryHelp(page){
  await page.evaluate(()=>{Math.random=()=>.99;});
  await page.locator('#countStart').tap();
  const help=page.locator('#questionHelp'),choices=page.locator('#choices .answer');
+ const replay=page.locator('#repeatTask');assert(!await replay.isVisible());
  assert(await help.isVisible());assert.equal(await page.locator('[data-count-hint]').count(),0);
+ const originalSpeech=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
  await help.tap();
+ assert(await replay.isVisible());await replay.tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),originalSpeech);
+ assert.equal(await page.locator('[data-count-hint]').count(),3);
  assert.equal(await page.locator('[data-count-hint]').count(),3);
  assert.equal(await choices.locator(':disabled').count(),0);
  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),null);
  await help.tap();assert.equal(await page.locator('[data-count-hint]').count(),3);
- await page.locator('#choices [data-option="3"]').tap();assert.equal(await help.isVisible(),false);
+ await page.locator('#choices [data-option="3"]').tap();assert.equal(await help.isVisible(),false);assert(!await replay.isVisible());
  const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count);assert.equal(p.rounds,1);assert.equal(p.support,1);assert.equal(p.streak,0);
  await page.locator('#next').tap();assert(await help.isVisible());
  await page.locator('#homeButton').tap();await page.locator('#addStart').tap();assert.equal(await help.isVisible(),false);
  while(await page.locator('#changeFruit').isVisible())await page.locator('#changeFruit').tap();
  assert(await help.isVisible());await help.tap();assert((await page.locator('#feedback').textContent()).startsWith('💡'));
+ await replay.tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'Hur många äpplen finns nu tillsammans?');
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
 async function positiveLetterFeedback(page){
