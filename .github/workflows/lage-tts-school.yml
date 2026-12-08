@@ -1,0 +1,33 @@
+name: Lage - Swedish school voice review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/lage-tts-school-request-2026-12-08.txt'
+permissions:
+  contents: read
+concurrency:
+  group: lage-tts-school
+  cancel-in-progress: false
+jobs:
+  school:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/lage-tts-sample.test.mjs tests/lage-tts-school.test.mjs
+      - name: Generate eight fixed public instructions
+        env:
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_AI_STUDIO || secrets.GEMINI_API_KEY }}
+        run: node scripts/lage-tts-school.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lage-tts-school-review
+          path: lage-tts-school-review/
+          if-no-files-found: warn
+          retention-days: 7

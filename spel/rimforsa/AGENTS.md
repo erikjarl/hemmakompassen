@@ -51,7 +51,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-08 – ägaren godkände rösten efter provlyssning. Fem exakt matchande offentliga sagakapitel förbereds via avgränsad GitHub Actions-körning och granskningsartefakt; inga ljudfiler godkända automatiskt. Offline-tester tillagda, körning ännu ej verifierad. Skolans röster därefter högsta prioritet.
+**Senaste avslutningsnotis:** 2026-12-08 – fem sagakapitel tekniskt godkända (65,4 sekunder, run 48150932413, artifact 16211006627); separat lyssningsgranskning och publicering kvar. Första skolbatchen åtta exakta fasta instruktioner förberedd med källmatchning och offline-test, generering begärd, ännu ej verifierad. Inkorg inga pending, två accepted; inga statusändringar. Inget betalplansbyte.
 
 Detta är ett separat utvecklingskommando för **Lage i Rimforsa**. Läs repo-rotens `AGENTS.md`, denna fil och den **korta** `spel/rimforsa/ROADMAP.md` (enda aktiva arbetskö).
 
