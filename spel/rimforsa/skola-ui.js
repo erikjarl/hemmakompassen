@@ -43,6 +43,12 @@ function makeQuestion(){
   const line=document.createElement('div');line.className='number-line';
   for(const n of q.display){const tile=document.createElement('button');tile.type='button';tile.className='number-tile';updateNumberTile(tile,n===null?'?':n);if(n===null)tile.classList.add('number-gap');tile.addEventListener('click',()=>speak(numberTileSpeech(tile.textContent)));line.append(tile);}
   objects.append(line);
+ }else if(q.mode==='numberSound'){
+  objects.setAttribute('role','group');objects.setAttribute('aria-label','Lyssna på talet');
+  const ear=document.createElement('button');ear.type='button';ear.className='word-picture number-listen';ear.setAttribute('aria-label','Lyssna på frågan igen');
+  const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent='👂';glyph.setAttribute('aria-hidden','true');ear.append(glyph);
+  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');ear.append(speaker);
+  ear.addEventListener('click',()=>speak(q.prompt));objects.append(ear);
  }else if(q.mode==='quantity'){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Siffra att matcha: '+q.cue);
   const cue=document.createElement('span');cue.className='case-cue quantity-cue';cue.textContent=q.cue;objects.append(cue);
@@ -86,6 +92,18 @@ function showCountingModel(){
   }
  }
 }
+// Link the spoken number to its digit and concrete quantity only after an attempt.
+function showNumberSoundModel(){
+ const model=document.createElement('button');model.type='button';model.className='letter-model number-sound-model';model.setAttribute('aria-label','Lyssna på talet '+q.name);
+ const numeral=document.createElement('span');numeral.className='letter-shapes';numeral.textContent=q.target;model.append(numeral);
+ const group=document.createElement('span');group.className='number-sound-fruits';group.setAttribute('aria-hidden','true');
+ for(let i=0;i<q.count;i++){const fruit=document.createElement('span');fruit.textContent='🍎';fruit.dataset.countHint=String(i+1);group.append(fruit);}
+ if(q.count===0){const empty=emptyBasket();empty.dataset.countHint='0';group.append(empty);}
+ model.append(group);
+ const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';model.append(speaker);
+ model.addEventListener('click',()=>speak('Talet är: ... '+q.name+'.'));
+ objects.setAttribute('role','group');objects.setAttribute('aria-label','Siffra och antal');objects.replaceChildren(model);
+}
 // A tappable model connects capital/lowercase shapes and the spoken example.
 function showLetterModel(){
  if(!q||!['letter','initial','case'].includes(q.mode))return;
@@ -105,12 +123,12 @@ function showLetterModel(){
 }
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
- if(option!==q.target){assisted=true;button.disabled=true;showCountingModel();feedback.textContent='Försök igen! '+q.guide;if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('hint');}Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='letter'||q.mode==='initial'||q.mode==='case'){showLetterModel();}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}speak(q.guide);return;}
- solved=true;if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;next.hidden=false;next.textContent=round===4?'🏠 Klart!':'➡️ Nästa';speakQuestion(q.success);
+ if(option!==q.target){assisted=true;button.disabled=true;showCountingModel();feedback.textContent='Försök igen! '+q.guide;if(q.mode==='numberSound'){showNumberSoundModel();Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('hint');}Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='letter'||q.mode==='initial'||q.mode==='case'){showLetterModel();}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}speak(q.guide);return;}
+ solved=true;if(q.mode==='numberSound')showNumberSoundModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;next.hidden=false;next.textContent=round===4?'🏠 Klart!':'➡️ Nästa';speakQuestion(q.success);
 }
 function start(activity){audio.cancel();mode=activity;previous=null;round=0;home.hidden=true;exercise.hidden=false;makeQuestion();}
-$('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('homeButton').addEventListener('click',showHome);
-$('listenHome').addEventListener('click',()=>speak('Välkommen till Lages läräventyr! Tryck på äpplena för att räkna, på bokstäverna för att lära dig bokstäver, på korgarna för att jämföra antal, på siffran med äpplen för att hitta rätt antal, på äpplet och päronet för att hitta lika många, på talraden för att hitta talet som saknas, på plus för att lägga till, på minus för att ta bort, på örat för att lyssna efter ordets första bokstav, eller på stor och liten bokstav för att hitta ett bokstavspar.'));
+$('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('numberSoundStart').addEventListener('click',()=>start('numberSound'));$('homeButton').addEventListener('click',showHome);
+$('listenHome').addEventListener('click',()=>speak('Välkommen till Lages läräventyr! Tryck på äpplena för att räkna, på bokstäverna för att lära dig bokstäver, på korgarna för att jämföra antal, på siffran med äpplen för att hitta rätt antal, på äpplet och päronet för att hitta lika många, på talraden för att hitta talet som saknas, på örat med siffror för att lyssna efter tal, på plus för att lägga till, på minus för att ta bort, på örat för att lyssna efter ordets första bokstav, eller på stor och liten bokstav för att hitta ett bokstavspar.'));
 repeat.addEventListener('click',()=>{if(q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!solved)return;if(++round>=5){showHome();speak('Bra jobbat! Du kan välja en ny övning när du vill.');}else makeQuestion();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.cancel();});window.addEventListener('pagehide',()=>audio.cancel());
 })();
