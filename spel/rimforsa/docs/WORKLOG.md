@@ -1,3 +1,7 @@
+## 2026-12-08 – Ny överraskning efter avslutad omgång
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 49: efter avslutad överraskningsomgång erbjuds ny aktivitet inom samma ämne med föregående aktivitet utesluten, eller omspel/meny. Uppläst avslutning och tidigare progression bevarade; vanliga övningar oförändrade. 2376 isolerade urvalsassertioner godkända, permanent browserprov i a6174fcb. Ny CI/Pages kvar. Etapp 48 start 48029505300, assets 48029505341 och Pages 48029502770 godkända; bred UI 48029505404 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Ämnesspecifika överraskningsövningar
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 48: ämnesspecifika överraskningsövningar i tal/antal respektive bokstäver/ord, med separat uppläst instruktion och urval av minst övad aktivitet inom valt ämne. Allmän överraskning och progression bevarade. 396 isolerade urvalsassertioner godkända, permanent browserprov i 8c21c2ae. Ny CI/Pages kvar. Etapp 47 start 48026969117, assets 48026969056 och Pages 48026967337 godkända; bred UI 48026969094 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
