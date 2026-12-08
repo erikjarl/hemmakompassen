@@ -129,6 +129,7 @@ async function completeMode(page,mode){
  assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
  await page.locator('#homeButton').tap();
  await waitVisible(page.locator('#home'));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),mode+'Start');
 }
 // Seed a higher count level, then use real taps to promote and adapt downward.
 async function higherLevel(page){
@@ -258,6 +259,14 @@ async function highNumberSound(page){
  await page.reload({waitUntil:'load'});
 }
 async function menuAudio(page){
+ assert.equal(await page.locator('#mathSection .activity-card').count(),8);
+ assert.equal(await page.locator('#lettersSection .activity-card').count(),3);
+ for(const [id,first,prefix] of [['letters','letterStart','Bokstäver och ord.'],['math','countStart','Tal och antal.']]){
+  await page.locator('#'+id+'Jump').tap();
+  assert.equal(await page.evaluate(()=>document.activeElement.id),first);
+  assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text||'')).startsWith(prefix));
+  assert(await page.locator('#home').isVisible());
+ }
  const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
  for(const mode of modes){
   await page.evaluate(()=>window.__schoolSpeech.length=0);
