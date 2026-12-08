@@ -17,8 +17,18 @@ function choose(pool,previous,key,isNew,rng){
  return group[Math.floor(rng()*group.length)]||available[0];
 }
 function question(mode,level=1,rng=Math.random,previous=null){
- if(!['count','letter','compare','add','subtract','initial','case','quantity','equal'].includes(mode))throw new Error('Unknown activity');
+ if(!['count','letter','compare','add','subtract','initial','case','quantity','equal','sequence'].includes(mode))throw new Error('Unknown activity');
  const tier=Math.max(1,Math.min(mode==='letter'||mode==='initial'||mode==='case'?5:3,Math.floor(Number(level)||1)));
+ if(mode==='sequence'){
+  const max=[3,5,10][tier-1],prior=tier>1?[3,5,10][tier-2]:0,pool=Array.from({length:max-1},(_,i)=>i+1);
+  const starts=tier===1?pool:pool.slice(0,-1),start=choose(starts,previous,x=>String(x),x=>x+(tier===1?1:2)>prior,rng),numbers=(tier===1?[start,start+1]:[start,start+1,start+2]).map(String);
+  // Start with the next number, then practice gaps in the middle or at the beginning.
+  const gap=tier===1?1:Math.floor(rng()*3),target=numbers[gap];
+  const options=shuffle([target,...Array.from({length:max+1},(_,i)=>String(i)).filter(x=>x!==target&&Number(x)>0).sort((a,b)=>Math.abs(Number(a)-Number(target))-Math.abs(Number(b)-Number(target))).slice(0,2)],rng);
+  const display=numbers.map((n,i)=>i===gap?null:n);
+  const words=numbers.join(', ');
+  return {mode,target,key:String(start),options,display,gap,visualPrompt:'Vilket tal saknas?',prompt:'Titta på talraden. '+display.map(n=>n===null?'här saknas ett tal':n).join('. ')+'. Vilket tal saknas?',guide:'Räkna i ordning: '+words+'. Talet som saknas är '+target+'.',success:'Ja! '+words+'.'};
+ }
  if(mode==='equal'){
   const sizes=[3,5,10],max=sizes[tier-1],prior=tier>1?sizes[tier-2]:0;
   const pool=Array.from({length:max+(tier===3?1:0)},(_,i)=>String(i+(tier===3?0:1)));
