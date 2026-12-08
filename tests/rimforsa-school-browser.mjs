@@ -91,6 +91,7 @@ async function completeMode(page,mode){
   target=String(await page.locator('#objects span').evaluateAll(xs=>xs.filter(x=>x.textContent==='🍎').length));
  }
  await waitVisible(choices);
+ assert.equal(await page.locator('.arithmetic-model').count(),0);
  const correct=choices.locator('[data-option="'+target+'"]');
  assert.equal(await correct.count(),1,mode+' target');
  // Select a wrong answer by its actual option value, not layout position.
@@ -130,9 +131,18 @@ async function completeMode(page,mode){
  await correct.tap();
  assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
  assert(await correct.evaluate(b=>b.classList.contains('correct')));
+ if(['add','subtract'].includes(mode)){
+  const model=page.locator('.arithmetic-model');assert(await model.isVisible());
+  const equation=await model.textContent();const parts=equation.match(/^(\d+) ([+−]) (\d+) = (\d+) 🔊$/);assert(parts);
+  const [,a,op,b,total]=parts;assert.equal(op,mode==='add'?'+':'−');assert.equal(Number(total),mode==='add'?Number(a)+Number(b):Number(a)-Number(b));assert.equal(total,target);
+  const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+  await model.tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),a+(mode==='add'?' plus ':' minus ')+b+' är lika med '+total+'.');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
+ }else assert.equal(await page.locator('.arithmetic-model').count(),0);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')));
  assert.equal(saved[mode].rounds,1);assert.equal(saved[mode].streak,0);
  await page.locator('#next').tap();
+ assert.equal(await page.locator('.arithmetic-model').count(),0);
  assert.equal(await page.locator('[data-count-hint]').count(),0);
  assert.equal(await page.locator('.letter-model').count(),0);
  assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
