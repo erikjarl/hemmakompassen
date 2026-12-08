@@ -839,6 +839,29 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL MONSTER POST / LISTEN / DELIVER / RETURN',name);
+  await page.locator('#lightPark').tap();await page.waitForURL('**/skola-ljusparken.html');
+  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
+  await page.locator('#start').tap();
+  for(let i=0;i<5;i++){
+   const labels=await page.locator('#pattern .symbol:not(.gap)').evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-label')));
+   assert.deepEqual(labels.slice(0,labels.length/2),labels.slice(labels.length/2));
+   const target=labels[0];assert.equal(await page.locator('[data-lantern].lit').count(),i);
+   await page.locator('#choices button:not([aria-label="'+target+'"])').first().tap();
+   await page.locator('#choices button:not([aria-label="'+target+'"]):not(:disabled)').tap();
+   assert.equal(await page.locator('#choices .hint').getAttribute('aria-label'),target);
+   await page.locator('#choices [aria-label="'+target+'"]').tap();
+   assert.equal(await page.locator('#pattern .gap').count(),0);
+   assert.equal(await page.locator('#pattern .symbol').last().getAttribute('aria-label'),target);
+   assert.equal(await page.locator('[data-lantern].lit').count(),i+1);
+   await page.locator('#next').tap();
+  }
+  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
+  assert.equal(await page.locator('[data-lantern].lit').count(),0);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Light park horizontal overflow');
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
+  console.log('SCHOOL LIGHT PARK / PATTERNS / LANTERNS / RETURN',name);
+
 
 
 
