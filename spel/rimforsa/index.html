@@ -930,17 +930,21 @@ let homeTreasureBalance=0;
  }
  for(const [id,buttonId] of [['frost-crown','quickFrost'],['sun-amulet','quickSun']]){
   document.getElementById(buttonId).addEventListener('click',()=>{
-   if(!worldIsPlaying()||state.inCar||state.inHeli||powers.cooldown(id))return;
-   if(!activateCollectionPower(id))document.getElementById('quickPowerNotice').textContent=id==='frost-crown'?powers.frostHint(region,state,monsters.all):monsters.all.some(m=>m.mode==='follow'&&m.region===region)?'Lämna monstret i hagen först. Solamuletten sparas.':'Kraften är inte tillgänglig just nu.';
+   if(!worldIsPlaying()||!bag.completedSet(id)||state.inCar||state.inHeli||powers.cooldown(id))return;
+   if(!activateCollectionPower(id)){
+    const feedback=id==='frost-crown'?powers.frostHint(region,state,monsters.all):monsters.all.some(m=>m.mode==='follow'&&m.region===region)?'Lämna monstret i hagen först. Solamuletten sparas.':'Kraften är inte tillgänglig just nu.';
+    document.getElementById('quickPowerNotice').textContent=feedback;audio.speak?.(feedback,'tracking');
+   }
    refreshQuickPowers(worldIsPlaying());
   });
  }
  for(const [id,buttonId] of [['lost-compass','quickCompass'],['moon-stone','quickMoon']]){
   document.getElementById(buttonId).addEventListener('click',()=>{
-   if(!worldIsPlaying())return;
+   if(!worldIsPlaying()||!bag.completedSet(id))return;
    const feedback=activateTrackingPower(id);
    // Active guidance is already shown live above the controls; avoid a stale duplicate.
    document.getElementById('quickPowerNotice').textContent=tracker.kind()===id?'':feedback;
+   if(feedback)audio.speak?.(feedback,'tracking');
    refreshQuickPowers(worldIsPlaying());
   });
  }

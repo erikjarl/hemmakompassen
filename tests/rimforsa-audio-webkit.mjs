@@ -36,7 +36,13 @@ try {
   assert.equal(await sagaPage.locator('#lageSagaVoice').inputValue(),'missing-sv');
   assert(await sagaPage.locator('#lageSagaVoicePreview').isDisabled());
   await sagaPage.locator('#lageSagaPlay').tap();
-  assert.match(await sagaPage.locator('#lageSagaStatus').textContent(),/Ingen vald svensk röst/);
+  assert.match(await sagaPage.locator('#lageSagaStatus').textContent(),/svenska rösten är inte tillgänglig/);
+  assert.equal(await sagaPage.evaluate(()=>window.__sagaUtterances.length),0);
+  const unavailableChapter=await sagaPage.locator('#lageSagaText').textContent();
+  assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');
+  assert(await sagaPage.locator('#lageSagaSilent').isVisible());
+  await sagaPage.locator('#lageSagaNext').tap();
+  assert.equal(await sagaPage.locator('#lageSagaText').textContent(),unavailableChapter);
   assert.equal(await sagaPage.evaluate(()=>window.__sagaUtterances.length),0);
   await sagaPage.locator('#lageSagaSkip').tap();await sagaPage.locator('#lageSagaReplay').tap();
   await sagaPage.locator('#lageSagaVoice').selectOption('');
