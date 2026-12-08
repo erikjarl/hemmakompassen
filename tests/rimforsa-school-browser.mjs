@@ -426,6 +426,46 @@ async function positiveLetterFeedback(page){
  }
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
+async function comparisonAndQuantityFeedback(page){
+ for(const [left,right,more] of [[2,5,true],[5,2,false],[1,10,true],[10,1,false]]){
+  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+  await page.evaluate(({left,right,more})=>{
+   const original=window.LageSchoolContent.question;
+   window.LageSchoolContent.question=(mode,...rest)=>mode==='compare'?{mode,target:(more?left>right:left<right)?'left':'right',groups:[left,right],options:['left','right'],prompt:'Vilken korg har '+(more?'flest':'färst')+' äpplen?',guide:'Räkna äpplena.',success:'Ja!'}:original(mode,...rest);
+  },{left,right,more});
+  await page.locator('#compareStart').tap();
+  const model=page.locator('.comparison-model');assert.equal(await model.count(),0);
+  const target=(more?left>right:left<right)?'left':'right';
+  await page.locator('#choices [data-option="'+target+'"]').tap();
+  assert.equal(await model.locator('.comparison-pair').count(),Math.max(left,right));
+  assert.equal(await model.locator('.unmatched').count(),Math.abs(left-right));
+  const rows=await model.locator('.comparison-pair').evaluateAll(xs=>xs.map(row=>Array.from(row.children,c=>c.textContent)));
+  assert.equal(rows.filter(row=>row[0]==='🍎').length,left);assert.equal(rows.filter(row=>row[1]==='🍎').length,right);
+  const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+  await model.tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes('den '+(left>right?'vänstra':'högra')+' korgen'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
+  await page.locator('#next').tap();assert.equal(await model.count(),0);
+ }
+ for(const n of [0,1,5,10]){
+  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+  await page.evaluate(n=>{
+   const original=window.LageSchoolContent.question;
+   window.LageSchoolContent.question=(mode,...rest)=>mode==='quantity'?{mode,target:String(n),count:n,cue:String(n),options:[String(n),String((n+1)%11),String((n+2)%11)],prompt:'Välj rätt mängd.',guide:'Räkna äpplena.',success:'Ja!'}:original(mode,...rest);
+  },n);
+  await page.locator('#quantityStart').tap();
+  const model=page.locator('.quantity-model');assert.equal(await model.count(),0);
+  await page.locator('#choices [data-option="'+n+'"]').tap();
+  assert.equal(await model.locator('.quantity-model-digit').textContent(),String(n));
+  assert.equal(await model.locator('[data-count-hint]').count(),n);
+  assert.equal(await model.locator('.quantity-model-empty').count(),n===0?1:0);
+  const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));await model.tap();
+  assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes(n?'Siffran '+n:'noll'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Quantity feedback overflow');
+  await page.locator('#next').tap();assert.equal(await model.count(),0);
+ }
+ await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+}
 async function equalityPairs(page){
  for(const [level,n,random] of [[1,3,.99],[3,0,0],[3,10,.99]]){
   await page.evaluate(level=>localStorage.setItem('lage-school-local-v1',JSON.stringify({equal:{level}})),level);
@@ -469,6 +509,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.goto(base+'skola.html',{waitUntil:'load'});
   await positiveLetterFeedback(page);
   console.log('SCHOOL POSITIVE LETTER FEEDBACK',name);
+  await comparisonAndQuantityFeedback(page);
+  console.log('SCHOOL COMPARISON AND QUANTITY FEEDBACK',name);
   await equalityPairs(page);
   console.log('SCHOOL EQUALITY ONE TO ONE',name);
   await variedQuestions(page);
