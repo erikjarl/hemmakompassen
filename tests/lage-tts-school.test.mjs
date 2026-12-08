@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {entries,schoolRequest,checkSources,selectBatch} from '../scripts/lage-tts-school.mjs';
-test('Twenty-nine fixed school lines match real game text and approved narrator',()=>{
+test('Fifty fixed school lines match real game text and approved narrator',()=>{
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8'),content=readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8');
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
- checkSources(ui,content,...mini);assert.equal(entries.length,29);assert.equal(new Set(entries.map(e=>e[0])).size,29);
+ checkSources(ui,content,...mini);assert.equal(entries.length,50);assert.equal(new Set(entries.map(e=>e[0])).size,50);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -26,4 +26,17 @@ test('All nine minigames have a spoken rules button before starting',()=>{
   assert.ok(html.indexOf('id="introListen"')<html.indexOf('id="start"'));
  }
  assert.equal(selectBatch('monstermat-intro,taltaget-intro,bokstavsmagi-intro').length,3);
+});
+
+test('Fixed finish narration matches all four completion states',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const definition=ui.match(/function finishMessage\(\)\{[^\n]+\}/)[0];
+ const finish=new Function('roundLimit','surpriseSubject',definition+';return finishMessage()');
+ for(const n of [3,5])for(const surprise of [false,true]){
+  const id='finish-'+n+(surprise?'-surprise':'');
+  const expected='Bra jobbat! Du har klarat '+(n===3?'tre':'fem')+' frågor. '+(surprise?'Vill du spela igen, få en ny överraskning eller välja en annan övning?':'Vill du spela igen eller välja en annan övning?');
+  assert.equal(finish(n,surprise),expected);
+  assert.equal(entries.find(e=>e[0]===id)[1],expected);
+ }
+ assert.equal(entries.filter(e=>e[0].startsWith('activity-')).length,11);
 });
