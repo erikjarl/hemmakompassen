@@ -44,12 +44,20 @@ export function schoolRequest(id){
 export function checkSources(ui,content){
  for(const [id,line] of entries)if(![ui,content].some(s=>s.includes("'"+line+"'")))throw Error('School text changed: '+id);
 }
+// A fresh runner has no prior files. Require an explicit, allowlisted batch to avoid regenerating existing recordings.
+export function selectBatch(ids){
+ if(typeof ids!=='string'||!ids.trim())throw Error('Explicit batch required');
+ const selected=ids.trim().split(/\s*,\s*/);
+ if(new Set(selected).size!==selected.length||selected.some(id=>!entries.some(e=>e[0]===id)))throw Error('Invalid batch');
+ return selected.map(id=>entries.find(e=>e[0]===id));
+}
 async function main(){
+ const batch=selectBatch(process.env.LAGE_TTS_BATCH);
  const key=process.env.GEMINI_API_KEY;if(!key)throw Error('Missing secret');
  checkSources(await readFile('spel/rimforsa/skola-ui.js','utf8'),await readFile('spel/rimforsa/skola-content.js','utf8'));
  const dir='lage-tts-school-review';await mkdir(dir,{recursive:true});
  const manifest=[];
- for(const [id,text] of entries){
+ for(const [id,text] of batch){
   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(schoolRequest(id)),signal:AbortSignal.timeout(120000),redirect:'error'});
   if(!res.ok)throw Error('Gemini HTTP '+res.status+'; stopped without retry.');
   const bytes=Buffer.from(audioBlock(await res.json()),'base64'),duration=validateWav(bytes),file=id+'.wav';
