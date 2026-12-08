@@ -9,11 +9,22 @@ const M_TOKEN='[[phoneme-m]]';
 function speechSegments(text){
  return String(text??'').replace(/(^|[^\p{L}\p{N}])(?:M|em)(?=$|[^\p{L}\p{N}])/gu,(_,prefix)=>prefix+' ... '+M_TOKEN+' ... ').split(/\s+\.{3}\s+/).map(s=>s.trim()).flatMap(s=>s===M_TOKEN?[s]:s.includes(M_TOKEN)?s.split(M_TOKEN).flatMap((t,i)=>i?[M_TOKEN,t]:[t]):[s]).filter(s=>s===M_TOKEN||/[\p{L}\p{N}]/u.test(s));
 }
+// Canonical standalone numbers; never rewrite a number within a longer sentence.
+const numberSpeech=Object.freeze(['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.']);
+function standaloneNumber(text){
+ if(typeof text!=='string')return null;
+ const trimmed=text.trim();
+ if(/^(?:[0-9]|10)\.?$/.test(trimmed))return numberSpeech[Number(trimmed.replace(/\.$/,''))];
+ const word=trimmed.replace(/\.$/,'').toLocaleLowerCase('sv-SE');
+ return numberSpeech.find(n=>n.slice(0,-1).toLocaleLowerCase('sv-SE')===word)||null;
+}
 // Only individually listened-to, exact public lines can enter this list.
 const approvedRecordings=Object.freeze([]);
 function recordingFor(text,records=approvedRecordings){
  if(typeof text!=='string'||!Array.isArray(records)||speechSegments(text).includes(M_TOKEN))return null;
- const matches=records.filter(r=>r?.text===text);
+ const exact=records.filter(r=>r?.text===text);
+ const canonical=standaloneNumber(text);
+ const matches=exact.length?exact:canonical?records.filter(r=>r?.text===canonical):[];
  if(matches.length!==1)return null;
  const r=matches[0];
  return r.reviewed===true&&typeof r.file==='string'&&/^school-audio\/[a-z0-9-]+\.(?:wav|mp3|m4a|ogg)$/.test(r.file)?'./'+r.file:null;
@@ -69,7 +80,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   if(muted){onStatus('');return false;}
   const path=allowRecording&&recordingFor(text,records);
   if(path&&typeof root.Audio==='function')return playRecording(path,text);
-  const segments=speechSegments(text);
+  const segments=speechSegments(standaloneNumber(text)||text);
   if(!segments.length)return false;
   const available=listVoices();
   if(segments.some(s=>s!==M_TOKEN)&&(!available.length||!root.SpeechSynthesisUtterance)){onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
@@ -112,5 +123,5 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  }
  return {say,cancel,configure,voices,selectedVoiceId,watchVoices,isSpeaking};
 }
-root.LageSchoolAudio={create,speechSegments,recordingFor};
+root.LageSchoolAudio={create,speechSegments,recordingFor,standaloneNumber};
 })(typeof window!=='undefined'?window:globalThis);
