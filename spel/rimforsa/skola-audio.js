@@ -33,7 +33,9 @@ function create(onStatus=()=>{},onActivity=()=>{}){
   const available=listVoices();
   if(segments.some(s=>s!==M_TOKEN)&&(!available.length||!root.SpeechSynthesisUtterance)){onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
   const current=token,voice=available.find(v=>voiceKey(v)===preferred)||available[0],speechRate=rate;
-  if(segments.includes(M_TOKEN)){try{const C=root.AudioContext||root.webkitAudioContext;if(C){clipContext=clipContext||new C();if(clipContext.state==='suspended')clipContext.resume()?.catch?.(()=>{});}}catch{}}
+  // Start/resume on the user's gesture, but wait for the resume promise before playback.
+  let clipReady=Promise.resolve(true);
+  if(segments.includes(M_TOKEN)){try{const C=root.AudioContext||root.webkitAudioContext;if(C){clipContext=clipContext||new C();if(clipContext.state!=='running')clipReady=Promise.resolve(clipContext.resume()).then(()=>true,()=>false);}}catch{clipReady=Promise.resolve(false);}}
   function failed(){if(current!==token)return;cancel();onStatus('Ljudet kunde inte spelas. Tryck på högtalaren för att prova igen.');}
   function advance(index){if(current!==token)return;clearTimer();if(index+1<segments.length)timer=root.setTimeout(()=>{timer=null;play(index+1);},PAUSE_MS);else setActivity(false);}
   function playM(index){
@@ -42,7 +44,7 @@ function create(onStatus=()=>{},onActivity=()=>{}){
    try{
     const bytes=Uint8Array.from(root.atob(M_CLIP),c=>c.charCodeAt(0));
     const ready=clipBuffer?Promise.resolve(clipBuffer):clipContext.decodeAudioData(bytes.buffer).then(b=>{clipBuffer=b;return b;});
-    ready.then(buffer=>{if(current!==token)return;if(clipContext.state!=='running'){failed();return;}
+    Promise.all([clipReady,ready]).then(([resumed,buffer])=>{if(current!==token)return;if(!resumed||clipContext.state!=='running'){failed();return;}
      const src=clipContext.createBufferSource();clipSource=src;src.buffer=buffer;src.connect(clipContext.destination);
      src.onended=()=>{if(current!==token||clipSource!==src)return;clipSource=null;advance(index);};src.start();
     }).catch(failed);return true;
