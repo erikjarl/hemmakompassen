@@ -285,3 +285,22 @@ test('spoken power instructions require completion and explain every collectible
  for(const set of sets){const bag=boot(storage());assert.equal(collectionPowerSpeech(bag.collections().find(s=>s.id===set.id)),'');for(const part of set.parts)bag.collectPart(part.id);const words=collectionPowerSpeech(bag.collections().find(s=>s.id===set.id));assert(words.includes(tips[set.id]));assert(words.includes('komplett'));}
  assert.equal(collectionPowerSpeech(null),'');
 });
+
+
+test('power countdown and availability agree at exact frame boundaries',()=>{
+ const c={};vm.runInNewContext(script,c);const p=c.RimforsaInventory.createPowers();
+ const m={id:'siso',region:'kisa',mode:'wild',ready:true,x:10,y:0};
+ const opts={unlocked:true,region:'kisa',from:{x:0,y:0},monsters:[m]};
+ assert.equal(p.activate('frost-crown',opts),'siso');assert.equal(p.activate('sun-amulet',opts),true);
+ for(let i=0;i<600;i++){
+  p.tick(.1);
+  assert.equal(p.remaining('frost-crown'),Math.max(0,Math.ceil(12-(i+1)/10)));
+  assert.equal(p.cooldown('frost-crown'),Math.max(0,Math.ceil(45-(i+1)/10)));
+  assert.equal(p.remaining('sun-amulet'),Math.max(0,Math.ceil(20-(i+1)/10)));
+  assert.equal(p.cooldown('sun-amulet'),Math.max(0,Math.ceil(60-(i+1)/10)));
+  assert.equal(p.frozen(m,'kisa'),i+1<120);
+  assert.equal(p.walkMultiplier(),i+1<200?1.35:1);
+  assert.equal(p.remaining('unknown'),0);assert.equal(p.cooldown('constructor'),0);
+ }
+ assert.equal(p.activate('frost-crown',opts),'siso');assert.equal(p.activate('sun-amulet',opts),true);
+});

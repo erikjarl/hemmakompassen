@@ -129,7 +129,9 @@
  const POWER_RULES=Object.freeze({'frost-crown':Object.freeze({duration:12,cooldown:45}),'sun-amulet':Object.freeze({duration:20,cooldown:60})});
  function createPowers(){
   let frost=null,sun=null,clock=0,ready={'frost-crown':0,'sun-amulet':0};
-  function active(p){return !!p&&p.until>clock;}
+  // Ignore sub-microsecond floating-point drift at timer boundaries.
+  function secondsLeft(deadline){return Math.max(0,deadline-clock-1e-7);}
+  function active(p){return !!p&&secondsLeft(p.until)>0;}
   function eligibleLand(m,region){return m.ready&&m.mode==='wild'&&m.region===region&&region!=='boat'&&(!m.external||m.nativeWild)&&Number.isFinite(m.x)&&Number.isFinite(m.y);}
   function eligible(m,region,from){return eligibleLand(m,region)&&Math.hypot(m.x-from.x,m.y-from.y)<=180;}
   return {
@@ -146,7 +148,7 @@
     return best;
    },
    activate(id,{unlocked,region,from,monsters=[],riding=false}={}){
-    if(!unlocked||!Object.hasOwn(POWER_RULES,id)||riding||!from||!Number.isFinite(from.x)||!Number.isFinite(from.y)||clock<ready[id])return null;
+    if(!unlocked||!Object.hasOwn(POWER_RULES,id)||riding||!from||!Number.isFinite(from.x)||!Number.isFinite(from.y)||secondsLeft(ready[id])>0)return null;
     // Do not consume the sun power while a monster is following Lage.
     if(id==='sun-amulet'&&monsters.some(m=>m.mode==='follow'&&m.region===region))return null;
     const rule=POWER_RULES[id];
@@ -160,8 +162,8 @@
    tick(dt){if(Number.isFinite(dt)&&dt>0)clock+=Math.min(.1,dt);},
    frozen(m,region){return active(frost)&&frost.id===m.id&&frost.region===region&&m.mode==='wild'&&m.region===region;},
    walkMultiplier(following=false){return active(sun)&&!following?1.35:1;},
-   remaining(id){const p=id==='frost-crown'?frost:sun;return active(p)?Math.ceil(p.until-clock):0;},
-   cooldown(id){return Math.max(0,Math.ceil((ready[id]||0)-clock));},
+   remaining(id){if(!Object.hasOwn(POWER_RULES,id))return 0;const p=id==='frost-crown'?frost:sun;return p?Math.ceil(secondsLeft(p.until)):0;},
+   cooldown(id){return Object.hasOwn(POWER_RULES,id)?Math.ceil(secondsLeft(ready[id])):0;},
    statusText(){return [['frost-crown','❄️'],['sun-amulet','☀️']].map(([id,icon])=>{const left=this.remaining(id),wait=this.cooldown(id);return left?icon+' '+left+' s':wait?icon+' Laddar om '+wait+' s':'';}).filter(Boolean).join(' · ');},
    revoke(id){if(id==='frost-crown')frost=null;else if(id==='sun-amulet')sun=null;},
    reset(){frost=sun=null;clock=0;ready={'frost-crown':0,'sun-amulet':0};}
