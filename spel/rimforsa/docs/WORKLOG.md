@@ -1,3 +1,7 @@
+## 2026-12-08 – Frågerepetition efter ledtråd
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 51: efter ledtråd eller felsvar visas separat knapp för att lyssna på själva frågan igen; ledtråd, svarsalternativ och hjälpt progression bevaras. Addition/subtraktion läser aktuell fråga efter konkreta steg. Ordinarie repetition av senaste vägledning kvar; knappen döljs efter rätt svar eller ny fråga. Kod b86cadd7/57e169ab, 14 isolerade kontroller och JS-syntax godkända, permanent browserprov 2df8a49a, ny CI kvar. Föregående saga: start 48067545037 och assets 48067544874 godkända, bred UI 48067544813 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll, verkligt konto och visuell slutkontroll kvar.
+
 ## 2026-12-08 – Pausa sagans uppläsning
 
 **Senaste avslutningsnotis:** 2026-12-08 – START-SAGA-01: egen pausknapp syns under uppläsning och väntande automatisk övergång; avbryter båda och erbjuder Fortsätt lyssna på samma mening/kapitel. Ingen påverkan på tyst läge eller avslutad del. Kod b4b55f6e; 19 isolerade kontroller och sju inline-syntaxkontroller godkända, permanent WebKit-prov 1f90a686. Ny CI/Pages kvar. SKOLA-01 etapp 50: start 48065060629 och served assets 48065060695 godkända; bred UI 48065061168 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll, verkligt konto och visuell slutkontroll kvar.
