@@ -9,9 +9,10 @@ function speechStub(){
  window.__schoolSpeech=calls;
  Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text;}}});
  const voice={name:'Test Enhanced',lang:'sv-SE',localService:true};
+ const standard={name:'Test Standard',voiceURI:'test-standard',lang:'sv-SE',localService:true},remote={name:'Test Remote',lang:'sv-SE',localService:false},english={name:'Test English',lang:'en-US',localService:true};
  Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
-  getVoices:()=>[voice],cancel(){current=null;},
-  speak(u){current=u;calls.push({text:u.text,at:performance.now()});setTimeout(()=>{if(current!==u)return;u.onstart?.();setTimeout(()=>{if(current!==u)return;current=null;u.onend?.();},30);},0);}
+  getVoices:()=>[voice,standard,remote,english],cancel(){current=null;},
+  speak(u){current=u;calls.push({text:u.text,at:performance.now(),voice:u.voice?.name,rate:u.rate});setTimeout(()=>{if(current!==u)return;u.onstart?.();setTimeout(()=>{if(current!==u)return;current=null;u.onend?.();},30);},0);}
  }});
 }
 async function waitVisible(locator){await locator.waitFor({state:'visible',timeout:10000});}
@@ -291,6 +292,21 @@ async function highNumberSound(page){
  }
  await page.reload({waitUntil:'load'});
 }
+async function schoolVoiceSettings(page){
+ await page.evaluate(()=>localStorage.removeItem('lage-school-audio-v1'));await page.reload({waitUntil:'load'});
+ await page.locator('.school-audio-settings summary').tap();
+ const voice=page.locator('#schoolVoice'),rate=page.locator('#schoolRate');
+ assert.deepEqual(await voice.locator('option').allTextContents(),['Automatiskt (svensk röst)','Test Enhanced','Test Standard']);
+ assert.equal(await rate.inputValue(),'0.88');
+ await voice.selectOption('test-standard');await rate.selectOption('0.75');
+ await page.evaluate(()=>window.__schoolSpeech.length=0);
+ await page.locator('#schoolVoicePreview').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=5);
+ assert((await page.evaluate(()=>window.__schoolSpeech)).every(c=>c.voice==='Test Standard'&&c.rate===.75));
+ await page.reload({waitUntil:'load'});await page.locator('.school-audio-settings summary').tap();
+ assert.equal(await voice.inputValue(),'test-standard');assert.equal(await rate.inputValue(),'0.75');
+ await page.locator('#countStart').tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.voice),'Test Standard');
+ await page.locator('#homeButton').tap();await page.evaluate(()=>localStorage.removeItem('lage-school-audio-v1'));await page.reload({waitUntil:'load'});
+}
 async function menuAudio(page){
  assert.equal(await page.locator('#mathSection .activity-card').count(),8);
  assert.equal(await page.locator('#lettersSection .activity-card').count(),3);
@@ -542,6 +558,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL COUNT TAP ORDER / RESET',name);
   await finishAndReplay(page);
   console.log('SCHOOL FIVE QUESTIONS / REPLAY / HELP',name);
+  await schoolVoiceSettings(page);
+  console.log('SCHOOL LOCAL VOICE AND PACE',name);
   await menuAudio(page);
   console.log('SCHOOL MENU AUDIO',name);
   for(const mode of modes){
