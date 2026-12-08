@@ -366,7 +366,7 @@ async function surprisePractice(page){
  assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆☆☆');
  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
  await page.locator('#homeButton').tap();
- assert.equal(await page.evaluate(()=>document.activeElement.id),'letterStart');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'schoolResume');
  await page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('lage-school-local-v1'));data.count.rounds=1;data.case.rounds=1;localStorage.setItem('lage-school-local-v1',JSON.stringify(data));});await page.reload({waitUntil:'load'});
  const categoryBefore=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
  await page.locator('#mathSurpriseHelp').tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes('matteövning'));
