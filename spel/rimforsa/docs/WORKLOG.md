@@ -1,3 +1,7 @@
+## 2026-12-08 – Upplästa instruktioner för kompletta samlarföremål
+
+**Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: färdiga samlaruppsättningar får egen uppläst kraftinstruktion, inklusive varaktighet för frost/sol, automatiskt ljus och vägledningsknappar. Uppläsning aktiverar inte kraften; textreserv vid uteblivet ljud. 80 isolerade text-/tillståndskontroller godkända, permanent inventarie- och browserprov i bb3ae661; ny CI/Pages kvar. Föregående väskledtrådar: start 48057232652, assets 48057232712 och Pages 48057231732 godkända; bred UI 48057232637 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Upplästa samlarledtrådar i väskan
 
 **Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: väskans ofullständiga samlaruppsättningar får egen uppläst ledtråd med kvarvarande kartdelar och antal, textreserv vid uteblivet ljud samt stopp av uppläsning vid stängning. 22 isolerade textkontroller godkända, permanent inventarie- och browserprov i 2ce78e6f; ny CI/Pages kvar. Föregående upplästa riktning: start 48037232476, assets 48037232508 och Pages 48037229666 godkända; bred UI 48037232557 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
