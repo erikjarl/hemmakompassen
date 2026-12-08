@@ -1,0 +1,1 @@
+2026-12-08: Owner confirmed secret GOOGLE_AI_STUDIO and requested a voice test. One fixed anonymous sample only; no billing activation and no automatic retries.

@@ -1,6 +1,10 @@
 name: Lage - Swedish AI voice sample
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/lage-tts-preview-request-2026-12-08.txt'
 permissions:
   contents: read
 concurrency:
@@ -19,7 +23,7 @@ jobs:
         run: node --test tests/lage-tts-sample.test.mjs
       - name: Generate one fixed anonymous sample
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_AI_STUDIO || secrets.GEMINI_API_KEY }}
         run: node scripts/lage-tts-sample.mjs
       - uses: actions/upload-artifact@v4
         with:
