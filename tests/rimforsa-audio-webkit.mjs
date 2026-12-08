@@ -43,6 +43,22 @@ try {
   await sagaPage.locator('#lageSagaBack').tap();assert.equal(await spoken(),first);
   await sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).onerror({error:'synthesis-failed'}));await sagaPage.locator('#lageSagaSilent').tap();assert.match(await sagaPage.locator('#lageSagaText').textContent(),/Rimforsa/);assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Nästa');
   await sagaPage.locator('#lageSagaSkip').tap();await sagaPage.locator('#lageSagaReplay').tap();assert(await sagaPage.locator('#lageSagaSentenceVoice').isChecked());
+  await sagaPage.locator('#lageSagaSentenceVoice').uncheck();
+  await sagaPage.locator('#lageSagaShortVoice').check();
+  await sagaPage.locator('#lageSagaPlay').tap();
+  assert.equal(await spoken(),first);
+  const oldCount=await sagaPage.evaluate(()=>window.__sagaUtterances.length);
+  await sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).onend());
+  assert.equal(await sagaPage.evaluate(()=>window.__sagaUtterances.length),oldCount);
+  await sagaPage.waitForFunction(n=>window.__sagaUtterances.length===n+1,oldCount);
+  assert.match(await spoken(),/^Han bodde i Rimforsa/);
+  await sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).onend());
+  await sagaPage.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));});
+  assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');
+  await sagaPage.waitForTimeout(550);
+  assert.equal(await sagaPage.evaluate(()=>window.__sagaUtterances.length),oldCount+1);
+  await sagaPage.locator('#lageSagaNext').tap();assert.match(await spoken(),/^Han bodde i Rimforsa/);
+  await sagaPage.locator('#lageSagaSkip').tap();
   console.log('SAGA SENTENCE RESUME REPEAT BACK PERSISTENCE OK (MOCK TTS)');
  }finally{await sagaPage.close();}
  console.log('WebKit touch, audio clock, recovery, persistent mute: OK');

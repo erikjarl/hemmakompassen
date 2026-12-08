@@ -4102,6 +4102,11 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
  let offered=false,index=-1,voiced=false,generation=0,utterance=null,narrator=null,sentenceIndex=0,interrupted=false,voiceTimer=null;
  function clearVoiceTimer(){if(voiceTimer!==null){clearTimeout(voiceTimer);voiceTimer=null;}}
  function watchVoice(u,token,onStall){clearVoiceTimer();const arm=ms=>{clearVoiceTimer();voiceTimer=setTimeout(()=>{if(token!==generation||utterance!==u||!dialog.open)return;cancelVoice();onStall();},ms);};u.onstart=()=>{if(token===generation&&utterance===u)arm(45000);};arm(12000);}
+ // A short quiet gap between automatic utterances lets the speech engine settle.
+ function scheduleVoiceContinuation(token,callback){
+  clearVoiceTimer();
+  voiceTimer=setTimeout(()=>{voiceTimer=null;if(token!==generation||!dialog.open||document.hidden)return;callback();},450);
+ }
  function sentences(scene){return scene.text.match(/[^.!?]+[.!?]*/g)?.map(s=>s.trim()).filter(Boolean)||[scene.text];}
  function splitVoice(){return sentenceVoice.checked||shortVoice.checked;}
  function hasMoreSentences(){return voiced&&splitVoice()&&index>=0&&index<scenes.length&&sentenceIndex<sentences(scenes[index]).length-1;}
@@ -4143,7 +4148,7 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
     status.textContent='Provlyssnar på '+narrator.name+' · Del '+(i+1)+' av '+chunks.length;
     const current=()=>active()&&utterance===u;
     u.onend=()=>{if(!current())return;clearVoiceTimer();utterance=null;
-     if(i+1<chunks.length){speakPart(i+1);return;}
+     if(i+1<chunks.length){scheduleVoiceContinuation(token,()=>speakPart(i+1));return;}
      status.textContent='Vald röst: '+narrator.name+'. Hörde du skillnad mellan delarna? Prova annars ett annat läsläge eller tempo.';
     };
     u.onerror=()=>{if(current())fail('Rösten kunde inte spelas upp. Prova en annan.');};
@@ -4179,11 +4184,11 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
   if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){voiced=false;updateNextLabel();status.textContent+=' · Uppläsning saknas. Läs texten istället.';return;}
   if(!narratorAvailable()){narrationUnavailable();return;}
   const token=generation;
-  try{const u=new SpeechSynthesisUtterance(splitVoice()?parts[sentenceIndex]:scene.text);utterance=u;u.lang=narrator.lang||'sv-SE';u.rate=speechRate();u.voice=narrator;u.onend=()=>{if(token!==generation||!dialog.open||document.hidden)return;clearVoiceTimer();utterance=null;if(hasNextSentence()){status.textContent='Mening klar. Tryck Nästa mening för att lyssna vidare.';return;}if(hasMoreSentences()){sentenceIndex++;render(true);return;}if(scene.practice){status.textContent='Prova gärna hypnosövningen. Välj Nästa när du är klar.';}else if(index<scenes.length-1){if(manualVoice.checked||sentenceVoice.checked){status.textContent='Kapitel klart. Tryck Nästa för att höra fortsättningen.';}else{index++;sentenceIndex=0;render();}}else{status.textContent='Sagan är slut. Börja äventyret!';}};u.onerror=()=>{if(token!==generation)return;clearVoiceTimer();utterance=null;interrupted=true;updateNextLabel();status.textContent='Uppläsningen avbröts. Tryck Fortsätt lyssna för samma del, eller Läs utan ljud.';silent.hidden=false;};watchVoice(u,token,()=>{interrupted=true;updateNextLabel();status.textContent='Rösten svarar inte. Tryck Fortsätt lyssna för samma del, eller Läs utan ljud.';silent.hidden=false;});speechSynthesis.speak(u);}catch{clearVoiceTimer();utterance=null;interrupted=true;updateNextLabel();status.textContent='Uppläsningen kunde inte starta. Försök igen eller Läs utan ljud.';silent.hidden=false;}
+  try{const u=new SpeechSynthesisUtterance(splitVoice()?parts[sentenceIndex]:scene.text);utterance=u;u.lang=narrator.lang||'sv-SE';u.rate=speechRate();u.voice=narrator;u.onend=()=>{if(token!==generation||!dialog.open||document.hidden)return;clearVoiceTimer();utterance=null;if(hasNextSentence()){status.textContent='Mening klar. Tryck Nästa mening för att lyssna vidare.';return;}if(hasMoreSentences()){scheduleVoiceContinuation(token,()=>{sentenceIndex++;render(true);});return;}if(scene.practice){status.textContent='Prova gärna hypnosövningen. Välj Nästa när du är klar.';}else if(index<scenes.length-1){if(manualVoice.checked||sentenceVoice.checked){status.textContent='Kapitel klart. Tryck Nästa för att höra fortsättningen.';}else{scheduleVoiceContinuation(token,()=>{index++;sentenceIndex=0;render();});}}else{status.textContent='Sagan är slut. Börja äventyret!';}};u.onerror=()=>{if(token!==generation)return;clearVoiceTimer();utterance=null;interrupted=true;updateNextLabel();status.textContent='Uppläsningen avbröts. Tryck Fortsätt lyssna för samma del, eller Läs utan ljud.';silent.hidden=false;};watchVoice(u,token,()=>{interrupted=true;updateNextLabel();status.textContent='Rösten svarar inte. Tryck Fortsätt lyssna för samma del, eller Läs utan ljud.';silent.hidden=false;});speechSynthesis.speak(u);}catch{clearVoiceTimer();utterance=null;interrupted=true;updateNextLabel();status.textContent='Uppläsningen kunde inte starta. Försök igen eller Läs utan ljud.';silent.hidden=false;}
  }
  play.addEventListener('click',()=>{chooseNarrator();voiced=true;index=0;sentenceIndex=0;render();});silent.addEventListener('click',()=>{voiced=false;if(index<0)index=0;sentenceIndex=0;render(true);});next.addEventListener('click',()=>{if(interrupted&&voiced){render(true);return;}if(hasNextSentence()){sentenceIndex++;render(true);}else{index++;sentenceIndex=0;render();}});back.addEventListener('click',()=>{if(!dialog.open)return;if(voiced&&sentenceVoice.checked&&sentenceIndex>0){sentenceIndex--;render(true);}else if(index>0){index--;sentenceIndex=0;render();}});listen.addEventListener('click',()=>{if(dialog.open&&index>=0&&index<scenes.length){if(!narratorAvailable())chooseNarrator();voiced=true;render(true);}});skip.addEventListener('click',close);replay.addEventListener('click',show);
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
- document.addEventListener('visibilitychange',()=>{if(dialog.open&&document.hidden){const wasSpeaking=!!utterance;cancelVoice();stopPractice();if(voiced&&wasSpeaking&&index>=0){interrupted=true;updateNextLabel();status.textContent='Uppläsningen pausades. Tryck Fortsätt lyssna för att höra samma del.';}}});
+ document.addEventListener('visibilitychange',()=>{if(dialog.open&&document.hidden){const wasSpeaking=!!utterance||voiceTimer!==null;cancelVoice();stopPractice();if(voiced&&wasSpeaking&&index>=0){interrupted=true;updateNextLabel();status.textContent='Uppläsningen pausades. Tryck Fortsätt lyssna för att höra samma del.';}}});
  window.RimforsaSaga={isOpen:()=>dialog.open,maybeOpen(){if(offered||locked()||document.hidden)return;if(seen()){offered=true;return;}show();}};
 })();
 </script>

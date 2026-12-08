@@ -1,3 +1,7 @@
+## 2026-12-08 – Paus i sagans talsegment
+
+**Senaste avslutningsnotis:** 2026-12-08 – START-SAGA-01: 450 ms tyst paus mellan automatiska meningar/kapitel och vid provlyssning, bibehållen vald svensk röst och avbrytbar timer vid byte/omstart/stängning. Vid dold flik under paus erbjuds samma del igen. 25 isolerade syntax-/timer-/källkontroller godkända, permanent WebKit-prov utökat. Hörbar förbättring ej verifierad. SKOLA-01 etapp 46 start 48017257395, assets 48017257517 och Pages 48017255056 godkända; bred UI 48017257450 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Verkligt konto och fysisk ljudkontroll kvar.
+
 ## 2026-12-08 – Testkonflikt och tillgänglig räkneordning
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 46: åtgärdad testselektorkonflikt mellan ljud- och längdpanel med egna ID; start 48015026900 stannade i schoolVoiceSettings (strict mode, två matchningar). Räkneäpplens tillgängliga namn avslöjar inte antal/ordning före svar, följer faktisk tryckordning, hjälpmodell och nollställning. 148 isolerade syntax-/DOM-/källkontroller godkända, permanent browserprov utökat. Etapp 45 assets 48015026923 och Pages 48015026186 godkända, bred UI 48015026992 och start 48015026900 underkända. Inkorg inga pending, två accepted; inga statusändringar. Ny browser, hörbar fysisk kontroll och verkligt konto kvar.
