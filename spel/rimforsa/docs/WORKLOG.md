@@ -1,3 +1,7 @@
+## 2026-12-08 – Upplästa samlarledtrådar i väskan
+
+**Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: väskans ofullständiga samlaruppsättningar får egen uppläst ledtråd med kvarvarande kartdelar och antal, textreserv vid uteblivet ljud samt stopp av uppläsning vid stängning. 22 isolerade textkontroller godkända, permanent inventarie- och browserprov i 2ce78e6f; ny CI/Pages kvar. Föregående upplästa riktning: start 48037232476, assets 48037232508 och Pages 48037229666 godkända; bred UI 48037232557 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Uppläst kompass- och månstenriktning
 
 **Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: kompassens och månstenens levande riktning kan läsas upp via egen högtalarknapp, aktuellt namn, avståndsbesked och väderstreck, med textbesked om ljud ej tillgängligt. Ingen automatisk uppläsning. 121 isolerade textkontroller godkända, permanent inventarie- och browserprov i 4e7bd6ba; ny CI/Pages kvar. Föregående upplåsningsbesked: start 48034648826, assets 48034648719 och Pages 48034646433 godkända; bred UI 48034648646 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
