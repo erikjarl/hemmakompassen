@@ -1,3 +1,7 @@
+## 2026-12-08 – Uppläst kompass- och månstenriktning
+
+**Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: kompassens och månstenens levande riktning kan läsas upp via egen högtalarknapp, aktuellt namn, avståndsbesked och väderstreck, med textbesked om ljud ej tillgängligt. Ingen automatisk uppläsning. 121 isolerade textkontroller godkända, permanent inventarie- och browserprov i 4e7bd6ba; ny CI/Pages kvar. Föregående upplåsningsbesked: start 48034648826, assets 48034648719 och Pages 48034646433 godkända; bred UI 48034648646 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Samlarföremålens upplåsningsbesked
 
 **Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: tydligt besked om upplåst praktisk kraft när någon av fem samlaruppsättningar blir komplett, åtta sekunders kartbesked och samma återkoppling i Ekokammaren. 65 isolerade beskedskontroller godkända, permanent inventarietest i 0d573e8d; ny CI/Pages kvar. SKOLA-01 etapp 49 start 48032069808, assets 48032069752 och Pages 48032069025 godkända. Bred UI 48032069723 underkänd; game-contracts godkänt, visual-jobbet föll före browsersteget i Schyssta listans funktionstester (schysstaDecisionUnverified is not defined). Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
