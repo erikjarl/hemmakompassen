@@ -6,6 +6,11 @@ const progress=LageSchoolProgress.create(storage),audio=LageSchoolAudio.create(m
 const rearrange=$('rearrangeFruit');
 const home=$('home'),exercise=$('exercise'),objects=$('objects'),choices=$('choices'),prompt=$('prompt'),feedback=$('feedback'),next=$('next'),repeat=$('repeat');
 let mode=null,q=null,solved=false,assisted=false,questionSpeech='',previous=null,round=0,transformed=false,fruitSteps=0;
+const activityDescriptions={"count":"Räkna. Tryck på äpplena och välj hur många det är.","quantity":"Hitta rätt antal. Titta på siffran och välj korgen med rätt antal äpplen.","numberSound":"Lyssna på tal. Lyssna och välj rätt siffra.","sequence":"Vilket tal saknas? Hitta talet som fattas i talraden.","letter":"Bokstäver. Lyssna och välj bokstaven du hör.","case":"Stor och liten. Hitta samma bokstav i stor eller liten form.","initial":"Första bokstaven. Lyssna på ordet och välj bokstaven det börjar med.","compare":"Jämför antal. Hitta korgen med flest eller färst äpplen.","equal":"Lika många. Hitta korgen med lika många päron som det finns äpplen.","add":"Lägg till. Lägg äpplen i korgen och räkna hur många det blir.","subtract":"Ta bort. Ta äpplen ur korgen och räkna hur många som är kvar."};
+for(const [activity,message] of Object.entries(activityDescriptions)){
+ const help=document.querySelector('[data-activity-help="'+activity+'"]');
+ help?.addEventListener('click',()=>speak(message));
+}
 function speak(text){audio.say(text);}
 function speakQuestion(text){questionSpeech=text;speak(text);}
 function showHome(){audio.cancel();mode=null;q=null;exercise.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$('countStart').focus();}
@@ -128,7 +133,7 @@ function answer(option,button){
 }
 function start(activity){audio.cancel();mode=activity;previous=null;round=0;home.hidden=true;exercise.hidden=false;makeQuestion();}
 $('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('numberSoundStart').addEventListener('click',()=>start('numberSound'));$('homeButton').addEventListener('click',showHome);
-$('listenHome').addEventListener('click',()=>speak('Välkommen till Lages läräventyr! Tryck på äpplena för att räkna, på bokstäverna för att lära dig bokstäver, på korgarna för att jämföra antal, på siffran med äpplen för att hitta rätt antal, på äpplet och päronet för att hitta lika många, på talraden för att hitta talet som saknas, på örat med siffror för att lyssna efter tal, på plus för att lägga till, på minus för att ta bort, på örat för att lyssna efter ordets första bokstav, eller på stor och liten bokstav för att hitta ett bokstavspar.'));
+$('listenHome').addEventListener('click',()=>speak('Välkommen till Lages läräventyr! Tryck på en liten högtalare för att höra vad en övning går ut på. Tryck på den stora bilden när du vill börja spela. Du får öva så mycket du vill.'));
 repeat.addEventListener('click',()=>{if(q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!solved)return;if(++round>=5){showHome();speak('Bra jobbat! Du kan välja en ny övning när du vill.');}else makeQuestion();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.cancel();});window.addEventListener('pagehide',()=>audio.cancel());
 })();
