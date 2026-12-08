@@ -384,6 +384,13 @@ async function countTapOrder(page){
  await page.locator('#recountFruit').tap();assert.equal(await page.locator('[data-count-hint]').count(),0);
  await fruits.nth(2).tap();assert.equal(await fruits.nth(2).getAttribute('data-tap-count'),'1');
  await page.locator('#choices [data-option="3"]').tap();assert.equal(await page.locator('#recountFruit').isVisible(),false);
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.countHint)),['2','3','1']);
+ const savedAfterAnswer=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+ await fruits.nth(2).tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'1');
+ await fruits.nth(0).tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'2');
+ await page.locator('#rearrangeFruit').tap();
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.countHint)),['2','3','1']);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),savedAfterAnswer);
  const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count);assert.equal(p.rounds,1);assert.equal(p.support,1);
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
