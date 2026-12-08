@@ -71,6 +71,18 @@ try {
   await sagaPage.waitForTimeout(550);
   assert.equal(await sagaPage.evaluate(()=>window.__sagaUtterances.length),oldCount+1);
   await sagaPage.locator('#lageSagaNext').tap();assert.match(await spoken(),/^Han bodde i Rimforsa/);
+  await sagaPage.locator('#lageSagaSkip').tap();await sagaPage.locator('#lageSagaReplay').tap();
+  await sagaPage.locator('#lageSagaShortVoice').uncheck();
+  await sagaPage.locator('#lageSagaManualVoice').uncheck();
+  await sagaPage.locator('#lageSagaPlay').tap();assert.match(await spoken(),/^Det var en gång/);
+  const manualCount=await sagaPage.evaluate(()=>window.__sagaUtterances.length);
+  await sagaPage.evaluate(()=>{window.__sagaUtterances.at(-1).onend();const el=document.getElementById('lageSagaManualVoice');el.checked=true;el.dispatchEvent(new Event('change'));});
+  assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');
+  await sagaPage.waitForTimeout(600);assert.equal(await sagaPage.evaluate(()=>window.__sagaUtterances.length),manualCount);
+  await sagaPage.locator('#lageSagaNext').tap();assert.match(await spoken(),/^Det var en gång/);
+  await sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).onend());
+  await sagaPage.waitForTimeout(600);assert.equal(await sagaPage.evaluate(()=>window.__sagaUtterances.length),manualCount+1);
+  await sagaPage.locator('#lageSagaNext').tap();assert.match(await spoken(),/^En dag dök/);
   await sagaPage.locator('#lageSagaSkip').tap();
   console.log('SAGA SENTENCE RESUME REPEAT BACK PERSISTENCE OK (MOCK TTS)');
  }finally{await sagaPage.close();}
