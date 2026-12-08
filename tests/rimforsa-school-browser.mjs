@@ -812,6 +812,34 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL MONSTER RESCUE / BRIDGES / RETRY / RETURN',name);
+  await page.locator('#monsterPost').tap();await page.waitForURL('**/skola-monsterpost.html');
+  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
+  await page.locator('#start').tap();
+  const postLetters=[];
+  for(let i=0;i<5;i++){
+   const letter=await page.locator('#letter').textContent();postLetters.push(letter);
+   const words=await page.locator('#choices button').evaluateAll(bs=>bs.map(b=>b.dataset.word));
+   const target=words.find(w=>w[0].toUpperCase()===letter);
+   assert(target);assert.equal(words.filter(w=>w[0].toUpperCase()===letter).length,1);
+   assert(await page.locator('#deliver').isDisabled());
+   for(const wrong of words.filter(w=>w!==target)){
+    await page.locator('#choices [data-word="'+wrong+'"]').tap();
+    assert.equal(await page.locator('#choices [data-word="'+wrong+'"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#deliver').tap();assert.match(await page.locator('#feedback').textContent(),/Prova igen/);
+    assert(await page.locator('#deliver').isDisabled());
+   }
+   assert.equal(await page.locator('#choices .hint').getAttribute('data-word'),target);
+   await page.locator('#choices [data-word="'+target+'"]').tap();await page.locator('#deliver').tap();
+   assert(await page.locator('#scene').evaluate(el=>el.classList.contains('delivered')));
+   await page.locator('#next').tap();
+  }
+  assert.equal(new Set(postLetters).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
+  assert(await page.locator('#deliver').isDisabled());
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Post horizontal overflow');
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
+  console.log('SCHOOL MONSTER POST / LISTEN / DELIVER / RETURN',name);
+
 
 
 
