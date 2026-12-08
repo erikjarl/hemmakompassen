@@ -346,6 +346,28 @@ async function finishAndReplay(page){
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));
  await page.reload({waitUntil:'load'});
 }
+async function countTapOrder(page){
+ await page.evaluate(()=>localStorage.setItem('lage-school-local-v1',JSON.stringify({count:{level:1}})));
+ await page.reload({waitUntil:'load'});
+ await page.evaluate(()=>{Math.random=()=>.99;});
+ await page.locator('#countStart').tap();
+ const fruits=page.locator('.count-apple');assert.equal(await fruits.count(),3);
+ await fruits.nth(2).tap();await fruits.nth(0).tap();await fruits.nth(2).tap();
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.tapCount||'')),['2','','1']);
+ assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'1');
+ await page.locator('#recountFruit').tap();
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.tapCount||'')),['','','']);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.rounds??0),0);
+ await fruits.nth(1).tap();assert.equal(await fruits.nth(1).getAttribute('data-tap-count'),'1');
+ await page.locator('#choices .answer:not([data-option="3"])').first().tap();
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.countHint)),['1','2','3']);
+ await fruits.nth(2).tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'3');
+ await page.locator('#recountFruit').tap();assert.equal(await page.locator('[data-count-hint]').count(),0);
+ await fruits.nth(2).tap();assert.equal(await fruits.nth(2).getAttribute('data-tap-count'),'1');
+ await page.locator('#choices [data-option="3"]').tap();assert.equal(await page.locator('#recountFruit').isVisible(),false);
+ const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count);assert.equal(p.rounds,1);assert.equal(p.support,1);
+ await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await engine.launch({headless:true});
  try{
@@ -353,6 +375,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(speechStub);
   await page.goto(base+'skola.html',{waitUntil:'load'});
+  await countTapOrder(page);
+  console.log('SCHOOL COUNT TAP ORDER / RESET',name);
   await finishAndReplay(page);
   console.log('SCHOOL FIVE QUESTIONS / REPLAY / HELP',name);
   await menuAudio(page);

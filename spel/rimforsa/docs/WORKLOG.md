@@ -1,3 +1,7 @@
+## 2026-12-08 – Räkneordning och räkna igen
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 29: räkneordning i tryckordning med synliga taletiketter, upprepat tryck läser samma tal utan dubbelräkning, Räkna igen återställer endast räkneövningens visuella tillstånd; vid fel fasta uppläsningsbara taletiketter och bevarad hjälpregistrering. 22 isolerade DOM-/tillstånds-/källkontroller och JS-syntax godkända; permanent Chromium/WebKit-prov tillagt, ny körning och hörbar fysisk kontroll kvar. START-SAGA-01 föregående start 47978765609, assets 47978765600 och Pages 47978764244 godkända; bred UI 47978765630 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Nästa: kontrollera ny CI, verkligt konto och hörbar kvalitet när tillgängliga.
+
 ## 2026-12-08 – Sagans röstprov över flera delar
 
 **Senaste avslutningsnotis:** 2026-12-08 – START-SAGA-01: provlyssning använder de två första riktiga sagokapitlen, samma röst, tempo och meningsuppdelning som sagan, visar delnummer och avbryter vid ändrat läsläge eller försvunnen röst. Provlyssningen fortsätter automatiskt även vid manuellt läsläge; sagans manuella tryck bevarade. 37 isolerade DOM/TTS/timer-/syntaxkontroller godkända; faktisk hörbar kvalitet och ny browser/Pages kvar. FOEREMAL-01 föregående start 47976807241 (inventarietester), assets 47976807350 och Pages 47976806304 godkända; bred UI 47976807307 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Nästa: kontrollera ny CI och verkligt konto/hörbar kvalitet, annars SKOLA-01.
