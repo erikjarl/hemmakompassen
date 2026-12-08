@@ -916,6 +916,26 @@ let homeTreasureBalance=0;
    refreshQuickPowers(worldIsPlaying());
   });
  }
+ function attachBagPowerFeedback(section,use,result,setId){
+  const repeat=document.createElement('button'),speechStatus=document.createElement('p');
+  repeat.type='button';repeat.className='smallBtn';repeat.hidden=true;repeat.dataset.collectionResultListen=setId;repeat.textContent='🔊 Lyssna på beskedet';
+  repeat.setAttribute('aria-label','Lyssna på föremålets senaste besked');speechStatus.setAttribute('role','status');
+  function speakResult(){
+   if(bagOverlay.hidden||!bag.completedSet(setId))return false;
+   const words=powerNoticeSpeech(true,result.textContent);
+   if(!words)return false;
+   const spoken=!!audio.speak?.(words,'tracking');
+   speechStatus.textContent=spoken?'':'Uppläsningen är inte tillgänglig. Kontrollera spelets ljud.';
+   return spoken;
+  }
+  repeat.addEventListener('click',speakResult);
+  section.append(use,result,repeat,speechStatus);
+  return function showFeedback(){
+   repeat.hidden=!powerNoticeSpeech(!bagOverlay.hidden,result.textContent);
+   speechStatus.textContent='';
+   if(!repeat.hidden)speakResult();
+  };
+ }
  function renderCollections(){
   refreshParts();const shelf=document.getElementById('collectionShelf');shelf.replaceChildren();
   for(const set of bag.collections()){
@@ -945,11 +965,13 @@ let homeTreasureBalance=0;
      const use=document.createElement('button'),result=document.createElement('p');
      use.type='button';use.className='smallBtn';use.dataset.collectionPower=set.id;use.textContent=compass?'🧭 Sök monster':'🌙 Sök samlarfynd';
      result.setAttribute('role','status');result.style.marginTop='8px';
+     const showFeedback=attachBagPowerFeedback(section,use,result,set.id);
      use.addEventListener('click',()=>{
       if(bagOverlay.hidden||!bag.completedSet(set.id))return;
       const feedback=activateTrackingPower(set.id);
       result.textContent=feedback+(tracker.kind()===set.id?' Följ vägledningen när du går tillbaka till spelet.':'');
-     });section.append(use,result);
+      showFeedback();
+     });
     }
    }
    if(set.id==='frost-crown'||set.id==='sun-amulet'){
@@ -962,10 +984,12 @@ let homeTreasureBalance=0;
      const target=frost&&!state.inCar&&!state.inHeli&&!powers.cooldown(set.id)?powers.frostTarget?.(region,state,monsters.all):null;
      use.textContent=timedPowerLabel(set.id,frost?(target?.name?'❄️ Frys '+target.name:'❄️ Frys monster'):'☀️ Spring snabbare');
      use.disabled=!!powers.cooldown(set.id);result.setAttribute('role','status');
+     const showFeedback=attachBagPowerFeedback(section,use,result,set.id);
      use.addEventListener('click',()=>{
       if(bagOverlay.hidden||!bag.completedSet(set.id)||game.snapshot().hearts<=0)return;
       if(!activateCollectionPower(set.id,true))result.textContent=state.inCar||state.inHeli?'Gå till fots och försök igen.':frost?powers.frostHint(region,state,monsters.all):monsters.all.some(m=>m.mode==='follow'&&m.region===region)?'Lämna monstret i hagen först. Solamuletten sparas.':'Kraften är inte tillgänglig just nu.';
-     });section.append(use,result);
+      showFeedback();
+     });
     }
    }
    if(set.id==='forest-lantern'){const hint=document.createElement('p');hint.textContent=n===set.total?'Lyktan tänds automatiskt i mörka miljöer.':'Samla alla sex delar för att lysa upp mörka miljöer.';section.append(hint);}if(n===set.total){
