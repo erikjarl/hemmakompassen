@@ -1,3 +1,7 @@
+## 2026-12-08 – Samlarföremålens upplåsningsbesked
+
+**Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: tydligt besked om upplåst praktisk kraft när någon av fem samlaruppsättningar blir komplett, åtta sekunders kartbesked och samma återkoppling i Ekokammaren. 65 isolerade beskedskontroller godkända, permanent inventarietest i 0d573e8d; ny CI/Pages kvar. SKOLA-01 etapp 49 start 48032069808, assets 48032069752 och Pages 48032069025 godkända. Bred UI 48032069723 underkänd; game-contracts godkänt, visual-jobbet föll före browsersteget i Schyssta listans funktionstester (schysstaDecisionUnverified is not defined). Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Ny överraskning efter avslutad omgång
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 49: efter avslutad överraskningsomgång erbjuds ny aktivitet inom samma ämne med föregående aktivitet utesluten, eller omspel/meny. Uppläst avslutning och tidigare progression bevarade; vanliga övningar oförändrade. 2376 isolerade urvalsassertioner godkända, permanent browserprov i a6174fcb. Ny CI/Pages kvar. Etapp 48 start 48029505300, assets 48029505341 och Pages 48029502770 godkända; bred UI 48029505404 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
