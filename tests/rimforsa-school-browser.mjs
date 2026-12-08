@@ -344,6 +344,10 @@ async function schoolVoiceSettings(page){
  await page.evaluate(()=>window.__schoolSpeech.length=0);
  await page.locator('#schoolVoicePreview').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=5);
  assert((await page.evaluate(()=>window.__schoolSpeech)).every(c=>c.voice==='Test Standard'&&c.rate===.75));
+ await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#schoolGameVoicePreview').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+ const gameWelcome=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);assert(gameWelcome.startsWith('Välkommen till Lages läräventyr!'));
+ await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#schoolCompareLocalVoice').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>0);assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),gameWelcome);
+ assert.match(await page.locator('#schoolGameVoiceInfo').textContent(),/ingen godkänd inspelning|godkänd inspelning/);
  await page.reload({waitUntil:'load'});await page.locator('#schoolAudioSettings summary').tap();
  assert.equal(await voice.inputValue(),standardId);assert.equal(await rate.inputValue(),'0.75');
  await page.evaluate(()=>localStorage.setItem('lage-school-audio-v1',JSON.stringify({voice:'test-standard',rate:.75})));await page.reload({waitUntil:'load'});await page.locator('#schoolAudioSettings summary').tap();assert.equal(await voice.inputValue(),standardId);
