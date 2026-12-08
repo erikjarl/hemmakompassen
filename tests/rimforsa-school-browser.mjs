@@ -894,6 +894,33 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL PEARL DIVERS / MOVEMENT / COUNT / RETURN',name);
+  await page.locator('#letterForest').tap();await page.waitForURL('**/skola-bokstavsskogen.html');
+  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
+  await page.locator('#start').tap();
+  const forestLetters=[];
+  for(let i=0;i<5;i++){
+   const target=await page.locator('#goal').textContent();forestLetters.push(target);
+   const blocked=await page.locator('#board .tree').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
+   const tiles=await page.locator('#board [data-letter]').evaluateAll(bs=>bs.map(b=>({id:b.dataset.letter,pos:Number(b.dataset.cell)})));
+   assert.equal(tiles.length,3);assert.equal(await page.locator('#carry').textContent(),'–');
+   for(const tile of [tiles.find(x=>x.id!==target),tiles.find(x=>x.id===target)]){
+    for(const n of divePath(15,tile.pos,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
+    assert.equal(await page.locator('#carry').textContent(),'–');
+    await page.locator('#action').tap();assert.equal(await page.locator('#carry').textContent(),tile.id);
+    for(const n of divePath(tile.pos,15,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
+    assert.equal(await page.locator('#carry').textContent(),tile.id);
+    await page.locator('#action').tap();
+    if(tile.id!==target){assert.equal(await page.locator('#carry').textContent(),'–');assert(await page.locator('#next').isHidden());}
+    else await waitVisible(page.locator('#next'));
+   }
+   await page.locator('#next').tap();
+  }
+  assert.equal(new Set(forestLetters).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
+  assert.equal(await page.locator('#carry').textContent(),'–');
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Letter forest horizontal overflow');
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  console.log('SCHOOL LETTER FOREST / PICKUP / DELIVERY / RETURN',name);
+
 
 
 
