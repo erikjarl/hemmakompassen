@@ -51,8 +51,8 @@ test('Grattis ges bara när det sista myntet plockas upp, och en gång',()=>{
 });
 
 test('Huvudkartan integrerar bajs, hjärtan, fler mynt och grattisruta',()=>{
+ assert.match(html,/<script src="\.\/gameplay\.js\?v=\d+"><\/script>/,'Versionerad gameplay-modul saknas');
  for(const marker of [
-   '<script src="./gameplay.js?v=4"></script>',
    'const COIN_TARGET=20',
    'POOP_TARGET=7',
    'function scatterPoops(){',
