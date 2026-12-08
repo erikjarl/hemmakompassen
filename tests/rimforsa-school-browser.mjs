@@ -932,6 +932,18 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Grouped menu horizontal overflow');
   console.log('SCHOOL GROUPED ADVENTURES / SPOKEN MENU / SURPRISE',name);
+  const activity=await page.evaluate(async()=>{
+   const events=[];const a=window.LageSchoolAudio.create(()=>{},active=>events.push(active));
+   const initial=a.isSpeaking();
+   a.say('Hej ... A.');const started=a.isSpeaking();
+   await new Promise(r=>setTimeout(r,200));const duringPause=a.isSpeaking();
+   await new Promise(r=>setTimeout(r,600));const finished=a.isSpeaking();
+   a.say('Test');a.cancel();const cancelled=a.isSpeaking();
+   return {initial,started,duringPause,finished,cancelled,events};
+  });
+  assert.deepEqual(activity,{initial:false,started:true,duringPause:true,finished:false,cancelled:false,events:[true,false,true,false]});
+  console.log('SCHOOL SPEECH ACTIVITY / PAUSE / CANCEL',name);
+
 
 
 
