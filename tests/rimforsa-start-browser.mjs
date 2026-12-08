@@ -698,7 +698,14 @@ try {
     assert(await heathPage.locator('#trackingHint').isVisible(),'Live compass stays visible outside the bag');
     assert.match(await heathPage.locator('#trackingArrow').textContent(),/^[→↘↓↙←↖↑↗★]$/);
     assert.match(await heathPage.locator('#trackingProximity').textContent(),/^●{1,4}○{0,3}$/);
+    await heathPage.evaluate(()=>{window.__trackingSpeakOriginal=window.RimforsaAudio.speak;window.RimforsaAudio.speak=(text)=>{window.__trackingSpoken=text;return true;};});
+    await heathPage.locator('#listenTracking').tap();
+    assert.match(await heathPage.evaluate(()=>window.__trackingSpoken),/^Siso är /);
+    await heathPage.evaluate(()=>{window.RimforsaAudio.speak=()=>false;});
+    await heathPage.locator('#listenTracking').tap();assert.match(await heathPage.locator('#quickPowerNotice').textContent(),/Uppläsningen är inte tillgänglig/);
+    await heathPage.evaluate(()=>{window.RimforsaAudio.speak=window.__trackingSpeakOriginal;delete window.__trackingSpeakOriginal;});
     await heathPage.locator('#stopTracking').tap();assert(!(await heathPage.locator('#trackingHint').isVisible()));
+    assert(!(await heathPage.locator('#listenTracking').isVisible()));
     await heathPage.locator('#showBag').tap();
     await power('moon-stone').tap();
     assert.match(await power('moon-stone').locator('..').textContent(),/Alla samlarfynd är hittade!/);

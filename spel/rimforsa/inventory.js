@@ -55,6 +55,11 @@
   const arrows=['→','↘','↓','↙','←','↖','↑','↗'];
   return {distance,direction:distance<=24?'alldeles intill':directions[octant],arrow:distance<=24?'★':arrows[octant],proximity:distance<=24?4:distance<=90?3:distance<=240?2:1,range:distance<=90?'mycket nära':distance<=240?'ganska nära':distance<=500?'en bit bort':'långt bort'};
  }
+ function trackingSpeech(hint){
+ if(!hint)return '';
+ const name=String(hint.name||'Målet');
+ return hint.distance<=24?name+' är alldeles intill.':name+' är '+hint.range+'. Gå åt '+hint.direction+'.';
+}
  function nearestTarget(region,from,candidates){
   if(!Number.isFinite(from?.x)||!Number.isFinite(from?.y))return null;
   let best=null;for(const p of candidates){if(p.region!==region||!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const dir=bearing(from,p);if(!best||dir.distance<best.distance)best={id:p.id,name:p.name, ...dir};}
@@ -201,5 +206,5 @@
    total:()=>ITEMS.length
   };
  }
- root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,monsterRegions,missingPartHint,createHintTracker,createPowers,POWER_RULES,partNotice};
+ root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,monsterRegions,missingPartHint,createHintTracker,createPowers,POWER_RULES,partNotice,trackingSpeech};
 })(typeof window!=='undefined'?window:globalThis);

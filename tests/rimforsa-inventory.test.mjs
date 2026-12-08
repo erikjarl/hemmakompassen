@@ -268,3 +268,9 @@ test('every completed collectible announces its practical power, never before co
  const tips={"lost-compass":"Tryck på kompassen för att söka monster.","forest-lantern":"Lyktan lyser automatiskt på mörka platser.","moon-stone":"Tryck på månstenen för att söka saknade fynd.","sun-amulet":"Tryck på solen för att springa snabbare.","frost-crown":"Tryck på snöflingan nära ett vilt landmonster för att frysa det."};
  for(const set of sets){const bag=boot(storage());for(let i=0;i<set.parts.length;i++){assert.equal(bag.collectPart(set.parts[i].id).saved,true);const count=bag.collections().find(s=>s.id===set.id).found.filter(Boolean).length;const notice=partNotice(set,count);assert.equal(count,i+1);if(count===set.parts.length){assert(bag.completedSet(set.id));assert(notice.includes(tips[set.id]));assert(notice.includes('komplett'));}else{assert(!bag.completedSet(set.id));assert(notice.includes(count+'/'+set.parts.length));assert(!notice.includes(tips[set.id]));}}}
 });
+
+test('spoken tracking directions include name, range and movement only while needed',()=>{
+ const context={};vm.runInNewContext(script,context);const {trackingSpeech}=context.RimforsaInventory;
+ assert.equal(trackingSpeech(null),'');assert.equal(trackingSpeech({name:'Siso',distance:24,range:'mycket nära',direction:'norr'}),'Siso är alldeles intill.');
+ for(const direction of ['öster','sydost','söder','sydväst','väster','nordväst','norr','nordost'])assert.equal(trackingSpeech({name:'kompassdel',distance:150,range:'ganska nära',direction}),'kompassdel är ganska nära. Gå åt '+direction+'.');
+});
