@@ -29,7 +29,7 @@ function roundStars(done){return '★'.repeat(done)+'☆'.repeat(roundLimit-done
 function finishMessage(){return 'Bra jobbat! Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor. '+(surpriseSubject?'Vill du spela igen, få en ny överraskning eller välja en annan övning?':'Vill du spela igen eller välja en annan övning?');}
 const home=$('home'),exercise=$('exercise'),objects=$('objects'),choices=$('choices'),prompt=$('prompt'),feedback=$('feedback'),next=$('next'),repeat=$('repeat');
 let paused=false;
-let mode=null,surpriseSubject=null,q=null,solved=false,assisted=false,questionSpeech='',previous=[],round=0,transformed=false,fruitSteps=0,counted=0,countModel=false;
+let mode=null,surpriseSubject=null,q=null,solved=false,assisted=false,questionSpeech='',taskSpeech='',previous=[],round=0,transformed=false,fruitSteps=0,counted=0,countModel=false;
 const activityDescriptions={"count":"Räkna. Tryck på äpplena och välj hur många det är.","quantity":"Hitta rätt antal. Titta på siffran och välj korgen med rätt antal äpplen.","numberSound":"Lyssna på tal. Lyssna och välj rätt siffra.","sequence":"Vilket tal saknas? Hitta talet som fattas i talraden.","letter":"Bokstäver. Lyssna och välj bokstaven du hör.","case":"Stor och liten. Hitta samma bokstav i stor eller liten form.","initial":"Första bokstaven. Lyssna på ordet och välj bokstaven det börjar med.","compare":"Jämför antal. Hitta korgen med flest eller färst äpplen.","equal":"Lika många. Hitta korgen med lika många päron som det finns äpplen.","add":"Lägg till. Lägg äpplen i korgen och räkna hur många det blir.","subtract":"Ta bort. Ta äpplen ur korgen och räkna hur många som är kvar."};
 for(const [activity,message] of Object.entries(activityDescriptions)){
  const help=document.querySelector('[data-activity-help="'+activity+'"]');
@@ -70,6 +70,9 @@ $('schoolOverview').addEventListener('toggle',()=>{if($('schoolOverview').open)r
 refreshSchoolOverview();
 function speak(text){audio.say(text);}
 function speakQuestion(text){questionSpeech=text;speak(text);}
+function speakTask(text){taskSpeech=text;speakQuestion(text);}
+function repeatTask(){if(!q||solved||!taskSpeech)return false;speak(taskSpeech);return true;}
+$('repeatTask').addEventListener('click',repeatTask);
 function showHome(){paused=false;$('schoolResume').hidden=true;const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
 function pauseRound(){
  if(!q||!mode||exercise.hidden)return;
@@ -103,7 +106,7 @@ function cueButton(text,style,label){
 }
 function makeQuestion(retry=false){
  if(!retry){q=LageSchoolContent.question(mode,progress.get(mode).level,Math.random,previous);previous=[...previous,q.key||q.target].slice(-2);}
- transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
+ transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';$('repeatTask').hidden=true;next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
  const variant=Math.floor(Math.random()*3);
  $('round').textContent='Övning '+(round+1)+' av '+roundLimit;$('roundStars').textContent=roundStars(round);prompt.textContent=q.visualPrompt||q.prompt;
  const arithmetic=q.mode==='add'||q.mode==='subtract';
@@ -137,7 +140,7 @@ function makeQuestion(retry=false){
   objects.append(cueButton(q.cue,'case-cue quantity-cue','Lyssna på talet '+q.cue+' och frågan'));
  }else if(q.mode==='case'){objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstav att matcha: '+q.cue);objects.append(cueButton(q.cue,'case-cue','Lyssna på frågan om stor och liten bokstav'));}else{objects.setAttribute('role','group');objects.setAttribute('aria-label','Lyssna på bokstaven');objects.append(cueButton('👂','word-picture letter-listen','Lyssna på bokstaven igen'));}
  for(const option of q.options){const b=document.createElement('button');b.type='button';b.className='answer';b.dataset.option=option;if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){b.classList.add('basket');const count=q.mode==='compare'?q.groups[option==='left'?0:1]:Number(option);b.setAttribute('aria-label',q.mode==='equal'?(count===1?'ett päron':count+' päron'):q.mode==='quantity'?fruitLabel(count):(option==='left'?'Vänster':'Höger')+' korg, '+fruitLabel(count));for(let i=0;i<count;i++){const fruit=document.createElement('span');fruit.textContent=q.mode==='equal'?'🍐':'🍎';fruit.setAttribute('aria-hidden','true');b.append(fruit);}if(count===0)b.append(emptyBasket());else b.dataset.layout=groupLayout(choices.children.length+1,variant);}else b.textContent=q.mode==='case'&&!q.lowerCue?option.toLocaleLowerCase('sv-SE'):option;b.addEventListener('click',()=>answer(option,b));choices.append(b);}
- speakQuestion(q.prompt);
+ speakTask(q.prompt);
 }
 function fruitLabel(n){return n===0?'noll äpplen':n===1?'ett äpple':n+' äpplen';}
 function emptyBasket(){const empty=document.createElement('span');empty.className='empty-basket';empty.textContent='🧺';empty.setAttribute('aria-label','Tom korg');return empty;}
@@ -159,10 +162,10 @@ $('changeFruit').addEventListener('click',()=>{
   renderFruitButton();
   const remaining=q.change-fruitSteps;
   prompt.textContent=(q.mode==='add'?'Lägg till ':'Ta bort ')+fruitLabel(remaining)+' till, ett i taget.';
-  speakQuestion(prompt.textContent);return;
+  speakTask(prompt.textContent);return;
  }
  $('changeFruit').hidden=true;$('changeFruit').disabled=true;choices.hidden=false;helpButton.hidden=false;
- prompt.textContent=q.mode==='add'?'Hur många äpplen finns nu tillsammans?':'Hur många äpplen är kvar?';speakQuestion(prompt.textContent);
+ prompt.textContent=q.mode==='add'?'Hur många äpplen finns nu tillsammans?':'Hur många äpplen är kvar?';speakTask(prompt.textContent);
 });
 // Count labels appear only after a mistake and stay for that question.
 function showCountingModel(){
@@ -217,6 +220,7 @@ function showHelp(wrong=false){
  const retry=document.createElement('button');retry.type='button';retry.className='school-retry';retry.textContent='🔄 Prova utan hjälp';retry.setAttribute('aria-label','Prova samma fråga igen utan synlig hjälp');
  retry.addEventListener('click',()=>{if(!q||solved||!assisted)return;makeQuestion(true);$('repeat').focus({preventScroll:true});});
  feedback.append(retry);
+ $('repeatTask').hidden=false;
  speakQuestion(q.guide);
 }
 helpButton.addEventListener('click',()=>showHelp());
@@ -297,7 +301,7 @@ function showSequenceModel(){
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
- solved=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();next.hidden=false;next.textContent=round===roundLimit-1?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
+ solved=true;$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();next.hidden=false;next.textContent=round===roundLimit-1?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
 }
 function showFinish(){audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishSurprise').hidden=!surpriseSubject;$('finishAgain').focus();speak(finishMessage());}
 function start(activity,subject=null){paused=false;$('schoolResume').hidden=true;audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
