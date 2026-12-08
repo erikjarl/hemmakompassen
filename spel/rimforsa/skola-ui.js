@@ -40,13 +40,19 @@ for(const [id,message] of [['math','Tal och antal. Här kan du räkna, lyssna p�
 // A factual, local practice overview for adults; level is not a measure of mastery.
 const schoolOverviewModes=[['count','Räkna',3],['quantity','Hitta rätt antal',3],['numberSound','Lyssna på tal',3],['sequence','Vilket tal saknas?',3],['compare','Jämför antal',3],['equal','Lika många',3],['add','Lägg till',3],['subtract','Ta bort',3],['letter','Bokstäver',5],['case','Stor och liten',5],['initial','Första bokstaven',5]];
 // Suggest practice based on activity exposure, not a claim about a child's skills.
-function suggestedActivity(rng=Math.random){
- const entries=schoolOverviewModes.map(([activity])=>({activity,rounds:progress.get(activity).rounds}));
+const letterModes=['letter','case','initial'];
+function suggestedActivity(rng=Math.random,subject='all'){
+ const modes=schoolOverviewModes.filter(([activity])=>subject==='all'||(subject==='letters' ? letterModes.includes(activity) : !letterModes.includes(activity)));
+ const entries=modes.map(([activity])=>({activity,rounds:progress.get(activity).rounds}));
  const fewest=Math.min(...entries.map(e=>e.rounds)),pool=entries.filter(e=>e.rounds===fewest);
  return pool[Math.floor(rng()*pool.length)]?.activity||pool[0].activity;
 }
 $('schoolSurprise').addEventListener('click',()=>start(suggestedActivity()));
 $('schoolSurpriseHelp').addEventListener('click',()=>speak('Överraskningsövning! Jag väljer något du inte har övat så mycket på. Tryck på stjärnan för att börja.'));
+for(const [subject,message] of [['math','Överraskning med tal och antal! Jag väljer en matteövning du inte har övat så mycket på.'],['letters','Överraskning med bokstäver och ord! Jag väljer en bokstavsövning du inte har övat så mycket på.']]){
+ $(subject+'Surprise').addEventListener('click',()=>start(suggestedActivity(Math.random,subject)));
+ $(subject+'SurpriseHelp').addEventListener('click',()=>speak(message));
+}
 function refreshSchoolOverview(){
  const list=$('schoolOverviewList');list.replaceChildren();let total=0,practiced=0;
  for(const [activity,name,max] of schoolOverviewModes){

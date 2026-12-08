@@ -360,6 +360,13 @@ async function surprisePractice(page){
  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
  await page.locator('#homeButton').tap();
  assert.equal(await page.evaluate(()=>document.activeElement.id),'letterStart');
+ await page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('lage-school-local-v1'));data.count.rounds=1;data.case.rounds=1;localStorage.setItem('lage-school-local-v1',JSON.stringify(data));});await page.reload({waitUntil:'load'});
+ const categoryBefore=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+ await page.locator('#mathSurpriseHelp').tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes('matteövning'));
+ await page.locator('#mathSurprise').tap();assert.match(await page.locator('#prompt').textContent(),/Räkna äpplena/);await page.locator('#homeButton').tap();
+ await page.locator('#lettersSurpriseHelp').tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes('bokstavsövning'));
+ await page.locator('#lettersSurprise').tap();assert.equal(await page.locator('#prompt').textContent(),'Lyssna! Vilken bokstav hör du?');await page.locator('#homeButton').tap();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),categoryBefore);
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
 async function practiceOverview(page){
