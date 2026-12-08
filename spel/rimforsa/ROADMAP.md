@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – gemensamt röstval och tempo i alla skoläventyr.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – jämför spelröst och lokal reservröst i vuxenpanelen.**
 
 **NÄSTA ROTATIONSPOSITION: granska faktiska ljud via provlyssningssidan; integrera godkända ljud med offline-staging; nästa batch count,equal,uppercase,lowercase när kvot tillåter; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: skolans gemensamma ljudmotor läser lokalt sparat röstval och tempo vid initiering, även i Monsterrestaurangen, Taltåget och Bokstavsmagin; identiska röstposter räknas inte som tvetydiga vid äldre val. Kod 99cfe7b2, alla tio skol-/äventyrssidor laddar v11, permanent regressionstest 3c2db2ae. 17 isolerade kontroller med faktisk ljudmodul godkända. Föregående start 48181960598 success, bred UI 48181960624 failure, assets 48181960661 cancelled; ny CI och fysisk hörbar kontroll kvar. Arkiv 16225480480 innehåller nio ej hörbart godkända original, retention till 7 januari. 25 skolrepliker redo; nästa batch count,equal,uppercase,lowercase när kvot tillåter. Inga nya TTS-anrop, inga nya godkända klipp eller betalplansbyte. Inkorg inga pending, två accepted; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: vuxenpanelen i skolan kan provlyssna på spelets riktiga välkomstfras samt exakt samma text med lokal reservröst; status visar om en godkänd inspelning finns, inte att uppspelningen garanteras. Menyns vanliga välkomstknapp delar samma källtext. Kod 0f155016/dd7a099b, UI v47, 14 isolerade kontroller med simulerad DOM för båda manifestlägena och JS-syntax godkända; permanent browserprov 23d7fed2. Föregående game-contracts 147895774383 success, visual 147895774735 failure före browser, assets 48184481022 cancelled; ny CI/Pages och hörbar kontroll kvar. Arkiv 16225480480 innehåller nio ej hörbart godkända original, retention till 7 januari. Nästa batch count,equal,uppercase,lowercase när kvot tillåter; ingen ny TTS-begäran eller betalplansändring. Inkorg inga pending, två accepted; inga statusändringar.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
