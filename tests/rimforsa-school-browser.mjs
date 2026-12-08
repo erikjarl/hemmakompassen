@@ -746,6 +746,33 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL NUMBER TRAIN / ORDER / RETRY / RETURN',name);
+  await page.locator('#letterMagic').tap();await page.waitForURL('**/skola-bokstavsmagi.html');
+  await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
+  await page.locator('#start').tap();
+  const magicLetters=[];
+  for(let i=0;i<5;i++){
+   await page.waitForFunction(()=>['A.','O.','em.','ess.','ell.'].includes(window.__schoolSpeech.at(-1)?.text));
+   const nameSpoken=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
+   const target=({'A.':'A','O.':'O','em.':'M','ess.':'S','ell.':'L'})[nameSpoken];magicLetters.push(target);
+   assert.equal(await page.locator('[data-crystal].awake').count(),i);
+   await page.locator('#choices button:not([data-letter="'+target+'"])').first().tap();
+   assert.match(await page.locator('#feedback').textContent(),/Prova igen/);
+   assert.equal(await page.locator('[data-crystal].awake').count(),i);
+   await page.locator('#choices button:not([data-letter="'+target+'"]):not(:disabled)').tap();
+   assert.equal(await page.locator('.hint-letter').textContent(),target);
+   await page.locator('#choices [data-letter="'+target+'"]').tap();
+   assert.equal(await page.locator('[data-crystal].awake').count(),i+1);
+   assert.equal(await page.locator('#trail .done').count(),i+1);
+   await page.locator('#next').tap();
+  }
+  assert.equal(new Set(magicLetters).size,5);
+  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
+  assert.equal(await page.locator('[data-crystal].awake').count(),0);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Magic horizontal overflow');
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
+  console.log('SCHOOL LETTER MAGIC / CRYSTALS / RETRY / RETURN',name);
+
 
   await page.close();
   console.log('SCHOOL ALL ELEVEN ACTIVITIES / PERSISTENCE',name);
