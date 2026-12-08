@@ -1,3 +1,7 @@
+## 2026-12-08 – Varierade räknearrangemang
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 21: tre rumsliga arrangemang i Räkna, Jämför antal, Hitta rätt antal och Lika många; varierad ordning per fråga, stabil placering under räkning, samma antal och svar, responsiva kolumner och mellanrum. Tom korg och felstöd bevaras, tidigare layout rensas vid ny fråga. Kod på main 83046fb3/df7f82ac; 2494 isolerade funktions-/generator-/källkontroller och JS-syntax godkända. Etapp 20 start 47958167928 och served assets 47958167855 godkända; bred UI 47958167847 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Etapp 21 visuell browserkontroll, riktad nollkontroll, hörbar röst och verkligt konto kvar. Nästa: riktad browserverifiering av noll och arrangemang, därefter mer antalsförståelse.
+
 ## 2026-12-08 – Nollbegreppet
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 20: nollbegreppet i Räkna, Hitta rätt antal och Lika många på nivå 3 (0–10), tidigare nivåer oförändrade. Tom korg visas som symbol, räknestöd visar 0 efter fel, uppläst vägledning förklarar noll. Kod på main 4d7f6a4f/6bdd45dd/fbdf654a; 27374 isolerade generator-/källkontroller och JS-syntax godkända. Etapp 19 start 47955874882 och served assets 47955874842 godkända, bred UI 47955874805 underkänd; etapp 20 CI pågår vid kontroll. Inkorg inga pending, två accepted; inga statusändringar. Hörbar röst, verkligt konto och ny browserverifiering kvar. Nästa: varierade föremålsarrangemang och riktad browserverifiering av noll.
