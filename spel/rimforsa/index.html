@@ -4292,9 +4292,9 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
  const key=()=>{const id=window.RimforsaCloudSlot?.active?.id;return 'lage-saga-seen-v1:'+(id||'guest');};
  function seen(){try{return localStorage.getItem(key())==='1';}catch{return false;}}
  function remember(){try{localStorage.setItem(key(),'1');}catch{}}
- function cancelVoice(){generation++;clearVoiceTimer();if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}if(utterance){utterance.onstart=null;utterance.onend=null;utterance.onerror=null;utterance=null;try{window.speechSynthesis?.cancel();}catch{}}updatePauseButton();}
+ function cancelVoice(){generation++;clearVoiceTimer();if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=old.onwaiting=old.onstalled=old.ontimeupdate=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}if(utterance){utterance.onstart=null;utterance.onend=null;utterance.onerror=null;utterance=null;try{window.speechSynthesis?.cancel();}catch{}}updatePauseButton();}
  function close(){cancelVoice();resetPractice();remember();offered=true;if(dialog.open)dialog.close();window.RimforsaAudio?.setVisible(!document.hidden);replay.focus();}
- function show(){if(dialog.open||locked()||!window.RimforsaStartup.ready())return false;index=-1;sentenceIndex=0;interrupted=false;voiced=false;narrator=null;setRecordingMode(false);recordedButton.hidden=!approvedPaths;restoreManualVoice();restoreRate();refreshVoiceChoices();voicePreview.hidden=false;offered=true;art.hidden=true;practice.hidden=true;caption.textContent='Vill du höra hur äventyret började?';status.textContent='';play.hidden=false;silent.hidden=false;next.hidden=true;back.hidden=true;listen.hidden=true;skip.textContent='Hoppa över';dialog.showModal();window.dispatchEvent(new Event('lage-saga-open'));window.RimforsaAudio?.setVisible(false);return true;}
+ function show(){if(dialog.open||locked()||!window.RimforsaStartup.ready())return false;index=-1;sentenceIndex=0;interrupted=false;voiced=false;narrator=null;setRecordingMode(false);recordedButton.hidden=!approvedPaths;recordedButton.textContent='▶ Berätta sagan';play.textContent=approvedPaths?'🔊 Använd enhetens röst':'▶ Berätta sagan';restoreManualVoice();restoreRate();refreshVoiceChoices();voicePreview.hidden=false;offered=true;art.hidden=true;practice.hidden=true;caption.textContent='Vill du höra hur äventyret började?';status.textContent='';play.hidden=false;silent.hidden=false;next.hidden=true;back.hidden=true;listen.hidden=true;skip.textContent='Hoppa över';dialog.showModal();window.dispatchEvent(new Event('lage-saga-open'));window.RimforsaAudio?.setVisible(false);return true;}
  function finishChapter(scene,token){if(hasNextSentence()){status.textContent='Mening klar. Tryck Nästa mening för att lyssna vidare.';return;}if(hasMoreSentences()){scheduleVoiceContinuation(token,()=>{sentenceIndex++;render(true);});return;}if(scene.practice){status.textContent='Prova gärna hypnosövningen. Välj Nästa när du är klar.';}else if(index<scenes.length-1){if(manualVoice.checked||(!recordedMode&&sentenceVoice.checked)){status.textContent='Kapitel klart. Tryck Nästa för att höra fortsättningen.';}else{scheduleVoiceContinuation(token,()=>{index++;sentenceIndex=0;render();});}}else{status.textContent='Sagan är slut. Börja äventyret!';}}
  function playApprovedRecording(scene){
   const token=generation;
@@ -4304,8 +4304,12 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
    const a=new window.Audio(approvedPaths[index]);recording=a;
    const current=()=>token===generation&&recording===a&&dialog.open&&!document.hidden;
    status.textContent+=' · Inspelad röst';
-   a.onplaying=()=>{if(!current())return;clearVoiceTimer();voiceTimer=setTimeout(fail,90000);};
-   a.onended=()=>{if(!current())return;clearVoiceTimer();recording=null;a.onplaying=a.onended=a.onerror=null;updatePauseButton();finishChapter(scene,token);};
+   let lastPosition=-1,waiting=false;
+   function arm(delay){clearVoiceTimer();voiceTimer=setTimeout(fail,delay);}
+   a.onplaying=()=>{if(!current())return;waiting=false;arm(10000);};
+   a.ontimeupdate=()=>{if(!current())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);}};
+   a.onwaiting=a.onstalled=()=>{if(!current()||waiting)return;waiting=true;arm(4000);};
+   a.onended=()=>{if(!current())return;clearVoiceTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;updatePauseButton();finishChapter(scene,token);};
    a.onerror=()=>{if(current())fail();};
    voiceTimer=setTimeout(fail,12000);updatePauseButton();
    Promise.resolve(a.play()).catch(()=>{if(current())fail();});
