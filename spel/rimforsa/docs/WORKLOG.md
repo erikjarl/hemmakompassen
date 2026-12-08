@@ -1,3 +1,7 @@
+## 2026-12-08 – Säkert byte av sagans manuella läsläge
+
+**Senaste avslutningsnotis:** 2026-12-08 – START-SAGA-01: byte av manuellt kapitelläge under pågående uppläsning eller schemalagd automatisk övergång avbryter övergången och ger Fortsätt lyssna för samma del. Redan avslutade delar och tyst läge påverkas inte. 24 isolerade tillståndskontroller godkända, permanent WebKit-prov i c7090d29; ny CI/Pages kvar. Föregående kraftinstruktioner: start 48059792629, assets 48059792801 och Pages 48059791295 godkända; bred UI 48059792620 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Upplästa instruktioner för kompletta samlarföremål
 
 **Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: färdiga samlaruppsättningar får egen uppläst kraftinstruktion, inklusive varaktighet för frost/sol, automatiskt ljus och vägledningsknappar. Uppläsning aktiverar inte kraften; textreserv vid uteblivet ljud. 80 isolerade text-/tillståndskontroller godkända, permanent inventarie- och browserprov i bb3ae661; ny CI/Pages kvar. Föregående väskledtrådar: start 48057232652, assets 48057232712 och Pages 48057231732 godkända; bred UI 48057232637 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
