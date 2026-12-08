@@ -228,6 +228,7 @@ async function highSequence(page){
   assert.equal(labels.length,3);assert.equal(labels.indexOf('?'),gapIndex);
   const knownIndex=labels.findIndex(v=>v!=='?'),target=String(Number(labels[knownIndex])+gapIndex-knownIndex);
   assert.equal(labels.filter(x=>x==='?').length,1);
+  assert.equal(await page.locator('.sequence-model').count(),0);
   assert.equal(Number(target),[3,5,10][level-1]-2+gapIndex);
   const known=tiles.nth(knownIndex),gap=tiles.nth(gapIndex);
   await page.evaluate(()=>window.__schoolSpeech.length=0);
@@ -245,6 +246,19 @@ async function highSequence(page){
   assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),target);
   await correct.tap();
   assert(await gap.evaluate(b=>b.classList.contains('correct')));
+  const model=page.locator('.sequence-model'),values=labels.map((v,i)=>i===gapIndex?target:v);
+  assert.deepEqual(await model.locator('.sequence-model-digit').allTextContents(),values);
+  assert.equal(await model.locator('.found').textContent(),target);
+  assert.equal(await model.locator('.sequence-model-arrow').count(),2);
+  const stateBefore=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await model.tap();
+  await page.waitForFunction(()=>window.__schoolSpeech.length>=4);
+  const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));
+  assert.deepEqual(spoken.slice(1),[values[0],values[1],values[2]+'.']);
+  if(gapIndex>0)assert(spoken[0].includes('Efter '+values[gapIndex-1]+' kommer '+target));
+  if(gapIndex<2)assert(spoken[0].includes('Före '+values[gapIndex+1]+' kommer '+target));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),stateBefore);
   await page.locator('#repeat').tap();
   assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).startsWith('Ja!'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Sequence horizontal overflow');
