@@ -130,8 +130,15 @@
  function createPowers(){
   let frost=null,sun=null,clock=0,ready={'frost-crown':0,'sun-amulet':0};
   function active(p){return !!p&&p.until>clock;}
-  function eligible(m,region,from){return m.ready&&m.mode==='wild'&&m.region===region&&region!=='boat'&&(!m.external||m.nativeWild)&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&Math.hypot(m.x-from.x,m.y-from.y)<=180;}
+  function eligibleLand(m,region){return m.ready&&m.mode==='wild'&&m.region===region&&region!=='boat'&&(!m.external||m.nativeWild)&&Number.isFinite(m.x)&&Number.isFinite(m.y);}
+  function eligible(m,region,from){return eligibleLand(m,region)&&Math.hypot(m.x-from.x,m.y-from.y)<=180;}
   return {
+   frostHint(region,from,monsters=[]){
+    const hint=nearestTarget(region,from,monsters.filter(m=>eligibleLand(m,region)));
+    if(!hint)return 'Inget frysbart monster på den här kartan. Prova en annan kartdel.';
+    if(hint.distance<=180)return hint.name+' är inom räckhåll. Prova Frostkronan igen.';
+    return 'Just nu finns '+hint.name+' '+hint.range+' åt '+hint.direction+'. Gå närmare och tryck igen.';
+   },
    frostTarget(region,from,monsters=[]){
     if(!Number.isFinite(from?.x)||!Number.isFinite(from?.y))return null;
     let best=null,dist=Infinity;
