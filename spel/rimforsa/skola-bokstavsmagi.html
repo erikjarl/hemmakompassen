@@ -9,7 +9,7 @@
 <section id="intro" class="intro"><p>Trollkarlens kristaller har slocknat. Lyssna på bokstäverna och väck magin igen!</p><button id="start" type="button">▶️ Börja trolla</button></section>
 <section id="play" class="panel" hidden><div id="trail" class="trail" aria-label="Kristaller tända"></div><button id="listen" class="listen" type="button" aria-label="Lyssna på den magiska bokstaven">🔊 Lyssna på bokstaven</button><div id="choices" class="choices"></div><p id="feedback" class="status" role="status"></p><button id="next" class="next" type="button" hidden>✨ Nästa kristall</button></section>
 <section id="finish" class="panel finish" hidden><h2>🏆 Magin är tillbaka!</h2><p>Alla fem kristaller lyser igen.</p><button id="again" type="button">🔄 Trolla igen</button></section><p id="audioStatus" class="audio-note" role="status"></p></main>
-<script src="./skola-audio.js?v=3"></script><script>
+<script src="./skola-audio.js?v=4"></script><script>
 (function(){'use strict';
 const $=id=>document.getElementById(id);
 const letters=['A','O','M','S','L'],names={A:'A',O:'O',M:'em',S:'ess',L:'ell'},examples={A:'apa',O:'orm',M:'måne',S:'sol',L:'lampa'};
@@ -21,11 +21,11 @@ try{musicOn=localStorage.getItem('lage-bokstavsmagi-music-v1')!=='0';}catch{}
 const tune=[69,76,81,79,76,72,74,0,65,72,77,76,74,71,69,0];
 function tone(n,d=.38,v=.065,offset=0){if(!ctx||ctx.state!=='running'||!master||!n)return;const now=ctx.currentTime+offset,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=440*2**((n-69)/12);g.gain.setValueAtTime(.001,now);g.gain.linearRampToValueAtTime(v,now+.03);g.gain.exponentialRampToValueAtTime(.001,now+d);o.connect(g);g.connect(master);o.start(now);o.stop(now+d+.02);}
 function tick(){if(!musicOn||document.hidden)return;let i=beat++%tune.length;tone(tune[i]);if(i%4===0)tone(i<8?45:41,.9,.045);}
-async function music(){if(!started||!musicOn||document.hidden)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ctx){ctx=new C();master=ctx.createGain();master.gain.value=.45;master.connect(ctx.destination);}await ctx.resume();if(!musicOn||document.hidden)return;master.gain.setTargetAtTime(duckTimer===null?.45:.06,ctx.currentTime,.03);if(timer===null){tick();timer=setInterval(tick,420);}}catch{}}
+async function music(){if(!started||!musicOn||document.hidden)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ctx){ctx=new C();master=ctx.createGain();master.gain.value=.45;master.connect(ctx.destination);}await ctx.resume();if(!musicOn||document.hidden)return;master.gain.setTargetAtTime(speech.isSpeaking()?.06:.45,ctx.currentTime,.03);if(timer===null){tick();timer=setInterval(tick,420);}}catch{}}
 function silence(){if(timer!==null){clearInterval(timer);timer=null;}if(ctx&&master)master.gain.setTargetAtTime(0,ctx.currentTime,.03);}
 function setMusic(){ $('music').textContent=musicOn?'🎵 Musik på':'🎵 Musik av';$('music').setAttribute('aria-pressed',String(musicOn));$('music').setAttribute('aria-label',musicOn?'Stäng av musiken':'Slå på musiken');}
-const speech=LageSchoolAudio.create(message=>$('audioStatus').textContent=message);
-function speak(words){if(duckTimer!==null)clearTimeout(duckTimer);if(ctx&&master&&musicOn)master.gain.setTargetAtTime(.06,ctx.currentTime,.03);if(!speech.say(words)){duckTimer=null;if(ctx&&master&&musicOn)master.gain.setTargetAtTime(.45,ctx.currentTime,.1);return;}duckTimer=setTimeout(()=>{duckTimer=null;if(ctx&&master&&musicOn&&!document.hidden)master.gain.setTargetAtTime(.45,ctx.currentTime,.15);},Math.max(3000,words.length*120));}
+const speech=LageSchoolAudio.create(m=>$('audioStatus').textContent=m,active=>{if(ctx&&master&&musicOn&&!document.hidden)master.gain.setTargetAtTime(active?.06:.45,ctx.currentTime,.08);});
+function speak(words){speech.say(words);}
 function task(){return state.tasks[state.round];}
 function words(){return 'Hitta bokstaven: ... '+names[task().target]+'.';}
 const colors=['#f5cb77','#a6e2d4','#d8b7f5','#9cd1f6','#f4b4c7'];
