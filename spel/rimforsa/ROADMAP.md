@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – upplästa spelregler i tre minispel, nio ytterligare fasta repliker.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – upplästa regler i samtliga nio skoläventyr; 29 fasta skolrepliker.**
 
 **NÄSTA ROTATIONSPOSITION: lyssningsgranska och integrera saga och fyra skolklipp; generera endast saknade skol-ID när kvot tillåter, sedan fasta minispelsrepliker; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-08 – TTS-KVALITET-01: Monsterrestaurangen, Taltåget och Bokstavsmagin har nu uppläsningsknapp för spelregler före start (9c465bdc/13b06956/8d8d1a22). Nio nya fasta minispelsrepliker (intro och respons/avslut) finns i genereringskatalogen, totalt 17 skollinjer (07f0fef9). Alla 17 matchar faktiska källtexter; unika ID:n, gamla fyraklippbatchen och nya nioklippbatchen kontrollerade, tre inline-syntaxkontroller godkända; permanenta tester 003da6e6. Nästa batch förblir count,equal,uppercase,lowercase, sedan de nio nya ID:na i mindre omgångar. Tidigare nio WAV-original (fem saga/fyra skola) kvar för lyssningsgranskning och integration, ZIP lage-roster-original-2026-12-08.zip; inga nya ljud genererade eller publicerade efter HTTP 429, inget betalplansbyte. Ny CI/Pages och hörbar kontroll kvar. Inkorg inga pending, två accepted; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-08 – TTS-KVALITET-01: resterande sex skoläventyr (Bokstavsskogen, Ljusparken, Monsterposten, Monsterräddningen, Pärldykarna och Skattjakten) har fått uppläsningsknapp före start (f4b6d067/3fb44d9e/ee69cdbd/827a0610/9d653604/a58c4e0b). Alla nio skoläventyr har nu upplästa regler. Tolv nya fasta introduktions-/avslutningsrepliker i genereringskatalogen, totalt 29 skolrepliker (28340cf3); 29 källtexter matchade, unika ID:n, batchurval och sex inline-syntaxkontroller godkända. Permanent test a644f449. Fyra skolklipp och fem sagoklipp tidigare inspelade, 25 ytterligare skolrepliker redo; nästa batch count,equal,uppercase,lowercase. Inga nya API-anrop efter HTTP 429 eller betalplansbyte. Föregående start 48168319059 och assets 48168319084 godkända, bred UI 48168319103 underkänd; ny CI/Pages och hörbar granskning/integration kvar. Inkorg inga pending, två accepted; inga statusändringar.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
