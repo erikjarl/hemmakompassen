@@ -920,6 +920,19 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Letter forest horizontal overflow');
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   console.log('SCHOOL LETTER FOREST / PICKUP / DELIVERY / RETURN',name);
+  assert.equal(await page.locator('#adventures .adventure-group').count(),4);
+  const adventureLinks=await page.locator('#adventures .adventure-feature').evaluateAll(as=>as.map(a=>a.href));
+  assert.equal(adventureLinks.length,9);assert.equal(new Set(adventureLinks).size,9);
+  assert.equal(await page.locator('.quick-nav a').count(),3);
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await page.locator('#adventureListen').tap();
+  await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.includes('Välj ett äventyr')));
+  await page.locator('#adventureSurprise').tap();
+  await page.waitForURL(url=>adventureLinks.includes(url.href));
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Grouped menu horizontal overflow');
+  console.log('SCHOOL GROUPED ADVENTURES / SPOKEN MENU / SURPRISE',name);
+
 
 
 
