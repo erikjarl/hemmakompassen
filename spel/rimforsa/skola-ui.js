@@ -156,7 +156,14 @@ function showLetterModel(){
 }
 function showHelp(wrong=false){
  if(!q||solved||(['add','subtract'].includes(q.mode)&&!transformed))return;
- assisted=true;showCountingModel();feedback.textContent=(wrong?'Försök igen! ':'💡 ')+q.guide;if(q.mode==='numberSound'){showNumberSoundModel();Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('hint');}Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='letter'||q.mode==='initial'||q.mode==='case'){showLetterModel();}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}speakQuestion(q.guide);
+ assisted=true;showCountingModel();feedback.textContent=(wrong?'Försök igen! ':'💡 ')+q.guide;if(q.mode==='numberSound'){showNumberSoundModel();Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('hint');}Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='letter'||q.mode==='initial'||q.mode==='case'){showLetterModel();}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}
+ // Offer the same concrete, tappable explanation during guided practice, not only after success.
+ if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();
+ else if(q.mode==='equal')showEqualityModel();
+ else if(q.mode==='compare')showComparisonModel();
+ else if(q.mode==='quantity')showQuantityModel();
+ else if(q.mode==='sequence')showSequenceModel();
+ speakQuestion(q.guide);
 }
 helpButton.addEventListener('click',()=>showHelp());
 // Connect the concrete change to a symbolic equation only after a correct answer.
