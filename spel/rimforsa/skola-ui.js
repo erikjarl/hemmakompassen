@@ -26,7 +26,7 @@ try{if(storage?.getItem(lengthKey)==='3')sessionLength=3;}catch{}
 lengthSelect.value=String(sessionLength);
 lengthSelect.addEventListener('change',()=>{sessionLength=lengthSelect.value==='3'?3:5;try{storage?.setItem(lengthKey,String(sessionLength));}catch{}});
 function roundStars(done){return '★'.repeat(done)+'☆'.repeat(roundLimit-done);}
-function finishMessage(){return 'Bra jobbat! Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor. '+(surpriseSubject?'Vill du spela igen, få en ny överraskning eller välja en annan övning?':'Vill du spela igen eller välja en annan övning?');}
+function finishMessage(){if(roundLimit===3)return surpriseSubject?"Bra jobbat! Du har klarat tre frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?":"Bra jobbat! Du har klarat tre frågor. Vill du spela igen eller välja en annan övning?";return surpriseSubject?"Bra jobbat! Du har klarat fem frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?":"Bra jobbat! Du har klarat fem frågor. Vill du spela igen eller välja en annan övning?";}
 const home=$('home'),exercise=$('exercise'),objects=$('objects'),choices=$('choices'),prompt=$('prompt'),feedback=$('feedback'),next=$('next'),repeat=$('repeat');
 let paused=false;
 let mode=null,surpriseSubject=null,q=null,solved=false,assisted=false,questionSpeech='',taskSpeech='',previous=[],round=0,transformed=false,fruitSteps=0,counted=0,countModel=false;
