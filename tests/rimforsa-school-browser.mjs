@@ -723,6 +723,30 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   assert.equal(await page.locator('#monsterRestaurant').count(),1);
   console.log('SCHOOL MONSTER RESTAURANT / COUNT / RETRY / RETURN',name);
+  await page.locator('#numberTrain').tap();await page.waitForURL('**/skola-taltaget.html');
+  await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
+  await page.locator('#start').tap();
+  for(let i=0;i<5;i++){
+   const wagons=await page.locator('#train .wagon').allTextContents(),gap=wagons.indexOf('?');
+   assert(gap>=0);assert.equal(wagons.length,3);
+   const known=wagons.findIndex(x=>x!=='?'),target=Number(wagons[known])+gap-known;
+   assert.match(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),/Hitta den saknade vagnen/);
+   await page.locator('#choices button:not([data-number="'+target+'"])').first().tap();
+   assert.match(await page.locator('#feedback').textContent(),/Nästan/);
+   assert.equal(await page.locator('#train .gap').count(),1);
+   await page.locator('#choices [data-number="'+target+'"]').tap();
+   assert.equal(await page.locator('#train .fixed').textContent(),String(target));
+   assert(await page.locator('#scene').evaluate(el=>el.classList.contains('depart')));
+   assert.equal(await page.locator('#trail .done').count(),i+1);
+   await page.locator('#next').tap();
+  }
+  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
+  assert.equal(await page.locator('#trail .done').count(),0);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Train horizontal overflow');
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
+  console.log('SCHOOL NUMBER TRAIN / ORDER / RETRY / RETURN',name);
+
   await page.close();
   console.log('SCHOOL ALL ELEVEN ACTIVITIES / PERSISTENCE',name);
   if(name==='chromium'){
