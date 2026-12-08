@@ -217,3 +217,26 @@ test('unknown or inherited power IDs cannot accidentally activate the sun amulet
  assert.equal(p.walkMultiplier(),1);assert.equal(p.remaining('sun-amulet'),0);assert.equal(p.cooldown('sun-amulet'),0);
  assert.equal(p.activate('sun-amulet',opts),true);
 });
+
+test('deliberate compass cycling follows every eligible monster and wraps without automatic retargeting',()=>{
+ const c={};vm.runInNewContext(script,c);const inv=c.RimforsaInventory,t=inv.createHintTracker(),from={x:0,y:0},found=new Set();
+ const m=(id,x,props={})=>({id,name:id,region:'kisa',ready:true,mode:'wild',x,y:0,...props});
+ const monsters=[m('c',30),m('a',100),m('b',60),m('d',1,{mode:'follow'}),m('e',2,{ready:false}),m('f',3,{region:'west'}),m('g',NaN)];
+ t.select('lost-compass','kisa',inv.monsterHint('kisa',from,monsters));
+ assert.equal(t.target().id,'c');assert.equal(t.count('kisa',monsters,found,true),3);
+ for(const id of ['a','b','c','a']){assert.equal(t.next('kisa',from,monsters,found,true).id,id);assert.equal(t.read('kisa',{x:70,y:0},monsters,found,true).id,id);}
+ assert.equal(t.next('west',from,monsters,found,true),null);assert.equal(t.next('kisa',from,monsters,found,false),null);assert.equal(t.target().id,'a');
+ assert.equal(t.count('kisa',[monsters[1]],found,true),1);assert.equal(t.next('kisa',from,[monsters[1]],found,true),null);assert.equal(t.target().id,'a');
+ t.clear();assert.equal(t.count('kisa',monsters,found,true),0);assert.equal(t.next('kisa',from,monsters,found,true),null);
+});
+test('moon cycling excludes collected pieces and coordinate-free minigame pieces',()=>{
+ const c={};vm.runInNewContext(script,c);const inv=c.RimforsaInventory,t=inv.createHintTracker(),from={x:280,y:800},found=new Set();
+ t.select('moon-stone','kisa',inv.missingPartHint('kisa',from,found));
+ assert.equal(t.count('kisa',[],found,true),3);const first=t.target().id;
+ const second=t.next('kisa',from,[],found,true).id;assert.notEqual(first,second);
+ found.add(first);assert.equal(t.count('kisa',[],found,true),2);
+ const third=t.next('kisa',from,[],found,true).id;assert.notEqual(third,first);assert.notEqual(third,second);
+ assert.equal(t.next('kisa',from,[],found,true).id,second);
+ found.add(second);assert.equal(t.read('kisa',from,[],found,true),null);assert.equal(t.count('kisa',[],found,true),0);
+ t.select('moon-stone','echo-chamber',{id:'lost-compass-7'});assert.equal(t.count('echo-chamber',[],found,true),0);assert.equal(t.next('echo-chamber',from,[],found,true),null);
+});

@@ -70,6 +70,11 @@
  function missingPartHint(region,from,found){
   return nearestTarget(region,from,SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName}))));
  }
+ // Deliberate target switching is independent of movement; stable ID order prevents bouncing between two nearby targets.
+ function trackingCandidates(kind,region,monsters,found){
+  const candidates=kind==='lost-compass'?monsters.filter(m=>m.ready&&m.mode==='wild'):kind==='moon-stone'?SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName}))):[];
+  return candidates.filter(p=>p.region===region&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&typeof p.id==='string').sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+ }
  // A selected hint follows one target, never jumps to another as Lage moves.
  function createHintTracker(){
   let selected=null;
@@ -78,10 +83,17 @@
    clear(){selected=null;},
    kind(){return selected?.kind||null;},
    target(){return selected?{...selected}:null;},
+   count(region,monsters,found,unlocked){return selected&&unlocked&&selected.region===region?trackingCandidates(selected.kind,region,monsters,found).length:0;},
+   next(region,from,monsters,found,unlocked){
+    if(!selected||!unlocked||selected.region!==region||!Number.isFinite(from?.x)||!Number.isFinite(from?.y))return null;
+    const candidates=trackingCandidates(selected.kind,region,monsters,found),i=candidates.findIndex(p=>p.id===selected.id);
+    if(candidates.length<2||i<0)return null;
+    const p=candidates[(i+1)%candidates.length];selected={...selected,id:p.id};return {id:p.id,name:p.name,...bearing(from,p),kind:selected.kind};
+   },
    read(region,from,monsters,found,unlocked){
     if(!selected)return null;
     if(!unlocked||selected.region!==region){selected=null;return null;}
-    const candidates=selected.kind==='lost-compass'?monsters.filter(m=>m.ready&&m.mode==='wild'):SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName})));
+    const candidates=trackingCandidates(selected.kind,region,monsters,found);
     const hint=nearestTarget(region,from,candidates.filter(p=>p.id===selected.id));
     if(!hint){selected=null;return null;}
     return {...hint,kind:selected.kind};
