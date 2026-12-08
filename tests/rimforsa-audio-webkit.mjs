@@ -30,7 +30,20 @@ try {
  try{
   await sagaPage.addInitScript(()=>{const v={voiceURI:'test-sv',name:'Test Swedish',lang:'sv-SE',localService:true};window.__sagaUtterances=[];Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[v],addEventListener(){},cancel(){},speak(u){window.__sagaUtterances.push(u);}}});Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:class{constructor(text){this.text=text;}}});});
   await sagaPage.goto('http://127.0.0.1:8765/spel/rimforsa/');await sagaPage.locator('#lageSaga').waitFor({state:'visible'});
+  assert.match(await sagaPage.locator('#lageSagaVoice option').first().textContent(),/Test Swedish · På enheten/);
+  await sagaPage.evaluate(()=>localStorage.setItem('lage-saga-voice-v1','missing-sv'));
+  await sagaPage.locator('#lageSagaSkip').tap();await sagaPage.locator('#lageSagaReplay').tap();
+  assert.equal(await sagaPage.locator('#lageSagaVoice').inputValue(),'missing-sv');
+  assert(await sagaPage.locator('#lageSagaVoicePreview').isDisabled());
+  await sagaPage.locator('#lageSagaPlay').tap();
+  assert.match(await sagaPage.locator('#lageSagaStatus').textContent(),/Ingen vald svensk röst/);
+  assert.equal(await sagaPage.evaluate(()=>window.__sagaUtterances.length),0);
+  await sagaPage.locator('#lageSagaSkip').tap();await sagaPage.locator('#lageSagaReplay').tap();
+  await sagaPage.locator('#lageSagaVoice').selectOption('');
+  assert(await sagaPage.locator('#lageSagaVoicePreview').isEnabled());
+  assert.equal(await sagaPage.evaluate(()=>localStorage.getItem('lage-saga-voice-v1')),null);
   await sagaPage.locator('#lageSagaSentenceVoice').check();await sagaPage.locator('#lageSagaPlay').tap();
+  assert.match(await sagaPage.locator('#lageSagaStatus').textContent(),/Test Swedish · På enheten/);
   const spoken=()=>sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).text);
   const first=await spoken();assert.equal(first,'Det var en gång en pojke som hette Lage.');
   await sagaPage.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));});
