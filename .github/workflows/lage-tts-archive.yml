@@ -1,0 +1,45 @@
+name: Lage - preserve original voice review files
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lage-tts-archive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: lage-tts-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover original saga recordings
+        uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-saga-review
+          run-id: 48150932413
+          github-token: ${{ github.token }}
+          path: originals/saga
+      - name: Recover original school recordings
+        uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48153961844
+          github-token: ${{ github.token }}
+          path: originals/skola
+      - name: Verify unchanged original recordings
+        run: node scripts/lage-tts-archive.mjs originals
+      - name: Retain verified unreviewed originals for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: lage-tts-originals-unreviewed-2026-12-08
+          path: originals/
+          if-no-files-found: error
+          retention-days: 30
