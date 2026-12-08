@@ -3,6 +3,22 @@
 const $=id=>document.getElementById(id);
 let storage=null;try{storage=window.localStorage;}catch{}
 const progress=LageSchoolProgress.create(storage),audio=LageSchoolAudio.create(message=>$('audioStatus').textContent=message);
+// Parent settings are local to the device and never sent to the game account.
+const audioKey='lage-school-audio-v1',voiceSelect=$('schoolVoice'),rateSelect=$('schoolRate');
+let audioSettings={voice:'',rate:.88};
+try{const saved=JSON.parse(storage?.getItem(audioKey)||'{}');audioSettings={voice:typeof saved.voice==='string'?saved.voice:'',rate:[.75,.88,1].includes(saved.rate)?saved.rate:.88};}catch{}
+function refreshSchoolVoices(){
+ const voices=audio.voices();voiceSelect.replaceChildren();
+ const auto=document.createElement('option');auto.value='';auto.textContent='Automatiskt (svensk röst)';voiceSelect.append(auto);
+ for(const voice of voices){const option=document.createElement('option');option.value=voice.id;option.textContent=voice.name;voiceSelect.append(option);}
+ voiceSelect.value=voices.some(v=>v.id===audioSettings.voice)?audioSettings.voice:'';
+ $('schoolVoiceInfo').textContent=voices.length?'Välj en röst och provlyssna.':'Ingen svensk lokal röst hittades. Kontrollera enhetens talinställningar.';
+}
+function applySchoolAudio(){audio.configure(audioSettings);try{storage?.setItem(audioKey,JSON.stringify(audioSettings));}catch{}}
+rateSelect.value=String(audioSettings.rate);audio.configure(audioSettings);refreshSchoolVoices();audio.watchVoices(refreshSchoolVoices);
+voiceSelect.addEventListener('change',()=>{audioSettings.voice=voiceSelect.value;applySchoolAudio();});
+rateSelect.addEventListener('change',()=>{audioSettings.rate=Number(rateSelect.value);applySchoolAudio();});
+$('schoolVoicePreview').addEventListener('click',()=>speak('Hej! Vi räknar tillsammans: ... ett ... två ... tre. Nu lyssnar vi på bokstaven: ... A.'));
 const rearrange=$('rearrangeFruit'),finish=$('finish');
 const recount=$('recountFruit'),helpButton=$('questionHelp');
 const finishMessage='Bra jobbat! Du har klarat fem frågor. Vill du spela igen eller välja en annan övning?';
