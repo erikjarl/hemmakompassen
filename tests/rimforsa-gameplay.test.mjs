@@ -109,3 +109,17 @@ test('healing respects three hearts and cannot revive an ended game',()=>{
  assert.equal(game.heal(1).hearts,2);const pizza=game.heal(2);assert.equal(pizza.healed,1);assert.equal(pizza.hearts,3);assert.equal(game.heal(2).healed,0);
  for(const id of ['c','d','e'])game.touchHazard(id);assert.equal(game.heal(2).hearts,0);
 });
+
+test('automatic route prefers a detour around poop but can leave an overlapping hazard',()=>{
+ const penalty=engine.routeHazardPenalty,h=[{x:50,y:0}];
+ assert.equal(penalty(0,0,100,0,h),50);
+ assert.equal(penalty(0,25,100,25,h),0);
+ assert.equal(penalty(0,30,100,30,h),0);
+ assert.equal(penalty(0,0,20,0,h),0);
+ assert.equal(penalty(50,0,75,0,h),0);
+ assert.equal(penalty(55,0,45,0,h),50);
+ assert.equal(penalty(0,0,100,0,[...h,{x:80,y:0}]),100);
+ assert.equal(penalty(0,0,100,0,[]),0);
+ assert.equal(penalty(0,0,0,0,h),0);
+ assert.equal(penalty(0,0,100,0,[{x:NaN,y:0}]),0);
+});

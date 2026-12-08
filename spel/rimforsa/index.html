@@ -284,7 +284,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=11"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./audio.js?v=54"></script>
-<script src="./gameplay.js?v=4"></script>
+<script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
 <script src="./terrain-collision.js?v=2"></script>
@@ -2875,14 +2875,16 @@ function detailedDirectRoute(current,x1,y1,x2,y2,walkStraight){
  }
  return route;
 }
+function walkingHazardPenalty(x1,y1,x2,y2){return region==='rimforsa'?window.RimforsaGameplay.routeHazardPenalty(x1,y1,x2,y2,poops):0;}
 function pathTo(x,y,homeConnected=false,origin=state){
  if(!maskLoaded)return [];
  const target=origin===state?safeTapTarget(x,y):(canStand(x,y)?{x,y}:null);
  if(!target)return [];
  x=target.x;y=target.y;
+ const penalty=origin===state?walkingHazardPenalty:()=>0;
  // Korta pekrutter behöver inte tvingas till 6px-rutnätets mittpunkter.
  // Tillåt exakt pekmål på smala men fria stråk, endast om hela linjen är gångbar.
- if(canStand(x,y)&&canWalkStraight(origin.x,origin.y,x,y))return [{x,y}];
+ if(canStand(x,y)&&canWalkStraight(origin.x,origin.y,x,y)&&!penalty(origin.x,origin.y,x,y))return [{x,y}];
  if(!homeConnected){const direct=detailedDirectRoute(region,origin.x,origin.y,x,y,canWalkStraight);if(direct)return direct;}
  // Startcellen måste gå att nå från Lages faktiska position.
  // Annars kan första A*-steget skära genom ett hushörn när han står
@@ -2898,7 +2900,7 @@ while(heap.length&&expanded<MAX){const id=pop();if(seen[id])continue;seen[id]=1;
  const fromX=(cx+.5)*STEP,fromY=(cy+.5)*STEP;
  const toX=(nx+.5)*STEP,toY=(ny+.5)*STEP;
  if(!canWalkStraight(fromX,fromY,toX,toY))continue;
- let nid=ny*NX+nx,nd=dist[id]+cost;if(nd>=dist[nid])continue;prev[nid]=id;dist[nid]=nd;const h=Math.hypot(t[0]-nx,t[1]-ny);push(nid,nd+h)}}
+ let nid=ny*NX+nx,nd=dist[id]+cost+penalty(fromX,fromY,toX,toY);if(nd>=dist[nid])continue;prev[nid]=id;dist[nid]=nd;const h=Math.hypot(t[0]-nx,t[1]-ny);push(nid,nd+h)}}
 if(!reached)return [];
 let ids=[];for(let i=goal;i!==-1;i=prev[i])ids.push(i);ids.reverse();
 const route=ids.slice(1).map(id=>({x:((id%NX)+.5)*STEP,y:((((id/NX)|0)+.5)*STEP)}));
@@ -3319,7 +3321,7 @@ function tick(now){
       let furthest=0;
       for(let i=1;i<Math.min(state.path.length,10);i++){
        const point=state.path[i];
-       if(!canWalkStraight(state.x,state.y,point.x,point.y))break;
+       if(!canWalkStraight(state.x,state.y,point.x,point.y)||walkingHazardPenalty(state.x,state.y,point.x,point.y))break;
        furthest=i;
       }
       if(furthest)state.path.splice(0,furthest);

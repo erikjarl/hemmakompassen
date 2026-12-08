@@ -47,5 +47,22 @@ function createSession(target=20){
   }
  };
 }
-root.RimforsaGameplay={createSession};
+// Soft routing preference, not a collision rule. Manual movement remains unchanged.
+function routeHazardPenalty(x1,y1,x2,y2,hazards){
+ const dx=x2-x1,dy=y2-y1,length2=dx*dx+dy*dy,radius2=25*25;
+ if(!Number.isFinite(length2)||length2===0)return 0;
+ let cost=0;
+ for(const p of hazards){
+  const px=p.x-x1,py=p.y-y1;
+  if(!Number.isFinite(px)||!Number.isFinite(py))continue;
+  const t=Math.max(0,Math.min(1,(px*dx+py*dy)/length2));
+  if((px-t*dx)**2+(py-t*dy)**2<radius2){
+   // Leaving a hazard is preferable to getting stuck inside it.
+   if(px*px+py*py<radius2&&(p.x-x2)**2+(p.y-y2)**2>px*px+py*py&&px*dx+py*dy<=0)continue;
+   cost+=50;
+  }
+ }
+ return cost;
+}
+root.RimforsaGameplay={createSession,routeHazardPenalty};
 })(window);
