@@ -143,10 +143,18 @@ function showHelp(wrong=false){
  assisted=true;showCountingModel();feedback.textContent=(wrong?'Försök igen! ':'💡 ')+q.guide;if(q.mode==='numberSound'){showNumberSoundModel();Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('hint');}Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='letter'||q.mode==='initial'||q.mode==='case'){showLetterModel();}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}speakQuestion(q.guide);
 }
 helpButton.addEventListener('click',()=>showHelp());
+// Connect the concrete change to a symbolic equation only after a correct answer.
+function showArithmeticModel(){
+ const add=q.mode==='add',operator=add?'+':'−';
+ const message=q.initial+(add?' plus ':' minus ')+q.change+' är lika med '+q.total+'.';
+ const model=document.createElement('button');model.type='button';model.className='arithmetic-model';model.textContent=q.initial+' '+operator+' '+q.change+' = '+q.total+' 🔊';
+ model.setAttribute('aria-label','Lyssna: '+message);
+ model.addEventListener('click',()=>speak(message));feedback.append(model);
+}
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
- solved=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='numberSound')showNumberSoundModel();else if(!assisted&&['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;next.hidden=false;next.textContent=round===4?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
+ solved=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='numberSound')showNumberSoundModel();else if(!assisted&&['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();next.hidden=false;next.textContent=round===4?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
 }
 function showFinish(){audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishAgain').focus();speak(finishMessage);}
 function start(activity){audio.cancel();mode=activity;previous=[];round=0;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
