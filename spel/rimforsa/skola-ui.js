@@ -3,14 +3,22 @@
 const $=id=>document.getElementById(id);
 let storage=null;try{storage=window.localStorage;}catch{}
 const progress=LageSchoolProgress.create(storage),audio=LageSchoolAudio.create(message=>$('audioStatus').textContent=message);
+const rearrange=$('rearrangeFruit');
 const home=$('home'),exercise=$('exercise'),objects=$('objects'),choices=$('choices'),prompt=$('prompt'),feedback=$('feedback'),next=$('next'),repeat=$('repeat');
 let mode=null,q=null,solved=false,assisted=false,questionSpeech='',previous=null,round=0,transformed=false,fruitSteps=0;
 function speak(text){audio.say(text);}
 function speakQuestion(text){questionSpeech=text;speak(text);}
 function showHome(){audio.cancel();mode=null;q=null;exercise.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$('countStart').focus();}
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
+function nextLayout(current){const layouts=['compact','rows','wide'];return layouts[(layouts.indexOf(current)+1)%layouts.length];}
+rearrange.addEventListener('click',()=>{
+ if(!solved||!q||q.mode!=='count'||q.count<2)return;
+ objects.dataset.layout=nextLayout(objects.dataset.layout);
+ const message='Äpplena ligger på ett nytt sätt. Det är fortfarande '+fruitLabel(q.count)+'.';
+ feedback.textContent='⭐ '+message;speakQuestion(message);
+});
 function makeQuestion(){
- q=LageSchoolContent.question(mode,progress.get(mode).level,Math.random,previous);previous=q.key||q.target;transformed=false;fruitSteps=0;solved=false;assisted=false;feedback.textContent='';next.hidden=true;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
+ q=LageSchoolContent.question(mode,progress.get(mode).level,Math.random,previous);previous=q.key||q.target;transformed=false;fruitSteps=0;solved=false;assisted=false;feedback.textContent='';next.hidden=true;rearrange.hidden=true;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
  const variant=Math.floor(Math.random()*3);
  $('round').textContent='Övning '+(round+1)+' av 5';$('roundStars').textContent='★'.repeat(round)+'☆'.repeat(5-round);prompt.textContent=q.visualPrompt||q.prompt;
  const arithmetic=q.mode==='add'||q.mode==='subtract';
@@ -91,7 +99,7 @@ function showLetterModel(){
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
  if(option!==q.target){assisted=true;button.disabled=true;showCountingModel();feedback.textContent='Försök igen! '+q.guide;if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='letter'||q.mode==='initial'||q.mode==='case'){showLetterModel();}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}speak(q.guide);return;}
- solved=true;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;next.hidden=false;next.textContent=round===4?'🏠 Klart!':'➡️ Nästa';speak(q.success);
+ solved=true;rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;next.hidden=false;next.textContent=round===4?'🏠 Klart!':'➡️ Nästa';speak(q.success);
 }
 function start(activity){audio.cancel();mode=activity;previous=null;round=0;home.hidden=true;exercise.hidden=false;makeQuestion();}
 $('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('homeButton').addEventListener('click',showHome);
