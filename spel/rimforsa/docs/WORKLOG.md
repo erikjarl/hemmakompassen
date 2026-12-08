@@ -1,3 +1,7 @@
+## 2026-12-08 – Testkonflikt och tillgänglig räkneordning
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 46: åtgärdad testselektorkonflikt mellan ljud- och längdpanel med egna ID; start 48015026900 stannade i schoolVoiceSettings (strict mode, två matchningar). Räkneäpplens tillgängliga namn avslöjar inte antal/ordning före svar, följer faktisk tryckordning, hjälpmodell och nollställning. 148 isolerade syntax-/DOM-/källkontroller godkända, permanent browserprov utökat. Etapp 45 assets 48015026923 och Pages 48015026186 godkända, bred UI 48015026992 och start 48015026900 underkända. Inkorg inga pending, två accepted; inga statusändringar. Ny browser, hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Valbar övningslängd
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 45: lokalt vuxenval tre eller fem frågor per omgång, standard fem. Stjärnor, frågenummer, slutbesked och uppläsning följer längden, adaptiv progression oförändrad. 203 isolerade syntax-/tillstånds-/källkontroller godkända; permanent browserprov tillagt. Etapp 44 start 48012821447, assets 48012821341 och Pages 48012819807 godkända; bred UI 48012821375 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Ny browser, hörbar fysisk kontroll och verkligt konto kvar.

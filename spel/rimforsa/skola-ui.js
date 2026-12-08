@@ -72,7 +72,7 @@ rearrange.addEventListener('click',()=>{
 });
 function numberTileSpeech(value){return value==='?'?'Här saknas ett tal.':String(value);}
 function updateNumberTile(tile,value){tile.textContent=value;tile.setAttribute('aria-label',value==='?'?'Lyssna: här saknas ett tal':'Lyssna på talet '+value);}
-function resetCount(){counted=0;countModel=false;for(const apple of objects.children){if(!apple.classList.contains('count-apple'))continue;apple.setAttribute('aria-pressed','false');apple.classList.remove('counted');delete apple.dataset.countHint;delete apple.dataset.tapCount;}}
+function resetCount(){counted=0;countModel=false;for(const apple of objects.children){if(!apple.classList.contains('count-apple'))continue;apple.setAttribute('aria-label','Räkna ett äpple');apple.setAttribute('aria-pressed','false');apple.classList.remove('counted');delete apple.dataset.countHint;delete apple.dataset.tapCount;}}
 recount.addEventListener('click',()=>{if(!q||q.mode!=='count'||solved||!q.count)return;resetCount();speakQuestion('Räkna igen. Tryck på ett äpple i taget.');});
 function cueButton(text,style,label){
  const cue=document.createElement('button');cue.type='button';cue.className=style+' spoken-cue';cue.textContent=text;cue.setAttribute('aria-label',label);
@@ -85,8 +85,8 @@ function makeQuestion(retry=false){
  $('round').textContent='Övning '+(round+1)+' av '+roundLimit;$('roundStars').textContent=roundStars(round);prompt.textContent=q.visualPrompt||q.prompt;
  const arithmetic=q.mode==='add'||q.mode==='subtract';
  objects.hidden=q.mode==='compare';choices.classList.toggle('compare',q.mode==='compare');choices.classList.toggle('quantity',q.mode==='quantity'||q.mode==='equal');choices.hidden=arithmetic;helpButton.hidden=arithmetic;$('changeFruit').hidden=!arithmetic;$('changeFruit').disabled=false;if(arithmetic)renderFruitButton();
- objects.setAttribute('aria-label',q.mode==='count'?q.count+' äpplen':'Lyssna efter bokstaven');
- if(q.mode==='count'){if(q.count>0)objects.dataset.layout=groupLayout(0,variant);objects.setAttribute('role','group');for(let i=0;i<q.count;i++){const apple=document.createElement('button');apple.type='button';apple.className='count-apple';apple.textContent='🍎';apple.setAttribute('aria-label','Räkna äpple '+(i+1));apple.setAttribute('aria-pressed','false');apple.addEventListener('click',()=>{if(solved||countModel){if(apple.dataset.countHint)audio.say(apple.dataset.countHint);return;}if(apple.dataset.tapCount){audio.say(apple.dataset.tapCount);return;}counted++;apple.dataset.tapCount=String(counted);apple.setAttribute('aria-pressed','true');apple.classList.add('counted');audio.say(String(counted));});objects.append(apple);}if(q.count===0)objects.append(emptyBasket());}else if(arithmetic){paintArithmetic(); }else if(q.mode==='initial'&&q.picture){
+ objects.setAttribute('aria-label',q.mode==='count'?'Räkna äpplena':'Lyssna efter bokstaven');
+ if(q.mode==='count'){if(q.count>0)objects.dataset.layout=groupLayout(0,variant);objects.setAttribute('role','group');for(let i=0;i<q.count;i++){const apple=document.createElement('button');apple.type='button';apple.className='count-apple';apple.textContent='🍎';apple.setAttribute('aria-label','Räkna ett äpple');apple.setAttribute('aria-pressed','false');apple.addEventListener('click',()=>{if(solved||countModel){if(apple.dataset.countHint)audio.say(apple.dataset.countHint);return;}if(apple.dataset.tapCount){audio.say(apple.dataset.tapCount);return;}counted++;apple.dataset.tapCount=String(counted);apple.setAttribute('aria-label','Lyssna på talet '+counted);apple.setAttribute('aria-pressed','true');apple.classList.add('counted');audio.say(String(counted));});objects.append(apple);}if(q.count===0)objects.append(emptyBasket());}else if(arithmetic){paintArithmetic(); }else if(q.mode==='initial'&&q.picture){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Bildstöd');
   const picture=document.createElement('button');picture.type='button';picture.className='word-picture';picture.setAttribute('aria-label','Lyssna på ordet '+q.word);
   const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent=q.picture;glyph.setAttribute('aria-hidden','true');picture.append(glyph);
@@ -145,7 +145,7 @@ $('changeFruit').addEventListener('click',()=>{
 function showCountingModel(){
  if(q.mode==='count'){resetCount();countModel=true;}
  if(q.mode==='count'||q.mode==='add'||q.mode==='subtract'){
-  Array.from(objects.children).forEach((item,i)=>{item.dataset.countHint=item.classList.contains('empty-basket')?'0':String(i+1);});
+  Array.from(objects.children).forEach((item,i)=>{item.dataset.countHint=item.classList.contains('empty-basket')?'0':String(i+1);if(item.classList.contains('count-apple')){item.setAttribute('aria-label','Lyssna på talet '+item.dataset.countHint);item.setAttribute('aria-pressed','true');}});
  }else if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){
   if(q.mode==='equal')Array.from(objects.querySelectorAll('.equal-reference span')).forEach((item,i)=>{item.dataset.countHint=item.classList.contains('empty-basket')?'0':String(i+1);});
   for(const basket of choices.children){

@@ -311,7 +311,7 @@ async function highNumberSound(page){
 }
 async function schoolVoiceSettings(page){
  await page.evaluate(()=>localStorage.removeItem('lage-school-audio-v1'));await page.reload({waitUntil:'load'});
- await page.locator('.school-audio-settings summary').tap();
+ await page.locator('#schoolAudioSettings summary').tap();
  const voice=page.locator('#schoolVoice'),rate=page.locator('#schoolRate');
  assert.deepEqual(await voice.locator('option').allTextContents(),['Automatiskt (svensk röst)','Test Enhanced','Test Standard']);
  assert.equal(await rate.inputValue(),'0.88');
@@ -319,14 +319,14 @@ async function schoolVoiceSettings(page){
  await page.evaluate(()=>window.__schoolSpeech.length=0);
  await page.locator('#schoolVoicePreview').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=5);
  assert((await page.evaluate(()=>window.__schoolSpeech)).every(c=>c.voice==='Test Standard'&&c.rate===.75));
- await page.reload({waitUntil:'load'});await page.locator('.school-audio-settings summary').tap();
+ await page.reload({waitUntil:'load'});await page.locator('#schoolAudioSettings summary').tap();
  assert.equal(await voice.inputValue(),'test-standard');assert.equal(await rate.inputValue(),'0.75');
  await page.locator('#countStart').tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.voice),'Test Standard');
  await page.locator('#homeButton').tap();await page.evaluate(()=>localStorage.removeItem('lage-school-audio-v1'));await page.reload({waitUntil:'load'});
 }
 async function shortPractice(page){
  await page.evaluate(()=>localStorage.removeItem('lage-school-length-v1'));await page.reload({waitUntil:'load'});
- await page.locator('details').filter({has:page.locator('#schoolLength')}).locator('summary').tap();
+ await page.locator('#schoolLengthSettings summary').tap();
  await page.locator('#schoolLength').selectOption('3');
  await page.reload({waitUntil:'load'});assert.equal(await page.locator('#schoolLength').inputValue(),'3');
  await page.locator('#countStart').tap();
@@ -473,15 +473,20 @@ async function countTapOrder(page){
  await page.evaluate(()=>{Math.random=()=>.99;});
  await page.locator('#countStart').tap();
  const fruits=page.locator('.count-apple');assert.equal(await fruits.count(),3);
+ assert.equal(await page.locator('#objects').getAttribute('aria-label'),'Räkna äpplena');
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),Array(3).fill('Räkna ett äpple'));
  await fruits.nth(2).tap();await fruits.nth(0).tap();await fruits.nth(2).tap();
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.tapCount||'')),['2','','1']);
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),['Lyssna på talet 2','Räkna ett äpple','Lyssna på talet 1']);
  assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'1');
  await page.locator('#recountFruit').tap();
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.tapCount||'')),['','','']);
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),Array(3).fill('Räkna ett äpple'));
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.rounds??0),0);
  await fruits.nth(1).tap();assert.equal(await fruits.nth(1).getAttribute('data-tap-count'),'1');
  await page.locator('#choices .answer:not([data-option="3"])').first().tap();
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.countHint)),['1','2','3']);
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),['Lyssna på talet 1','Lyssna på talet 2','Lyssna på talet 3']);
  await fruits.nth(2).tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'3');
  await page.locator('#recountFruit').tap();assert.equal(await page.locator('[data-count-hint]').count(),0);
  await fruits.nth(2).tap();assert.equal(await fruits.nth(2).getAttribute('data-tap-count'),'1');
