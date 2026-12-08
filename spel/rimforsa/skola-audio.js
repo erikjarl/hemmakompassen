@@ -3,7 +3,10 @@
 // Only local Swedish voices: no remote speech requests or child identifiers.
 // A spaced ellipsis is an explicit pause marker; ordinary punctuation stays intact.
 const PAUSE_MS=500;
-function create(onStatus=()=>{}){
+function create(onStatus=()=>{},onActivity=()=>{}){
+ let speaking=false;
+ function setActivity(next){if(speaking===next)return;speaking=next;try{onActivity(next);}catch{}}
+ function isSpeaking(){return speaking;}
  let preferred='',rate=.88;
  function listVoices(){
   let voices=[];try{voices=(root.speechSynthesis?.getVoices()||[]).filter(v=>v.localService&&/^sv(?:[-_]|$)/i.test(v.lang||''));}catch{}
@@ -16,7 +19,7 @@ function create(onStatus=()=>{}){
  let utterance=null,token=0,timer=null;
  const synth=root.speechSynthesis;
  function clearTimer(){if(timer!==null){root.clearTimeout(timer);timer=null;}}
- function cancel(){token++;clearTimer();if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
+ function cancel(){token++;clearTimer();setActivity(false);if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
  function say(text){
   cancel();
   const segments=String(text??'').split(/\s+\.{3}\s+/).map(s=>s.trim()).filter(Boolean);
@@ -35,15 +38,15 @@ function create(onStatus=()=>{}){
     u.onend=()=>{
      if(!active())return;clearTimer();utterance=null;
      u.onstart=null;u.onend=null;u.onerror=null;
-     if(index+1<segments.length)timer=root.setTimeout(()=>{timer=null;play(index+1);},PAUSE_MS);
+     if(index+1<segments.length)timer=root.setTimeout(()=>{timer=null;play(index+1);},PAUSE_MS);else setActivity(false);
     };
     u.onerror=()=>{if(active())failed();};
     timer=root.setTimeout(failed,10000);synth.speak(u);return true;
    }catch{failed();return false;}
   }
-  onStatus('');return play(0);
+  onStatus('');setActivity(true);return play(0);
  }
- return {say,cancel,configure,voices,watchVoices};
+ return {say,cancel,configure,voices,watchVoices,isSpeaking};
 }
 root.LageSchoolAudio={create};
 })(typeof window!=='undefined'?window:globalThis);
