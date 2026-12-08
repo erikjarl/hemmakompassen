@@ -1,3 +1,7 @@
+## 2026-12-08 – Jämförelsepar och sifferförståelse
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 36–37: jämförelse visar parvis vänster/höger äpplen och tydligt överblivna föremål, med uppläst flest/färst; Hitta rätt antal visar siffra, numrerade konkreta äpplen eller tom korg vid noll. Båda modellerna visas först efter rätt svar, kan lyssnas på igen utan ändrad progression. Kod 67b35d58/74ac3c4d; 3018 isolerade svarstillstånds-/modell-/syntaxkontroller godkända, permanent browserprov fbe8af33 tillagt. Etapp 35 start 47994273717, assets 47994273721, Pages 47994272872 och game-contracts 147233693555 godkända; separat Hemmakompassens visual-jobb underkänt. Inkorg inga pending, två accepted; inga statusändringar. Ny CI, hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Ett-till-ett-parning i Lika många
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 35: efter rätt svar i Lika många visas parvis äpple–päron, symbolisk likhet och tryckbar uppläst förklaring; två tomma korgar vid noll. Ingen ledtråd före svar, repetition ändrar inte progression. Kod cfadf476/32ceb026; 420 isolerade modell-/svarstillstånds-/syntaxkontroller godkända, permanent browserprov 3ab494d6 för 0, 3 och 10 par tillagt. Etapp 34 start 47992343667, assets 47992343632 och Pages 47992342282 godkända; game-contracts 147227335653 godkänt efter cachekravsrättning, separat Hemmakompassens visual-jobb underkänt. Inkorg inga pending, två accepted; inga statusändringar. Ny CI, hörbar fysisk kontroll och verkligt konto kvar.
