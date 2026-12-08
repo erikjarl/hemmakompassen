@@ -396,6 +396,26 @@ async function voluntaryHelp(page){
  assert(await help.isVisible());await help.tap();assert((await page.locator('#feedback').textContent()).startsWith('💡'));
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
+async function positiveLetterFeedback(page){
+ for(const mode of ['letter','initial','case']){
+  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+  await page.evaluate(()=>{Math.random=()=>0;});
+  await page.locator('#'+mode+'Start').tap();
+  assert.equal(await page.locator('.letter-model').count(),0);
+  await page.locator('#choices [data-option="A"]').tap();
+  const model=page.locator('.letter-model');
+  assert(await model.isVisible());
+  assert.equal(await model.locator('.letter-shapes').textContent(),'A a');
+  if(mode==='initial'){assert.equal(await model.locator('.letter-example strong').textContent(),'A');assert(await model.locator('.word-glyph').isVisible());}
+  const saved=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+  assert.equal(JSON.parse(saved)[mode].streak,1);
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await model.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
+  await page.locator('#next').tap();assert.equal(await page.locator('.letter-model').count(),0);
+ }
+ await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+}
 async function variedQuestions(page){
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
  await page.evaluate(()=>{Math.random=()=>0;});
@@ -417,6 +437,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(speechStub);
   await page.goto(base+'skola.html',{waitUntil:'load'});
+  await positiveLetterFeedback(page);
+  console.log('SCHOOL POSITIVE LETTER FEEDBACK',name);
   await variedQuestions(page);
   console.log('SCHOOL RECENT QUESTION VARIATION',name);
   await voluntaryHelp(page);
