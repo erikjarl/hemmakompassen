@@ -18,7 +18,11 @@ function applySchoolAudio(){audio.configure(audioSettings);try{storage?.setItem(
 rateSelect.value=String(audioSettings.rate);audio.configure(audioSettings);refreshSchoolVoices();audio.watchVoices(refreshSchoolVoices);
 voiceSelect.addEventListener('change',()=>{audioSettings.voice=voiceSelect.value;applySchoolAudio();});
 rateSelect.addEventListener('change',()=>{audioSettings.rate=Number(rateSelect.value);applySchoolAudio();});
-$('schoolVoicePreview').addEventListener('click',()=>speak('Hej! Vi räknar tillsammans: ... ett ... två ... tre. Nu lyssnar vi på bokstaven: ... A.'));
+const schoolWelcomeSpeech='Välkommen till Lages läräventyr! Här finns äventyr med monster, tåg, bokstäver och mycket mer. Du kan också välja talövningar eller bokstavsövningar. Tryck på en bild för att börja spela.';
+$('schoolVoicePreview').addEventListener('click',()=>audio.say('Hej! Vi räknar tillsammans: ... ett ... två ... tre. Nu lyssnar vi på bokstaven: ... A.',false));
+$('schoolGameVoiceInfo').textContent=LageSchoolAudio.recordingFor(schoolWelcomeSpeech)?'Välkomstfrasen har en godkänd inspelning. Reservrösten används om ljudfilen inte kan spelas.':'Välkomstfrasen har ännu ingen godkänd inspelning. Spelrösten använder därför enhetens svenska reservröst.';
+$('schoolGameVoicePreview').addEventListener('click',()=>audio.say(schoolWelcomeSpeech));
+$('schoolCompareLocalVoice').addEventListener('click',()=>audio.say(schoolWelcomeSpeech,false));
 const rearrange=$('rearrangeFruit'),finish=$('finish');
 const recount=$('recountFruit'),helpButton=$('questionHelp');
 const lengthKey='lage-school-length-v1',lengthSelect=$('schoolLength');let sessionLength=5,roundLimit=5;
@@ -307,7 +311,7 @@ function showFinish(){audio.cancel();q=null;solved=false;questionSpeech='';exerc
 function start(activity,subject=null){paused=false;$('schoolResume').hidden=true;audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
 $('finishAgain').addEventListener('click',()=>{if(mode)start(mode,surpriseSubject);});$('finishSurprise').addEventListener('click',()=>{if(mode&&surpriseSubject&&!finish.hidden)start(suggestedActivity(Math.random,surpriseSubject,mode),surpriseSubject);});$('finishHome').addEventListener('click',showHome);$('finishListen').addEventListener('click',()=>speak(finishMessage()));
 $('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('numberSoundStart').addEventListener('click',()=>start('numberSound'));$('homeButton').addEventListener('click',pauseRound);
-$('listenHome').addEventListener('click',()=>speak('Välkommen till Lages läräventyr! Här finns äventyr med monster, tåg, bokstäver och mycket mer. Du kan också välja talövningar eller bokstavsövningar. Tryck på en bild för att börja spela.'));
+$('listenHome').addEventListener('click',()=>speak(schoolWelcomeSpeech));
 $('adventureListen')?.addEventListener('click',()=>speak('Välj ett äventyr! Du kan dyka efter pärlor, gå i bokstavsskogen, mata monster, åka tåg, leta skatter, rädda monster, trolla med bokstäver, dela ut post eller tända lyktor. Om du vill kan jag välja ett äventyr åt dig.'));
 $('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(document.querySelectorAll('#adventures .adventure-feature'));if(links.length){audio.cancel();location.href=links[Math.floor(Math.random()*links.length)].href;}});
 repeat.addEventListener('click',()=>{if(q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!solved)return;if(++round>=roundLimit)showFinish();else makeQuestion();});
