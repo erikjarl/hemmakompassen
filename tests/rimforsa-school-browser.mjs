@@ -324,6 +324,22 @@ async function schoolVoiceSettings(page){
  await page.locator('#countStart').tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.voice),'Test Standard');
  await page.locator('#homeButton').tap();await page.evaluate(()=>localStorage.removeItem('lage-school-audio-v1'));await page.reload({waitUntil:'load'});
 }
+async function surprisePractice(page){
+ await page.evaluate(()=>{const modes=['count','quantity','numberSound','sequence','compare','equal','add','subtract','letter','case','initial'];localStorage.setItem('lage-school-local-v1',JSON.stringify(Object.fromEntries(modes.map(m=>[m,{level:1,rounds:m==='letter'?0:5}]))));});
+ await page.reload({waitUntil:'load'});
+ const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+ await page.locator('#schoolSurpriseHelp').tap();
+ assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes('Överraskningsövning'));
+ assert(await page.locator('#home').isVisible());
+ await page.locator('#schoolSurprise').tap();
+ assert(await page.locator('#exercise').isVisible());
+ assert.equal(await page.locator('#prompt').textContent(),'Lyssna! Vilken bokstav hör du?');
+ assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆☆☆');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
+ await page.locator('#homeButton').tap();
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'letterStart');
+ await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+}
 async function practiceOverview(page){
  await page.evaluate(()=>localStorage.setItem('lage-school-local-v1',JSON.stringify({count:{level:2,rounds:7},letter:{level:3,rounds:4},equal:{level:1,rounds:1}})));
  await page.reload({waitUntil:'load'});
@@ -592,6 +608,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL COUNT TAP ORDER / RESET',name);
   await finishAndReplay(page);
   await practiceOverview(page);
+  await surprisePractice(page);
   console.log('SCHOOL FIVE QUESTIONS / REPLAY / HELP',name);
   await schoolVoiceSettings(page);
   console.log('SCHOOL LOCAL VOICE AND PACE',name);
