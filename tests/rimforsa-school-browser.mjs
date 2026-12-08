@@ -772,6 +772,47 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL LETTER MAGIC / CRYSTALS / RETRY / RETURN',name);
+  await page.locator('#treasureHunt').tap();await page.waitForURL('**/skola-skattjakt.html');
+  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
+  await page.locator('#start').tap();
+  const treasureTargets=[];
+  for(let i=0;i<5;i++){
+   const target=Number(await page.locator('#goal').textContent());treasureTargets.push(target);
+   await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Du behöver/);
+   for(let j=0;j<target+1;j++)await page.locator('#coins button:not(:disabled)').first().tap();
+   await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Lägg tillbaka/);
+   await page.locator('#undo').tap();assert.equal(Number(await page.locator('#count').textContent()),target);
+   await page.locator('#open').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('open')));
+   await page.locator('#next').tap();
+  }
+  assert.equal(new Set(treasureTargets).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
+  assert.equal(await page.locator('#count').textContent(),'0');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Treasure horizontal overflow');
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  console.log('SCHOOL TREASURE / COUNT / UNDO / RETURN',name);
+  await page.locator('#monsterRescue').tap();await page.waitForURL('**/skola-monsterraddning.html');
+  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
+  await page.locator('#start').tap();
+  for(let i=0;i<5;i++){
+   const missing=await page.locator('#bridge .gap').count();
+   const existing=await page.locator('#bridge .filled').count();
+   assert.equal(Number(await page.locator('#total').textContent()),existing+missing);
+   await page.locator('#choices button:not([data-amount="'+missing+'"])').first().tap();
+   assert.equal(await page.locator('#bridge .gap').count(),missing);
+   await page.locator('#choices button:not([data-amount="'+missing+'"]):not(:disabled)').tap();
+   assert.equal(await page.locator('#choices .hint').getAttribute('data-amount'),String(missing));
+   await page.locator('#choices [data-amount="'+missing+'"]').tap();
+   assert.equal(await page.locator('#bridge .gap').count(),0);
+   assert.equal(await page.locator('#bridge .filled').count(),existing+missing);
+   assert(await page.locator('#scene').evaluate(el=>el.classList.contains('rescued')));
+   await page.locator('#next').tap();
+  }
+  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
+  assert(await page.locator('#bridge .gap').count()>0);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Rescue horizontal overflow');
+  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
+  console.log('SCHOOL MONSTER RESCUE / BRIDGES / RETRY / RETURN',name);
+
 
 
   await page.close();
