@@ -53,6 +53,7 @@ function refreshSchoolOverview(){
   const state=progress.get(activity);total+=state.rounds;if(state.rounds>0)practiced++;
   const row=document.createElement('li'),label=document.createElement('strong'),detail=document.createElement('span');
   label.textContent=name;detail.textContent=state.rounds===0?'Inte övat ännu':state.rounds+(state.rounds===1?' avslutad fråga':' avslutade frågor')+' · Nivå '+state.level+' av '+max;
+  if(state.rounds>0){const unknown=state.rounds-state.independent-state.helped;detail.textContent+=' · Själv: '+state.independent+' · Med hjälp: '+state.helped+(unknown?' · Äldre utan uppgift: '+unknown:'');}
   row.append(label,detail);list.append(row);
  }
  $('schoolOverviewTotal').textContent=total+(total===1?' avslutad fråga':' avslutade frågor')+' i '+practiced+' av '+schoolOverviewModes.length+' övningstyper.';

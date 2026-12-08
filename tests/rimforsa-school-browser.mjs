@@ -369,7 +369,7 @@ async function practiceOverview(page){
  assert.equal(await page.locator('#schoolOverviewTotal').textContent(),'12 avslutade frågor i 3 av 11 övningstyper.');
  const rows=page.locator('#schoolOverviewList li');
  assert.equal(await rows.count(),11);
- assert((await rows.first().textContent()).includes('7 avslutade frågor · Nivå 2 av 3'));
+ assert((await rows.first().textContent()).includes('7 avslutade frågor · Nivå 2 av 3 · Själv: 0 · Med hjälp: 0 · Äldre utan uppgift: 7'));
  assert((await rows.filter({hasText:'Bokstäver'}).textContent()).includes('4 avslutade frågor · Nivå 3 av 5'));
  assert.equal(await rows.filter({hasText:'Inte övat ännu'}).count(),8);
  await page.locator('#countStart').tap();
@@ -377,6 +377,11 @@ async function practiceOverview(page){
  await page.locator('#choices [data-option="'+n+'"]').tap();
  await page.locator('#homeButton').tap();
  assert.equal(await page.locator('#schoolOverviewTotal').textContent(),'13 avslutade frågor i 3 av 11 övningstyper.');
+ assert.match(await rows.first().textContent(),/Själv: 1 · Med hjälp: 0 · Äldre utan uppgift: 7/);
+ await page.locator('#countStart').tap();await page.locator('#questionHelp').tap();
+ const helpedCount=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+helpedCount+'"]').tap();await page.locator('#homeButton').tap();
+ assert.match(await rows.first().textContent(),/Själv: 1 · Med hjälp: 1 · Äldre utan uppgift: 7/);
+ await page.reload({waitUntil:'load'});await page.locator('#schoolOverview summary').tap();assert.match(await rows.first().textContent(),/Själv: 1 · Med hjälp: 1 · Äldre utan uppgift: 7/);
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
 async function menuAudio(page){
