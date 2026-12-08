@@ -129,6 +129,23 @@ async function completeMode(page,mode){
   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
   assert((await page.evaluate(()=>window.__schoolSpeech[0].text)).includes(mode==='initial'?'Lyssna på ordet':'Bokstaven'));
  }
+ // Hide the model and retry the exact question, without earning independent progress.
+ const retry=page.locator('.school-retry');
+ assert(await retry.isVisible());
+ const beforeRetry=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+ await retry.tap();
+ assert.equal(await retry.count(),0);
+ assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆☆☆');
+ assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),beforeRetry);
+ assert.equal(await correct.isEnabled(),true);
+ assert.equal(await page.locator('#choices .hint').count(),0);
+ assert.equal(await page.locator('[data-count-hint]').count(),0);
+ if(mode==='sequence')assert.equal(await page.locator('.number-gap').textContent(),'?');
+ if(['add','subtract'].includes(mode)){
+  assert.equal(await choices.isVisible(),false);
+  let retrySteps=0;
+  while(await page.locator('#changeFruit').isVisible()){await page.locator('#changeFruit').tap();assert(++retrySteps<=10);}
+ }
  await correct.tap();
  assert.equal(await page.locator('#roundStars').textContent(),'★☆☆☆☆');
  assert(await correct.evaluate(b=>b.classList.contains('correct')));
