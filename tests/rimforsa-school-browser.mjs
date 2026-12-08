@@ -324,6 +324,28 @@ async function schoolVoiceSettings(page){
  await page.locator('#countStart').tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.voice),'Test Standard');
  await page.locator('#homeButton').tap();await page.evaluate(()=>localStorage.removeItem('lage-school-audio-v1'));await page.reload({waitUntil:'load'});
 }
+async function shortPractice(page){
+ await page.evaluate(()=>localStorage.removeItem('lage-school-length-v1'));await page.reload({waitUntil:'load'});
+ await page.locator('details').filter({has:page.locator('#schoolLength')}).locator('summary').tap();
+ await page.locator('#schoolLength').selectOption('3');
+ await page.reload({waitUntil:'load'});assert.equal(await page.locator('#schoolLength').inputValue(),'3');
+ await page.locator('#countStart').tap();
+ assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆');
+ for(let i=0;i<3;i++){
+  assert.equal(await page.locator('#round').textContent(),'Övning '+(i+1)+' av 3');
+  const n=await page.locator('.count-apple').count();
+  await page.locator('#choices [data-option="'+n+'"]').tap();
+  assert.equal(await page.locator('#roundStars').textContent(),'★'.repeat(i+1)+'☆'.repeat(2-i));
+  await page.locator('#next').tap();
+ }
+ await waitVisible(page.locator('#finish'));
+ assert.equal(await page.locator('#finishStars').textContent(),'★★★');
+ assert.equal(await page.locator('#finishCount').textContent(),'Du har klarat tre frågor!');
+ await page.locator('#finishListen').tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).includes('tre frågor'));
+ await page.locator('#finishAgain').tap();assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆');
+ await page.locator('#homeButton').tap();
+ await page.evaluate(()=>{localStorage.removeItem('lage-school-length-v1');localStorage.removeItem('lage-school-local-v1');});await page.reload({waitUntil:'load'});
+}
 async function surprisePractice(page){
  await page.evaluate(()=>{const modes=['count','quantity','numberSound','sequence','compare','equal','add','subtract','letter','case','initial'];localStorage.setItem('lage-school-local-v1',JSON.stringify(Object.fromEntries(modes.map(m=>[m,{level:1,rounds:m==='letter'?0:5}]))));});
  await page.reload({waitUntil:'load'});
@@ -609,6 +631,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await finishAndReplay(page);
   await practiceOverview(page);
   await surprisePractice(page);
+  await shortPractice(page);
   console.log('SCHOOL FIVE QUESTIONS / REPLAY / HELP',name);
   await schoolVoiceSettings(page);
   console.log('SCHOOL LOCAL VOICE AND PACE',name);

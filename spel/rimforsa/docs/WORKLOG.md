@@ -1,3 +1,7 @@
+## 2026-12-08 – Valbar övningslängd
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 45: lokalt vuxenval tre eller fem frågor per omgång, standard fem. Stjärnor, frågenummer, slutbesked och uppläsning följer längden, adaptiv progression oförändrad. 203 isolerade syntax-/tillstånds-/källkontroller godkända; permanent browserprov tillagt. Etapp 44 start 48012821447, assets 48012821341 och Pages 48012819807 godkända; bred UI 48012821375 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Ny browser, hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Lokalt röstval och taltempo i läräventyret
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 40: föräldrainställningar för lokal svensk röst och tre taltempon (0,75/0,88/1), provlyssning av räkneord och bokstav samt lokalt sparat val. Endast lokala svenska röster, automatisk reservröst om vald saknas, stabilt röst/tempo över paussegment. Kod 8733ed3a/9097db9f/69c2218e; 302 isolerade röst-/tempo-/timer-/syntaxkontroller godkända, permanent browserprov c2651ecc tillagt. Etapp 39 start 48002296072 (talrad och elva aktiviteter Chromium/WebKit verifierade i logg), assets 48002296173, Pages 48002295215 och game-contracts 147260091178 godkända; separat Hemmakompassens visual-jobb underkänt. Inkorg inga pending, två accepted; inga statusändringar. Ny CI, hörbar fysisk kontroll och verkligt konto kvar.
