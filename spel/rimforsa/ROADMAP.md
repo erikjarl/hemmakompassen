@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – originalarkiv verifierat, stabilare lokal reservröst i skolan.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – gemensamt röstval och tempo i alla skoläventyr.**
 
 **NÄSTA ROTATIONSPOSITION: granska faktiska ljud via provlyssningssidan; integrera godkända ljud med offline-staging; nästa batch count,equal,uppercase,lowercase när kvot tillåter; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-08 – TTS-KVALITET-01: arkiveringskörning 48176547332 success; artifact 16225480480 (4 650 675 byte), ej utgånget, retention till 2027-01-07 22:27 UTC. Nio original fortfarande ej hörbart godkända. Skolans lokala reservröst använder sammansatt URI/namn/språk, deduplicerar identiska röster och återställer endast entydigt äldre val; tvetydiga gamla val går till automatiskt val. Kod 21684bd1/fcddaf06/c5c96752, nio isolerade kontroller med faktisk ljudmodul och simulerade röster samt UI-syntax godkända; permanent browserprov ac610fa5 uppdaterat, ny CI/Pages och hörbar kontroll kvar. Inga nya TTS-anrop, inga nya godkända klipp eller betalplansbyte. 25 skolrepliker redo; nästa batch count,equal,uppercase,lowercase när kvot tillåter. Inkorg inga pending, två accepted; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: skolans gemensamma ljudmotor läser lokalt sparat röstval och tempo vid initiering, även i Monsterrestaurangen, Taltåget och Bokstavsmagin; identiska röstposter räknas inte som tvetydiga vid äldre val. Kod 99cfe7b2, alla tio skol-/äventyrssidor laddar v11, permanent regressionstest 3c2db2ae. 17 isolerade kontroller med faktisk ljudmodul godkända. Föregående start 48181960598 success, bred UI 48181960624 failure, assets 48181960661 cancelled; ny CI och fysisk hörbar kontroll kvar. Arkiv 16225480480 innehåller nio ej hörbart godkända original, retention till 7 januari. 25 skolrepliker redo; nästa batch count,equal,uppercase,lowercase när kvot tillåter. Inga nya TTS-anrop, inga nya godkända klipp eller betalplansbyte. Inkorg inga pending, två accepted; inga statusändringar.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
