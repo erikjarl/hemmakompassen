@@ -339,12 +339,14 @@ async function schoolVoiceSettings(page){
  const voice=page.locator('#schoolVoice'),rate=page.locator('#schoolRate');
  assert.deepEqual(await voice.locator('option').allTextContents(),['Automatiskt (svensk röst)','Test Enhanced','Test Standard']);
  assert.equal(await rate.inputValue(),'0.88');
- await voice.selectOption('test-standard');await rate.selectOption('0.75');
+ const standardId='sv:'+JSON.stringify(['test-standard','Test Standard','sv-SE']);
+ await voice.selectOption({label:'Test Standard'});await rate.selectOption('0.75');
  await page.evaluate(()=>window.__schoolSpeech.length=0);
  await page.locator('#schoolVoicePreview').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=5);
  assert((await page.evaluate(()=>window.__schoolSpeech)).every(c=>c.voice==='Test Standard'&&c.rate===.75));
  await page.reload({waitUntil:'load'});await page.locator('#schoolAudioSettings summary').tap();
- assert.equal(await voice.inputValue(),'test-standard');assert.equal(await rate.inputValue(),'0.75');
+ assert.equal(await voice.inputValue(),standardId);assert.equal(await rate.inputValue(),'0.75');
+ await page.evaluate(()=>localStorage.setItem('lage-school-audio-v1',JSON.stringify({voice:'test-standard',rate:.75})));await page.reload({waitUntil:'load'});await page.locator('#schoolAudioSettings summary').tap();assert.equal(await voice.inputValue(),standardId);
  await page.locator('#countStart').tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.voice),'Test Standard');
  await page.locator('#homeButton').tap();await page.evaluate(()=>localStorage.removeItem('lage-school-audio-v1'));await page.reload({waitUntil:'load'});
 }
