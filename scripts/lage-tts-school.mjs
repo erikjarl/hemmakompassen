@@ -44,7 +44,19 @@ export const entries=Object.freeze([
   ["taltaget-next","Rätt! Kör vidare till nästa station."],
   ["taltaget-finish","Hurra! Alla fem stationer är klara. Tåget kom fram tack vare dig!"],
   ["bokstavsmagi-next","Kristallen lyser! Välj nästa kristall."],
-  ["bokstavsmagi-finish","Hurra! Alla fem kristaller lyser igen. Tack för din magi!"]
+  ["bokstavsmagi-finish","Hurra! Alla fem kristaller lyser igen. Tack för din magi!"],
+  ["bokstavsskogen-intro","Välkommen till bokstavsskogen! Lyssna på vilken bokstav trollkarlen söker. Gå fram till bokstaven och plocka upp den. Gå tillbaka till trollkarlen och lämna den."],
+  ["bokstavsskogen-finish","Hurra! Alla magiska bokstäver är hemma!"],
+  ["ljusparken-intro","Välkommen till ljusparken! Titta på symbolerna och lyssna på mönstret. Välj symbolen som kommer sedan. Då tänds en lykta."],
+  ["ljusparken-finish","Hurra! Alla fem lyktor lyser. Tack för att du räddade ljusfesten!"],
+  ["monsterpost-intro","Välkommen till monsterposten! Lyssna på bokstaven som monstret vill ha. Tryck på ett paket för att höra ordet. Välj paketet med rätt första bokstav och lämna posten."],
+  ["monsterpost-finish","Hurra! Alla fem paket är framme! Tack för hjälpen!"],
+  ["monsterraddning-intro","Välkommen till monsterräddningen! Räkna luckorna i bron. Välj så många plankor som saknas. När bron är färdig kan monstret gå hem."],
+  ["monsterraddning-finish","Hurra! Du byggde fem broar och räddade alla monster!"],
+  ["parldykarna-intro","Välkommen till pärldykarna! Lyssna på hur många pärlor du ska samla. Simma till pärlorna och räkna dem. När du har rätt antal simmar du tillbaka till ubåten."],
+  ["parldykarna-finish","Hurra! Du levererade pärlor på alla fem dyk!"],
+  ["skattjakt-intro","Välkommen till skattjakten! Lyssna på hur många guldmynt du behöver. Tryck på mynten för att lägga dem i påsen. När du har rätt antal kan du öppna kistan."],
+  ["skattjakt-finish","Hurra! Du hittade alla fem skatterna!"]
 ].map(Object.freeze));
 export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
@@ -63,7 +75,7 @@ export function selectBatch(ids){
 async function main(){
  const batch=selectBatch(process.env.LAGE_TTS_BATCH);
  const key=process.env.GEMINI_API_KEY;if(!key)throw Error('Missing secret');
- checkSources(...await Promise.all(['skola-ui.js','skola-content.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
+ checkSources(...await Promise.all(['skola-ui.js','skola-content.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html','skola-bokstavsskogen.html','skola-ljusparken.html','skola-monsterpost.html','skola-monsterraddning.html','skola-parldykarna.html','skola-skattjakt.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
  const dir='lage-tts-school-review';await mkdir(dir,{recursive:true});
  const manifest=[];
  for(const [id,text] of batch){
