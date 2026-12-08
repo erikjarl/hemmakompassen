@@ -43,11 +43,11 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    a.playbackRate=rate/.88;
    const active=()=>current===token&&recording===a;
    // Keep a short progress watchdog; a stalled recording must not hold the lesson hostage.
-   let lastPosition=-1;
+   let lastPosition=-1,waiting=false;
    function arm(delay){clearTimer();timer=root.setTimeout(fallback,delay);}
-   a.onplaying=()=>{if(!active())return;arm(10000);};
-   a.ontimeupdate=()=>{if(!active())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;arm(10000);}};
-   a.onwaiting=a.onstalled=()=>{if(active())arm(4000);};
+   a.onplaying=()=>{if(!active())return;waiting=false;arm(10000);};
+   a.ontimeupdate=()=>{if(!active())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);}};
+   a.onwaiting=a.onstalled=()=>{if(!active()||waiting)return;waiting=true;arm(4000);};
    a.onended=()=>{if(!active())return;clearTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;setActivity(false);};
    a.onerror=()=>{if(active())fallback();};
    onStatus('');setActivity(true);timer=root.setTimeout(fallback,10000);
