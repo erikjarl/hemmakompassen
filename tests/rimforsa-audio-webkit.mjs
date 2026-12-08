@@ -46,6 +46,7 @@ try {
   assert.match(await sagaPage.locator('#lageSagaStatus').textContent(),/Test Swedish · På enheten/);
   const spoken=()=>sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).text);
   const first=await spoken();assert.equal(first,'Det var en gång en pojke som hette Lage.');
+  const pause=sagaPage.locator('#lageSagaPause');assert(await pause.isVisible());await pause.tap();assert(!await pause.isVisible());assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');await sagaPage.locator('#lageSagaNext').tap();assert.equal(await spoken(),first);assert(await pause.isVisible());
   await sagaPage.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));});
   assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');await sagaPage.locator('#lageSagaNext').tap();assert.equal(await spoken(),first);
   await sagaPage.evaluate(()=>window.__sagaUtterances.at(-1).onend());await sagaPage.locator('#lageSagaNext').tap();assert.match(await spoken(),/^Han bodde i Rimforsa/);
@@ -75,6 +76,10 @@ try {
   await sagaPage.locator('#lageSagaShortVoice').uncheck();
   await sagaPage.locator('#lageSagaManualVoice').uncheck();
   await sagaPage.locator('#lageSagaPlay').tap();assert.match(await spoken(),/^Det var en gång/);
+  const beforePause=await sagaPage.evaluate(()=>window.__sagaUtterances.length);
+  await sagaPage.evaluate(()=>{window.__sagaUtterances.at(-1).onend();document.getElementById('lageSagaPause').click();});
+  assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');assert(!await pause.isVisible());await sagaPage.waitForTimeout(600);assert.equal(await sagaPage.evaluate(()=>window.__sagaUtterances.length),beforePause);
+  await sagaPage.locator('#lageSagaNext').tap();assert.match(await spoken(),/^Det var en gång/);
   const manualCount=await sagaPage.evaluate(()=>window.__sagaUtterances.length);
   await sagaPage.evaluate(()=>{window.__sagaUtterances.at(-1).onend();const el=document.getElementById('lageSagaManualVoice');el.checked=true;el.dispatchEvent(new Event('change'));});
   assert.equal(await sagaPage.locator('#lageSagaNext').textContent(),'Fortsätt lyssna');
