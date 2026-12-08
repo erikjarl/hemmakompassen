@@ -233,6 +233,43 @@ async function highSequence(page){
  }
  await page.reload({waitUntil:'load'});
 }
+async function highNumberSound(page){
+ const names=['Noll','Ett','Två','Tre','Fyra','Fem','Sex','Sju','Åtta','Nio','Tio'];
+ for(const [level,target] of [[2,5],[3,0],[3,10]]){
+  await page.evaluate(level=>localStorage.setItem('lage-school-local-v1',JSON.stringify({numberSound:{level}})),level);
+  await page.reload({waitUntil:'load'});
+  await page.evaluate(target=>{let i=0;Math.random=()=>i++===0?.1:target===0?0:.99;},target);
+  await page.locator('#numberSoundStart').tap();
+  await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+  assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),names[target]+'.');
+  assert.equal(await page.locator('.number-sound-model').count(),0);
+  const correct=page.locator('#choices [data-option="'+target+'"]');
+  await page.locator('#choices .answer:not([data-option="'+target+'"])').first().tap();
+  const model=page.locator('.number-sound-model');
+  assert.equal(await model.locator('.letter-shapes').textContent(),String(target));
+  const fruits=await model.locator('.number-sound-fruits [data-count-hint]').evaluateAll(xs=>xs.map(x=>({text:x.textContent,hint:x.dataset.countHint})));
+  assert.deepEqual(fruits,target===0?[{text:'🧺',hint:'0'}]:Array.from({length:target},(_,i)=>({text:'🍎',hint:String(i+1)})));
+  await model.tap();
+  await page.waitForFunction(name=>window.__schoolSpeech.at(-1)?.text===name+'.',names[target]);
+  await correct.tap();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).numberSound.rounds),1);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Number sound overflow');
+ }
+ await page.reload({waitUntil:'load'});
+}
+async function menuAudio(page){
+ const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+ for(const mode of modes){
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  const help=page.locator('[data-activity-help="'+mode+'"]');
+  await help.tap();
+  assert(await page.locator('#home').isVisible());
+  assert.equal(await page.locator('#exercise').isVisible(),false);
+  assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text||'')).length>15);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
+ }
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Menu horizontal overflow');
+}
 async function bothCases(page){
  await page.evaluate(()=>localStorage.setItem('lage-school-local-v1',JSON.stringify({case:{level:3}})));
  await page.reload({waitUntil:'load'});
@@ -272,6 +309,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(speechStub);
   await page.goto(base+'skola.html',{waitUntil:'load'});
+  await menuAudio(page);
+  console.log('SCHOOL MENU AUDIO',name);
   for(const mode of modes){
    await page.evaluate(()=>window.__schoolSpeech.length=0);
    await completeMode(page,mode);
@@ -285,6 +324,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await highQuantityAndEquality(page);
   await zeroAndRearrange(page);
   await highSequence(page);
+  await highNumberSound(page);
+  console.log('SCHOOL HIGH NUMBER SOUND / ZERO',name);
   console.log('SCHOOL HIGH SEQUENCE / TILE SPEECH',name);
   console.log('SCHOOL ZERO / REARRANGE',name);
   console.log('SCHOOL HIGH QUANTITY AND EQUALITY',name);
