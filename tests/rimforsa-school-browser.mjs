@@ -396,6 +396,20 @@ async function voluntaryHelp(page){
  assert(await help.isVisible());await help.tap();assert((await page.locator('#feedback').textContent()).startsWith('💡'));
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
+async function variedQuestions(page){
+ await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+ await page.evaluate(()=>{Math.random=()=>0;});
+ await page.locator('#countStart').tap();
+ const seen=[];
+ for(let i=0;i<5;i++){
+  const n=await page.locator('.count-apple').count();
+  assert(!seen.slice(-2).includes(n),'Avoid repeating either of last two quantities');seen.push(n);
+  await page.locator('#choices [data-option="'+n+'"]').tap();
+  if(i<4)await page.locator('#next').tap();
+ }
+ assert.equal(new Set(seen.slice(0,3)).size,3);
+ await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await engine.launch({headless:true});
  try{
@@ -403,6 +417,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(speechStub);
   await page.goto(base+'skola.html',{waitUntil:'load'});
+  await variedQuestions(page);
+  console.log('SCHOOL RECENT QUESTION VARIATION',name);
   await voluntaryHelp(page);
   console.log('SCHOOL VOLUNTARY HELP',name);
   await countTapOrder(page);

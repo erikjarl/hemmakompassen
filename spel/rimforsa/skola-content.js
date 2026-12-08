@@ -10,8 +10,11 @@ const initialAlphabet=alphabet.filter(letter=>Object.hasOwn(initialWords,letter.
 const shuffle=(items,rng)=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 // At higher levels, practice newly unlocked items more often while retaining review.
 function choose(pool,previous,key,isNew,rng){
- const eligible=pool.filter(x=>key(x)!==previous);
- const available=eligible.length?eligible:pool;
+ // Avoid the two most recent tasks when possible, relaxing oldest first in small pools.
+ const recent=(Array.isArray(previous)?previous:[previous]).filter(x=>typeof x==='string').slice(-2);
+ let available=pool.filter(x=>!recent.includes(key(x)));
+ if(!available.length)available=pool.filter(x=>key(x)!==recent.at(-1));
+ if(!available.length)available=pool;
  const fresh=available.filter(isNew),review=available.filter(x=>!isNew(x));
  const group=fresh.length&&review.length?(rng()<2/3?fresh:review):available;
  return group[Math.floor(rng()*group.length)]||available[0];

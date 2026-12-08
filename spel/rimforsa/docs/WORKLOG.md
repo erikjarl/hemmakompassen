@@ -1,3 +1,7 @@
+## 2026-12-08 – Varierade frågor i läräventyret
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 32: undvik två senaste uppgiftsnycklar i samtliga elva övningar när möjligt, liten uppgiftspool släpper äldsta först; tidigare nivåviktning och återblick bevarad, historik endast inom femfrågorsrunda. 6981 isolerade generator-/källkontroller och JS-syntax godkända över samtliga nivåer, permanent Chromium/WebKit-prov tillagt; ny CI och fysisk hörbar kontroll kvar. Etapp 31 fullstart 47986507194 godkänd inklusive frivillig hjälp i båda webbläsarna och Boba/Draken hem, assets 47986507151 och Pages 47986505264 godkända; bred UI 47986507508 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Nästa: kontrollera ny CI, verkligt konto och hörbar kvalitet när tillgängliga.
+
 ## 2026-12-08 – Frivillig pedagogisk hjälp
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 31: frivillig uppläst hjälp i alla elva övningar, utan krav på felaktigt svar; samma pedagogiska modell som vid fel, inga svar spärras vid frivillig hjälp, progression registreras som stödd först vid rätt svar. Plus/minus visar hjälp först efter konkret manipulation. 21 isolerade DOM-/tillstånds-/källkontroller och JS-syntax godkända; permanent Chromium/WebKit-prov tillagt, ny CI och fysisk hörbar kontroll kvar. Etapp 30 fullstart 47984593853, assets 47984593765 och Pages 47984592146 godkända; bred UI 47984593851 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Nästa: kontrollera ny CI, verkligt konto och hörbar kvalitet när tillgängliga.
