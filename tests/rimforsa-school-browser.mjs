@@ -311,6 +311,41 @@ async function highQuantityAndEquality(page){
  }
  await page.reload({waitUntil:'load'});
 }
+async function finishAndReplay(page){
+ await page.locator('#countStart').tap();
+ for(let i=0;i<5;i++){
+  const n=await page.locator('.count-apple').count();
+  if(i===0){
+   await page.locator('#choices .answer:not([data-option="'+n+'"])').first().tap();
+   await page.waitForFunction(()=>window.__schoolSpeech.at(-1)?.text?.length>0);
+   const guide=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
+   await page.evaluate(()=>window.__schoolSpeech.length=0);
+   await page.locator('#repeat').tap();
+   assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),guide);
+  }
+  await page.locator('#choices [data-option="'+n+'"]').tap();
+  await page.locator('#next').tap();
+ }
+ await waitVisible(page.locator('#finish'));
+ assert.equal(await page.locator('.finish-stars').textContent(),'★★★★★');
+ assert.equal(await page.locator('#exercise').isVisible(),false);
+ const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.rounds);
+ assert.equal(before,5);
+ await page.locator('#finishListen').tap();
+ assert((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).includes('fem frågor'));
+ await page.locator('#finishAgain').tap();
+ await waitVisible(page.locator('#exercise'));
+ assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆☆☆');
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.rounds),before);
+ await page.locator('#homeButton').tap();
+ await page.locator('#countStart').tap();
+ for(let i=0;i<5;i++){const n=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+n+'"]').tap();await page.locator('#next').tap();}
+ await page.locator('#finishHome').tap();
+ await waitVisible(page.locator('#home'));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'countStart');
+ await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));
+ await page.reload({waitUntil:'load'});
+}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await engine.launch({headless:true});
  try{
@@ -318,6 +353,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(speechStub);
   await page.goto(base+'skola.html',{waitUntil:'load'});
+  await finishAndReplay(page);
+  console.log('SCHOOL FIVE QUESTIONS / REPLAY / HELP',name);
   await menuAudio(page);
   console.log('SCHOOL MENU AUDIO',name);
   for(const mode of modes){
