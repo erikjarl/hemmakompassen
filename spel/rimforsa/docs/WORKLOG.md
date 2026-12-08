@@ -1,3 +1,7 @@
+## 2026-12-08 – Positiv bokstavsåterkoppling
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 33: efter självständigt rätt svar i Bokstäver, Första bokstaven och Stor och liten visas tryckbar bokstavsmodell (versal/gemen, i ordövningen även bild och markerad initial); progression oförändrad, ingen ledtråd före svar. Kod b1fb84c1/f596c082, 90 isolerade svarstillstånds-/syntax-/cachekontroller godkända; permanent browserprov f54a99ec tillagt, ny CI och hörbar fysisk kontroll kvar. Etapp 32 oberoende start 47988430435, assets 47988430453 och Pages 47988429612 godkända; bred UI 47988430508 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Nästa: kontrollera ny CI, verkligt konto och hörbar kvalitet när tillgängliga.
+
 ## 2026-12-08 – Varierade frågor i läräventyret
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 32: undvik två senaste uppgiftsnycklar i samtliga elva övningar när möjligt, liten uppgiftspool släpper äldsta först; tidigare nivåviktning och återblick bevarad, historik endast inom femfrågorsrunda. 6981 isolerade generator-/källkontroller och JS-syntax godkända över samtliga nivåer, permanent Chromium/WebKit-prov tillagt; ny CI och fysisk hörbar kontroll kvar. Etapp 31 fullstart 47986507194 godkänd inklusive frivillig hjälp i båda webbläsarna och Boba/Draken hem, assets 47986507151 och Pages 47986505264 godkända; bred UI 47986507508 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Nästa: kontrollera ny CI, verkligt konto och hörbar kvalitet när tillgängliga.
