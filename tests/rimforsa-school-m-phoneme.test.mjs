@@ -17,7 +17,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=6/);
+  assert.match(html,/skola-audio\.js\?v=7/);
  }
 });
 
@@ -44,4 +44,40 @@ test('Phoneme playback waits for resume and ignores stale or denied resumes',asy
  assert.equal(cancelled.say('M.'),true);await tick();cancelled.cancel();resolveResume();await tick();assert.equal(started,1);
  const denied=make(class extends C{resume(){return Promise.reject(Error('denied'));}});
  assert.equal(denied.say('M.'),true);await tick();assert.equal(denied.isSpeaking(),false);assert.match(statuses.at(-1),/inte spelas/);assert.equal(started,1);
+});
+
+
+test('approved exact local school recordings play before device speech, with cancellation and fallback',()=>{
+ let seq=0,playing=[],utterances=[],events=[],timers=new Map();
+ class Audio{
+  constructor(path){this.path=path;playing.push(this);}
+  play(){return Promise.resolve();}
+  pause(){this.paused=true;}
+  removeAttribute(){}
+  load(){}
+ }
+ const voice={lang:'sv-SE',localService:true,name:'Local'};
+ const window={Audio,SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},speechSynthesis:{getVoices:()=>[voice],speak:u=>utterances.push(u),cancel(){}},setTimeout:f=>{timers.set(++seq,f);return seq;},clearTimeout:id=>timers.delete(id)};
+ runInNewContext(source,{window});
+ const {recordingFor,create}=window.LageSchoolAudio;
+ const text='Räkna äpplena.',record={text,file:'school-audio/count.wav',reviewed:true};
+ assert.equal(recordingFor(text),null);
+ assert.equal(recordingFor(text,[record]),'./school-audio/count.wav');
+ assert.equal(recordingFor(text,[{...record,reviewed:false}]),null);
+ assert.equal(recordingFor(text,[record,record]),null);
+ assert.equal(recordingFor(text,[{...record,file:'https://example.com/a.wav'}]),null);
+ assert.equal(recordingFor(text,[{...record,file:'school-audio/../a.wav'}]),null);
+ assert.equal(recordingFor('M.',[{...record,text:'M.'}]),null);
+ const audio=create(()=>{},v=>events.push(v),[record]);
+ assert.equal(audio.say(text),true);assert.equal(utterances.length,0);
+ assert.equal(playing[0].path,'./school-audio/count.wav');assert.equal(playing[0].playbackRate,1);
+ playing[0].onplaying();assert.equal(timers.size,1);playing[0].onended();assert.equal(audio.isSpeaking(),false);
+ audio.configure({rate:1});audio.say(text);assert.equal(playing[1].playbackRate,1/.88);
+ const stale=playing[1].onerror;audio.cancel();stale();assert.equal(utterances.length,0);assert.equal(playing[1].paused,true);
+ audio.say(text);playing[2].onerror();assert.equal(utterances.length,1);assert.equal(utterances[0].text,text);utterances[0].onend();
+ assert.equal(audio.isSpeaking(),false);
+ audio.say('Ny fråga.');assert.equal(utterances.at(-1).text,'Ny fråga.');audio.cancel();
+ window.speechSynthesis.getVoices=()=>[];assert.equal(audio.say(text),true);playing.at(-1).onended();
+ assert.equal(audio.isSpeaking(),false);
+ assert.equal(audio.say('Okänd fråga.'),false);
 });

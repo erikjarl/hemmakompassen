@@ -9,7 +9,16 @@ const M_TOKEN='[[phoneme-m]]';
 function speechSegments(text){
  return String(text??'').replace(/(^|[^\p{L}\p{N}])(?:M|em)(?=$|[^\p{L}\p{N}])/gu,(_,prefix)=>prefix+' ... '+M_TOKEN+' ... ').split(/\s+\.{3}\s+/).map(s=>s.trim()).flatMap(s=>s===M_TOKEN?[s]:s.includes(M_TOKEN)?s.split(M_TOKEN).flatMap((t,i)=>i?[M_TOKEN,t]:[t]):[s]).filter(s=>s===M_TOKEN||/[\p{L}\p{N}]/u.test(s));
 }
-function create(onStatus=()=>{},onActivity=()=>{}){
+// Only individually listened-to, exact public lines can enter this list.
+const approvedRecordings=Object.freeze([]);
+function recordingFor(text,records=approvedRecordings){
+ if(typeof text!=='string'||!Array.isArray(records)||speechSegments(text).includes(M_TOKEN))return null;
+ const matches=records.filter(r=>r?.text===text);
+ if(matches.length!==1)return null;
+ const r=matches[0];
+ return r.reviewed===true&&typeof r.file==='string'&&/^school-audio\/[a-z0-9-]+\.(?:wav|mp3|m4a|ogg)$/.test(r.file)?'./'+r.file:null;
+}
+function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  let speaking=false;
  function setActivity(next){if(speaking===next)return;speaking=next;try{onActivity(next);}catch{}}
  function isSpeaking(){return speaking;}
@@ -22,12 +31,28 @@ function create(onStatus=()=>{},onActivity=()=>{}){
  function configure(settings={}){cancel();preferred=typeof settings.voice==='string'?settings.voice:'';rate=[.75,.88,1].includes(settings.rate)?settings.rate:.88;}
  function voices(){return listVoices().map(v=>({id:voiceKey(v),name:v.name}));}
  function watchVoices(fn){root.speechSynthesis?.addEventListener?.('voiceschanged',fn);return ()=>root.speechSynthesis?.removeEventListener?.('voiceschanged',fn);}
- let utterance=null,token=0,timer=null,clipContext=null,clipBuffer=null,clipSource=null;
+ let utterance=null,token=0,timer=null,clipContext=null,clipBuffer=null,clipSource=null,recording=null;
  const synth=root.speechSynthesis;
  function clearTimer(){if(timer!==null){root.clearTimeout(timer);timer=null;}}
- function cancel(){token++;clearTimer();setActivity(false);if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
- function say(text){
+ function cancel(){token++;clearTimer();setActivity(false);if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
+ function playRecording(path,text){
+  const current=token;
+  function fallback(){if(current!==token)return;return say(text,false);}
+  try{
+   const a=new root.Audio(path);recording=a;
+   a.playbackRate=rate/.88;
+   const active=()=>current===token&&recording===a;
+   a.onplaying=()=>{if(!active())return;clearTimer();timer=root.setTimeout(fallback,90000);};
+   a.onended=()=>{if(!active())return;clearTimer();recording=null;a.onplaying=a.onended=a.onerror=null;setActivity(false);};
+   a.onerror=()=>{if(active())fallback();};
+   onStatus('');setActivity(true);timer=root.setTimeout(fallback,10000);
+   Promise.resolve(a.play()).catch(()=>{if(active())fallback();});return true;
+  }catch{return fallback();}
+ }
+ function say(text,allowRecording=true){
   cancel();
+  const path=allowRecording&&recordingFor(text,records);
+  if(path&&typeof root.Audio==='function')return playRecording(path,text);
   const segments=speechSegments(text);
   if(!segments.length)return false;
   const available=listVoices();
@@ -71,5 +96,5 @@ function create(onStatus=()=>{},onActivity=()=>{}){
  }
  return {say,cancel,configure,voices,watchVoices,isSpeaking};
 }
-root.LageSchoolAudio={create,speechSegments};
+root.LageSchoolAudio={create,speechSegments,recordingFor};
 })(typeof window!=='undefined'?window:globalThis);
