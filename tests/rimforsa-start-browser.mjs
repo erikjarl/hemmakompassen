@@ -537,6 +537,10 @@ try {
     assert.equal(await clueText.isVisible(),false);await clue.tap();assert.equal(await clue.getAttribute('aria-expanded'),'true');
     assert.match(await clueText.textContent(),/Ängsbacken \(2\)/);assert.match(await clueText.textContent(),/Tallheden \(1\)/);
     assert.doesNotMatch(await clueText.textContent(),/Ekokammaren/);await clue.tap();assert.equal(await clueText.isVisible(),false);
+    await heathPage.evaluate(()=>{window.__clueSpeakOriginal=window.RimforsaAudio.speak;window.RimforsaAudio.speak=text=>{window.__clueSpoken=text;return true;};});
+    const listenClue=heathPage.locator('[data-collection-listen="lost-compass"]');await listenClue.tap();const spoken=await heathPage.evaluate(()=>window.__clueSpoken);assert.match(spoken,/Ängsbacken: \.\.\. 2 delar/);assert.doesNotMatch(spoken,/Ekokammaren/);assert.equal(await clueText.isVisible(),false);
+    await heathPage.evaluate(()=>{window.RimforsaAudio.speak=()=>false;});await listenClue.tap();assert(await clueText.isVisible());assert.match(await listenClue.locator('..').textContent(),/Uppläsningen är inte tillgänglig/);
+    await heathPage.evaluate(()=>{window.RimforsaAudio.speak=window.__clueSpeakOriginal;delete window.__clueSpeakOriginal;});
     console.log('COLLECTION OPTIONAL CLUES EXCLUDE FOUND PARTS OK');
     await heathPage.locator('#closeBag').tap();
     console.log('TALLHEDEN ECHO CHAMBER TOUCH RETRY WIN SAFE RETURN OK');
@@ -688,7 +692,7 @@ try {
     assert(await heathPage.evaluate(()=>{const t=window.__rimforsaTest,f=window.RimforsaForestWorld,w=window.RimforsaWestWorld;t.moveTo(f.W-24,f.roadY(f.W-24));if(!t.crossSouthPortal(0,1))return false;t.moveTo(w.W-24,w.roadY(w.W-24));if(!t.crossSouthPortal(0,1))return false;t.moveTo(490,1062);if(!t.crossSouthPortal(1,0))return false;const s=window.RimforsaSouthWorld;t.moveTo(s.roadX(s.H-24),s.H-24);return t.crossSouthPortal(1,0)&&t.region()==='kisa';}));
     for(const p of parts.filter(p=>p.region==='kisa'))await collect(p);
     await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/7\/7 delar hittade – komplett/);assert.match(await heathPage.locator('#collectionShelf').textContent(),/6\/6 delar hittade – komplett/);assert(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collections().find(s=>s.id==='moon-stone').found.every(Boolean)));await heathPage.waitForFunction(()=>[...document.querySelectorAll('#collectionShelf img')].every(i=>i.complete&&i.naturalWidth>0));
-    assert.equal(await heathPage.locator('[data-collection-clue]').count(),0,'Completed collections have no clues');
+    assert.equal(await heathPage.locator('[data-collection-clue]').count(),0,'Completed collections have no clues');assert.equal(await heathPage.locator('[data-collection-listen]').count(),0);
     // Real mobile taps after gathering all 33 parts on the normal maps.
     const power=id=>heathPage.locator('[data-collection-power="'+id+'"]');
     assert.equal(await heathPage.locator('[data-collection-power]').count(),4);

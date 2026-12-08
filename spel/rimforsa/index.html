@@ -323,7 +323,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=30"></script>
+<script src="./inventory.js?v=31"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -920,7 +920,10 @@ let homeTreasureBalance=0;
     details.id='collection-clue-'+set.id;details.hidden=true;details.style.cssText='margin:8px 0 0;line-height:1.45';clue.setAttribute('aria-expanded','false');clue.setAttribute('aria-controls',details.id);clue.setAttribute('aria-label','Visa ledtråd för '+set.name);
     details.textContent='Leta vidare i: '+set.missingRegions.map(p=>p.label+' ('+p.count+')').join(', ')+'. Siffran visar hur många delar som finns kvar där.';
     clue.addEventListener('click',()=>{details.hidden=!details.hidden;clue.setAttribute('aria-expanded',String(!details.hidden));clue.textContent=details.hidden?'💡 Visa ledtråd':'Dölj ledtråd';clue.setAttribute('aria-label',(details.hidden?'Visa':'Dölj')+' ledtråd för '+set.name);});
-    section.append(clue,details);
+    const listen=document.createElement('button'),speechStatus=document.createElement('p');
+    listen.type='button';listen.className='smallBtn';listen.dataset.collectionListen=set.id;listen.textContent='🔊 Lyssna på ledtråd';listen.setAttribute('aria-label','Lyssna på ledtråd för '+set.name);listen.style.marginTop='8px';speechStatus.setAttribute('role','status');
+    listen.addEventListener('click',()=>{if(bagOverlay.hidden)return;const current=bag.collections().find(s=>s.id===set.id);if(!current)return;if(!audio.speak?.(window.RimforsaInventory.clueSpeech(current),'tracking')){speechStatus.textContent='Uppläsningen är inte tillgänglig. Kontrollera spelets ljud.';if(details.hidden)clue.click();}else speechStatus.textContent='';});
+    section.append(clue,listen,details,speechStatus);
    }
    if(set.id==='lost-compass'||set.id==='moon-stone'){
     const compass=set.id==='lost-compass',hint=document.createElement('p');
@@ -997,7 +1000,7 @@ let homeTreasureBalance=0;
   }
   bagStatus.textContent=bag.available()?'Föremål och antal sparas i din sparfil. Pizza ger två hjärtan, glass ett. Max tre hjärtan.':'Föremålen finns kvar under det här besöket men kunde inte sparas i webbläsaren.';
  }
- function closeBag(){if(bagOverlay.hidden)return;bagOverlay.hidden=true;if(audio.bagClose)audio.bagClose();}
+ function closeBag(){if(bagOverlay.hidden)return;bagOverlay.hidden=true;audio.stopSpeech?.();if(audio.bagClose)audio.bagClose();}
  document.getElementById('showBag').addEventListener('click',()=>{stop();renderBag();bagOverlay.hidden=false;if(audio.bagOpen)audio.bagOpen();document.getElementById('closeBag').focus();});
  document.getElementById('closeBag').addEventListener('click',closeBag);
  bagOverlay.addEventListener('click',e=>{if(e.target===bagOverlay)closeBag();});

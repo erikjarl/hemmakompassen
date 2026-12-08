@@ -274,3 +274,7 @@ test('spoken tracking directions include name, range and movement only while nee
  assert.equal(trackingSpeech(null),'');assert.equal(trackingSpeech({name:'Siso',distance:24,range:'mycket nära',direction:'norr'}),'Siso är alldeles intill.');
  for(const direction of ['öster','sydost','söder','sydväst','väster','nordväst','norr','nordost'])assert.equal(trackingSpeech({name:'kompassdel',distance:150,range:'ganska nära',direction}),'kompassdel är ganska nära. Gå åt '+direction+'.');
 });
+
+test('spoken collection clues announce only missing regions and use singular for one part',()=>{
+ const context={};vm.runInNewContext(script,context);const {clueSpeech}=context.RimforsaInventory;const bag=boot(storage());bag.collectPart('lost-compass-7');const set=bag.collections().find(s=>s.id==='lost-compass');const speech=clueSpeech(set);assert(speech.includes('Ängsbacken: ... 2 delar'));assert(speech.includes('Tallheden: ... en del'));assert(!speech.includes('Ekokammaren'));assert.equal(clueSpeech({name:'Månstenen',missingRegions:[]}),'Månstenen är komplett!');
+});

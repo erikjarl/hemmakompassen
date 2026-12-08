@@ -37,6 +37,11 @@
 }
  // Optional clues reveal only the destination, never exact coordinates.
  const REGION_LABELS=Object.freeze({rimforsa:'Rimforsa',west:'Ulrika',south:'Helvetets portar',kisa:'Kisa',skogsvagen:'Skogsvägen',angsbacken:'Ängsbacken',tallheden:'Tallheden',bjorkdalen:'Björkdalen',ravangen:'Rävängen',granmyren:'Granmyren',vassjon:'Vassjön',mossdalen:'Mossdalen',alvangen:'Älvängen','echo-chamber':'Ekokammaren'});
+ function clueSpeech(set){
+ const places=set.missingRegions||[];
+ if(!places.length)return set.name+' är komplett!';
+ return 'Leta efter delar till '+set.name.toLowerCase()+'. '+places.map(p=>p.label+': ... '+(p.count===1?'en del':p.count+' delar')).join('. ')+'.';
+}
  function missingRegions(set,found){
   const counts=new Map();
   set.parts.forEach((p,i)=>{if(!found[i])counts.set(p.region,(counts.get(p.region)||0)+1);});
@@ -206,5 +211,5 @@
    total:()=>ITEMS.length
   };
  }
- root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,monsterRegions,missingPartHint,createHintTracker,createPowers,POWER_RULES,partNotice,trackingSpeech};
+ root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,monsterRegions,missingPartHint,createHintTracker,createPowers,POWER_RULES,partNotice,trackingSpeech,clueSpeech};
 })(typeof window!=='undefined'?window:globalThis);
