@@ -17,7 +17,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=12/);
+  assert.match(html,/skola-audio\.js\?v=13/);
  }
 });
 
@@ -119,4 +119,12 @@ test('all adventures inherit device-local voice and tempo without explicit confi
 
 test('school speech mute suppresses recorded and local voices and cancels active speech',()=>{
  const spoken=[],played=[],events=[];const window={localStorage:{getItem:()=>JSON.stringify({muted:true})},speechSynthesis:{getVoices:()=>[{name:'Local',lang:'sv-SE',localService:true}],speak:u=>spoken.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},Audio:class{constructor(){played.push(this);}play(){return Promise.resolve();}pause(){this.paused=true;}removeAttribute(){}load(){}},setTimeout:()=>1,clearTimeout(){}};runInNewContext(source,{window});const audio=window.LageSchoolAudio.create(()=>{},v=>events.push(v),[{text:'Hej!',file:'school-audio/test.wav',reviewed:true}]);assert.equal(audio.say('Hej!'),false);assert.equal(audio.say('Hej!',false),false);assert.equal(played.length,0);assert.equal(spoken.length,0);audio.configure({muted:false});assert.equal(audio.say('Hej!'),true);audio.configure({muted:true});assert.equal(played[0].paused,true);assert.equal(audio.isSpeaking(),false);audio.configure({muted:false});audio.say('Hej!',false);assert.equal(spoken.length,1);audio.configure({muted:true});assert.deepEqual(events,[true,false,true,false]);
+});
+
+
+test('standalone numbers reuse only matching reviewed recordings and leave sentences alone',()=>{
+ const window={};runInNewContext(source,{window});const api=window.LageSchoolAudio;
+ const names=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'];
+ for(let i=0;i<names.length;i++){const record={text:names[i],file:'school-audio/number-'+i+'.wav',reviewed:true};for(const text of [String(i),String(i)+'.',names[i],names[i].slice(0,-1).toLowerCase()]){assert.equal(api.standaloneNumber(text),names[i]);assert.equal(api.recordingFor(text,[record]),'./'+record.file);assert.equal(api.recordingFor(text,[{...record,reviewed:false}]),null);}}
+ for(const text of ['11','01','-1','1,5','1 äpple','Tal 2.','M.','ett äpple','2 ... 3'])assert.equal(api.standaloneNumber(text),null);
 });
