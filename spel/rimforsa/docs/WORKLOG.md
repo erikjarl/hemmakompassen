@@ -1,3 +1,7 @@
+## 2026-12-08 – Vuxenöversikt med hjälpregistrering
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 47: vuxenöversikt skiljer nya självständigt lösta frågor från frågor med registrerad hjälp; äldre frågor utan sådan data visas separat, nivå och tidigare progression bevarade. Kod och utökat Chromium/WebKit-prov 7e677284 på main; fyra ändrade filer återlästa och kodgranskade, ny CI kvar. Föregående saga: oberoende start 48024532108, assets 48024531955 och Pages 48024530646 godkända; bred UI 48024532013 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Tydligare berättarröst och säkert röstval
 
 **Senaste avslutningsnotis:** 2026-12-08 – START-SAGA-01: röstval visar automatisk aktuell kandidat, lokal/nätverksberoende röst och aktiv berättare. Tidigare vald men saknad röst ersätts inte tyst; automatisk reserv kräver ett medvetet val. Kod 740a1202, 28 isolerade urvals-/etikett-/källkontroller godkända, permanent WebKit-prov 5be8d30c. Ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg inga pending, två accepted; inga statusändringar. Verkligt konto kvar.
