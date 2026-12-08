@@ -22,9 +22,9 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  let speaking=false;
  function setActivity(next){if(speaking===next)return;speaking=next;try{onActivity(next);}catch{}}
  function isSpeaking(){return speaking;}
- let preferred='',rate=.88;
+ let preferred='',rate=.88,muted=false;
  // Shared device-local settings apply to every adventure, including direct entry.
- try{const saved=JSON.parse(root.localStorage?.getItem('lage-school-audio-v1')||'{}');preferred=typeof saved?.voice==='string'?saved.voice:'';rate=[.75,.88,1].includes(saved?.rate)?saved.rate:.88;}catch{}
+ try{const saved=JSON.parse(root.localStorage?.getItem('lage-school-audio-v1')||'{}');preferred=typeof saved?.voice==='string'?saved.voice:'';rate=[.75,.88,1].includes(saved?.rate)?saved.rate:.88;muted=saved?.muted===true;}catch{}
  function listVoices(){
   let voices=[];try{voices=(root.speechSynthesis?.getVoices()||[]).filter(v=>v.localService&&/^sv(?:[-_]|$)/i.test(v.lang||''));}catch{}
   return voices.sort((a,b)=>Number(/premium|enhanced|natural/i.test(b.name))-Number(/premium|enhanced|natural/i.test(a.name)));
@@ -38,7 +38,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   return legacy.length===1?legacy[0]:null;
  }
  function selectedVoiceId(){const v=resolveVoice(listVoices(),preferred);return v?voiceKey(v):'';}
- function configure(settings={}){cancel();preferred=typeof settings.voice==='string'?settings.voice:'';rate=[.75,.88,1].includes(settings.rate)?settings.rate:.88;}
+ function configure(settings={}){cancel();preferred=typeof settings.voice==='string'?settings.voice:'';rate=[.75,.88,1].includes(settings.rate)?settings.rate:.88;muted=settings.muted===true;}
  function voices(){return [...new Map(listVoices().map(v=>[voiceKey(v),{id:voiceKey(v),name:v.name}])).values()];}
  function watchVoices(fn){root.speechSynthesis?.addEventListener?.('voiceschanged',fn);return ()=>root.speechSynthesis?.removeEventListener?.('voiceschanged',fn);}
  let utterance=null,token=0,timer=null,clipContext=null,clipBuffer=null,clipSource=null,recording=null;
@@ -66,6 +66,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  }
  function say(text,allowRecording=true){
   cancel();
+  if(muted){onStatus('');return false;}
   const path=allowRecording&&recordingFor(text,records);
   if(path&&typeof root.Audio==='function')return playRecording(path,text);
   const segments=speechSegments(text);
