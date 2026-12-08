@@ -723,6 +723,14 @@ try {
     assert.match(await power('moon-stone').locator('..').textContent(),/Alla samlarfynd är hittade!/);
     assert(!(await heathPage.locator('#trackingHint').isVisible()),'No live target after all collectibles are found');
     await heathPage.locator('#closeBag').tap();
+    await heathPage.locator('#quickMoon').tap();
+    const noticeListen=heathPage.locator('#listenPowerNotice');await noticeListen.waitFor({state:'visible'});
+    assert.match(await heathPage.locator('#quickPowerNotice').textContent(),/Alla samlarfynd är hittade!/);
+    await heathPage.evaluate(()=>{window.__noticeSpeakOriginal=window.RimforsaAudio.speak;window.RimforsaAudio.speak=()=>false;});
+    await noticeListen.tap();assert.match(await noticeListen.textContent(),/Försök igen/);
+    await heathPage.evaluate(()=>{window.RimforsaAudio.speak=text=>{window.__noticeSpoken=text;return true;};});
+    await noticeListen.tap();assert.equal(await heathPage.evaluate(()=>window.__noticeSpoken),'Alla samlarfynd är hittade!');
+    await heathPage.evaluate(()=>{window.RimforsaAudio.speak=window.__noticeSpeakOriginal;delete window.__noticeSpeakOriginal;});
     const spot=await heathPage.evaluate(()=>{
      const t=window.__rimforsaTest,m=t.monsters.getMonster('siso');
      for(const [dx,dy] of [[-90,0],[90,0],[0,90],[0,-90],[-65,65],[65,-65]])if(t.canStand(m.x+dx,m.y+dy)){t.moveTo(m.x+dx,m.y+dy);return true;}
