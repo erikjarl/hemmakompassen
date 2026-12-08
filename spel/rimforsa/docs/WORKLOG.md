@@ -1,3 +1,7 @@
+## 2026-12-08 – Talradens ordningsföljd
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 39: efter rätt svar på saknat tal visas talrad med pilar och markerat ifyllt tal; tryckbar förklaring av före/efter och uppläsning av hela raden med pauser. Ingen ledtråd före svar, repetition påverkar inte progression. Kod 15bd6cdd/8a099748; 848 isolerade tillstånds-/modell-/syntaxkontroller godkända, permanent browserprov 3b9d2fcf utökat. Etapp 38 start 48000223605 (skolans samtliga elva aktiviteter inklusive räkneordning i Chromium/WebKit verifierade i logg), assets 48000223313, Pages 48000222110 och game-contracts 147253260144 godkända; separat Hemmakompassens visual-jobb underkänt. Inkorg inga pending, två accepted; inga statusändringar. Ny CI, hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Bevarad räkneordning och repetition
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 38: efter rätt räknesvar behålls barnets egen tryckordning, återstående äpplen numreras utan dubbletter och varje äpple kan läsas upp igen även efter svar och ommöblering. Tom korg visar 0. Repetition påverkar inte progression. Kod 7f8ee78f/5afffe2c; 1315 isolerade tillstånds-/modell-/syntaxkontroller godkända, permanent browserprov d09d0fec utökat. Etapp 36–37 start 47998227720, assets 47998227868, Pages 47998226607 och game-contracts 147246726018 godkända; separat Hemmakompassens visual-jobb underkänt. Inkorg inga pending, två accepted; inga statusändringar. Ny CI, hörbar fysisk kontroll och verkligt konto kvar.
