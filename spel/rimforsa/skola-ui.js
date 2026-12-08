@@ -4,9 +4,9 @@ const $=id=>document.getElementById(id);
 let storage=null;try{storage=window.localStorage;}catch{}
 const progress=LageSchoolProgress.create(storage),audio=LageSchoolAudio.create(message=>$('audioStatus').textContent=message);
 // Parent settings are local to the device and never sent to the game account.
-const audioKey='lage-school-audio-v1',voiceSelect=$('schoolVoice'),rateSelect=$('schoolRate');
-let audioSettings={voice:'',rate:.88};
-try{const saved=JSON.parse(storage?.getItem(audioKey)||'{}');audioSettings={voice:typeof saved.voice==='string'?saved.voice:'',rate:[.75,.88,1].includes(saved.rate)?saved.rate:.88};}catch{}
+const audioKey='lage-school-audio-v1',voiceSelect=$('schoolVoice'),rateSelect=$('schoolRate'),muteSelect=$('schoolSpeechMute');
+let audioSettings={voice:'',rate:.88,muted:false};
+try{const saved=JSON.parse(storage?.getItem(audioKey)||'{}');audioSettings={voice:typeof saved.voice==='string'?saved.voice:'',rate:[.75,.88,1].includes(saved.rate)?saved.rate:.88,muted:saved.muted===true};}catch{}
 function refreshSchoolVoices(){
  const voices=audio.voices();voiceSelect.replaceChildren();
  const auto=document.createElement('option');auto.value='';auto.textContent='Automatiskt (svensk röst)';voiceSelect.append(auto);
@@ -15,9 +15,10 @@ function refreshSchoolVoices(){
  $('schoolVoiceInfo').textContent=voices.length?'Välj en röst och provlyssna.':'Ingen svensk lokal röst hittades. Kontrollera enhetens talinställningar.';
 }
 function applySchoolAudio(){audio.configure(audioSettings);try{storage?.setItem(audioKey,JSON.stringify(audioSettings));}catch{}}
-rateSelect.value=String(audioSettings.rate);audio.configure(audioSettings);refreshSchoolVoices();audio.watchVoices(refreshSchoolVoices);
+rateSelect.value=String(audioSettings.rate);muteSelect.checked=audioSettings.muted;audio.configure(audioSettings);refreshSchoolVoices();audio.watchVoices(refreshSchoolVoices);
 voiceSelect.addEventListener('change',()=>{audioSettings.voice=voiceSelect.value;applySchoolAudio();});
 rateSelect.addEventListener('change',()=>{audioSettings.rate=Number(rateSelect.value);applySchoolAudio();});
+muteSelect.addEventListener('change',()=>{audioSettings.muted=muteSelect.checked;applySchoolAudio();});
 const schoolWelcomeSpeech='Välkommen till Lages läräventyr! Här finns äventyr med monster, tåg, bokstäver och mycket mer. Du kan också välja talövningar eller bokstavsövningar. Tryck på en bild för att börja spela.';
 $('schoolVoicePreview').addEventListener('click',()=>audio.say('Hej! Vi räknar tillsammans: ... ett ... två ... tre. Nu lyssnar vi på bokstaven: ... A.',false));
 $('schoolGameVoiceInfo').textContent=LageSchoolAudio.recordingFor(schoolWelcomeSpeech)?'Välkomstfrasen har en godkänd inspelning. Reservrösten används om ljudfilen inte kan spelas.':'Välkomstfrasen har ännu ingen godkänd inspelning. Spelrösten använder därför enhetens svenska reservröst.';
