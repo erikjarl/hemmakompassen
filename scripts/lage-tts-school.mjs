@@ -35,14 +35,23 @@ export const entries=Object.freeze([
   [
     "lowercase",
     "Här är en stor bokstav. Hitta samma lilla bokstav."
-  ]
+  ],
+  ["monstermat-intro","Välkommen till monsterrestaurangen! Lyssna på vad monstret vill ha. Lägg rätt antal på tallriken och tryck på Servera. Du kan ta bort mat om det blir för mycket."],
+  ["taltaget-intro","Välkommen till taltåget! Lyssna på vagnarnas nummer. Hitta numret som saknas och tryck på rätt vagn. Då kan tåget köra vidare till nästa station."],
+  ["bokstavsmagi-intro","Välkommen till bokstavsmagin! Lyssna på bokstaven och tryck på den som passar. För varje rätt svar tänds en magisk kristall."],
+  ["monstermat-correct","Mums! Tack! Precis rätt antal!"],
+  ["monstermat-finish","Hurra! Alla fem monster har fått mat. Du är restaurangmästare!"],
+  ["taltaget-next","Rätt! Kör vidare till nästa station."],
+  ["taltaget-finish","Hurra! Alla fem stationer är klara. Tåget kom fram tack vare dig!"],
+  ["bokstavsmagi-next","Kristallen lyser! Välj nästa kristall."],
+  ["bokstavsmagi-finish","Hurra! Alla fem kristaller lyser igen. Tack för din magi!"]
 ].map(Object.freeze));
 export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
  const body=requestBody();body.input[0].content[0].text=entry[1];return body;
 }
-export function checkSources(ui,content){
- for(const [id,line] of entries)if(![ui,content].some(s=>s.includes("'"+line+"'")))throw Error('School text changed: '+id);
+export function checkSources(...sources){
+ for(const [id,line] of entries)if(!sources.some(s=>s.includes("'"+line+"'")))throw Error('School text changed: '+id);
 }
 // A fresh runner has no prior files. Require an explicit, allowlisted batch to avoid regenerating existing recordings.
 export function selectBatch(ids){
@@ -54,7 +63,7 @@ export function selectBatch(ids){
 async function main(){
  const batch=selectBatch(process.env.LAGE_TTS_BATCH);
  const key=process.env.GEMINI_API_KEY;if(!key)throw Error('Missing secret');
- checkSources(await readFile('spel/rimforsa/skola-ui.js','utf8'),await readFile('spel/rimforsa/skola-content.js','utf8'));
+ checkSources(...await Promise.all(['skola-ui.js','skola-content.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
  const dir='lage-tts-school-review';await mkdir(dir,{recursive:true});
  const manifest=[];
  for(const [id,text] of batch){
