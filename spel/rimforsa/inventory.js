@@ -31,6 +31,11 @@
  ].map(s=>Object.freeze({...s,parts:Object.freeze(s.parts)})));
  const parts=new Map(SETS.flatMap(s=>s.parts.map(p=>[p.id,p])));
  const powerTips=Object.freeze({"lost-compass":"Tryck på kompassen för att söka monster.","forest-lantern":"Lyktan lyser automatiskt på mörka platser.","moon-stone":"Tryck på månstenen för att söka saknade fynd.","sun-amulet":"Tryck på solen för att springa snabbare.","frost-crown":"Tryck på snöflingan nära ett vilt landmonster för att frysa det."});
+ const extraPowerSpeech=Object.freeze({"lost-compass":"Följ pilen eller tryck på högtalaren för att höra riktningen.","moon-stone":"Följ pilen eller tryck på högtalaren för att höra riktningen.","frost-crown":"Monstret är fruset i tolv sekunder. Sedan måste kraften ladda om.","sun-amulet":"Du får extra fart i tjugo sekunder. Inte när du kör eller har ett monster som följer dig.","forest-lantern":"Du behöver inte trycka på någon knapp."});
+ function collectionPowerSpeech(set){
+ if(!set||!powerTips[set.id]||!Number.isInteger(set.total)||set.total<=0||!Array.isArray(set.found)||set.found.length!==set.total||!set.found.every(v=>v===true))return '';
+ return set.name+' är komplett! '+powerTips[set.id]+' '+extraPowerSpeech[set.id];
+}
  function partNotice(set,count){
  if(count===set.parts.length)return set.name+' är komplett! '+(powerTips[set.id]||'Titta i väskan.');
  return 'Du hittade en '+set.partName+'! '+count+'/'+set.parts.length+' i väskan.';
@@ -211,5 +216,5 @@
    total:()=>ITEMS.length
   };
  }
- root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,monsterRegions,missingPartHint,createHintTracker,createPowers,POWER_RULES,partNotice,trackingSpeech,clueSpeech};
+ root.RimforsaInventory={createInventory,items:ITEMS,sets:SETS,key:KEY,monsterHint,monsterRegions,missingPartHint,createHintTracker,createPowers,POWER_RULES,partNotice,trackingSpeech,clueSpeech,collectionPowerSpeech};
 })(typeof window!=='undefined'?window:globalThis);

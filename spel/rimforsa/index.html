@@ -323,7 +323,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=31"></script>
+<script src="./inventory.js?v=32"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -956,7 +956,13 @@ let homeTreasureBalance=0;
      });section.append(use,result);
     }
    }
-   if(set.id==='forest-lantern'){const hint=document.createElement('p');hint.textContent=n===set.total?'Lyktan tänds automatiskt i mörka miljöer.':'Samla alla sex delar för att lysa upp mörka miljöer.';section.append(hint);}shelf.append(section);
+   if(set.id==='forest-lantern'){const hint=document.createElement('p');hint.textContent=n===set.total?'Lyktan tänds automatiskt i mörka miljöer.':'Samla alla sex delar för att lysa upp mörka miljöer.';section.append(hint);}if(n===set.total){
+    const listen=document.createElement('button'),speechStatus=document.createElement('p');
+    listen.type='button';listen.className='smallBtn';listen.dataset.collectionPowerListen=set.id;listen.textContent='🔊 Lyssna på kraften';listen.setAttribute('aria-label','Lyssna på kraften för '+set.name);listen.style.marginTop='8px';speechStatus.setAttribute('role','status');
+    listen.addEventListener('click',()=>{if(bagOverlay.hidden)return;const current=bag.collections().find(s=>s.id===set.id),words=window.RimforsaInventory.collectionPowerSpeech(current);if(!words)return;if(!audio.speak?.(words,'tracking'))speechStatus.textContent=words+' Uppläsningen är inte tillgänglig.';else speechStatus.textContent='';});
+    section.append(listen,speechStatus);
+   }
+   shelf.append(section);
   }
  }
  function renderBag(){

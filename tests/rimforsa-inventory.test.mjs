@@ -278,3 +278,10 @@ test('spoken tracking directions include name, range and movement only while nee
 test('spoken collection clues announce only missing regions and use singular for one part',()=>{
  const context={};vm.runInNewContext(script,context);const {clueSpeech}=context.RimforsaInventory;const bag=boot(storage());bag.collectPart('lost-compass-7');const set=bag.collections().find(s=>s.id==='lost-compass');const speech=clueSpeech(set);assert(speech.includes('Ängsbacken: ... 2 delar'));assert(speech.includes('Tallheden: ... en del'));assert(!speech.includes('Ekokammaren'));assert.equal(clueSpeech({name:'Månstenen',missingRegions:[]}),'Månstenen är komplett!');
 });
+
+test('spoken power instructions require completion and explain every collectible',()=>{
+ const context={};vm.runInNewContext(script,context);const {sets,collectionPowerSpeech}=context.RimforsaInventory;
+ const tips={"lost-compass":"Tryck på kompassen för att söka monster.","forest-lantern":"Lyktan lyser automatiskt på mörka platser.","moon-stone":"Tryck på månstenen för att söka saknade fynd.","sun-amulet":"Tryck på solen för att springa snabbare.","frost-crown":"Tryck på snöflingan nära ett vilt landmonster för att frysa det."};
+ for(const set of sets){const bag=boot(storage());assert.equal(collectionPowerSpeech(bag.collections().find(s=>s.id===set.id)),'');for(const part of set.parts)bag.collectPart(part.id);const words=collectionPowerSpeech(bag.collections().find(s=>s.id===set.id));assert(words.includes(tips[set.id]));assert(words.includes('komplett'));}
+ assert.equal(collectionPowerSpeech(null),'');
+});

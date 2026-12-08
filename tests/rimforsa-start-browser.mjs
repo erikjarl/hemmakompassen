@@ -532,7 +532,7 @@ try {
     assert.deepEqual(await heathPage.evaluate(()=>{const t=window.__rimforsaTest;return {x:t.state.x,y:t.state.y,region:t.region(),hearts:document.getElementById('landHearts').textContent,coins:document.getElementById('coinScore').textContent};}),before);
     assert.equal(await heathPage.evaluate(()=>window.__rimforsaTest.bag.collectedParts().includes('lost-compass-7')),true);
     await heathPage.locator('#showBag').tap();assert.match(await heathPage.locator('#collectionShelf').textContent(),/1\/7 delar hittade/);
-    assert.equal(await heathPage.locator('[data-collection-power]').count(),0,'Incomplete collections must not expose power buttons');
+    assert.equal(await heathPage.locator('[data-collection-power]').count(),0,'Incomplete collections must not expose power buttons');assert.equal(await heathPage.locator('[data-collection-power-listen]').count(),0);
      const clue=heathPage.locator('[data-collection-clue="lost-compass"]'),clueText=heathPage.locator('#collection-clue-lost-compass');
     assert.equal(await clueText.isVisible(),false);await clue.tap();assert.equal(await clue.getAttribute('aria-expanded'),'true');
     assert.match(await clueText.textContent(),/Ängsbacken \(2\)/);assert.match(await clueText.textContent(),/Tallheden \(1\)/);
@@ -696,6 +696,14 @@ try {
     // Real mobile taps after gathering all 33 parts on the normal maps.
     const power=id=>heathPage.locator('[data-collection-power="'+id+'"]');
     assert.equal(await heathPage.locator('[data-collection-power]').count(),4);
+    assert.equal(await heathPage.locator('[data-collection-power-listen]').count(),5);
+    await heathPage.evaluate(()=>{window.__powerSpeakOriginal=window.RimforsaAudio.speak;window.RimforsaAudio.speak=text=>{window.__powerSpoken=text;return true;};});
+    for(const [id,word] of [['forest-lantern','automatiskt'],['frost-crown','tolv sekunder'],['sun-amulet','tjugo sekunder'],['lost-compass','söka monster'],['moon-stone','saknade fynd']]){
+     await heathPage.locator('[data-collection-power-listen="'+id+'"]').tap();assert((await heathPage.evaluate(()=>window.__powerSpoken)).includes(word));
+    }
+    await heathPage.evaluate(()=>{window.RimforsaAudio.speak=()=>false;});
+    const listenPower=heathPage.locator('[data-collection-power-listen="frost-crown"]');await listenPower.tap();assert.match(await listenPower.locator('..').textContent(),/Uppläsningen är inte tillgänglig/);
+    await heathPage.evaluate(()=>{window.RimforsaAudio.speak=window.__powerSpeakOriginal;delete window.__powerSpeakOriginal;});
     await power('lost-compass').tap();
     assert.match(await power('lost-compass').locator('..').textContent(),/Siso:/);
     await heathPage.locator('#closeBag').tap();
