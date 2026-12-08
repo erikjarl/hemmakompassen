@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – gemensamt tal-tystläge i alla skoläventyr.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – återanvändbara svenska talinspelningar noll–tio, förberedda för generering.**
 
 **NÄSTA ROTATIONSPOSITION: granska faktiska ljud via provlyssningssidan; integrera godkända ljud med offline-staging; nästa batch count,equal,uppercase,lowercase när kvot tillåter; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: gemensamt tal-tystläge i vuxenpanelen, sparas lokalt och gäller både förinspelade och lokala röster i skolan och alla nio äventyr. Pågående tal avbryts, musikinställningen ändras inte. Kod 3805b0eb/7445377a/9d3e49b2, ljudmodul v12 på tio sidor, UI v48; 16 isolerade kontroller med faktisk ljudmodul och simulerad uppspelning samt UI-syntax godkända, permanent test 7c48b8de. Föregående oberoende start 48186976004 success, bred UI 48186975896 failure, assets 48186976051 cancelled. Ny CI/Pages och hörbar kontroll kvar. Arkiv 16225480480 innehåller nio ej hörbart godkända original, retention till 7 januari. Nästa batch count,equal,uppercase,lowercase när kvot tillåter; ingen ny TTS-begäran eller betalplansändring. Inkorg inga pending, två accepted; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: skolans ljudmotor kan återanvända individuellt granskade inspelningar av talen noll–tio när barnet trycker på siffror eller räkneobjekt; enbart fristående tal normaliseras, längre meningar och bokstavsljud lämnas oförändrade. Lokal reservröst uttalar fristående siffror som svenska talord. Kod b59dc63c, ljudmodul v13 på tio sidor. Elva fasta talrepliker tillagda i genereringskatalogen dd0b42f7, totalt 61 unika repliker, test 99b26d99; 153 isolerade kontroller med faktisk ljudmodul godkända, permanenta regressionstest 7848392f och browseranpassning 5aab4675. Föregående bred UI 48189329943 failure, assets 48189329973 cancelled; ny CI/Pages och hörbar kontroll kvar. Arkiv 16225480480 innehåller nio ej hörbart godkända original, retention till 7 januari. Inga nya AI-ljudfiler eller API-anrop; nästa batch count,equal,uppercase,lowercase när kvot tillåter, därefter talrepliker. Inkorg inga pending, två accepted; inga statusändringar.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
