@@ -14,7 +14,13 @@ function makeQuestion(){
  const arithmetic=q.mode==='add'||q.mode==='subtract';
  objects.hidden=q.mode==='compare';choices.classList.toggle('compare',q.mode==='compare');choices.hidden=arithmetic;$('changeFruit').hidden=!arithmetic;$('changeFruit').disabled=false;if(arithmetic)renderFruitButton();
  objects.setAttribute('aria-label',q.mode==='count'?q.count+' äpplen':'Lyssna efter bokstaven');
- if(q.mode==='count'){let counted=0;objects.setAttribute('role','group');for(let i=0;i<q.count;i++){const apple=document.createElement('button');apple.type='button';apple.className='count-apple';apple.textContent='🍎';apple.setAttribute('aria-label','Räkna äpple '+(i+1));apple.setAttribute('aria-pressed','false');apple.addEventListener('click',()=>{if(solved||apple.getAttribute('aria-pressed')==='true')return;counted++;apple.setAttribute('aria-pressed','true');apple.classList.add('counted');audio.say(String(counted));});objects.append(apple);}}else if(arithmetic){paintArithmetic();}else if(q.mode==='case'){objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstav att matcha: '+q.cue);const cue=document.createElement('span');cue.className='case-cue';cue.textContent=q.cue;objects.append(cue);}else{objects.setAttribute('role','img');const icon=document.createElement('span');icon.textContent='👂';icon.setAttribute('aria-hidden','true');objects.append(icon);}
+ if(q.mode==='count'){let counted=0;objects.setAttribute('role','group');for(let i=0;i<q.count;i++){const apple=document.createElement('button');apple.type='button';apple.className='count-apple';apple.textContent='🍎';apple.setAttribute('aria-label','Räkna äpple '+(i+1));apple.setAttribute('aria-pressed','false');apple.addEventListener('click',()=>{if(solved||apple.getAttribute('aria-pressed')==='true')return;counted++;apple.setAttribute('aria-pressed','true');apple.classList.add('counted');audio.say(String(counted));});objects.append(apple);}}else if(arithmetic){paintArithmetic(); }else if(q.mode==='initial'&&q.picture){
+  objects.setAttribute('role','group');objects.setAttribute('aria-label','Bildstöd');
+  const picture=document.createElement('button');picture.type='button';picture.className='word-picture';picture.setAttribute('aria-label','Lyssna på ordet '+q.word);
+  const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent=q.picture;glyph.setAttribute('aria-hidden','true');picture.append(glyph);
+  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');picture.append(speaker);
+  picture.addEventListener('click',()=>speak(q.prompt));objects.append(picture);
+ }else if(q.mode==='case'){objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstav att matcha: '+q.cue);const cue=document.createElement('span');cue.className='case-cue';cue.textContent=q.cue;objects.append(cue);}else{objects.setAttribute('role','img');const icon=document.createElement('span');icon.textContent='👂';icon.setAttribute('aria-hidden','true');objects.append(icon);}
  for(const option of q.options){const b=document.createElement('button');b.type='button';b.className='answer';b.dataset.option=option;if(q.mode==='compare'){b.classList.add('basket');const count=q.groups[option==='left'?0:1];b.setAttribute('aria-label',(option==='left'?'Vänster':'Höger')+' korg, '+count+' äpplen');for(let i=0;i<count;i++){const fruit=document.createElement('span');fruit.textContent='🍎';fruit.setAttribute('aria-hidden','true');b.append(fruit);}}else b.textContent=q.mode==='case'&&!q.lowerCue?option.toLocaleLowerCase('sv-SE'):option;b.addEventListener('click',()=>answer(option,b));choices.append(b);}
  speakQuestion(q.prompt);
 }
@@ -59,6 +65,7 @@ function showLetterModel(){
  model.setAttribute('aria-label','Lyssna på bokstaven '+q.target+(q.word?', i ordet '+q.word:''));
  const shapes=document.createElement('span');shapes.className='letter-shapes';shapes.textContent=q.target+' '+q.target.toLocaleLowerCase('sv-SE');model.append(shapes);
  if(q.mode==='initial'&&q.word){
+  if(q.picture){const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent=q.picture;glyph.setAttribute('aria-hidden','true');model.append(glyph);}
   const example=document.createElement('span');example.className='letter-example';
   const first=document.createElement('strong');first.textContent=q.word[0].toLocaleUpperCase('sv-SE');
   example.append(first,document.createTextNode(q.word.slice(1)));model.append(example);

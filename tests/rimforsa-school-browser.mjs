@@ -32,6 +32,12 @@ async function completeMode(page,mode){
   assert(second.at-first.at>=490,'Expected explicit speech pause');
   assert.equal(await page.locator('#prompt').textContent(),mode==='letter'?'Lyssna! Vilken bokstav hör du?':'Lyssna! Vilken bokstav kommer först?');
   target=second.text[0].toUpperCase();
+  if(mode==='initial'){
+   const picture=page.locator('.word-picture');assert(await picture.isVisible());assert((await picture.locator('.word-glyph').textContent()).length>0);
+   assert.equal(await picture.locator('.letter-example').count(),0);
+   await page.evaluate(()=>window.__schoolSpeech.length=0);await picture.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+   assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),second.text);
+  }
  }else if(mode==='case'){
   const cue=await page.locator('.case-cue').textContent();
   target=cue.toLocaleUpperCase('sv-SE');
@@ -75,7 +81,7 @@ async function completeMode(page,mode){
   const model=page.locator('.letter-model');
   assert(await model.isVisible());
   assert.equal(await model.locator('.letter-shapes').textContent(),target+' '+target.toLocaleLowerCase('sv-SE'));
-  if(mode==='initial')assert.equal(await model.locator('.letter-example strong').textContent(),target);
+  if(mode==='initial'){assert.equal(await model.locator('.letter-example strong').textContent(),target);assert((await model.locator('.word-glyph').textContent()).length>0);}
   else assert.equal(await model.locator('.letter-example').count(),0);
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await model.tap();
@@ -117,6 +123,21 @@ async function higherLevel(page){
  await page.reload({waitUntil:'load'});
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.level),2);
 }
+async function bothCases(page){
+ await page.evaluate(()=>localStorage.setItem('lage-school-local-v1',JSON.stringify({case:{level:3}})));
+ await page.reload({waitUntil:'load'});
+ await page.evaluate(()=>{Math.random=()=>.1;});
+ await page.locator('#caseStart').tap();
+ for(const lower of [true,false]){
+  const cue=await page.locator('.case-cue').textContent();
+  assert.equal(cue,lower?cue.toLocaleLowerCase('sv-SE'):cue.toLocaleUpperCase('sv-SE'));
+  const correct=page.locator('#choices [data-option="'+cue.toLocaleUpperCase('sv-SE')+'"]');
+  assert.equal(await correct.textContent(),lower?cue.toLocaleUpperCase('sv-SE'):cue.toLocaleLowerCase('sv-SE'));
+  await correct.tap();
+  if(lower){await page.evaluate(()=>{Math.random=()=>.9;});await page.locator('#next').tap();}
+ }
+ await page.reload({waitUntil:'load'});
+}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await engine.launch({headless:true});
  try{
@@ -133,6 +154,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow');
   await page.screenshot({path:'rimforsa-school-'+name+'.png'});
   await higherLevel(page);
+  await bothCases(page);
+  console.log('SCHOOL BOTH CASE DIRECTIONS',name);
   console.log('SCHOOL HIGHER LEVEL / ADAPTIVE REVIEW',name);
   assert.deepEqual(errors,[]);
   await page.close();
