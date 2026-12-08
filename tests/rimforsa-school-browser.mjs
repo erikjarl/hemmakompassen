@@ -172,11 +172,49 @@ async function zeroAndRearrange(page){
   assert.equal(await fruits.first().getAttribute('aria-pressed'),'true');
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
   assert((await page.locator('#feedback').textContent()).includes('fortfarande 3'));
+  await page.locator('#repeat').tap();
+  assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes('fortfarande 3'));
  }
  assert.equal(patterns.size,3);
  assert.equal(await page.locator('#objects').getAttribute('data-layout'),initial);
  await page.locator('#next').tap();
  assert.equal(await page.locator('#rearrangeFruit').isVisible(),false);
+}
+async function highSequence(page){
+ for(const level of [2,3])for(const gapIndex of [0,1,2]){
+  await page.evaluate(level=>localStorage.setItem('lage-school-local-v1',JSON.stringify({sequence:{level}})),level);
+  await page.reload({waitUntil:'load'});
+  // Choose newly unlocked range, last start, then specific gap.
+  await page.evaluate(g=>{const values=[.1,.99,(g+.1)/3];let i=0;Math.random=()=>values[i++]??.5;},gapIndex);
+  await page.locator('#sequenceStart').tap();
+  const tiles=page.locator('.number-tile'),labels=await tiles.allTextContents();
+  assert.equal(labels.length,3);assert.equal(labels.indexOf('?'),gapIndex);
+  const knownIndex=labels.findIndex(v=>v!=='?'),target=String(Number(labels[knownIndex])+gapIndex-knownIndex);
+  assert.equal(labels.filter(x=>x==='?').length,1);
+  assert.equal(Number(target),[3,5,10][level-1]-2+gapIndex);
+  const known=tiles.nth(knownIndex),gap=tiles.nth(gapIndex);
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await gap.tap();
+  assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),'Här saknas ett tal.');
+  assert.equal(await gap.textContent(),'?');
+  assert.equal(await gap.getAttribute('aria-label'),'Lyssna: här saknas ett tal');
+  await known.tap();
+  assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),labels[knownIndex]);
+  const correct=page.locator('#choices [data-option="'+target+'"]');
+  await page.locator('#choices .answer:not([data-option="'+target+'"])').first().tap();
+  assert.equal(await gap.textContent(),target);
+  assert.equal(await gap.getAttribute('aria-label'),'Lyssna på talet '+target);
+  await gap.tap();
+  assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),target);
+  await correct.tap();
+  assert(await gap.evaluate(b=>b.classList.contains('correct')));
+  await page.locator('#repeat').tap();
+  assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).startsWith('Ja!'));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Sequence horizontal overflow');
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).sequence);
+  assert.equal(saved.rounds,1);assert.equal(saved.support,1);assert.equal(saved.level,level);
+ }
+ await page.reload({waitUntil:'load'});
 }
 async function bothCases(page){
  await page.evaluate(()=>localStorage.setItem('lage-school-local-v1',JSON.stringify({case:{level:3}})));
@@ -229,6 +267,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await bothCases(page);
   await highQuantityAndEquality(page);
   await zeroAndRearrange(page);
+  await highSequence(page);
+  console.log('SCHOOL HIGH SEQUENCE / TILE SPEECH',name);
   console.log('SCHOOL ZERO / REARRANGE',name);
   console.log('SCHOOL HIGH QUANTITY AND EQUALITY',name);
   console.log('SCHOOL BOTH CASE DIRECTIONS',name);
