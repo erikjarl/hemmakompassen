@@ -240,3 +240,25 @@ test('moon cycling excludes collected pieces and coordinate-free minigame pieces
  found.add(second);assert.equal(t.read('kisa',from,[],found,true),null);assert.equal(t.count('kisa',[],found,true),0);
  t.select('moon-stone','echo-chamber',{id:'lost-compass-7'});assert.equal(t.count('echo-chamber',[],found,true),0);assert.equal(t.next('echo-chamber',from,[],found,true),null);
 });
+
+
+test('tracking position follows stable eligible IDs and shrinks on collection',()=>{
+ const c={};vm.runInNewContext(script,c);const inv=c.RimforsaInventory,t=inv.createHintTracker(),from={x:0,y:0},found=new Set();
+ const m=(id,x,props={})=>({id,name:id,region:'kisa',ready:true,mode:'wild',x,y:0,...props});
+ const monsters=[m('c',30),m('a',100),m('b',60),m('d',1,{mode:'follow'})];
+ const pos=(list=monsters,region='kisa',unlocked=true)=>{const p=t.position(region,list,found,unlocked);return p?[p.index,p.total]:null;};
+ assert.equal(pos(),null);t.select('lost-compass','kisa',inv.monsterHint('kisa',from,monsters));
+ assert.deepEqual(pos(),[3,3]);t.next('kisa',from,monsters,found,true);assert.deepEqual(pos(),[1,3]);
+ t.next('kisa',from,monsters,found,true);assert.deepEqual(pos(),[2,3]);
+ assert.deepEqual(pos(monsters.filter(m=>m.id!=='a')),[1,2]);
+ assert.equal(pos(monsters.filter(m=>m.id!=='b')),null);assert.equal(pos(monsters,'west'),null);assert.equal(pos(monsters,'kisa',false),null);
+ t.clear();assert.equal(pos(),null);
+});
+test('moonstone target position excludes collected or coordinate-free pieces',()=>{
+ const c={};vm.runInNewContext(script,c);const inv=c.RimforsaInventory,t=inv.createHintTracker(),from={x:280,y:800},found=new Set();
+ t.select('moon-stone','kisa',inv.missingPartHint('kisa',from,found));
+ assert.equal(t.position('kisa',[],found,true).total,3);
+ const old=t.target().id;t.next('kisa',from,[],found,true);found.add(old);
+ assert.equal(t.position('kisa',[],found,true).total,2);
+ found.add(t.target().id);assert.equal(t.position('kisa',[],found,true),null);
+});

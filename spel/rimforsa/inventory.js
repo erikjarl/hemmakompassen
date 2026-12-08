@@ -84,6 +84,11 @@
    kind(){return selected?.kind||null;},
    target(){return selected?{...selected}:null;},
    count(region,monsters,found,unlocked){return selected&&unlocked&&selected.region===region?trackingCandidates(selected.kind,region,monsters,found).length:0;},
+   position(region,monsters,found,unlocked){
+    if(!selected||!unlocked||selected.region!==region)return null;
+    const candidates=trackingCandidates(selected.kind,region,monsters,found),i=candidates.findIndex(p=>p.id===selected.id);
+    return i<0?null:{index:i+1,total:candidates.length};
+   },
    next(region,from,monsters,found,unlocked){
     if(!selected||!unlocked||selected.region!==region||!Number.isFinite(from?.x)||!Number.isFinite(from?.y))return null;
     const candidates=trackingCandidates(selected.kind,region,monsters,found),i=candidates.findIndex(p=>p.id===selected.id);

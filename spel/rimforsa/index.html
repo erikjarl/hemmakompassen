@@ -323,7 +323,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=27"></script>
+<script src="./inventory.js?v=28"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -749,9 +749,10 @@ let homeTreasureBalance=0;
   if(trackingProximity.textContent!==meter)trackingProximity.textContent=meter;
   trackingHint.hidden=!hint;
   const nextButton=document.getElementById('nextTracking');
-  const count=hint?tracker.count(region,monsters.all,found,true):0;
+  const position=hint?tracker.position(region,monsters.all,found,true):null;
+  const count=position?.total||0;
   nextButton.hidden=count<2;
-  if(count>=2){const label=hint.kind==='lost-compass'?'🔄 Nästa monster':'🔄 Nästa fynd';if(nextButton.textContent!==label)nextButton.textContent=label;nextButton.disabled=!worldIsPlaying();}
+  if(count>=2){const label=(hint.kind==='lost-compass'?'🔄 Nästa monster':'🔄 Nästa fynd')+' ('+position.index+'/'+count+')';if(nextButton.textContent!==label)nextButton.textContent=label;nextButton.disabled=!worldIsPlaying();}
   if(kind&&!hint){
    const notice=document.getElementById('quickPowerNotice');
    if(!bag.completedSet(kind))return;

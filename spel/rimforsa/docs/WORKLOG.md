@@ -1,3 +1,7 @@
+## 2026-12-08 – Målposition i kompass och månsten
+
+**Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: kompass/månsten visar valt måls ordningsnummer och antal giltiga mål på Nästa-knappen, beräknat från stabilt sorterade mål och uppdaterat vid insamling. 209 isolerade syntax-/urvals-/källkontroller godkända, två permanenta inventarietester tillagda. START-SAGA-01 pausversion start 48019679274, assets 48019679286 och Pages 48019677769 godkända; bred UI 48019679228 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Ny CI, verkligt konto och hörbar fysisk kontroll kvar.
+
 ## 2026-12-08 – Paus i sagans talsegment
 
 **Senaste avslutningsnotis:** 2026-12-08 – START-SAGA-01: 450 ms tyst paus mellan automatiska meningar/kapitel och vid provlyssning, bibehållen vald svensk röst och avbrytbar timer vid byte/omstart/stängning. Vid dold flik under paus erbjuds samma del igen. 25 isolerade syntax-/timer-/källkontroller godkända, permanent WebKit-prov utökat. Hörbar förbättring ej verifierad. SKOLA-01 etapp 46 start 48017257395, assets 48017257517 och Pages 48017255056 godkända; bred UI 48017257450 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Verkligt konto och fysisk ljudkontroll kvar.
