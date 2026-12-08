@@ -32,6 +32,11 @@ async function completeMode(page,mode){
   assert(second.at-first.at>=490,'Expected explicit speech pause');
   assert.equal(await page.locator('#prompt').textContent(),mode==='letter'?'Lyssna! Vilken bokstav hör du?':'Lyssna! Vilken bokstav kommer först?');
   target=second.text[0].toUpperCase();
+  if(mode==='letter'){
+   const ear=page.locator('.letter-listen');assert(await ear.isVisible());assert.equal(await ear.evaluate(el=>el.tagName),'BUTTON');
+   await page.evaluate(()=>window.__schoolSpeech.length=0);await ear.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+   assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),second.text);
+  }
   if(mode==='initial'){
    const picture=page.locator('.word-picture');assert(await picture.isVisible());assert((await picture.locator('.word-glyph').textContent()).length>0);
    assert.equal(await picture.locator('.letter-example').count(),0);
@@ -56,11 +61,15 @@ async function completeMode(page,mode){
   assert.equal(baskets.length,3);assert(baskets.every(b=>Number(b.option)===b.n&&b.pears));assert(baskets.some(b=>b.option===target));
  }else if(mode==='quantity'){
   target=await page.locator('.quantity-cue').textContent();
+  await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('.quantity-cue').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+  assert.equal(await page.locator('.quantity-cue').evaluate(el=>el.tagName),'BUTTON');assert((await page.evaluate(()=>window.__schoolSpeech[1].text)).includes(target));
   const baskets=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>({option:b.dataset.option,n:b.children.length})));
   assert.equal(baskets.length,3);assert(baskets.every(b=>Number(b.option)===b.n));assert(baskets.some(b=>b.option===target));
  }else if(mode==='case'){
   const cue=await page.locator('.case-cue').textContent();
   target=cue.toLocaleUpperCase('sv-SE');
+  await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('.case-cue').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=1);
+  assert.equal(await page.locator('.case-cue').evaluate(el=>el.tagName),'BUTTON');assert((await page.evaluate(()=>window.__schoolSpeech[0].text)).includes('Hitta samma lilla bokstav'));
   const labels=await choices.locator('.answer').allTextContents();
   assert(labels.every(x=>x===x.toLocaleLowerCase('sv-SE')));
   assert(labels.includes(cue.toLocaleLowerCase('sv-SE')));
