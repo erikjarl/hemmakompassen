@@ -17,8 +17,16 @@ function choose(pool,previous,key,isNew,rng){
  return group[Math.floor(rng()*group.length)]||available[0];
 }
 function question(mode,level=1,rng=Math.random,previous=null){
- if(!['count','letter','compare','add','subtract','initial','case'].includes(mode))throw new Error('Unknown activity');
+ if(!['count','letter','compare','add','subtract','initial','case','quantity'].includes(mode))throw new Error('Unknown activity');
  const tier=Math.max(1,Math.min(mode==='letter'||mode==='initial'||mode==='case'?5:3,Math.floor(Number(level)||1)));
+ if(mode==='quantity'){
+  const sizes=[3,5,10],max=sizes[tier-1],prior=tier>1?sizes[tier-2]:0;
+  const pool=Array.from({length:max},(_,i)=>String(i+1));
+  const target=choose(pool,previous,x=>x,x=>Number(x)>prior,rng),count=Number(target);
+  const distractors=pool.filter(x=>x!==target).sort((a,b)=>Math.abs(Number(a)-count)-Math.abs(Number(b)-count)).slice(0,2);
+  const options=shuffle([target,...distractors],rng),label=count===1?'ett äpple':count+' äpplen';
+  return {mode,target,options,count,cue:target,visualPrompt:'Hitta rätt antal äpplen!',prompt:'Titta på siffran: ... '+target+'. Vilken korg har '+label+'?',guide:'Räkna äpplena i korgarna. Siffran '+target+' betyder '+label+'. Försök igen.',success:'Ja! '+label+'.'};
+ }
  if(mode==='case'){
   const sizes=[3,5,8,16,29],pool=alphabet.slice(0,sizes[tier-1]),prior=tier>1?sizes[tier-2]:0;
   const target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=prior,rng);

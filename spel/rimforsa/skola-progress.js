@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const KEY='lage-school-local-v1',MODES=['count','letter','compare','add','subtract','initial','case'];
+const KEY='lage-school-local-v1',MODES=['count','letter','compare','add','subtract','initial','case','quantity'];
 const maxLevel=mode=>mode==='letter'||mode==='initial'||mode==='case'?5:3;
 function create(storage){
  const clean=()=>Object.fromEntries(MODES.map(mode=>[mode,{level:1,streak:0,support:0,rounds:0}]));
