@@ -37,3 +37,13 @@ test('Quick powers narrate only deliberate valid tracking and failed timed-power
  e.configure({wait:0,riding:true});e.handlers.quickSun();assert.equal(e.spoken.length,count);
  e.configure({riding:false,feedback:''});e.handlers.quickMoon();assert.equal(e.spoken.length,count);
 });
+
+
+test('Tracking walk uses existing safe monster or point routing only during unlocked walking',()=>{
+ const source=html.slice(html.indexOf(' function walkToTrackingTarget()'),html.indexOf(" document.getElementById('walkTracking').addEventListener"));
+ const e=new Function("let kind='lost-compass',playing=true,unlocked=true,dest={id:'siso',name:'Siso',x:10,y:15},ok=true;const state={inCar:false,inHeli:false},notice={textContent:''},calls=[],region='kisa',monster={id:'siso'},monsters={all:[monster],getMonster:()=>monster},bag={completedSet:()=>unlocked,collectedParts:()=>[]},tracker={kind:()=>kind,destination:()=>dest},document={getElementById:()=>notice},audio={speak:(s,k)=>calls.push(['speech',s,k])};function worldIsPlaying(){return playing;}function refreshTracking(){calls.push(['refresh']);}function routeToWildMonster(m){calls.push(['monster',m.id]);return ok;}function routeFromMap(x,y){calls.push(['point',x,y]);return ok;}"+source+"return {walk:walkToTrackingTarget,calls,notice,configure(v){if('kind'in v)kind=v.kind;if('playing'in v)playing=v.playing;if('unlocked'in v)unlocked=v.unlocked;if('dest'in v)dest=v.dest;if('ok'in v)ok=v.ok;if('car'in v)state.inCar=v.car;if('heli'in v)state.inHeli=v.heli;}};")();assert.equal(e.walk(),true);assert.deepEqual(e.calls[0],['monster','siso']);assert.match(e.notice.textContent,/Siso/);
+ e.configure({kind:'moon-stone',dest:{id:'part',name:'fyndet',x:90,y:100}});assert.equal(e.walk(),true);assert.deepEqual(e.calls.at(-2),['point',90,100]);
+ e.configure({ok:false});assert.equal(e.walk(),false);assert.match(e.notice.textContent,/Ingen gångväg/);
+ const n=e.calls.length;e.configure({car:true});assert.equal(e.walk(),false);e.configure({car:false,heli:true});assert.equal(e.walk(),false);e.configure({heli:false,playing:false});assert.equal(e.walk(),false);e.configure({playing:true,unlocked:false});assert.equal(e.walk(),false);assert.equal(e.calls.length,n);
+ e.configure({unlocked:true,dest:null});assert.equal(e.walk(),false);assert.deepEqual(e.calls.at(-1),['refresh']);
+});

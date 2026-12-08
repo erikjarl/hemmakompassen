@@ -326,3 +326,19 @@ test('moonstone guides to the real chamber entrance until its reward is collecte
  const invalid={RimforsaHeathWorld:{landmarks:{echoCave:{x:NaN,y:215}}}};vm.runInNewContext(script,invalid);
  assert.notEqual(invalid.RimforsaInventory.missingPartHint('tallheden',from,new Set()).id,hint.id);
 });
+
+
+test('selected tracking destinations resolve live coordinates and reject invalid or collected targets',()=>{
+ const c={RimforsaHeathWorld:{landmarks:{echoCave:{x:219,y:215}}}};vm.runInNewContext(script,c);const inv=c.RimforsaInventory,t=inv.createHintTracker(),found=new Set(),m={id:'siso',name:'Siso',region:'kisa',ready:true,mode:'wild',x:10,y:15};
+ assert.equal(t.destination('kisa',[m],found,true),null);
+ t.select('lost-compass','kisa',{id:m.id});
+ const read=()=>t.destination('kisa',[m],found,true);
+ assert.equal(read().x,10);m.x=25;assert.equal(read().x,25);
+ assert.equal(t.destination('kisa',[m],found,false),null);
+ assert.equal(t.destination('west',[m],found,true),null);
+ m.mode='follow';assert.equal(read(),null);m.mode='wild';
+ t.select('moon-stone','tallheden',{id:'lost-compass-7'});
+ const cave=()=>t.destination('tallheden',[],found,true);
+ assert.equal(cave().x,219);assert.equal(cave().y,215);assert.equal(cave().kind,'moon-stone');
+ found.add('lost-compass-7');assert.equal(cave(),null);t.clear();assert.equal(cave(),null);
+});

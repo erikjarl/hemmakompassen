@@ -113,6 +113,11 @@
    clear(){selected=null;},
    kind(){return selected?.kind||null;},
    target(){return selected?{...selected}:null;},
+   destination(region,monsters,found,unlocked){
+    if(!selected||!unlocked||selected.region!==region)return null;
+    const p=trackingCandidates(selected.kind,region,monsters,found).find(p=>p.id===selected.id);
+    return p?{id:p.id,name:p.name,x:p.x,y:p.y,kind:selected.kind}:null;
+   },
    count(region,monsters,found,unlocked){return selected&&unlocked&&selected.region===region?trackingCandidates(selected.kind,region,monsters,found).length:0;},
    position(region,monsters,found,unlocked){
     if(!selected||!unlocked||selected.region!==region)return null;
