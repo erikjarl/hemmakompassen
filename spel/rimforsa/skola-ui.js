@@ -11,9 +11,12 @@ for(const [activity,message] of Object.entries(activityDescriptions)){
  const help=document.querySelector('[data-activity-help="'+activity+'"]');
  help?.addEventListener('click',()=>speak(message));
 }
+for(const [id,message] of [['math','Tal och antal. Här kan du räkna, lyssna på tal och öva på plus och minus.'],['letters','Bokstäver och ord. Här kan du lyssna på bokstäver och ord.']]){
+ $(id+'Jump').addEventListener('click',()=>{$(id+'Section').scrollIntoView({block:'start'});$(id+'Section').querySelector('.activity-card>button').focus({preventScroll:true});speak(message);});
+}
 function speak(text){audio.say(text);}
 function speakQuestion(text){questionSpeech=text;speak(text);}
-function showHome(){audio.cancel();mode=null;q=null;exercise.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$('countStart').focus();}
+function showHome(){const last=mode;audio.cancel();mode=null;q=null;exercise.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
 function nextLayout(current){const layouts=['compact','rows','wide'];return layouts[(layouts.indexOf(current)+1)%layouts.length];}
 rearrange.addEventListener('click',()=>{
@@ -133,7 +136,7 @@ function answer(option,button){
 }
 function start(activity){audio.cancel();mode=activity;previous=null;round=0;home.hidden=true;exercise.hidden=false;makeQuestion();}
 $('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('numberSoundStart').addEventListener('click',()=>start('numberSound'));$('homeButton').addEventListener('click',showHome);
-$('listenHome').addEventListener('click',()=>speak('Välkommen till Lages läräventyr! Tryck på en liten högtalare för att höra vad en övning går ut på. Tryck på den stora bilden när du vill börja spela. Du får öva så mycket du vill.'));
+$('listenHome').addEventListener('click',()=>speak('Välkommen till Lages läräventyr! Välj tal och antal eller bokstäver och ord. Tryck på en liten högtalare för att höra vad en övning går ut på. Tryck på den stora bilden när du vill börja spela. Du får öva så mycket du vill.'));
 repeat.addEventListener('click',()=>{if(q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!solved)return;if(++round>=5){showHome();speak('Bra jobbat! Du kan välja en ny övning när du vill.');}else makeQuestion();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.cancel();});window.addEventListener('pagehide',()=>audio.cancel());
 })();
