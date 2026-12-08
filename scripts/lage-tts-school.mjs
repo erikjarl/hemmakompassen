@@ -56,14 +56,35 @@ export const entries=Object.freeze([
   ["parldykarna-intro","Välkommen till pärldykarna! Lyssna på hur många pärlor du ska samla. Simma till pärlorna och räkna dem. När du har rätt antal simmar du tillbaka till ubåten."],
   ["parldykarna-finish","Hurra! Du levererade pärlor på alla fem dyk!"],
   ["skattjakt-intro","Välkommen till skattjakten! Lyssna på hur många guldmynt du behöver. Tryck på mynten för att lägga dem i påsen. När du har rätt antal kan du öppna kistan."],
-  ["skattjakt-finish","Hurra! Du hittade alla fem skatterna!"]
+  ["skattjakt-finish","Hurra! Du hittade alla fem skatterna!"],
+  ["activity-count","Räkna. Tryck på äpplena och välj hur många det är."],
+  ["activity-quantity","Hitta rätt antal. Titta på siffran och välj korgen med rätt antal äpplen."],
+  ["activity-number-sound","Lyssna på tal. Lyssna och välj rätt siffra."],
+  ["activity-sequence","Vilket tal saknas? Hitta talet som fattas i talraden."],
+  ["activity-letter","Bokstäver. Lyssna och välj bokstaven du hör."],
+  ["activity-case","Stor och liten. Hitta samma bokstav i stor eller liten form."],
+  ["activity-initial","Första bokstaven. Lyssna på ordet och välj bokstaven det börjar med."],
+  ["activity-compare","Jämför antal. Hitta korgen med flest eller färst äpplen."],
+  ["activity-equal","Lika många. Hitta korgen med lika många päron som det finns äpplen."],
+  ["activity-add","Lägg till. Lägg äpplen i korgen och räkna hur många det blir."],
+  ["activity-subtract","Ta bort. Ta äpplen ur korgen och räkna hur många som är kvar."],
+  ["category-math","Tal och antal. Här kan du räkna, lyssna på tal och öva på plus och minus."],
+  ["category-letters","Bokstäver och ord. Här kan du lyssna på bokstäver och ord."],
+  ["surprise-math","Överraskning med tal och antal! Jag väljer en matteövning du inte har övat så mycket på."],
+  ["surprise-letters","Överraskning med bokstäver och ord! Jag väljer en bokstavsövning du inte har övat så mycket på."],
+  ["number-gap","Här saknas ett tal."],
+  ["recount","Räkna igen. Tryck på ett äpple i taget."],
+  ["finish-3","Bra jobbat! Du har klarat tre frågor. Vill du spela igen eller välja en annan övning?"],
+  ["finish-3-surprise","Bra jobbat! Du har klarat tre frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?"],
+  ["finish-5","Bra jobbat! Du har klarat fem frågor. Vill du spela igen eller välja en annan övning?"],
+  ["finish-5-surprise","Bra jobbat! Du har klarat fem frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?"]
 ].map(Object.freeze));
 export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
  const body=requestBody();body.input[0].content[0].text=entry[1];return body;
 }
 export function checkSources(...sources){
- for(const [id,line] of entries)if(!sources.some(s=>s.includes("'"+line+"'")))throw Error('School text changed: '+id);
+ for(const [id,line] of entries)if(!sources.some(s=>s.includes("'"+line+"'")||s.includes(JSON.stringify(line))))throw Error('School text changed: '+id);
 }
 // A fresh runner has no prior files. Require an explicit, allowlisted batch to avoid regenerating existing recordings.
 export function selectBatch(ids){
