@@ -1,7 +1,7 @@
 import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 const base='http://127.0.0.1:8765/spel/rimforsa/';
-const modes=['count','quantity','equal','letter','initial','case','compare','add','subtract','sequence'];
+const modes=['count','quantity','equal','letter','initial','case','compare','add','subtract','sequence','numberSound'];
 // Real browser interaction, deterministic fake Swedish speech engine.
 // This tests timing and UI wiring, NOT audible voice quality or physical iOS.
 function speechStub(){
@@ -38,6 +38,18 @@ async function completeMode(page,mode){
    await page.evaluate(()=>window.__schoolSpeech.length=0);await picture.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
    assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),second.text);
   }
+ }else if(mode==='numberSound'){
+  await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+  const names=['Noll','Ett','Två','Tre','Fyra','Fem','Sex','Sju','Åtta','Nio','Tio'];
+  const heard=await page.evaluate(()=>window.__schoolSpeech[1].text);
+  target=String(names.indexOf(heard.replace('.','')));
+  assert(Number(target)>=1&&Number(target)<=3);
+  assert.equal(await page.locator('#prompt').textContent(),'Lyssna! Vilken siffra hör du?');
+  assert.equal(await page.locator('.number-sound-model').count(),0);
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await page.locator('.number-listen').tap();
+  await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+  assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),heard);
  }else if(mode==='equal'){
   target=String(await page.locator('.equal-reference span').count());
   const baskets=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>({option:b.dataset.option,n:b.children.length,pears:Array.from(b.children).every(x=>x.textContent==='🍐')})));
@@ -83,6 +95,11 @@ async function completeMode(page,mode){
   assert(await correct.evaluate(b=>b.classList.contains('hint')));
   const labels=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>Array.from(b.children,x=>x.dataset.countHint)));
   for(const list of labels)assert.deepEqual(list,list.map((_,i)=>String(i+1)));
+ }else if(mode==='numberSound'){
+  const model=page.locator('.number-sound-model');
+  assert.equal(await model.locator('.letter-shapes').textContent(),target);
+  assert.equal(await model.locator('.number-sound-fruits [data-count-hint]').count(),Number(target));
+  assert(await correct.evaluate(b=>b.classList.contains('hint')));
  }else if(mode==='sequence'){
   assert.equal(await page.locator('.number-gap').textContent(),target);assert(await correct.evaluate(b=>b.classList.contains('hint')));
  }else if(['count','add','subtract'].includes(mode)){
@@ -260,7 +277,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await completeMode(page,mode);
   }
   await page.reload({waitUntil:'load'});
-  assert.equal(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('lage-school-local-v1'))).filter(v=>v.rounds===1).length),10);
+  assert.equal(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('lage-school-local-v1'))).filter(v=>v.rounds===1).length),11);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow');
   await page.screenshot({path:'rimforsa-school-'+name+'.png'});
   await higherLevel(page);
@@ -275,7 +292,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL HIGHER LEVEL / ADAPTIVE REVIEW',name);
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('SCHOOL ALL TEN ACTIVITIES / PERSISTENCE',name);
+  console.log('SCHOOL ALL ELEVEN ACTIVITIES / PERSISTENCE',name);
   if(name==='chromium'){
    const game=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    await game.addInitScript(()=>localStorage.setItem('lage-saga-seen-v1:guest','1'));
