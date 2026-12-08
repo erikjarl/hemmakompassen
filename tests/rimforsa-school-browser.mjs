@@ -1,7 +1,7 @@
 import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 const base='http://127.0.0.1:8765/spel/rimforsa/';
-const modes=['count','quantity','letter','initial','case','compare','add','subtract'];
+const modes=['count','quantity','equal','letter','initial','case','compare','add','subtract'];
 // Real browser interaction, deterministic fake Swedish speech engine.
 // This tests timing and UI wiring, NOT audible voice quality or physical iOS.
 function speechStub(){
@@ -38,6 +38,10 @@ async function completeMode(page,mode){
    await page.evaluate(()=>window.__schoolSpeech.length=0);await picture.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
    assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),second.text);
   }
+ }else if(mode==='equal'){
+  target=String(await page.locator('.equal-reference span').count());
+  const baskets=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>({option:b.dataset.option,n:b.children.length,pears:Array.from(b.children).every(x=>x.textContent==='🍐')})));
+  assert.equal(baskets.length,3);assert(baskets.every(b=>Number(b.option)===b.n&&b.pears));assert(baskets.some(b=>b.option===target));
  }else if(mode==='quantity'){
   target=await page.locator('.quantity-cue').textContent();
   const baskets=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>({option:b.dataset.option,n:b.children.length})));
@@ -72,7 +76,8 @@ async function completeMode(page,mode){
  const wrongValue=values.find(v=>v!==target);
  await choices.locator('[data-option="'+wrongValue+'"]').tap();
  assert((await page.locator('#feedback').textContent()).includes('Försök igen'));
- if(mode==='compare'||mode==='quantity'){
+ if(mode==='compare'||mode==='quantity'||mode==='equal'){
+  if(mode==='equal')assert.deepEqual(await page.locator('.equal-reference span').evaluateAll(xs=>xs.map(x=>x.dataset.countHint)),Array.from({length:Number(target)},(_,i)=>String(i+1)));
   assert(await correct.evaluate(b=>b.classList.contains('hint')));
   const labels=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>Array.from(b.children,x=>x.dataset.countHint)));
   for(const list of labels)assert.deepEqual(list,list.map((_,i)=>String(i+1)));
@@ -142,6 +147,23 @@ async function bothCases(page){
  }
  await page.reload({waitUntil:'load'});
 }
+async function highQuantityAndEquality(page){
+ for(const mode of ['quantity','equal']){
+  await page.evaluate(m=>localStorage.setItem('lage-school-local-v1',JSON.stringify({[m]:{level:3}})),mode);
+  await page.reload({waitUntil:'load'});
+  // First random call selects the new range, second selects its last member.
+  await page.evaluate(()=>{let i=0;Math.random=()=>i++===0?.1:.99;});
+  await page.locator('#'+mode+'Start').tap();
+  const target=mode==='equal'?String(await page.locator('.equal-reference span').count()):await page.locator('.quantity-cue').textContent();
+  assert.equal(target,'10');
+  const basket=page.locator('#choices [data-option="10"]');
+  assert.equal(await basket.locator('span').count(),10);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'High quantity horizontal overflow');
+  await basket.tap();
+  assert(await basket.evaluate(b=>b.classList.contains('correct')));
+ }
+ await page.reload({waitUntil:'load'});
+}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await engine.launch({headless:true});
  try{
@@ -154,16 +176,18 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await completeMode(page,mode);
   }
   await page.reload({waitUntil:'load'});
-  assert.equal(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('lage-school-local-v1'))).filter(v=>v.rounds===1).length),8);
+  assert.equal(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('lage-school-local-v1'))).filter(v=>v.rounds===1).length),9);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow');
   await page.screenshot({path:'rimforsa-school-'+name+'.png'});
   await higherLevel(page);
   await bothCases(page);
+  await highQuantityAndEquality(page);
+  console.log('SCHOOL HIGH QUANTITY AND EQUALITY',name);
   console.log('SCHOOL BOTH CASE DIRECTIONS',name);
   console.log('SCHOOL HIGHER LEVEL / ADAPTIVE REVIEW',name);
   assert.deepEqual(errors,[]);
   await page.close();
-  console.log('SCHOOL ALL EIGHT ACTIVITIES / PERSISTENCE',name);
+  console.log('SCHOOL ALL NINE ACTIVITIES / PERSISTENCE',name);
   if(name==='chromium'){
    const game=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    await game.addInitScript(()=>localStorage.setItem('lage-saga-seen-v1:guest','1'));
