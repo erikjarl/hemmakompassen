@@ -27,9 +27,17 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   let voices=[];try{voices=(root.speechSynthesis?.getVoices()||[]).filter(v=>v.localService&&/^sv(?:[-_]|$)/i.test(v.lang||''));}catch{}
   return voices.sort((a,b)=>Number(/premium|enhanced|natural/i.test(b.name))-Number(/premium|enhanced|natural/i.test(a.name)));
  }
- const voiceKey=v=>v.voiceURI||v.name;
+ const voiceKey=v=>'sv:'+JSON.stringify([v.voiceURI||'',v.name||'',v.lang||'']);
+ function resolveVoice(available,id){
+  if(!id)return null;
+  const exact=available.find(v=>voiceKey(v)===id);if(exact)return exact;
+  // Migrate old saved URI/name only when it uniquely identifies a voice.
+  const legacy=available.filter(v=>(v.voiceURI||v.name)===id);
+  return legacy.length===1?legacy[0]:null;
+ }
+ function selectedVoiceId(){const v=resolveVoice(listVoices(),preferred);return v?voiceKey(v):'';}
  function configure(settings={}){cancel();preferred=typeof settings.voice==='string'?settings.voice:'';rate=[.75,.88,1].includes(settings.rate)?settings.rate:.88;}
- function voices(){return listVoices().map(v=>({id:voiceKey(v),name:v.name}));}
+ function voices(){return [...new Map(listVoices().map(v=>[voiceKey(v),{id:voiceKey(v),name:v.name}])).values()];}
  function watchVoices(fn){root.speechSynthesis?.addEventListener?.('voiceschanged',fn);return ()=>root.speechSynthesis?.removeEventListener?.('voiceschanged',fn);}
  let utterance=null,token=0,timer=null,clipContext=null,clipBuffer=null,clipSource=null,recording=null;
  const synth=root.speechSynthesis;
@@ -62,7 +70,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   if(!segments.length)return false;
   const available=listVoices();
   if(segments.some(s=>s!==M_TOKEN)&&(!available.length||!root.SpeechSynthesisUtterance)){onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
-  const current=token,voice=available.find(v=>voiceKey(v)===preferred)||available[0],speechRate=rate;
+  const current=token,voice=resolveVoice(available,preferred)||available[0],speechRate=rate;
   // Start/resume on the user's gesture, but wait for the resume promise before playback.
   let clipReady=Promise.resolve(true);
   if(segments.includes(M_TOKEN)){try{const C=root.AudioContext||root.webkitAudioContext;if(C){clipContext=clipContext||new C();if(clipContext.state!=='running')clipReady=Promise.resolve(clipContext.resume()).then(()=>true,()=>false);}}catch{clipReady=Promise.resolve(false);}}
@@ -99,7 +107,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   }
   onStatus('');setActivity(true);return play(0);
  }
- return {say,cancel,configure,voices,watchVoices,isSpeaking};
+ return {say,cancel,configure,voices,selectedVoiceId,watchVoices,isSpeaking};
 }
 root.LageSchoolAudio={create,speechSegments,recordingFor};
 })(typeof window!=='undefined'?window:globalThis);
