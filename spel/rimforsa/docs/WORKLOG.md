@@ -1,3 +1,7 @@
+## 2026-12-08 – Upplästa besked för samlarföremål
+
+**Senaste avslutningsnotis:** 2026-12-08 – FOEREMAL-01: separat högtalarknapp för föremålens aktuella besked i snabbpanelen, t.ex. alla fynd hittade, alternativa kartdelar, förlorat mål eller otillräckligt avstånd till monster. Visas endast vid aktuellt besked under spel, aktiverar ingen kraft, text kvar vid uteblivet ljud och nytt försök erbjuds. Kod 21397f3b, 12 isolerade text-/källkontroller och sju inline-syntaxkontroller godkända; permanent browserprov 638cc066, ny CI kvar. SKOLA-01 etapp 51: start 48070241907 och assets 48070242095 godkända; bred UI 48070241871 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll, verkligt konto och visuell slutkontroll kvar.
+
 ## 2026-12-08 – Frågerepetition efter ledtråd
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 51: efter ledtråd eller felsvar visas separat knapp för att lyssna på själva frågan igen; ledtråd, svarsalternativ och hjälpt progression bevaras. Addition/subtraktion läser aktuell fråga efter konkreta steg. Ordinarie repetition av senaste vägledning kvar; knappen döljs efter rätt svar eller ny fråga. Kod b86cadd7/57e169ab, 14 isolerade kontroller och JS-syntax godkända, permanent browserprov 2df8a49a, ny CI kvar. Föregående saga: start 48067545037 och assets 48067544874 godkända, bred UI 48067544813 underkänd. Inkorg inga pending, två accepted; inga statusändringar. Hörbar fysisk kontroll, verkligt konto och visuell slutkontroll kvar.
