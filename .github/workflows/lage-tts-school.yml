@@ -1,6 +1,11 @@
 name: Lage - Swedish school voice review
 on:
   workflow_dispatch:
+    inputs:
+      batch:
+        description: Comma-separated fixed instruction IDs not yet generated
+        required: true
+        default: 'count,equal,uppercase,lowercase'
   push:
     branches: [main]
     paths:
@@ -20,8 +25,9 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/lage-tts-sample.test.mjs tests/lage-tts-school.test.mjs
-      - name: Generate eight fixed public instructions
+      - name: Generate selected remaining fixed public instructions
         env:
+          LAGE_TTS_BATCH: ${{ github.event_name == 'workflow_dispatch' && inputs.batch || 'count,equal,uppercase,lowercase' }}
           GEMINI_API_KEY: ${{ secrets.GOOGLE_AI_STUDIO || secrets.GEMINI_API_KEY }}
         run: node scripts/lage-tts-school.mjs
       - uses: actions/upload-artifact@v4
