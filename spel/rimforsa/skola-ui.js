@@ -42,7 +42,7 @@ function makeQuestion(){
  const arithmetic=q.mode==='add'||q.mode==='subtract';
  objects.hidden=q.mode==='compare';choices.classList.toggle('compare',q.mode==='compare');choices.classList.toggle('quantity',q.mode==='quantity'||q.mode==='equal');choices.hidden=arithmetic;helpButton.hidden=arithmetic;$('changeFruit').hidden=!arithmetic;$('changeFruit').disabled=false;if(arithmetic)renderFruitButton();
  objects.setAttribute('aria-label',q.mode==='count'?q.count+' äpplen':'Lyssna efter bokstaven');
- if(q.mode==='count'){if(q.count>0)objects.dataset.layout=groupLayout(0,variant);objects.setAttribute('role','group');for(let i=0;i<q.count;i++){const apple=document.createElement('button');apple.type='button';apple.className='count-apple';apple.textContent='🍎';apple.setAttribute('aria-label','Räkna äpple '+(i+1));apple.setAttribute('aria-pressed','false');apple.addEventListener('click',()=>{if(solved)return;if(countModel){audio.say(apple.dataset.countHint);return;}if(apple.dataset.tapCount){audio.say(apple.dataset.tapCount);return;}counted++;apple.dataset.tapCount=String(counted);apple.setAttribute('aria-pressed','true');apple.classList.add('counted');audio.say(String(counted));});objects.append(apple);}if(q.count===0)objects.append(emptyBasket());}else if(arithmetic){paintArithmetic(); }else if(q.mode==='initial'&&q.picture){
+ if(q.mode==='count'){if(q.count>0)objects.dataset.layout=groupLayout(0,variant);objects.setAttribute('role','group');for(let i=0;i<q.count;i++){const apple=document.createElement('button');apple.type='button';apple.className='count-apple';apple.textContent='🍎';apple.setAttribute('aria-label','Räkna äpple '+(i+1));apple.setAttribute('aria-pressed','false');apple.addEventListener('click',()=>{if(solved||countModel){if(apple.dataset.countHint)audio.say(apple.dataset.countHint);return;}if(apple.dataset.tapCount){audio.say(apple.dataset.tapCount);return;}counted++;apple.dataset.tapCount=String(counted);apple.setAttribute('aria-pressed','true');apple.classList.add('counted');audio.say(String(counted));});objects.append(apple);}if(q.count===0)objects.append(emptyBasket());}else if(arithmetic){paintArithmetic(); }else if(q.mode==='initial'&&q.picture){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Bildstöd');
   const picture=document.createElement('button');picture.type='button';picture.className='word-picture';picture.setAttribute('aria-label','Lyssna på ordet '+q.word);
   const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent=q.picture;glyph.setAttribute('aria-hidden','true');picture.append(glyph);
@@ -188,10 +188,26 @@ function showQuantityModel(){
  const speaker=document.createElement('span');speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');
  model.append(numeral,group,speaker);model.addEventListener('click',()=>speak(message));feedback.append(model);
 }
+// Keep the child's own counting order and complete the remaining labels after success.
+function completeCountingModel(){
+ const apples=Array.from(objects.children).filter(el=>el.classList.contains('count-apple'));
+ if(!apples.length){const empty=objects.querySelector('.empty-basket');if(empty)empty.dataset.countHint='0';return;}
+ const used=new Set();
+ for(const apple of apples){
+  const n=Number(apple.dataset.countHint||apple.dataset.tapCount);
+  if(Number.isInteger(n)&&n>=1&&n<=apples.length&&!used.has(n)){apple.dataset.countHint=String(n);used.add(n);}else delete apple.dataset.countHint;
+ }
+ let candidate=1;
+ for(const apple of apples){
+  if(!apple.dataset.countHint){while(used.has(candidate))candidate++;apple.dataset.countHint=String(candidate);used.add(candidate);}
+  // Use one label source after success so the old tap styling cannot override the model.
+  delete apple.dataset.tapCount;apple.classList.add('counted');apple.setAttribute('aria-pressed','true');apple.setAttribute('aria-label','Lyssna på talet '+apple.dataset.countHint);
+ }
+}
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
- solved=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='numberSound')showNumberSoundModel();else if(!assisted&&['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();next.hidden=false;next.textContent=round===4?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
+ solved=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(!assisted&&['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent='★'.repeat(round+1)+'☆'.repeat(4-round);progress.record(mode,!assisted);for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();next.hidden=false;next.textContent=round===4?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
 }
 function showFinish(){audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishAgain').focus();speak(finishMessage);}
 function start(activity){audio.cancel();mode=activity;previous=[];round=0;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
