@@ -3,6 +3,12 @@
 // Only local Swedish voices: no remote speech requests or child identifiers.
 // A spaced ellipsis is an explicit pause marker; ordinary punctuation stays intact.
 const PAUSE_MS=500;
+// Fixed phoneme asset: Swedish eSpeak phoneme mmmm, encoded MP3, no spoken letter name.
+const M_CLIP='SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/81jAAAAAAAAAAAAASW5mbwAAAA8AAAAMAAAEFAA9PT09PT09PU9PT09PT09PYWFhYWFhYWFycnJycnJycnKEhISEhISEhJaWlpaWlpaWp6enp6enp6enubm5ubm5ubnLy8vLy8vLy9zc3Nzc3Nzc3O7u7u7u7u7u//////////8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJAOHAAAAAAAABBSMHywZAAAAAAAAAAAAAAD/8yjEAAxgviQBWBgAqSiMUrS0Ty8a91oGMplChu/dykw/VPb7rD/z//f4gGLOIibgAAcE//8TvB///id4PvXn4YYwxsiQlgP/8yjECQ2YzqQBj1AAjHGLAOEl8kRAOjXc3/+Kk0nAoSMQIDgseIgx8RjGf/5fUY+/MAPUKfygYf1CioG8MlhNIABNAZUZQVP/8yjEDRBSGtW/xzgDGjSNBc4TUe36mSBIUGqVY4btIzfPb////5qlFcJyBgtr//9aHuTIGDU8offaaiHuTIGDWqoAeiFASvD/8yjEBg3B2sW8OAVHDF8qMwPVRhgiQqBRndG/Xdx6qTC6A9NKP/9HcpCoEDjMb//+6KpDuUctGnW2yMiSJgBoGVQ4oA9GONv/8yjECg6yFr28SUSzVAg+BLYjdAS+9/+w8UqcecJMgHRCcWqb2r///ozkKc5BBV///syqchCnY/93RI70akG8IlRdIABi6Vb/8yjECg8SHtW+OAtjjZigvcISaBt1IL/XOjx6ikwdDBgjVbzv/+jKHCCIugPDqEf///sYQUgoU9X8tHYakXaqgvoqeFsgAGD/8yjECAyKGtm+OAVjtqWidlCaQD1Gm3/arKlWl5QvO9W//0zVGIDLL///TVUGY6rrtXMZh3CUVUV8InhdIABhqDIM7DIEeD3/8yjEEAxKGtm+EAVjiP/zkJnIACaCxZ/e///qpGY87v///XMSRWYpP0ZSvFz9qgCw3AmeAY7KFolULQ3KAm5n/+dQuh5hQC7/8yjEGQxpYtGcOA9GNxM6r/3o7nmAYTlAv/1xYgIXupLlj5AXVUE6KXRK8AwsgoVwrHBSeVwiZDrfyxGRatEYTD0S9P////f/8yjEIg0aFs29RygDmaLQ8OYV///2s8fdr+21ni9bahkIpBAGDgT4LCg4n/Oywi/RmWB/wIAiSj7Dv+m0vGKHVAo4XwkS6E3/8yjEKBbyJnwzmWgAQdXgN8k2w3jqLK//SWktv5mZk0vpUZiZOj/61ny+C3ibjH9GYj1/8vmxfDnk8k0/zGYj1hl0xgC5aWD/8yjEBwrQAVDVwxAAaKhosCrgaed8seErhCGiwdKg08S2f9iw0oFToie3/oUHYieJakxBTUUzLjEwMKqqqqqqqqqqqqqqqqo=';
+const M_TOKEN='[[phoneme-m]]';
+function speechSegments(text){
+ return String(text??'').replace(/(^|[^\p{L}\p{N}])(?:M|em)(?=$|[^\p{L}\p{N}])/gu,(_,prefix)=>prefix+' ... '+M_TOKEN+' ... ').split(/\s+\.{3}\s+/).map(s=>s.trim()).flatMap(s=>s===M_TOKEN?[s]:s.includes(M_TOKEN)?s.split(M_TOKEN).flatMap((t,i)=>i?[M_TOKEN,t]:[t]):[s]).filter(s=>s===M_TOKEN||/[\p{L}\p{N}]/u.test(s));
+}
 function create(onStatus=()=>{},onActivity=()=>{}){
  let speaking=false;
  function setActivity(next){if(speaking===next)return;speaking=next;try{onActivity(next);}catch{}}
@@ -16,20 +22,35 @@ function create(onStatus=()=>{},onActivity=()=>{}){
  function configure(settings={}){cancel();preferred=typeof settings.voice==='string'?settings.voice:'';rate=[.75,.88,1].includes(settings.rate)?settings.rate:.88;}
  function voices(){return listVoices().map(v=>({id:voiceKey(v),name:v.name}));}
  function watchVoices(fn){root.speechSynthesis?.addEventListener?.('voiceschanged',fn);return ()=>root.speechSynthesis?.removeEventListener?.('voiceschanged',fn);}
- let utterance=null,token=0,timer=null;
+ let utterance=null,token=0,timer=null,clipContext=null,clipBuffer=null,clipSource=null;
  const synth=root.speechSynthesis;
  function clearTimer(){if(timer!==null){root.clearTimeout(timer);timer=null;}}
- function cancel(){token++;clearTimer();setActivity(false);if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
+ function cancel(){token++;clearTimer();setActivity(false);if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
  function say(text){
   cancel();
-  const segments=String(text??'').split(/\s+\.{3}\s+/).map(s=>s.trim()).filter(Boolean);
+  const segments=speechSegments(text);
   if(!segments.length)return false;
   const available=listVoices();
-  if(!available.length||!root.SpeechSynthesisUtterance){onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
+  if(segments.some(s=>s!==M_TOKEN)&&(!available.length||!root.SpeechSynthesisUtterance)){onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
   const current=token,voice=available.find(v=>voiceKey(v)===preferred)||available[0],speechRate=rate;
+  if(segments.includes(M_TOKEN)){try{const C=root.AudioContext||root.webkitAudioContext;if(C){clipContext=clipContext||new C();if(clipContext.state==='suspended')clipContext.resume()?.catch?.(()=>{});}}catch{}}
   function failed(){if(current!==token)return;cancel();onStatus('Ljudet kunde inte spelas. Tryck på högtalaren för att prova igen.');}
+  function advance(index){if(current!==token)return;clearTimer();if(index+1<segments.length)timer=root.setTimeout(()=>{timer=null;play(index+1);},PAUSE_MS);else setActivity(false);}
+  function playM(index){
+   if(!clipContext||clipContext.state==='closed'){failed();return false;}
+   timer=root.setTimeout(failed,10000);
+   try{
+    const bytes=Uint8Array.from(root.atob(M_CLIP),c=>c.charCodeAt(0));
+    const ready=clipBuffer?Promise.resolve(clipBuffer):clipContext.decodeAudioData(bytes.buffer).then(b=>{clipBuffer=b;return b;});
+    ready.then(buffer=>{if(current!==token)return;if(clipContext.state!=='running'){failed();return;}
+     const src=clipContext.createBufferSource();clipSource=src;src.buffer=buffer;src.connect(clipContext.destination);
+     src.onended=()=>{if(current!==token||clipSource!==src)return;clipSource=null;advance(index);};src.start();
+    }).catch(failed);return true;
+   }catch{failed();return false;}
+  }
   function play(index){
    if(current!==token)return false;
+   if(segments[index]===M_TOKEN)return playM(index);
    try{
     const u=new root.SpeechSynthesisUtterance(segments[index]);utterance=u;
     u.voice=voice;u.lang=voice.lang||'sv-SE';u.rate=speechRate;
@@ -38,7 +59,7 @@ function create(onStatus=()=>{},onActivity=()=>{}){
     u.onend=()=>{
      if(!active())return;clearTimer();utterance=null;
      u.onstart=null;u.onend=null;u.onerror=null;
-     if(index+1<segments.length)timer=root.setTimeout(()=>{timer=null;play(index+1);},PAUSE_MS);else setActivity(false);
+     advance(index);
     };
     u.onerror=()=>{if(active())failed();};
     timer=root.setTimeout(failed,10000);synth.speak(u);return true;
@@ -48,5 +69,5 @@ function create(onStatus=()=>{},onActivity=()=>{}){
  }
  return {say,cancel,configure,voices,watchVoices,isSpeaking};
 }
-root.LageSchoolAudio={create};
+root.LageSchoolAudio={create,speechSegments};
 })(typeof window!=='undefined'?window:globalThis);
