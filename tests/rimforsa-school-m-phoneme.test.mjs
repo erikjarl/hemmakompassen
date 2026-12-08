@@ -15,9 +15,9 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
  assert.equal(clip.length,1088);
 });
 test('all letter games load the fixed audio module',()=>{
- for(const page of ['skola','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost']){
+ for(const page of ['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=9/);
+  assert.match(html,/skola-audio\.js\?v=11/);
  }
 });
 
@@ -104,4 +104,14 @@ test('stalled recorded speech falls back promptly and stale callbacks cannot res
  b.currentTime=1;b.ontimeupdate();assert.equal(timer().ms,10000);
  b.onstalled();timer().f();assert.equal(utterances.length,1);assert.equal(b.paused,true);assert.equal(b.onstalled,null);
  a.cancel();a.say(text);const stale=playing.at(-1).onwaiting;a.cancel();stale();assert.equal(timers.size,0);
+});
+
+
+test('all adventures inherit device-local voice and tempo without explicit configure',()=>{
+ const voices=[{name:'A',voiceURI:'a',lang:'sv-SE',localService:true},{name:'B',voiceURI:'b',lang:'sv-SE',localService:true}];
+ const make=getItem=>{const spoken=[];const window={localStorage:{getItem},speechSynthesis:{getVoices:()=>[...voices,voices[1]],speak:u=>spoken.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},setTimeout:()=>1,clearTimeout(){}};runInNewContext(source,{window});return {audio:window.LageSchoolAudio.create(),spoken};};
+ for(const [saved,name,rate] of [[{voice:'b',rate:.75},'B',.75],[{voice:'sv:'+JSON.stringify(['b','B','sv-SE']),rate:1},'B',1],[{voice:'missing',rate:9},'A',.88],[null,'A',.88]]){
+  const {audio,spoken}=make(()=>JSON.stringify(saved));audio.say('Hej!');assert.equal(spoken[0].voice.name,name);assert.equal(spoken[0].rate,rate);
+ }
+ for(const getItem of [()=>'{',()=>{throw Error('denied');}]){const {audio,spoken}=make(getItem);audio.say('Hej!');assert.equal(spoken[0].voice.name,'A');assert.equal(spoken[0].rate,.88);}
 });
