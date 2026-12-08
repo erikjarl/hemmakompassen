@@ -324,6 +324,23 @@ async function schoolVoiceSettings(page){
  await page.locator('#countStart').tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.voice),'Test Standard');
  await page.locator('#homeButton').tap();await page.evaluate(()=>localStorage.removeItem('lage-school-audio-v1'));await page.reload({waitUntil:'load'});
 }
+async function practiceOverview(page){
+ await page.evaluate(()=>localStorage.setItem('lage-school-local-v1',JSON.stringify({count:{level:2,rounds:7},letter:{level:3,rounds:4},equal:{level:1,rounds:1}})));
+ await page.reload({waitUntil:'load'});
+ await page.locator('#schoolOverview summary').tap();
+ assert.equal(await page.locator('#schoolOverviewTotal').textContent(),'12 avslutade frågor i 3 av 11 övningstyper.');
+ const rows=page.locator('#schoolOverviewList li');
+ assert.equal(await rows.count(),11);
+ assert((await rows.first().textContent()).includes('7 avslutade frågor · Nivå 2 av 3'));
+ assert((await rows.filter({hasText:'Bokstäver'}).textContent()).includes('4 avslutade frågor · Nivå 3 av 5'));
+ assert.equal(await rows.filter({hasText:'Inte övat ännu'}).count(),8);
+ await page.locator('#countStart').tap();
+ const n=await page.locator('.count-apple').count();
+ await page.locator('#choices [data-option="'+n+'"]').tap();
+ await page.locator('#homeButton').tap();
+ assert.equal(await page.locator('#schoolOverviewTotal').textContent(),'13 avslutade frågor i 3 av 11 övningstyper.');
+ await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
+}
 async function menuAudio(page){
  assert.equal(await page.locator('#mathSection .activity-card').count(),8);
  assert.equal(await page.locator('#lettersSection .activity-card').count(),3);
@@ -574,6 +591,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await countTapOrder(page);
   console.log('SCHOOL COUNT TAP ORDER / RESET',name);
   await finishAndReplay(page);
+  await practiceOverview(page);
   console.log('SCHOOL FIVE QUESTIONS / REPLAY / HELP',name);
   await schoolVoiceSettings(page);
   console.log('SCHOOL LOCAL VOICE AND PACE',name);
