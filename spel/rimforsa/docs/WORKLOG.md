@@ -1,3 +1,7 @@
+## 2026-12-08 – Bevarad räkneordning och repetition
+
+**Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 38: efter rätt räknesvar behålls barnets egen tryckordning, återstående äpplen numreras utan dubbletter och varje äpple kan läsas upp igen även efter svar och ommöblering. Tom korg visar 0. Repetition påverkar inte progression. Kod 7f8ee78f/5afffe2c; 1315 isolerade tillstånds-/modell-/syntaxkontroller godkända, permanent browserprov d09d0fec utökat. Etapp 36–37 start 47998227720, assets 47998227868, Pages 47998226607 och game-contracts 147246726018 godkända; separat Hemmakompassens visual-jobb underkänt. Inkorg inga pending, två accepted; inga statusändringar. Ny CI, hörbar fysisk kontroll och verkligt konto kvar.
+
 ## 2026-12-08 – Jämförelsepar och sifferförståelse
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 36–37: jämförelse visar parvis vänster/höger äpplen och tydligt överblivna föremål, med uppläst flest/färst; Hitta rätt antal visar siffra, numrerade konkreta äpplen eller tom korg vid noll. Båda modellerna visas först efter rätt svar, kan lyssnas på igen utan ändrad progression. Kod 67b35d58/74ac3c4d; 3018 isolerade svarstillstånds-/modell-/syntaxkontroller godkända, permanent browserprov fbe8af33 tillagt. Etapp 35 start 47994273717, assets 47994273721, Pages 47994272872 och game-contracts 147233693555 godkända; separat Hemmakompassens visual-jobb underkänt. Inkorg inga pending, två accepted; inga statusändringar. Ny CI, hörbar fysisk kontroll och verkligt konto kvar.
