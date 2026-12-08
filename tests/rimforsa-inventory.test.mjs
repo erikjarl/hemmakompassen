@@ -304,3 +304,25 @@ test('power countdown and availability agree at exact frame boundaries',()=>{
  }
  assert.equal(p.activate('frost-crown',opts),'siso');assert.equal(p.activate('sun-amulet',opts),true);
 });
+
+
+test('moonstone guides to the real chamber entrance until its reward is collected',()=>{
+ const c={RimforsaHeathWorld:{landmarks:{echoCave:{x:219,y:215}}}};vm.runInNewContext(script,c);const inv=c.RimforsaInventory,t=inv.createHintTracker(),from={x:219,y:215},found=new Set();
+ const hint=inv.missingPartHint('tallheden',from,found);
+ assert.equal(hint.id,'lost-compass-7');assert.equal(hint.name,'Ingången till Ekokammaren');assert.equal(hint.distance,0);
+ assert.match(inv.trackingSpeech(hint),/lös ekona/);
+ t.select('moon-stone','tallheden',hint);
+ assert.equal(t.read('tallheden',from,[],found,true).id,hint.id);
+ assert.equal(t.count('tallheden',[],found,true),6);
+ assert.equal(t.read('tallheden',{x:200,y:100},[],found,true).direction,'söder');
+ assert.equal(t.next('tallheden',from,[],found,true).id,'moon-stone-3');
+ for(let i=0;i<5;i++)t.next('tallheden',from,[],found,true);
+ assert.equal(t.target().id,hint.id);
+ found.add(hint.id);
+ assert.equal(t.read('tallheden',from,[],found,true),null);
+ assert.notEqual(inv.missingPartHint('tallheden',from,found).id,hint.id);
+ assert.equal(inv.missingPartHint('echo-chamber',from,new Set()),null);
+ assert.notEqual(inv.missingPartHint('kisa',from,new Set()).id,hint.id);
+ const invalid={RimforsaHeathWorld:{landmarks:{echoCave:{x:NaN,y:215}}}};vm.runInNewContext(script,invalid);
+ assert.notEqual(invalid.RimforsaInventory.missingPartHint('tallheden',from,new Set()).id,hint.id);
+});

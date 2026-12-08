@@ -68,7 +68,7 @@
  function trackingSpeech(hint){
  if(!hint)return '';
  const name=String(hint.name||'Målet');
- return hint.distance<=24?name+' är alldeles intill.':name+' är '+hint.range+'. Gå åt '+hint.direction+'.';
+ return hint.distance<=24?(hint.id==='lost-compass-7'?'Här är Ekokammarens ingång. Gå in och lös ekona för att hitta kompassdelen.':name+' är alldeles intill.'):name+' är '+hint.range+'. Gå åt '+hint.direction+'.';
 }
  function nearestTarget(region,from,candidates){
   if(!Number.isFinite(from?.x)||!Number.isFinite(from?.y))return null;
@@ -87,12 +87,22 @@
   }
   return Array.from(counts,([region,count])=>({region,label:labels[region],count})).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label,'sv'));
  }
+ // The chamber reward remains a separate collectible; guide to its real entrance, not an invented reward coordinate.
+ function missingPartCandidates(region,found){
+  const candidates=SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName})));
+  const entrance=root.RimforsaHeathWorld?.landmarks?.echoCave;
+  if(region==='tallheden'&&Number.isFinite(entrance?.x)&&Number.isFinite(entrance?.y)){
+   const reward=candidates.find(p=>p.id==='lost-compass-7'&&p.region==='echo-chamber');
+   if(reward)candidates.push({...reward,region:'tallheden',x:entrance.x,y:entrance.y,name:'Ingången till Ekokammaren'});
+  }
+  return candidates;
+ }
  function missingPartHint(region,from,found){
-  return nearestTarget(region,from,SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName}))));
+  return nearestTarget(region,from,missingPartCandidates(region,found));
  }
  // Deliberate target switching is independent of movement; stable ID order prevents bouncing between two nearby targets.
  function trackingCandidates(kind,region,monsters,found){
-  const candidates=kind==='lost-compass'?monsters.filter(m=>m.ready&&m.mode==='wild'):kind==='moon-stone'?SETS.flatMap(s=>s.parts.filter(p=>!found.has(p.id)).map(p=>({...p,name:s.partName}))):[];
+  const candidates=kind==='lost-compass'?monsters.filter(m=>m.ready&&m.mode==='wild'):kind==='moon-stone'?missingPartCandidates(region,found):[];
   return candidates.filter(p=>p.region===region&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&typeof p.id==='string').sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
  }
  // A selected hint follows one target, never jumps to another as Lage moves.
