@@ -23,3 +23,27 @@ test('Recorded narration progresses only once and exposes explicit fallback on f
  env.play(scenes[0]);const stale=audio.onended;env.cancel();stale();assert.deepEqual(env.calls,['finish','cancel']);
  env.play(scenes[0]);audio.onerror();assert.equal(fallback.hidden,false);assert.equal(silent.hidden,false);
 });
+
+test('unavailable saga narrator keeps the chapter and offers retry or silent reading',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
+ const start=html.indexOf('function narrationUnavailable()');
+ const unavailable=html.slice(start,html.indexOf('\n',start));
+ const nextStart=html.indexOf("next.addEventListener('click',()=>{if(interrupted&&voiced)");
+ const nextSource=html.slice(nextStart,html.indexOf("back.addEventListener",nextStart));
+ const make=new Function('recordedMode','available',`
+ let voiced=true,interrupted=false,index=2,sentenceIndex=1,selected=0,rendered=[],handler,more=false;
+ const silent={hidden:true},status={textContent:''},next={addEventListener(_,cb){handler=cb;}};
+ function updateNextLabel(){}function refreshVoiceChoices(){}
+ function narratorAvailable(){return available;}function chooseNarrator(){selected++;}
+ function render(preserve){rendered.push([index,sentenceIndex,preserve]);}
+ function hasNextSentence(){return more;}
+ `+unavailable+nextSource+`
+ return {fail:narrationUnavailable,click:()=>handler(),state:()=>({voiced,interrupted,index,sentenceIndex,selected,rendered,silent:silent.hidden}),resume:()=>{interrupted=false;}};
+ `);
+ for(const [recorded,available,selected] of [[false,false,1],[false,true,0],[true,false,0]]){
+  const e=make(recorded,available);e.fail();assert.equal(e.state().voiced,true);assert.equal(e.state().interrupted,true);assert.equal(e.state().silent,false);
+  e.click();assert.equal(e.state().selected,selected);assert.deepEqual(e.state().rendered,[[2,1,true]]);
+  e.resume();e.click();assert.equal(e.state().index,3);assert.equal(e.state().sentenceIndex,0);
+ }
+ assert(html.includes('if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){narrationUnavailable();return;}'));
+});
