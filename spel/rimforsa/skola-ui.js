@@ -28,6 +28,7 @@ lengthSelect.addEventListener('change',()=>{sessionLength=lengthSelect.value==='
 function roundStars(done){return '★'.repeat(done)+'☆'.repeat(roundLimit-done);}
 function finishMessage(){return 'Bra jobbat! Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor. '+(surpriseSubject?'Vill du spela igen, få en ny överraskning eller välja en annan övning?':'Vill du spela igen eller välja en annan övning?');}
 const home=$('home'),exercise=$('exercise'),objects=$('objects'),choices=$('choices'),prompt=$('prompt'),feedback=$('feedback'),next=$('next'),repeat=$('repeat');
+let paused=false;
 let mode=null,surpriseSubject=null,q=null,solved=false,assisted=false,questionSpeech='',previous=[],round=0,transformed=false,fruitSteps=0,counted=0,countModel=false;
 const activityDescriptions={"count":"Räkna. Tryck på äpplena och välj hur många det är.","quantity":"Hitta rätt antal. Titta på siffran och välj korgen med rätt antal äpplen.","numberSound":"Lyssna på tal. Lyssna och välj rätt siffra.","sequence":"Vilket tal saknas? Hitta talet som fattas i talraden.","letter":"Bokstäver. Lyssna och välj bokstaven du hör.","case":"Stor och liten. Hitta samma bokstav i stor eller liten form.","initial":"Första bokstaven. Lyssna på ordet och välj bokstaven det börjar med.","compare":"Jämför antal. Hitta korgen med flest eller färst äpplen.","equal":"Lika många. Hitta korgen med lika många päron som det finns äpplen.","add":"Lägg till. Lägg äpplen i korgen och räkna hur många det blir.","subtract":"Ta bort. Ta äpplen ur korgen och räkna hur många som är kvar."};
 for(const [activity,message] of Object.entries(activityDescriptions)){
@@ -69,7 +70,21 @@ $('schoolOverview').addEventListener('toggle',()=>{if($('schoolOverview').open)r
 refreshSchoolOverview();
 function speak(text){audio.say(text);}
 function speakQuestion(text){questionSpeech=text;speak(text);}
-function showHome(){const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
+function showHome(){paused=false;$('schoolResume').hidden=true;const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
+function pauseRound(){
+ if(!q||!mode||exercise.hidden)return;
+ audio.cancel();paused=true;exercise.hidden=true;finish.hidden=true;home.hidden=false;
+ const resume=$('schoolResume'),name=schoolOverviewModes.find(([activity])=>activity===mode)?.[1]||'Övningen';
+ resume.hidden=false;resume.textContent='▶️ Fortsätt: '+name+' · '+(round+1)+' av '+roundLimit;
+ resume.setAttribute('aria-label','Fortsätt '+name+', fråga '+(round+1)+' av '+roundLimit);
+ $('audioStatus').textContent='';resume.focus();speak('Vill du fortsätta där du var? Tryck på pilen. Du kan också välja en annan övning.');
+}
+function resumeRound(){
+ if(!paused||!q||!mode)return;
+ paused=false;$('schoolResume').hidden=true;home.hidden=true;finish.hidden=true;exercise.hidden=false;
+ (solved?next:repeat).focus();speak(questionSpeech||q.prompt);
+}
+$('schoolResume').addEventListener('click',resumeRound);
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
 function nextLayout(current){const layouts=['compact','rows','wide'];return layouts[(layouts.indexOf(current)+1)%layouts.length];}
 rearrange.addEventListener('click',()=>{
@@ -285,9 +300,9 @@ function answer(option,button){
  solved=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();next.hidden=false;next.textContent=round===roundLimit-1?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
 }
 function showFinish(){audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishSurprise').hidden=!surpriseSubject;$('finishAgain').focus();speak(finishMessage());}
-function start(activity,subject=null){audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
+function start(activity,subject=null){paused=false;$('schoolResume').hidden=true;audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
 $('finishAgain').addEventListener('click',()=>{if(mode)start(mode,surpriseSubject);});$('finishSurprise').addEventListener('click',()=>{if(mode&&surpriseSubject&&!finish.hidden)start(suggestedActivity(Math.random,surpriseSubject,mode),surpriseSubject);});$('finishHome').addEventListener('click',showHome);$('finishListen').addEventListener('click',()=>speak(finishMessage()));
-$('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('numberSoundStart').addEventListener('click',()=>start('numberSound'));$('homeButton').addEventListener('click',showHome);
+$('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('numberSoundStart').addEventListener('click',()=>start('numberSound'));$('homeButton').addEventListener('click',pauseRound);
 $('listenHome').addEventListener('click',()=>speak('Välkommen till Lages läräventyr! Välj tal och antal eller bokstäver och ord. Tryck på en liten högtalare för att höra vad en övning går ut på. Tryck på den stora bilden när du vill börja spela. Du får öva så mycket du vill.'));
 repeat.addEventListener('click',()=>{if(q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!solved)return;if(++round>=roundLimit)showFinish();else makeQuestion();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.cancel();});window.addEventListener('pagehide',()=>audio.cancel());
