@@ -1,0 +1,33 @@
+name: Lage - offline listening package
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lage-tts-listening-page.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-originals-unreviewed-2026-12-08
+          run-id: 48176547332
+          github-token: ${{ github.token }}
+          path: originals
+      - name: Create offline listening package without API requests
+        run: node scripts/lage-tts-listening-page.mjs originals lage-voice-review.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lage-voice-review-offline
+          path: lage-voice-review.html
+          if-no-files-found: error
+          retention-days: 30
