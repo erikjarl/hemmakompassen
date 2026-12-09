@@ -911,15 +911,16 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    const words=await page.locator('#choices button').evaluateAll(bs=>bs.map(b=>b.dataset.word));
    const target=words.find(w=>w[0].toUpperCase()===letter);
    assert(target);assert.equal(words.filter(w=>w[0].toUpperCase()===letter).length,1);
-   assert(await page.locator('#deliver').isDisabled());
+   assert(await page.locator('#deliver').isDisabled());assert(await page.locator('#compare').isDisabled());
    for(const wrong of words.filter(w=>w!==target)){
     await page.locator('#choices [data-word="'+wrong+'"]').tap();
     assert.equal(await page.locator('#choices [data-word="'+wrong+'"]').getAttribute('aria-pressed'),'true');
+    await page.locator('#compare').tap();assert.equal(await page.locator('#selectedInitial').textContent(),wrong[0].toUpperCase());assert.equal(await page.locator('#addressInitial').textContent(),letter);assert.equal(await page.locator('#comparison').getAttribute('aria-label'),'Olika bokstäver');
     await page.locator('#deliver').tap();assert.match(await page.locator('#feedback').textContent(),/Prova igen/);
     assert(await page.locator('#deliver').isDisabled());
    }
    assert.equal(await page.locator('#choices .hint').getAttribute('data-word'),target);
-   await page.locator('#choices [data-word="'+target+'"]').tap();await page.locator('#deliver').tap();
+   await page.locator('#choices [data-word="'+target+'"]').tap();await page.locator('#compare').tap();assert.equal(await page.locator('#comparison').getAttribute('aria-label'),'Samma bokstav');await page.locator('#deliver').tap();
    assert(await page.locator('#scene').evaluate(el=>el.classList.contains('delivered')));
    await page.locator('#next').tap();
   }
