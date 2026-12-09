@@ -3,7 +3,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {validateWav} from './lage-tts-sample.mjs';
+import {validateWav,schoolMinimumSeconds} from './lage-tts-sample.mjs';
 import {captions} from './lage-tts-saga.mjs';
 import {entries} from './lage-tts-school.mjs';
 export const expected=new Map([
@@ -23,7 +23,7 @@ export async function planReview(approval,load,validate=validateWav,hash=bytes=>
   if(!manifests.has(group)){const manifest=JSON.parse(await load(group+'/manifest.json','utf8'));if(!Array.isArray(manifest))throw Error('Invalid manifest');manifests.set(group,manifest);}
   const rows=manifests.get(group).filter(x=>x?.file===file);
   if(rows.length!==1||rows[0].text!==expected.get(id)||rows[0].sha256!==digest)throw Error('Manifest mismatch: '+id);
-  const bytes=await load(id),duration=validate(bytes);
+  const bytes=await load(id),duration=validate(bytes,group==='skola'?schoolMinimumSeconds(file):1);
   if(hash(bytes)!==digest||Math.abs(duration-rows[0].duration)>0.001||!Number.isFinite(rows[0].duration))throw Error('Audio mismatch: '+id);
   plan.push({group,record:{file:(group==='saga'?'saga-audio/':'school-audio/')+file,text:expected.get(id),reviewed:true},bytes,sha256:digest});
  }
