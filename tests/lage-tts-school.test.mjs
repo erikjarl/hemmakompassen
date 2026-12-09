@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {entries,schoolRequest,checkSources,selectBatch} from '../scripts/lage-tts-school.mjs';
-test('Seventy-three fixed school lines match real game text and approved narrator',()=>{
+test('Seventy-nine fixed school lines match real game text and approved narrator',()=>{
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8'),content=readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8');
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
- checkSources(ui,content,audio,...mini);assert.equal(entries.length,73);assert.equal(new Set(entries.map(e=>e[0])).size,73);
+ checkSources(ui,content,audio,...mini);assert.equal(entries.length,79);assert.equal(new Set(entries.map(e=>e[0])).size,79);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -82,4 +82,12 @@ test('Quantity questions separate reusable recorded instructions from the changi
   const q=window.LageSchoolContent.question('quantity',level,()=>seed/100);
   assert.deepEqual(window.LageSchoolAudio.speechSegments(q.prompt),[lines.get('quantity-intro'),q.target+'.',lines.get('quantity-question')]);assert.ok(q.options.includes(q.target));assert.equal(q.count,Number(q.target));
  }
+});
+
+
+test('Arithmetic step speech uses reusable clips and the actual remaining quantity',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const fn=new Function(ui.match(/function arithmeticStepSpeech[^\n]+/)[0]+';return arithmeticStepSpeech')();
+ const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const lines=new Map(entries);for(const mode of ['add','subtract'])for(let n=1;n<=9;n++)assert.deepEqual(window.LageSchoolAudio.speechSegments(fn(mode,n)),[lines.get(mode+'-step'),lines.get(mode+'-remaining'),n+'.']);
+ assert.ok(ui.includes('speakTask(arithmeticStepSpeech(q.mode,remaining))'));
 });
