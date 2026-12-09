@@ -17,7 +17,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=13/);
+  assert.match(html,/skola-audio\.js\?v=14/);
  }
 });
 
@@ -127,4 +127,13 @@ test('standalone numbers reuse only matching reviewed recordings and leave sente
  const names=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'];
  for(let i=0;i<names.length;i++){const record={text:names[i],file:'school-audio/number-'+i+'.wav',reviewed:true};for(const text of [String(i),String(i)+'.',names[i],names[i].slice(0,-1).toLowerCase()]){assert.equal(api.standaloneNumber(text),names[i]);assert.equal(api.recordingFor(text,[record]),'./'+record.file);assert.equal(api.recordingFor(text,[{...record,reviewed:false}]),null);}}
  for(const text of ['11','01','-1','1,5','1 äpple','Tal 2.','M.','ett äpple','2 ... 3'])assert.equal(api.standaloneNumber(text),null);
+});
+
+
+test('paused questions reuse reviewed clips and retain uninterrupted speaking state',()=>{
+ const clips=[],spoken=[],events=[],timers=new Map();let seq=0;
+ const window={speechSynthesis:{getVoices:()=>[{name:'Local',lang:'sv-SE',localService:true}],speak:u=>spoken.push(u),cancel(){}},SpeechSynthesisUtterance:class{constructor(t){this.text=t;}},Audio:class{constructor(path){this.path=path;clips.push(this);}play(){return Promise.resolve();}pause(){this.paused=true;}removeAttribute(){}load(){}},setTimeout:(fn,ms)=>{timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
+ runInNewContext(source,{window});const audio=window.LageSchoolAudio.create(()=>{},v=>events.push(v),[{text:'Vilket tal hör du?',file:'school-audio/number-question.wav',reviewed:true},{text:'Tre.',file:'school-audio/number-3.wav',reviewed:true}]);
+ const advance=()=>{const [id,t]=[...timers.entries()].find(([id,t])=>t.ms===500);timers.delete(id);t.fn();};
+ assert.equal(audio.say('Vilket tal hör du? ... Tre.'),true);assert.equal(clips[0].path,'./school-audio/number-question.wav');const stale=clips[0].onerror,watchdog=[...timers.values()][0].fn;clips[0].onended();advance();assert.equal(clips[1].path,'./school-audio/number-3.wav');stale();watchdog();assert.equal(clips[1].paused,undefined);assert.equal(spoken.length,0);clips[1].onerror();assert.equal(spoken[0].text,'Tre.');spoken[0].onend();assert.deepEqual(events,[true,false]);
 });
