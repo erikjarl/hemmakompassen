@@ -66,7 +66,8 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    if('preservesPitch' in a)a.preservesPitch=true;
    const active=()=>!settled&&current===token&&recording===a;
    // Keep a short progress watchdog; a stalled recording must not hold the lesson hostage.
-   let lastPosition=-1,waiting=false,watchdogEpoch=0;
+   // A zero-time event is not evidence that the audio actually advanced.
+   let lastPosition=0,waiting=false,watchdogEpoch=0;
    function arm(delay){clearTimer();const epoch=++watchdogEpoch;timer=root.setTimeout(()=>{if(active()&&epoch===watchdogEpoch)fallback();},delay);}
    a.onplaying=()=>{if(!active())return;waiting=false;arm(10000);};
    a.ontimeupdate=()=>{if(!active())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);}};

@@ -20,7 +20,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=19/);
+  assert.match(html,/skola-audio\.js\?v=20/);
  }
 });
 
@@ -189,4 +189,18 @@ const window={SpeechSynthesisUtterance:class{constructor(t){this.text=t}},speech
 new Function('window',source)(window);const a=window.LageSchoolAudio.create(v=>statuses.push(v));const current=()=>[...timers.values()].at(-1);
 a.say('Hej! ... Tre.');let u=spoken.at(-1),old=current().fn;u.onstart();old();check(a.isSpeaking());check(current().ms===30000);const running=current().fn;u.onend();running();check(a.isSpeaking());check(current().ms===500);const gap=current().fn;gap();check(spoken.at(-1).text==='Tre.');const next=current();gap();check(current()===next);check(spoken.length===2);running();check(a.isSpeaking());spoken.at(-1).onend();check(!a.isSpeaking());
 a.say('Hej! ... Två.');spoken.at(-1).onend();const staleGap=current().fn;a.say('Ny fråga.');const live=current();staleGap();check(current()===live);check(spoken.at(-1).text==='Ny fråga.');current().fn();check(!a.isSpeaking());check(statuses.at(-1).includes('inte spelas'));
+});
+
+test('zero-position media events cannot postpone a stalled recording fallback',()=>{
+ for(const position of [0,NaN,-1,0.2]){
+  let seq=0;const clips=[],spoken=[],events=[],timers=new Map();
+  const window={Audio:class{constructor(){this.currentTime=0;clips.push(this)}play(){return Promise.resolve()}pause(){this.paused=true}removeAttribute(){}load(){}},SpeechSynthesisUtterance:class{constructor(t){this.text=t}},speechSynthesis:{getVoices:()=>[{name:'Local',lang:'sv-SE',localService:true}],speak:u=>spoken.push(u),cancel(){}},setTimeout:(fn,ms)=>{timers.set(++seq,{fn,ms});return seq},clearTimeout:id=>timers.delete(id)};
+  runInNewContext(source,{window});
+  const audio=window.LageSchoolAudio.create(()=>{},v=>events.push(v),[{text:'Tre.',file:'school-audio/number-3.wav',reviewed:true}]);
+  assert.equal(audio.say('Tre.'),true);const c=clips[0];c.onplaying();c.onwaiting();const w=[...timers.values()][0];assert.equal(w.ms,4000);
+  c.currentTime=position;c.ontimeupdate();const current=[...timers.values()][0];
+  if(position===0.2){assert.equal(current.ms,10000);w.fn();assert.equal(spoken.length,0);c.onwaiting();}
+  else{assert.equal(current,w);assert.equal(current.ms,4000);}
+  [...timers.values()][0].fn();assert.equal(c.paused,true);assert.equal(spoken[0].text,'Tre.');assert.deepEqual(events,[true]);spoken[0].onend();assert.deepEqual(events,[true,false]);
+ }
 });
