@@ -30,10 +30,16 @@ jobs:
           LAGE_TTS_BATCH: ${{ github.event_name == 'workflow_dispatch' && inputs.batch || 'count,equal,uppercase,lowercase' }}
           GEMINI_API_KEY: ${{ secrets.GOOGLE_AI_STUDIO || secrets.GEMINI_API_KEY }}
         run: node scripts/lage-tts-school.mjs
+      - name: Build offline listening page for completed clips
+        if: always()
+        run: |
+          if [ -f lage-tts-school-review/manifest.json ]; then
+            node scripts/lage-tts-listening-page.mjs --school lage-tts-school-review lage-tts-school-review/listen.html
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lage-tts-school-review
           path: lage-tts-school-review/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 30
