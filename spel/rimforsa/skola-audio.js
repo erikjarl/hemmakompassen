@@ -26,6 +26,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/activity-case.wav",
+    "text": "Stor och liten. Hitta samma bokstav i stor eller liten form.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/activity-number-sound.wav",
     "text": "Lyssna på tal. Lyssna och välj rätt siffra.",
     "reviewed": true
@@ -43,6 +48,16 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/adventures.wav",
     "text": "Välj ett äventyr! Du kan dyka efter pärlor, gå i bokstavsskogen, mata monster, åka tåg, leta skatter, rädda monster, trolla med bokstäver, dela ut post eller tända lyktor. Om du vill kan jag välja ett äventyr åt dig.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bokstavsmagi-finish.wav",
+    "text": "Hurra! Alla fem kristaller lyser igen. Tack för din magi!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bokstavsskogen-finish.wav",
+    "text": "Hurra! Alla magiska bokstäver är hemma!",
     "reviewed": true
   },
   {
@@ -208,6 +223,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/letter-28.wav",
     "text": "Ö.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-question.wav",
+    "text": "Vilken bokstav hör du?",
     "reviewed": true
   },
   {
@@ -746,6 +766,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/number-question.wav",
+    "text": "Vilket tal hör du?",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/parldykarna-finish.wav",
     "text": "Hurra! Du levererade pärlor på alla fem dyk!",
     "reviewed": true
@@ -763,6 +788,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/sequence-intro.wav",
     "text": "Titta på talraden.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/skattjakt-finish.wav",
+    "text": "Hurra! Du hittade alla fem skatterna!",
     "reviewed": true
   },
   {
