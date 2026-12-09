@@ -78,7 +78,9 @@ const approvedRecordings=Object.freeze([
 ]);
 function recordingFor(text,records=approvedRecordings){
  if(typeof text!=='string'||!Array.isArray(records)||speechSegments(text).includes(M_TOKEN))return null;
- const exact=records.filter(r=>r?.text===text);
+ // Whitespace and Unicode composition do not change the words of a fixed line.
+ const normalize=t=>typeof t==='string'?t.normalize('NFC').trim().replace(/\s+/gu,' '):null;
+ const exact=records.filter(r=>normalize(r?.text)===normalize(text));
  const canonical=standaloneNumber(text);
  const matches=exact.length?exact:canonical?records.filter(r=>r?.text===canonical):[];
  if(matches.length!==1)return null;
