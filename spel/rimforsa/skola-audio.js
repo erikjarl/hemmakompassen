@@ -55,7 +55,8 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  let utterance=null,token=0,timer=null,clipContext=null,clipBuffer=null,clipSource=null,recording=null;
  const synth=root.speechSynthesis;
  function clearTimer(){if(timer!==null){root.clearTimeout(timer);timer=null;}}
- function cancel(){token++;clearTimer();setActivity(false);if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=old.onwaiting=old.onstalled=old.ontimeupdate=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
+ function cancel(){reset(false);}
+ function reset(keepActivity){token++;clearTimer();if(!keepActivity)setActivity(false);if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=old.onwaiting=old.onstalled=old.ontimeupdate=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
  function playRecording(path,onFallback,onComplete){
   const current=token;let settled=false;
   function fallback(){if(current!==token||settled)return;settled=true;clearTimer();if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=old.onwaiting=old.onstalled=old.ontimeupdate=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}return onFallback();}
@@ -65,30 +66,32 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    if('preservesPitch' in a)a.preservesPitch=true;
    const active=()=>!settled&&current===token&&recording===a;
    // Keep a short progress watchdog; a stalled recording must not hold the lesson hostage.
-   let lastPosition=-1,waiting=false;
-   function arm(delay){clearTimer();timer=root.setTimeout(fallback,delay);}
+   let lastPosition=-1,waiting=false,watchdogEpoch=0;
+   function arm(delay){clearTimer();const epoch=++watchdogEpoch;timer=root.setTimeout(()=>{if(active()&&epoch===watchdogEpoch)fallback();},delay);}
    a.onplaying=()=>{if(!active())return;waiting=false;arm(10000);};
    a.ontimeupdate=()=>{if(!active())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);}};
    a.onwaiting=a.onstalled=()=>{if(!active()||waiting)return;waiting=true;arm(4000);};
    a.onended=()=>{if(!active())return;settled=true;clearTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;onComplete();};
    a.onerror=()=>{if(active())fallback();};
-   onStatus('');setActivity(true);timer=root.setTimeout(fallback,10000);
+   onStatus('');setActivity(true);arm(10000);
    Promise.resolve(a.play()).catch(()=>{if(active())fallback();});return true;
   }catch{return fallback();}
  }
- function say(text,allowRecording=true,skipPath=null){
-  cancel();
-  if(muted){onStatus('');return false;}
+ function say(text,allowRecording=true){return start(text,allowRecording,null);}
+ function start(text,allowRecording,skipPath){
+  // Preserve music ducking while a failed full recording is replaced.
+  reset(skipPath!==null);
+  if(muted){setActivity(false);onStatus('');return false;}
   const path=allowRecording&&recordingFor(text,records);
-  if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>say(text,true,path),()=>setActivity(false));
+  if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>start(text,true,path),()=>setActivity(false));
   const segments=speechSegments(standaloneNumber(text)||text);
-  if(!segments.length)return false;
+  if(!segments.length){setActivity(false);return false;}
   const available=listVoices();
   const segmentPaths=segments.map(s=>{
    const candidate=allowRecording&&typeof root.Audio==='function'&&s!==M_TOKEN?recordingFor(s,records):null;
    return candidate===skipPath?null:candidate;
   });
-  if(segments.some((s,i)=>s!==M_TOKEN&&!segmentPaths[i])&&(!available.length||!root.SpeechSynthesisUtterance)){onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
+  if(segments.some((s,i)=>s!==M_TOKEN&&!segmentPaths[i])&&(!available.length||!root.SpeechSynthesisUtterance)){setActivity(false);onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
   const current=token,voice=resolveVoice(available,preferred)||available[0],speechRate=rate;
   // Start/resume on the user's gesture, but wait for the resume promise before playback.
   let clipReady=Promise.resolve(true);
