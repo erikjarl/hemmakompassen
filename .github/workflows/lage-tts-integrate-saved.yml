@@ -1,0 +1,37 @@
+name: Lage - integrate saved voice recordings
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-integrate-saved.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-voice-review-offline
+          run-id: 48279005056
+          github-token: ${{ github.token }}
+          path: originals
+      - name: Validate and integrate owner-authorized recordings
+        run: |
+          node scripts/lage-tts-integrate-saved.mjs originals
+          node --test tests/rimforsa-saga-recordings.test.mjs tests/rimforsa-school-m-phoneme.test.mjs tests/lage-tts-review.test.mjs
+      - name: Commit only validated game resources and cache references
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spel/rimforsa/saga-audio spel/rimforsa/school-audio spel/rimforsa/saga-recordings.js spel/rimforsa/skola-audio.js spel/rimforsa/index.html spel/rimforsa/skola*.html tests/rimforsa-school-m-phoneme.test.mjs
+          git commit -m "Integrate 16 technically validated saved Swedish recordings"
+          git push origin HEAD:main
