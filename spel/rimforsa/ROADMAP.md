@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – Ljusparkens visuella och upplästa mönstergrupper.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – Monsterpostens jämförelse av första bokstaven.**
 
 **NÄSTA ROTATIONSPOSITION: number-3..6 när kvot tillåter; annars konkret återanvändning av röster/speluppgifter, inga automatiska omförsök.**
 
@@ -56,7 +56,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och tekniskt kontrollerade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Hörbar kvalitetskontroll är frivillig och blockerar inte färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – SKOLA-01: Ljusparken har frivillig visuell gruppering av upprepade symbolmönster med upplästa pauser mellan grupperna; efter rätt svar kan hela mönstret inklusive lösningen repeteras. Kod 36229ee2; 500 simulerade omgångar, 4000 isolerade kontroller och inline-JS-syntax godkända. Browserprov för mönsterhjälp 68e851c3. Föregående start 48346364853 godkänd, assets 48346364518 avbruten, bred UI 48346364749 underkänd; ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
+**Senaste avslutningsnotis:** 2026-12-09 – SKOLA-01: Monsterposten har frivillig jämförelse mellan valt ords första bokstav och adressens bokstav, med visuellt stöd och uppläsning, samt separat adressljud och repetition efter leverans. Kod 697bb738; 500 simulerade omgångar, 2200 isolerade kontroller och inline-JS-syntax godkända. Browserprov för jämförelsen 12500822. Föregående start 48349548192 godkänd, assets 48349548099 avbruten, bred UI 48349548250 underkänd; ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
