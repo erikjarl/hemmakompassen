@@ -1,3 +1,7 @@
+## 2026-12-09 – Frostkronans riktningshjälp
+
+**Senaste avslutningsnotis:** 2026-12-09 – FOEREMAL-01: Frostkronans snabbknapp visar levande riktningspil och närmaste frysbara monsters namn utanför räckhåll, sedan Frys + namn inom 180 enheter; samma vägledning i väskan. Kod 61f2a41a; 119 isolerade modellkontroller och 7 inline-JS-syntaxkontroller godkända. Tidigare 8b32bf06: start 48359123953, assets 48359124019 och Pages 48359124907 godkända, bred UI 48359124085 underkänd; ny CI och fysisk mobilkontroll kvar. Inkorg read-only: 0 pending, 2 accepted. TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan genomförbar konkret uppgift.
+
 ## 2026-12-09 – Talfabriken: två svårighetsnivåer
 
 **Senaste avslutningsnotis:** 2026-12-09 – SKOLA-01: Talfabrikens robotuppdrag har valbar nivå 10–29 eller 10–99, fem unika slumpade tal, uppläst nivåbyte och repetition utan omstart vid samma nivå. Kod d22eb038; 2000 simulerade uppdragsserier, 14001 modellkontroller, 9 simulerade UI-kontroller och inline-JS-syntax godkända. Tidigare d386aa00: start 48356121336, assets 48356121517 och Pages 48356122504 godkända, bred UI 48356121363 underkänd; ny CI och fysisk ljudkontroll kvar. Inkorg read-only: 0 pending, 2 accepted. TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan genomförbar konkret uppgift.
