@@ -1,5 +1,6 @@
 (function(root){
 'use strict';
+const numberQuestionIntro='Vilket tal hör du?';
 const letters=[{symbol:'A',name:'a'},{symbol:'O',name:'o'},{symbol:'M',name:'em'},{symbol:'S',name:'ess'},{symbol:'L',name:'ell'},{symbol:'E',name:'e'},{symbol:'I',name:'i'},{symbol:'R',name:'ärr'}];
 const alphabet=[...letters,...'BTNUFKDGHÅÄÖPVJCXYZQW'.split('').map(symbol=>({symbol}))];
 // Keep initial-letter words concrete and omit uncommon or ambiguous spellings (C, Q, W, X, Z).
@@ -28,7 +29,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const target=choose(pool,previous,x=>x,x=>Number(x)===0||Number(x)>prior,rng),count=Number(target);
   const names=['Noll','Ett','Två','Tre','Fyra','Fem','Sex','Sju','Åtta','Nio','Tio'],name=names[count];
   const options=shuffle([target,...shuffle(pool.filter(x=>x!==target),rng).slice(0,2)],rng);
-  return {mode,target,options,count,name,visualPrompt:'Lyssna! Vilken siffra hör du?',prompt:'Vilket tal hör du? ... '+name+'.',guide:'Titta på siffran och räkna äpplena. Talet är: ... '+name+'.',success:'Ja! Det är talet: ... '+name+'.'};
+  return {mode,target,options,count,name,visualPrompt:'Lyssna! Vilken siffra hör du?',prompt:numberQuestionIntro+' ... '+name+'.',guide:'Titta på siffran och räkna äpplena. Talet är: ... '+name+'.',success:'Ja! Det är talet: ... '+name+'.'};
  }
  if(mode==='sequence'){
   const max=[3,5,10][tier-1],prior=tier>1?[3,5,10][tier-2]:0,pool=Array.from({length:max-1},(_,i)=>i+1);
