@@ -20,7 +20,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=15/);
+  assert.match(html,/skola-audio\.js\?v=16/);
  }
 });
 
@@ -139,4 +139,18 @@ test('paused questions reuse reviewed clips and retain uninterrupted speaking st
  runInNewContext(source,{window});const audio=window.LageSchoolAudio.create(()=>{},v=>events.push(v),[{text:'Vilket tal hör du?',file:'school-audio/number-question.wav',reviewed:true},{text:'Tre.',file:'school-audio/number-3.wav',reviewed:true}]);
  const advance=()=>{const [id,t]=[...timers.entries()].find(([id,t])=>t.ms===500);timers.delete(id);t.fn();};
  assert.equal(audio.say('Vilket tal hör du? ... Tre.'),true);assert.equal(clips[0].path,'./school-audio/number-question.wav');const stale=clips[0].onerror,watchdog=[...timers.values()][0].fn;clips[0].onended();advance();assert.equal(clips[1].path,'./school-audio/number-3.wav');stale();watchdog();assert.equal(clips[1].paused,undefined);assert.equal(spoken.length,0);clips[1].onerror();assert.equal(spoken[0].text,'Tre.');spoken[0].onend();assert.deepEqual(events,[true,false]);
+});
+
+
+test('Numeric segment fallback uses Swedish words and recordings preserve pitch',()=>{
+ const clips=[],spoken=[],timers=new Map();let seq=0;
+ const window={Audio:class{constructor(path){this.path=path;this.preservesPitch=false;clips.push(this);}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}},SpeechSynthesisUtterance:class{constructor(t){this.text=t;}},speechSynthesis:{getVoices:()=>[{name:'Local',lang:'sv-SE',localService:true}],speak:u=>spoken.push(u),cancel(){}},setTimeout:(fn,ms)=>{timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
+ runInNewContext(source,{window});
+ const names=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'];
+ const records=names.map((text,i)=>({text,file:'school-audio/number-'+i+'.wav',reviewed:true}));
+ const audio=window.LageSchoolAudio.create(()=>{},()=>{},records);
+ for(const rate of [.75,.88,1]){audio.configure({rate});for(let i=0;i<names.length;i++){
+  audio.say('Lyssna! ... '+i+'.');spoken.at(-1).onend();const [id,t]=[...timers.entries()].find(([id,t])=>t.ms===500);timers.delete(id);t.fn();
+  const clip=clips.at(-1);assert.equal(clip.path,'./school-audio/number-'+i+'.wav');assert.equal(clip.preservesPitch,true);assert.equal(clip.playbackRate,rate/.88);clip.onerror();assert.equal(spoken.at(-1).text,names[i]);spoken.at(-1).onend();assert.equal(audio.isSpeaking(),false);
+ }}
 });
