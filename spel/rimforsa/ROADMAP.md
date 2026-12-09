@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 / SKOLA-01 – Monsterräddningens addition och rättat Talfabriken-test.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 / SKOLA-01 – Talfabrikens konkreta tiotal och delvärden.**
 
 **NÄSTA ROTATIONSPOSITION: number-3..6 när kvot tillåter; annars konkret återanvändning av röster/speluppgifter, inga automatiska omförsök.**
 
@@ -56,7 +56,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och tekniskt kontrollerade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Hörbar kvalitetskontroll är frivillig och blockerar inte färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01 / SKOLA-01: 5/5 saga och 11/83 skolklipp integrerade. Monsterräddningen läser nu lyckad broaddition i separata tal/plus/blir-segment så befintliga och framtida inspelade tal återanvänds. Föregående Pages-assets 48310016743 godkänd, start 48310017007 föll på ett syntaxfel med duplicerat suffix i nya Talfabrikstestet (inte i spelkoden); testfilen reparerad, hela testfilens syntax kontrollerad med modulimporterna ersatta för lokal parser. Kod 6651162b, 69 isolerade kontroller och två syntaxkontroller godkända. Ny CI/Pages och fysisk hörbar kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. Ingen ny API-begäran eller betalplansändring; kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars återanvändning och speluppgifter.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01 / SKOLA-01: 5/5 saga och 11/83 skolklipp integrerade. Talfabriken visar nu varje tiotal som exakt tio synliga battericeller, ental som enskilda celler, delvärden och uträkning (20 + 4 = 24). Tryck på grupperna för uppläst värde eller på förklaringsknappen för hela additionen, med återanvändning av inspelade tal. Noll och ej valda siffror skiljs åt. Kod bddf60a0, 138 isolerade kontroller och två syntaxkontroller godkända; utökat browserprov för delvärden, noll och taluppläsning. Föregående start 48318492992 och Pages-assets 48318493266 godkända; bred UI 48318492857 underkänd. Ny CI/Pages och fysisk hörbar kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. Ingen ny API-begäran eller betalplansändring; kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars återanvändning och speluppgifter.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
