@@ -36,6 +36,146 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/letter-01.wav",
+    "text": "A.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-02.wav",
+    "text": "B.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-03.wav",
+    "text": "C.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-04.wav",
+    "text": "D.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-05.wav",
+    "text": "E.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-06.wav",
+    "text": "F.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-07.wav",
+    "text": "G.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-08.wav",
+    "text": "H.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-09.wav",
+    "text": "I.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-10.wav",
+    "text": "J.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-11.wav",
+    "text": "K.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-12.wav",
+    "text": "L.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-13.wav",
+    "text": "N.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-14.wav",
+    "text": "O.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-15.wav",
+    "text": "P.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-16.wav",
+    "text": "Q.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-17.wav",
+    "text": "R.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-18.wav",
+    "text": "S.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-19.wav",
+    "text": "T.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-20.wav",
+    "text": "U.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-21.wav",
+    "text": "V.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-22.wav",
+    "text": "W.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-23.wav",
+    "text": "X.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-24.wav",
+    "text": "Y.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-25.wav",
+    "text": "Z.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-26.wav",
+    "text": "Å.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-27.wav",
+    "text": "Ä.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/letter-28.wav",
+    "text": "Ö.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/lowercase.wav",
     "text": "Här är en stor bokstav. Hitta samma lilla bokstav.",
     "reviewed": true
