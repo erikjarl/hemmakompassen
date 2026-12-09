@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {verifyArchive,originalHashes} from './lage-tts-archive.mjs';
 import {expected} from './lage-tts-review.mjs';
-import {validateWav} from './lage-tts-sample.mjs';
+import {validateWav,schoolMinimumSeconds} from './lage-tts-sample.mjs';
 import {createHash} from 'node:crypto';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function renderReview(clips){
@@ -27,7 +27,7 @@ export async function collectSchoolBatch(rows,load,validate=validateWav,hash=byt
  for(const row of rows){
   const file=row?.file,id='skola/'+file;
   if(typeof file!=='string'||!expected.has(id)||seen.has(id)||row.reviewed!==false||row.text!==expected.get(id)||!/^[a-f0-9]{64}$/.test(row.sha256)||!Number.isFinite(row.duration))throw Error('Invalid school batch manifest');
-  const bytes=await load(file),duration=validate(bytes);
+  const bytes=await load(file),duration=validate(bytes,schoolMinimumSeconds(file));
   if(hash(bytes)!==row.sha256||Math.abs(duration-row.duration)>0.001)throw Error('School batch audio mismatch');
   seen.add(id);clips.push({id,hash:row.sha256,text:row.text,base64:bytes.toString('base64')});
  }
