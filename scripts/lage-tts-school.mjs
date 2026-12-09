@@ -93,7 +93,9 @@ export const entries=Object.freeze([
   ["number-question","Vilket tal hör du?"],
   ["letter-question","Vilken bokstav hör du?"],
   ["initial-question-intro","Lyssna på ordet:"],
-  ["initial-question-end","Vilken bokstav börjar ordet med?"]
+  ["initial-question-end","Vilken bokstav börjar ordet med?"],
+  ["sequence-intro","Titta på talraden."],
+  ["sequence-question","Vilket tal saknas?"]
 ].map(Object.freeze));
 export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
