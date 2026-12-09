@@ -1,3 +1,7 @@
+## 2026-12-09 – Monsterräddningens upplästa brouppdrag
+
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01 / SKOLA-01: 5/5 saga och 11/83 skolklipp integrerade. Monsterräddningens brouppdrag och sista ledtråd läser nu talen separat; upprepningsknappen återger hela additionen efter rätt svar. Kod a27416bb; 90 isolerade segment-/manifestkontroller och inline-JS-syntax godkända. Ny CI/Pages och fysisk hörbar kontroll kvar; föregående bred UI underkänd. Inkorg read-only: 0 pending, 2 accepted. Ingen ny API-begäran eller betalplansändring; kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
+
 ## 2026-12-09 – Taluppläsning i Skattjakten och Pärldykarna
 
 **Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01 / SKOLA-01: 5/5 saga och 11/83 skolklipp integrerade. Skattjakten och Pärldykarna använder nu separata tal för mål, saknade/överflödiga föremål och lyckad leverans, så inspelade tal återanvänds automatiskt. Uppdaterat delad ljudversion till v24. Kod 0c6a481e, 84 isolerade kontroller och två syntaxkontroller godkända. Föregående start 48324352471 och Pages-assets 48324352292 godkända; bred UI 48324352232 underkänd. Ny CI/Pages och fysisk hörbar kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. Ingen ny API-begäran eller betalplansändring; kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars återanvändning och speluppgifter.
