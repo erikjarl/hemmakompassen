@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 / SKOLA-01 – Upplästa äventyrsbeskrivningar i skolmenyn.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 / SKOLA-01 – Taluppläsning i Skattjakten och Pärldykarna.**
 
 **NÄSTA ROTATIONSPOSITION: number-3..6 när kvot tillåter; annars konkret återanvändning av röster/speluppgifter, inga automatiska omförsök.**
 
@@ -56,7 +56,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och tekniskt kontrollerade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Hörbar kvalitetskontroll är frivillig och blockerar inte färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01 / SKOLA-01: 5/5 saga och 11/83 skolklipp integrerade. Alla tio äventyr har nu egen stor högtalarknapp för uppläst förhandsbeskrivning utan att starta spelet; huvudmenyn återanvänder inspelad översikt och kompletterar med Talfabriken och instruktion om högtalarknappar. Kod e5748d37, 47 isolerade kontroller och två syntaxkontroller godkända. Nytt browserprov för antal högtalare, uppläsning, bibehållen URL och mobilbredd. Föregående start 48321344856 och Pages-assets 48321344641 godkända; bred UI 48321344714 föll på Hemmakompassens inkorgstest (inbox-refresh-session-race.test.mjs:94). Ny CI/Pages och fysisk hörbar kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. Ingen ny API-begäran eller betalplansändring; kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars återanvändning och speluppgifter.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01 / SKOLA-01: 5/5 saga och 11/83 skolklipp integrerade. Skattjakten och Pärldykarna använder nu separata tal för mål, saknade/överflödiga föremål och lyckad leverans, så inspelade tal återanvänds automatiskt. Uppdaterat delad ljudversion till v24. Kod 0c6a481e, 84 isolerade kontroller och två syntaxkontroller godkända. Föregående start 48324352471 och Pages-assets 48324352292 godkända; bred UI 48324352232 underkänd. Ny CI/Pages och fysisk hörbar kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. Ingen ny API-begäran eller betalplansändring; kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars återanvändning och speluppgifter.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
