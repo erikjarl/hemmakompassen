@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – återgång till inspelad sagoröst och robustare uppspelning.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – samlad granskning av alla sparade inspelningar.**
 
 **NÄSTA ROTATIONSPOSITION: granska och stage original 16234537581/16261368666/16263236373/16263738423; nästa batch number-3..6 först när kvot tillåter, inga automatiska omförsök.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: 5/5 saga och 11/83 skolklipp, 16 original återhämtade och tekniskt verifierade från artefakter 16225480480, 16261368666, 16263236373 och 16263738423. Samlad lyssningssida från föregående pass; ej hörbart granskade eller integrerade. Batch number-1..4 gav två klipp och HTTP 429 på tredje anropet (48263449943), nästa default number-3..6 EJ utlöst. Föregående musikduckning 388f1425: oberoende start, served assets och Pages godkända, bred UI 48268892649 underkänd. Ny sagafunktion: återgå från enhetens röst eller tyst läsning till godkänd inspelning i aktuellt kapitel utan att nollställa hypnosövningen; gamla ljudtidsgränser ignoreras efter återhämtad uppspelning. 23 isolerade funktionskontroller och 7 inline-script syntaxkontroller godkända, två permanenta regressionstest tillagda. Ny CI/Pages kvar. Inkorg 0 pending, 2 accepted; inga statusändringar. Inga nya API-anrop eller betalplansändring; granska och integrera redan genererade original efter lyssning, ingen ny generering utan verifierad kvottillgänglighet.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: 5/5 saga och 11/83 skolklipp, samtliga 16 tekniskt verifierade men ej hörbart granskade/integrerade. Föregående sagaändring 8c152c05: oberoende start, served assets och Pages godkända; bred UI 48271169947 underkänd. Nytt: samlad verifierings- och stagingväg för fyra sparade originalomgångar (48176547332, 48258702047, 48261053655, 48263449943); dubbletter, fel manus, fel hash eller förhandsgodkända rader avvisas; gemensam lyssningssida och originalpaket med 90 dagars önskad retention, faktisk ny Actions-körning ännu ej verifierad. 8 isolerade mergekontroller, permanent regressionstest. Saga: möjlighet att byta till enhetens röst även när inspelningen fungerar, inline-syntax godkänd. Inkorg 0 pending, 2 accepted. Tidigare HTTP 429 vid number-3 (48263449943); inga nya API-anrop eller betalplansändring. Ny CI/Pages kvar; inga ljud har godkänts. Nästa: verifiera gemensamt paket, granska och integrera godkända klipp; ingen ny generering utan verifierad kvottillgänglighet.
 
 ## Kvar att göra – aktiv arbetskö (11)
 

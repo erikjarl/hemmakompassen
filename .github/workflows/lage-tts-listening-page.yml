@@ -23,11 +23,29 @@ jobs:
           run-id: 48176547332
           github-token: ${{ github.token }}
           path: originals
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48258702047
+          github-token: ${{ github.token }}
+          path: batch1
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48261053655
+          github-token: ${{ github.token }}
+          path: batch2
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48263449943
+          github-token: ${{ github.token }}
+          path: batch3
       - name: Create offline listening package without API requests
-        run: node scripts/lage-tts-listening-page.mjs originals lage-voice-review.html
+        run: node scripts/lage-tts-listening-page.mjs --combine originals combined batch1 batch2 batch3
       - uses: actions/upload-artifact@v4
         with:
           name: lage-voice-review-offline
-          path: lage-voice-review.html
+          path: combined/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90

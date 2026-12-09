@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       school_run_id:
-        description: Optional school voice workflow run ID; blank uses the original nine clips
+        description: Optional school voice workflow run ID; blank combines all sixteen saved clips
         required: false
         type: string
       approval_json:
@@ -36,18 +36,43 @@ jobs:
           run-id: ${{ inputs.school_run_id }}
           github-token: ${{ github.token }}
           path: originals/skola
+      - uses: actions/download-artifact@v4
+        if: inputs.school_run_id == ''
+        with:
+          name: lage-tts-school-review
+          run-id: 48258702047
+          github-token: ${{ github.token }}
+          path: batch1
+      - uses: actions/download-artifact@v4
+        if: inputs.school_run_id == ''
+        with:
+          name: lage-tts-school-review
+          run-id: 48261053655
+          github-token: ${{ github.token }}
+          path: batch2
+      - uses: actions/download-artifact@v4
+        if: inputs.school_run_id == ''
+        with:
+          name: lage-tts-school-review
+          run-id: 48263449943
+          github-token: ${{ github.token }}
+          path: batch3
       - name: Verify originals and stage explicitly selected recordings
         env:
           APPROVAL_JSON: ${{ inputs.approval_json }}
           SCHOOL_RUN_ID: ${{ inputs.school_run_id }}
         run: |
           if [ -z "$SCHOOL_RUN_ID" ]; then
-            node scripts/lage-tts-archive.mjs originals
+            node scripts/lage-tts-listening-page.mjs --combine originals combined batch1 batch2 batch3
           else
             node scripts/lage-tts-listening-page.mjs --school originals/skola verified-listening.html
           fi
           node -e 'const fs=require("node:fs"); const data=JSON.parse(process.env.APPROVAL_JSON); fs.writeFileSync("approval.json",JSON.stringify(data),{flag:"wx"})'
-          node scripts/lage-tts-review.mjs originals approval.json reviewed-staging
+          if [ -z "$SCHOOL_RUN_ID" ]; then
+            node scripts/lage-tts-review.mjs combined approval.json reviewed-staging
+          else
+            node scripts/lage-tts-review.mjs originals approval.json reviewed-staging
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: lage-reviewed-staging-not-published

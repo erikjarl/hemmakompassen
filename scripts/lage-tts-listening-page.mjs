@@ -1,5 +1,5 @@
 // Build an offline listening page from the exact verified original recordings.
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,copyFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {verifyArchive,originalHashes} from './lage-tts-archive.mjs';
@@ -38,4 +38,34 @@ export async function buildSchoolPage(source,out){
  const clips=await collectSchoolBatch(rows,file=>readFile(join(source,file)));
  await writeFile(out,renderReview(clips),{flag:'wx'});
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)(process.argv[2]==='--school'?buildSchoolPage(process.argv[3],process.argv[4]):buildPage(process.argv[2],process.argv[3])).catch(e=>{console.error(e.message);process.exitCode=1;});
+export function mergeSchoolRows(groups){
+ const result=[],seen=new Set();
+ for(const rows of groups){
+  if(!Array.isArray(rows)||!rows.length)throw Error('Empty school batch');
+  for(const row of rows){
+   const id='skola/'+row?.file;
+   if(!expected.has(id)||seen.has(id)||row.reviewed!==false||row.text!==expected.get(id)||!/^[a-f0-9]{64}$/.test(row.sha256)||!Number.isFinite(row.duration))throw Error('Invalid or duplicate school clip: '+id);
+   seen.add(id);result.push(row);
+  }
+ }
+ return result;
+}
+export async function combineArchive(source,batches,out){
+ await verifyArchive(source);
+ const original=JSON.parse(await readFile(join(source,'skola','manifest.json'),'utf8'));
+ const rows=await Promise.all(batches.map(async dir=>JSON.parse(await readFile(join(dir,'manifest.json'),'utf8'))));
+ const merged=mergeSchoolRows([original,...rows]);
+ const originalClips=await collectSchoolBatch(original,file=>readFile(join(source,'skola',file)));
+ const extraClips=(await Promise.all(rows.map((batch,i)=>collectSchoolBatch(batch,file=>readFile(join(batches[i],file)))))).flat();
+ const sagaClips=await Promise.all(Object.entries(originalHashes).filter(([id])=>id.startsWith('saga/')).map(async([id,hash])=>({id,hash,text:expected.get(id),base64:(await readFile(join(source,id))).toString('base64')})));
+ const clips=[...sagaClips,...originalClips,...extraClips];
+ // Only write a new directory after every input and duplicate has been checked.
+ await mkdir(out,{recursive:false});
+ for(const group of ['saga','skola'])await mkdir(join(out,group));
+ await copyFile(join(source,'saga','manifest.json'),join(out,'saga','manifest.json'));
+ await writeFile(join(out,'skola','manifest.json'),JSON.stringify(merged,null,2)+'\n',{flag:'wx'});
+ for(const clip of clips)await writeFile(join(out,clip.id),Buffer.from(clip.base64,'base64'),{flag:'wx'});
+ await writeFile(join(out,'listening.html'),renderReview(clips),{flag:'wx'});
+ return clips.length;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)(process.argv[2]==='--combine'?combineArchive(process.argv[3],process.argv.slice(5),process.argv[4]):process.argv[2]==='--school'?buildSchoolPage(process.argv[3],process.argv[4]):buildPage(process.argv[2],process.argv[3])).catch(e=>{console.error(e.message);process.exitCode=1;});

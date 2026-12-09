@@ -73,3 +73,9 @@ test('Switching back to approved saga narration preserves the current chapter an
  for(const [paths,i,mode,open] of [[null,1,false,true],[['x'],1,true,true],[['x'],1,false,false],[['x'],5,false,true]]){const e=make(paths,i,mode,open);e.click();assert.equal(e.state().rendered.length,0);}
  assert.match(html,/recordedButton\.hidden=!approvedPaths\|\|recordedMode/);
 });
+
+
+test('Device voice remains available during approved narration',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
+ assert.match(html,/recordedButton\.textContent='▶ Byt till inspelad röst';deviceFallback\.hidden=!recordedMode/);
+});
