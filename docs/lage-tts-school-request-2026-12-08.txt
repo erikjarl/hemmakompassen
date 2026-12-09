@@ -1,1 +1,1 @@
-Owner approved the voice and prioritized all fixed voices. Generate eight fixed public school instructions once, no automatic retries or billing activation. Review before publishing.
+2026-12-09 09:12 CET: owner-authorized single new quota-window attempt for four remaining fixed public school instructions: count,equal,uppercase,lowercase. Stop at first HTTP error; no automatic retry or billing change. Store verified unreviewed originals and listening page.
