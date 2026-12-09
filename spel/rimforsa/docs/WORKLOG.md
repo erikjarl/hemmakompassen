@@ -1,3 +1,7 @@
+## 2026-12-09 – Tryckbara talvagnar
+
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01 / SKOLA-01: 5/5 saga och 11/83 skolklipp integrerade. Taltågets vagnar är nu egna tryckbara högtalarknappar som läser synliga tal separat, utan att avslöja den saknade vagnen; efter rätt svar kan hela talföljden repeteras. Kod 26c3ca67; 186 isolerade DOM-/tal-/progressionskontroller och inline-JS-syntax godkända. Föregående start 48330527058 och Pages-assets 48330527122 godkända; bred UI 48330526785 underkänd. Ny CI/Pages och fysisk hörbar kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. Ingen ny API-begäran eller betalplansändring; kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
+
 ## 2026-12-09 – Monsterräddningens upplästa brouppdrag
 
 **Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01 / SKOLA-01: 5/5 saga och 11/83 skolklipp integrerade. Monsterräddningens brouppdrag och sista ledtråd läser nu talen separat; upprepningsknappen återger hela additionen efter rätt svar. Kod a27416bb; 90 isolerade segment-/manifestkontroller och inline-JS-syntax godkända. Ny CI/Pages och fysisk hörbar kontroll kvar; föregående bred UI underkänd. Inkorg read-only: 0 pending, 2 accepted. Ingen ny API-begäran eller betalplansändring; kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
