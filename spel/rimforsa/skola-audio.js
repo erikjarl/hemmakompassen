@@ -131,6 +131,16 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/finish-3-surprise.wav",
+    "text": "Bra jobbat! Du har klarat tre frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/finish-5-surprise.wav",
+    "text": "Bra jobbat! Du har klarat fem frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/initial-question-end.wav",
     "text": "Vilken bokstav börjar ordet med?",
     "reviewed": true
@@ -301,6 +311,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/monstermat-intro.wav",
+    "text": "Välkommen till monsterrestaurangen! Lyssna på vad monstret vill ha. Lägg rätt antal på tallriken och tryck på Servera. Du kan ta bort mat om det blir för mycket.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/monsterpost-finish.wav",
     "text": "Hurra! Alla fem paket är framme! Tack för hjälpen!",
     "reviewed": true
@@ -308,6 +323,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/monsterraddning-finish.wav",
     "text": "Hurra! Du byggde fem broar och räddade alla monster!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/monsterraddning-intro.wav",
+    "text": "Välkommen till monsterräddningen! Tryck på luckorna i bron för att räkna dem. Välj så många plankor som saknas. När bron är färdig kan monstret gå hem.",
     "reviewed": true
   },
   {
