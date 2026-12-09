@@ -325,7 +325,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=37"></script>
+<script src="./inventory.js?v=38"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -920,8 +920,8 @@ let homeTreasureBalance=0;
    const unlocked=!!set&&set.parts.every(p=>foundParts.has(p.id));
    if(button.hidden===unlocked)button.hidden=!unlocked;visible=visible||unlocked;
    const wait=powers.cooldown(id);
-   const target=id==='frost-crown'&&unlocked&&playing&&!state.inCar&&!state.inHeli&&!wait?powers.frostTarget?.(region,state,monsters.all):null;
-   const text=timedPowerLabel(id,target?.name?'❄️ Frys '+target.name:label);
+   const frostLabel=id==='frost-crown'&&unlocked&&playing&&!state.inCar&&!state.inHeli&&!wait?powers.frostButtonLabel(region,state,monsters.all):label;
+   const text=timedPowerLabel(id,frostLabel);
    if(button.textContent!==text)button.textContent=text;
    const disabled=!playing||state.inCar||state.inHeli||wait>0;if(button.disabled!==disabled)button.disabled=disabled;
   }
@@ -1025,8 +1025,8 @@ let homeTreasureBalance=0;
     if(n===set.total){
      const use=document.createElement('button'),result=document.createElement('p');
      use.type='button';use.className='smallBtn';use.dataset.collectionPower=set.id;
-     const target=frost&&!state.inCar&&!state.inHeli&&!powers.cooldown(set.id)?powers.frostTarget?.(region,state,monsters.all):null;
-     use.textContent=timedPowerLabel(set.id,frost?(target?.name?'❄️ Frys '+target.name:'❄️ Frys monster'):'☀️ Spring snabbare');
+     const frostLabel=frost&&!state.inCar&&!state.inHeli&&!powers.cooldown(set.id)?powers.frostButtonLabel(region,state,monsters.all):'❄️ Frys monster';
+     use.textContent=timedPowerLabel(set.id,frost?frostLabel:'☀️ Spring snabbare');
      use.disabled=!!powers.cooldown(set.id);result.setAttribute('role','status');
      const showFeedback=attachBagPowerFeedback(section,use,result,set.id);
      use.addEventListener('click',()=>{

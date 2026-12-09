@@ -150,8 +150,14 @@
   function eligibleLand(m,region){return m.ready&&m.mode==='wild'&&m.region===region&&region!=='boat'&&(!m.external||m.nativeWild)&&Number.isFinite(m.x)&&Number.isFinite(m.y);}
   function eligible(m,region,from){return eligibleLand(m,region)&&Math.hypot(m.x-from.x,m.y-from.y)<=180;}
   return {
+   frostApproach(region,from,monsters=[]){return nearestTarget(region,from,monsters.filter(m=>eligibleLand(m,region)));},
+   frostButtonLabel(region,from,monsters=[]){
+    const hint=this.frostApproach(region,from,monsters);
+    if(!hint)return '❄️ Frys monster';
+    return hint.distance<=180?'❄️ Frys '+hint.name:'❄️ '+hint.arrow+' Närma dig '+hint.name;
+   },
    frostHint(region,from,monsters=[],labels=REGION_LABELS){
-    const hint=nearestTarget(region,from,monsters.filter(m=>eligibleLand(m,region)));
+    const hint=this.frostApproach(region,from,monsters);
     if(!hint){
      const choices=monsterRegions(region,monsters.filter(m=>eligibleLand(m,m.region)),labels);
      if(choices.length)return 'Inget frysbart monster på den här kartan. Leta i '+choices.slice(0,3).map(p=>p.label).join(', ')+(choices.length>3?' eller andra kartdelar.':'.');
