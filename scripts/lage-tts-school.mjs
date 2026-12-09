@@ -129,7 +129,10 @@ export function selectBatch(ids){
 }
 async function main(){
  const batch=selectBatch(process.env.LAGE_TTS_BATCH);
- const alreadySaved=new Set(['welcome','adventures','surprise','resume','count','equal','uppercase','lowercase','number-0','number-1','number-2']);
+ const live=await readFile('spel/rimforsa/skola-audio.js','utf8');
+ const match=live.match(/const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);/);
+ if(!match)throw Error('Missing live recording manifest');
+ const alreadySaved=new Set(JSON.parse(match[1]).map(r=>r.file.replace(/^school-audio\//,'').replace(/\.wav$/,'')));
  if(batch.some(([id])=>alreadySaved.has(id)))throw Error('Batch contains previously saved recordings; stopped without retry.');
  const key=process.env.GEMINI_API_KEY;if(!key)throw Error('Missing secret');
  checkSources(...await Promise.all(['skola-ui.js','skola-content.js','skola-audio.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html','skola-bokstavsskogen.html','skola-ljusparken.html','skola-monsterpost.html','skola-monsterraddning.html','skola-parldykarna.html','skola-skattjakt.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
