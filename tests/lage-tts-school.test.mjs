@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {entries,schoolRequest,checkSources,selectBatch} from '../scripts/lage-tts-school.mjs';
-test('Seventy-nine fixed school lines match real game text and approved narrator',()=>{
+test('Eighty-three fixed school lines match real game text and approved narrator',()=>{
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8'),content=readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8');
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
- checkSources(ui,content,audio,...mini);assert.equal(entries.length,79);assert.equal(new Set(entries.map(e=>e[0])).size,79);
+ checkSources(ui,content,audio,...mini);assert.equal(entries.length,83);assert.equal(new Set(entries.map(e=>e[0])).size,83);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -90,4 +90,13 @@ test('Arithmetic step speech uses reusable clips and the actual remaining quanti
  const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
  const lines=new Map(entries);for(const mode of ['add','subtract'])for(let n=1;n<=9;n++)assert.deepEqual(window.LageSchoolAudio.speechSegments(fn(mode,n)),[lines.get(mode+'-step'),lines.get(mode+'-remaining'),n+'.']);
  assert.ok(ui.includes('speakTask(arithmeticStepSpeech(q.mode,remaining))'));
+});
+
+
+test('Counting one apple uses correct Swedish singular and fixed reviewed-clip text',()=>{
+ const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'))(window);
+ const lines=new Map(entries);let one=0;for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
+  const q=window.LageSchoolContent.question('count',level,()=>seed/100);
+  if(q.count===1){assert.equal(q.success,lines.get('count-one-correct'));assert.equal(q.guide,lines.get('count-one-guide'));one++;}else if(q.count===0){assert.equal(q.success,lines.get('count-zero-correct'));assert.equal(q.guide,lines.get('count-zero-guide'));}else assert.ok(q.success.includes(q.count+' äpplen'));
+ }assert.ok(one>0);
 });
