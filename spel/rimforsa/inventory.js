@@ -150,9 +150,13 @@
   function eligibleLand(m,region){return m.ready&&m.mode==='wild'&&m.region===region&&region!=='boat'&&(!m.external||m.nativeWild)&&Number.isFinite(m.x)&&Number.isFinite(m.y);}
   function eligible(m,region,from){return eligibleLand(m,region)&&Math.hypot(m.x-from.x,m.y-from.y)<=180;}
   return {
-   frostHint(region,from,monsters=[]){
+   frostHint(region,from,monsters=[],labels=REGION_LABELS){
     const hint=nearestTarget(region,from,monsters.filter(m=>eligibleLand(m,region)));
-    if(!hint)return 'Inget frysbart monster på den här kartan. Prova en annan kartdel.';
+    if(!hint){
+     const choices=monsterRegions(region,monsters.filter(m=>eligibleLand(m,m.region)),labels);
+     if(choices.length)return 'Inget frysbart monster på den här kartan. Leta i '+choices.slice(0,3).map(p=>p.label).join(', ')+(choices.length>3?' eller andra kartdelar.':'.');
+     return 'Inget frysbart monster på den här kartan. Prova en annan kartdel.';
+    }
     if(hint.distance<=180)return hint.name+' är inom räckhåll. Prova Frostkronan igen.';
     return 'Just nu finns '+hint.name+' '+hint.range+' åt '+hint.direction+'. Gå närmare och tryck igen.';
    },

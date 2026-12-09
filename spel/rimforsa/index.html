@@ -325,7 +325,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
 <script src="./monsters.js?v=39"></script>
-<script src="./inventory.js?v=36"></script>
+<script src="./inventory.js?v=37"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
 <script src="./boat-direction-art.js?v=12"></script>
@@ -944,7 +944,7 @@ let homeTreasureBalance=0;
   document.getElementById(buttonId).addEventListener('click',()=>{
    if(!worldIsPlaying()||!bag.completedSet(id)||state.inCar||state.inHeli||powers.cooldown(id))return;
    if(!activateCollectionPower(id)){
-    const feedback=id==='frost-crown'?powers.frostHint(region,state,monsters.all):monsters.all.some(m=>m.mode==='follow'&&m.region===region)?'Lämna monstret i hagen först. Solamuletten sparas.':'Kraften är inte tillgänglig just nu.';
+    const feedback=id==='frost-crown'?powers.frostHint(region,state,monsters.all,ranch.worldNames):monsters.all.some(m=>m.mode==='follow'&&m.region===region)?'Lämna monstret i hagen först. Solamuletten sparas.':'Kraften är inte tillgänglig just nu.';
     document.getElementById('quickPowerNotice').textContent=feedback;audio.speak?.(feedback,'tracking');
    }
    refreshQuickPowers(worldIsPlaying());
@@ -1031,7 +1031,7 @@ let homeTreasureBalance=0;
      const showFeedback=attachBagPowerFeedback(section,use,result,set.id);
      use.addEventListener('click',()=>{
       if(bagOverlay.hidden||!bag.completedSet(set.id)||game.snapshot().hearts<=0)return;
-      if(!activateCollectionPower(set.id,true))result.textContent=state.inCar||state.inHeli?'Gå till fots och försök igen.':frost?powers.frostHint(region,state,monsters.all):monsters.all.some(m=>m.mode==='follow'&&m.region===region)?'Lämna monstret i hagen först. Solamuletten sparas.':'Kraften är inte tillgänglig just nu.';
+      if(!activateCollectionPower(set.id,true))result.textContent=state.inCar||state.inHeli?'Gå till fots och försök igen.':frost?powers.frostHint(region,state,monsters.all,ranch.worldNames):monsters.all.some(m=>m.mode==='follow'&&m.region===region)?'Lämna monstret i hagen först. Solamuletten sparas.':'Kraften är inte tillgänglig just nu.';
       showFeedback();
      });
     }

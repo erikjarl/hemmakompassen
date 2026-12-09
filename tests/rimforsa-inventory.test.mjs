@@ -342,3 +342,9 @@ test('selected tracking destinations resolve live coordinates and reject invalid
  assert.equal(cave().x,219);assert.equal(cave().y,215);assert.equal(cave().kind,'moon-stone');
  found.add('lost-compass-7');assert.equal(cave(),null);t.clear();assert.equal(cave(),null);
 });
+
+
+test('Frostkronan suggests only regions with eligible wild land monsters without spending its charge',()=>{
+ const window={};new Function('window',script)(window);const powers=window.RimforsaInventory.createPowers(),from={x:0,y:0},labels={rimforsa:'Rimforsa',kisa:'Kisa',west:'Ulrika',boat:'Båten',ranch:'Ranchen',tallheden:'Tallheden'},m=(region,more={})=>({id:region,name:region,region,x:100,y:0,ready:true,mode:'wild',...more});
+ const list=[m('kisa'),m('kisa',{id:'kisa2'}),m('west'),m('boat'),m('ranch',{mode:'pen'}),m('tallheden',{external:true}),m('unknown')];const hint=powers.frostHint('rimforsa',from,list,labels);assert.match(hint,/Kisa, Ulrika/);for(const word of ['Båten','Ranchen','Tallheden','unknown'])assert.equal(hint.includes(word),false);assert.match(powers.frostHint('rimforsa',from,[m('rimforsa',{name:'Bosse'})],labels),/Bosse är inom räckhåll/);assert.match(powers.frostHint('rimforsa',from,[m('rimforsa',{x:300,name:'Bosse'}),...list],labels),/Gå närmare/);assert.match(powers.frostHint('rimforsa',from,[],labels),/Prova en annan kartdel/);assert.equal(powers.cooldown('frost-crown'),0);assert.equal(powers.activate('frost-crown',{unlocked:true,region:'rimforsa',from,monsters:list}),null);assert.equal(powers.cooldown('frost-crown'),0);assert.match(powers.frostHint('rimforsa',from,[m('tallheden',{external:true,nativeWild:true})],labels),/Tallheden/);
+});
