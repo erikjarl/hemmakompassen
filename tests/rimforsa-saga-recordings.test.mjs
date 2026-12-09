@@ -79,3 +79,10 @@ test('Device voice remains available during approved narration',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
  assert.match(html,/recordedButton\.textContent='▶ Byt till inspelad röst';deviceFallback\.hidden=!recordedMode/);
 });
+
+
+test('Stale saga speech timeout and chapter continuation cannot cancel a newer action',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');const start=html.indexOf(' function watchVoice('),end=html.indexOf(' function sentences(',start);let seq=0;const timers=new Map();
+ const env=new Function('setTimeout','clearTimeout',"let generation=1,utterance={},voiceTimer=null,stalls=0,advances=0;const dialog={open:true},document={hidden:false};function clearVoiceTimer(){if(voiceTimer!==null){clearTimeout(voiceTimer);voiceTimer=null;}}function cancelVoice(){generation++;clearVoiceTimer();utterance=null;}function updatePauseButton(){}"+html.slice(start,end)+`return {start:()=>watchVoice(utterance,generation,()=>stalls++),started:()=>utterance.onstart(),schedule:()=>scheduleVoiceContinuation(generation,()=>advances++),cancel:cancelVoice,state:()=>({voiceTimer,stalls,advances})};`)((fn,ms)=>{timers.set(++seq,{fn,ms});return seq;},id=>timers.delete(id));
+ env.start();const stale=[...timers.values()][0].fn;env.started();stale();assert.equal(env.state().stalls,0);assert.equal([...timers.values()][0].ms,45000);env.cancel();env.schedule();const gap=[...timers.values()][0].fn;env.schedule();const live=env.state().voiceTimer;gap();assert.equal(env.state().voiceTimer,live);assert.equal(env.state().advances,0);timers.get(live).fn();timers.get(live).fn();assert.equal(env.state().advances,1);
+});

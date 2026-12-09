@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/lage-tts-listening-page.yml'
+      - 'scripts/lage-tts-listening-page.mjs'
   workflow_dispatch:
 permissions:
   contents: read

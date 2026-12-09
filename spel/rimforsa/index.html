@@ -4206,11 +4206,11 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
  function updatePauseButton(){pause.hidden=!(dialog.open&&index>=0&&voiced&&(utterance||recording||voiceTimer!==null));}
  function pauseNarration(){if(!dialog.open||index<0||!voiced||(!utterance&&!recording&&voiceTimer===null))return false;cancelVoice();interrupted=true;updateNextLabel();status.textContent='Uppläsningen är pausad. Tryck Fortsätt lyssna för att höra samma del.';next.focus();return true;}
  pause.addEventListener('click',pauseNarration);
- function watchVoice(u,token,onStall){clearVoiceTimer();const arm=ms=>{clearVoiceTimer();voiceTimer=setTimeout(()=>{if(token!==generation||utterance!==u||!dialog.open)return;cancelVoice();onStall();},ms);};u.onstart=()=>{if(token===generation&&utterance===u)arm(45000);};arm(12000);updatePauseButton();}
+ function watchVoice(u,token,onStall){clearVoiceTimer();let epoch=0;const arm=ms=>{clearVoiceTimer();const current=++epoch;voiceTimer=setTimeout(()=>{if(current!==epoch||token!==generation||utterance!==u||!dialog.open)return;cancelVoice();onStall();},ms);};u.onstart=()=>{if(token===generation&&utterance===u)arm(45000);};arm(12000);updatePauseButton();}
  // A short quiet gap between automatic utterances lets the speech engine settle.
  function scheduleVoiceContinuation(token,callback){
   clearVoiceTimer();
-  voiceTimer=setTimeout(()=>{voiceTimer=null;if(token!==generation||!dialog.open||document.hidden){updatePauseButton();return;}callback();},450);updatePauseButton();
+  const scheduled=setTimeout(()=>{if(token!==generation||voiceTimer!==scheduled)return;voiceTimer=null;if(!dialog.open||document.hidden){updatePauseButton();return;}callback();},450);voiceTimer=scheduled;updatePauseButton();
  }
  function sentences(scene){return scene.text.match(/[^.!?]+[.!?]*/g)?.map(s=>s.trim()).filter(Boolean)||[scene.text];}
  function splitVoice(){return !recordedMode&&(sentenceVoice.checked||shortVoice.checked);}
