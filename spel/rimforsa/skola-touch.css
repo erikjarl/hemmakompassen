@@ -1,0 +1,15 @@
+/* Common touch protection for all school games, including iOS Safari. */
+html, body, body * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body, button, a, [role="button"], canvas { touch-action: manipulation; }
+img, svg, a, button, canvas { -webkit-user-drag: none; }
+/* Preserve legitimate text input and accessibility. */
+input:not([type]), input:is([type="text"],[type="search"],[type="email"],[type="tel"],[type="url"],[type="password"],[type="number"]), textarea, [contenteditable]:not([contenteditable="false"]), [contenteditable]:not([contenteditable="false"]) * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}

@@ -109,3 +109,5 @@ Aktiv arbetsordning och acceptanskrav finns i `spel/rimforsa/ROADMAP.md`; inga �
 ### Gemensam hypnos och skogsplacering (30 november 2026)
 
 2026-11-30 – Ytterligare uttryckliga monsterkrav: MONSTER-04 (alla monster ska kunna hypnotiseras, följa med till hagen och sparas individuellt) och MONSTER-05 (Humpvind och Dudda placeras i skogen på Helvetets portar-kartan, med gångbarhet och bevarad insamling). Aktiva arbetskön omfattar fem uppgifter; rotation enligt ROADMAP.md. Ingen spelkod ändrad i denna dokumentationsbeställning.
+
+**Stående mobilregel för SKOLA-01 (2026-12-09):** Alla lärospelsvyer, även fristående äventyr och nya framtida minispel, ska ladda `skola-touch.css` och `skola-touch.js`. Förhindra blå textmarkering, iOS-långtrycksmenyer, oavsiktlig bild-/länkdragning och dubbeltryckszoom; bevara scrollning, speltryck, tangentbordsfokus och riktig textinmatning. Verifiera att nya sidor inkluderar båda resurserna. Fysisk iOS-testning ännu ej utförd.
