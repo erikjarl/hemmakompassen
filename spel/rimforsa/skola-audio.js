@@ -176,6 +176,126 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/number-27.wav",
+    "text": "Tjugosju.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-28.wav",
+    "text": "Tjugoåtta.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-29.wav",
+    "text": "Tjugonio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-30.wav",
+    "text": "Trettio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-31.wav",
+    "text": "Trettioett.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-32.wav",
+    "text": "Trettiotvå.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-33.wav",
+    "text": "Trettiotre.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-34.wav",
+    "text": "Trettiofyra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-35.wav",
+    "text": "Trettiofem.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-36.wav",
+    "text": "Trettiosex.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-37.wav",
+    "text": "Trettiosju.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-38.wav",
+    "text": "Trettioåtta.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-39.wav",
+    "text": "Trettionio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-40.wav",
+    "text": "Fyrtio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-41.wav",
+    "text": "Fyrtioett.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-42.wav",
+    "text": "Fyrtiotvå.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-43.wav",
+    "text": "Fyrtiotre.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-44.wav",
+    "text": "Fyrtiofyra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-45.wav",
+    "text": "Fyrtiofem.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-46.wav",
+    "text": "Fyrtiosex.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-47.wav",
+    "text": "Fyrtiosju.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-48.wav",
+    "text": "Fyrtioåtta.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-49.wav",
+    "text": "Fyrtionio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-50.wav",
+    "text": "Femtio.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/resume.wav",
     "text": "Vill du fortsätta där du var? Tryck på pilen. Du kan också välja en annan övning.",
     "reviewed": true
