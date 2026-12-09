@@ -1003,83 +1003,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL LETTER FOREST / PICKUP / DELIVERY / RETURN',name);
   await page.locator('#numberFactory').tap();await page.waitForURL('**/skola-talfabriken.html');
   if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  const factoryDigit=n=>page.locator('#digits button').filter({hasText:new RegExp('^'+n+'
-  const adventureLinks=await page.locator('#adventures .adventure-feature').evaluateAll(as=>as.map(a=>a.href));
-  assert.equal(adventureLinks.length,10);assert.equal(new Set(adventureLinks).size,10);
-  assert.equal(await page.locator('.quick-nav a').count(),3);
-  await page.evaluate(()=>window.__schoolSpeech.length=0);
-  await page.locator('#adventureListen').tap();
-  await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.includes('Välj ett äventyr')));
-  await page.locator('#adventureSurprise').tap();
-  await page.waitForURL(url=>adventureLinks.includes(url.href));
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Grouped menu horizontal overflow');
-  console.log('SCHOOL GROUPED ADVENTURES / SPOKEN MENU / SURPRISE',name);
-  const activity=await page.evaluate(async()=>{
-   const events=[];const a=window.LageSchoolAudio.create(()=>{},active=>events.push(active));
-   const initial=a.isSpeaking();
-   a.say('Hej ... A.');const started=a.isSpeaking();
-   await new Promise(r=>setTimeout(r,200));const duringPause=a.isSpeaking();
-   await new Promise(r=>setTimeout(r,600));const finished=a.isSpeaking();
-   a.say('Test');a.cancel();const cancelled=a.isSpeaking();
-   return {initial,started,duringPause,finished,cancelled,events};
-  });
-  assert.deepEqual(activity,{initial:false,started:true,duringPause:true,finished:false,cancelled:false,events:[true,false,true,false]});
-  console.log('SCHOOL SPEECH ACTIVITY / PAUSE / CANCEL',name);
-
-
-
-
-
-
-
-
-
-  await page.close();
-  console.log('SCHOOL ALL ELEVEN ACTIVITIES / PERSISTENCE',name);
-  if(name==='chromium'){
-   const game=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-   await game.addInitScript(()=>localStorage.setItem('lage-saga-seen-v1:guest','1'));
-   await game.goto(base,{waitUntil:'load'});
-   await game.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10,{},{timeout:25000});
-   // Move to a walkable approach to the existing school, then use real map and portal controls.
-   const approach=await game.evaluate(()=>{
-    const t=window.__rimforsaTest,site=t.sites.find(s=>s.name==='Förskolan Hackel');
-    for(let d=20;d<=65;d+=5)for(let i=0;i<16;i++){
-     const x=Math.round(site.x+d*Math.cos(i*Math.PI/8)),y=Math.round(site.y+d*Math.sin(i*Math.PI/8));
-     if(!t.canStand(x,y))continue;
-     t.moveTo(x,y);
-     if(!document.getElementById('schoolPortal').hidden)return {x,y};
-    }return null;
-   });
-   assert(approach,'No walkable school approach');
-   await game.locator('#miniMapBtn').tap();
-   assert(await game.locator('#goSchool').isVisible());
-   await game.locator('#closeMap').tap();
-   await waitVisible(game.locator('#schoolPortal'));
-   assert((await game.locator('#interact').textContent()).includes('rutschkana'));
-   const before=await game.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y,url:location.href}));
-   await game.locator('#schoolPortal').tap();
-   await waitVisible(game.locator('#schoolPortalDialog'));
-   const frame=game.frameLocator('#schoolPortalFrame');
-   await waitVisible(frame.locator('#countStart'));
-   await frame.locator('#schoolBack').tap();
-   await game.locator('#schoolPortalDialog').waitFor({state:'hidden',timeout:10000});
-   await game.waitForFunction(()=>document.getElementById('schoolPortalFrame').getAttribute('src')==='about:blank');
-   assert.deepEqual(await game.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y,url:location.href})),before);
-   await waitVisible(game.locator('#schoolPortal'));
-   await game.locator('#schoolPortal').tap();
-   await waitVisible(frame.locator('#countStart'));
-   await game.locator('#schoolPortalExit').tap();
-   await game.locator('#schoolPortalDialog').waitFor({state:'hidden',timeout:10000});
-   await game.close();
-   console.log('SCHOOL PORTAL / RETURN',name);
-  }
- }finally{await browser.close();}
-}
-)});
+  const factoryDigit=n=>page.locator('#digits button').nth(n);
   await factoryDigit(2).tap();await factoryDigit(4).tap();
   assert.equal(await page.locator('#word').textContent(),'tjugofyra');
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
   await page.locator('#say').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.toLowerCase()==='tjugofyra.'));
   assert.equal(await page.locator('#tens .rod').count(),2);assert.equal(await page.locator('#ones .unit').count(),4);
@@ -1091,7 +1018,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('#send').tap();await waitVisible(page.locator('#next'));
   assert.equal(await page.locator('#stars').textContent(),'⭐☆☆☆☆');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Number factory horizontal overflow');
-  assert.equal(await page.locator('#word').evaluate(e=>getComputedStyle(e).userSelect),'none');
+  assert.equal(await page.locator('#word').evaluate(e=>getComputedStyle(e).userSelect||getComputedStyle(e).webkitUserSelect),'none');
   await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
   console.log('SCHOOL NUMBER FACTORY / COMBINE / SWAP / ROBOT / RETURN',name);
   assert.equal(await page.locator('#adventures .adventure-group').count(),4);
