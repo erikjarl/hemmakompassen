@@ -24,8 +24,22 @@ $('schoolVoicePreview').addEventListener('click',()=>audio.say('Hej! Vi räknar 
 function chooseVoicePreview(lines,recordingFor){return lines.find(line=>recordingFor(line))||lines[0];}
 const voicePreviewSpeech=chooseVoicePreview([schoolWelcomeSpeech,'Räkna äpplena. Vilken siffra visar hur många det är?','Titta på äpplena. Vilken korg har lika många päron som det finns äpplen?','Här är en liten bokstav. Hitta samma stora bokstav.','Här är en stor bokstav. Hitta samma lilla bokstav.'],LageSchoolAudio.recordingFor);
 $('schoolGameVoiceInfo').textContent=LageSchoolAudio.recordingFor(voicePreviewSpeech)?'Här kan du jämföra en godkänd AI-inspelning med enhetens reservröst. Reservrösten används för repliker som saknar inspelning.':'Inget av röstproven har ännu en godkänd inspelning. Du hör därför enhetens svenska reservröst.';
-$('schoolGameVoicePreview').addEventListener('click',()=>audio.say(voicePreviewSpeech));
-$('schoolCompareLocalVoice').addEventListener('click',()=>audio.say(voicePreviewSpeech,false));
+const recordingSelect=$('schoolRecordingSelect');
+const availableRecordingLines=LageSchoolAudio.recordedLines();
+for(const line of availableRecordingLines){
+ const option=document.createElement('option');option.value=line;option.textContent=line;recordingSelect.appendChild(option);
+}
+if(availableRecordingLines.length){
+ recordingSelect.value=availableRecordingLines.includes(voicePreviewSpeech)?voicePreviewSpeech:availableRecordingLines[0];
+ $('schoolRecordingCount').textContent=availableRecordingLines.length+' installerade AI-röstklipp. Välj vilken replik du vill höra.';
+}else{
+ recordingSelect.disabled=true;
+ $('schoolRecordingCount').textContent='Inga installerade AI-röstklipp ännu. Röstprovet använder reservrösten.';
+}
+function selectedPreviewSpeech(){return recordingSelect.value||voicePreviewSpeech;}
+recordingSelect.addEventListener('change',()=>audio.cancel());
+$('schoolGameVoicePreview').addEventListener('click',()=>audio.say(selectedPreviewSpeech()));
+$('schoolCompareLocalVoice').addEventListener('click',()=>audio.say(selectedPreviewSpeech(),false));
 const rearrange=$('rearrangeFruit'),finish=$('finish');
 const recount=$('recountFruit'),helpButton=$('questionHelp');
 const lengthKey='lage-school-length-v1',lengthSelect=$('schoolLength');let sessionLength=5,roundLimit=5;

@@ -46,7 +46,7 @@ test('New school batches produce listening pages only for verified unreviewed or
 test('Voice preview selects the first actually approved candidate and falls back to welcome',()=>{
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const fn=new Function(ui.match(/function chooseVoicePreview[^\n]+/)[0]+';return chooseVoicePreview')();
  const lines=['welcome','count','equal'];for(let mask=0;mask<8;mask++){const selected=lines.filter((_,i)=>mask&(1<<i));assert.equal(fn(lines,line=>selected.includes(line)),selected[0]||lines[0]);}
- assert.ok(ui.includes('audio.say(voicePreviewSpeech,false)'));assert.ok(ui.includes('audio.say(voicePreviewSpeech)'));
+ assert.ok(ui.includes('audio.say(selectedPreviewSpeech(),false)'));assert.ok(ui.includes('audio.say(selectedPreviewSpeech())'));
 });
 
 
@@ -56,4 +56,16 @@ test('A half-second number passes both batch verification and review staging, bu
  const row=make('number-1');assert.equal((await collectSchoolBatch([row],async()=>bytes)).length,1);
  assert.equal((await planReview({approved:{'skola/number-1.wav':digest}},async id=>id.endsWith('manifest.json')?JSON.stringify([row]):bytes)).length,1);
  await assert.rejects(collectSchoolBatch([make('count')],async()=>bytes));
+});
+
+test('Installed recording selector lists actual playable lines without exposing a mutable manifest',()=>{
+ const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const api=window.LageSchoolAudio,lines=api.recordedLines();assert.ok(lines.length>=11);assert.equal(new Set(lines).size,lines.length);
+ for(const line of lines)assert.ok(api.recordingFor(line));
+ lines.length=0;assert.ok(api.recordedLines().length>=11);
+ const r={file:'school-audio/test.wav',text:'Hej!',reviewed:true};
+ assert.deepEqual(api.recordedLines([r]),['Hej!']);assert.deepEqual(api.recordedLines([r,r]),[]);
+ assert.deepEqual(api.recordedLines([{...r,reviewed:false}]),[]);assert.deepEqual(api.recordedLines([{...r,text:'M.'}]),[]);
+ const html=readFileSync(new URL('../spel/rimforsa/skola.html',import.meta.url),'utf8');
+ assert.ok(html.includes('id="schoolRecordingSelect"'));assert.ok(html.includes('for="schoolRecordingSelect"'));
 });

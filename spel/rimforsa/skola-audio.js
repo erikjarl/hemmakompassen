@@ -195,5 +195,10 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  }
  return {say,cancel,configure,voices,selectedVoiceId,watchVoices,isSpeaking};
 }
-root.LageSchoolAudio={create,speechSegments,recordingFor,standaloneNumber};
+// Return a copy of the playable fixed lines, not the mutable manifest itself.
+function recordedLines(records=approvedRecordings){
+ if(!Array.isArray(records))return [];
+ return [...new Set(records.map(r=>r?.text).filter(t=>typeof t==='string'&&recordingFor(t,records)))];
+}
+root.LageSchoolAudio={create,speechSegments,recordingFor,standaloneNumber,recordedLines};
 })(typeof window!=='undefined'?window:globalThis);
