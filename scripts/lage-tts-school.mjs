@@ -89,7 +89,8 @@ export const entries=Object.freeze([
   ["number-7","Sju."],
   ["number-8","Åtta."],
   ["number-9","Nio."],
-  ["number-10","Tio."]
+  ["number-10","Tio."],
+  ["number-question","Vilket tal hör du?"]
 ].map(Object.freeze));
 export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
