@@ -931,12 +931,21 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   }
 ]);
+// These spelled names are used as independent letter cues in the letter adventures.
+const letterCueAliases=Object.freeze({ess:'S.',ell:'L.',be:'B.',kå:'K.'});
+function standaloneLetter(text){
+ if(typeof text!=='string')return null;
+ const cue=text.normalize('NFC').trim();
+ if(/^[A-LO-ZÅÄÖa-lo-zåäö]\.?$/u.test(cue))return cue.replace(/\.$/,'').toLocaleUpperCase('sv-SE')+'.';
+ const name=cue.match(/^([\p{L}]+)\.$/u)?.[1]?.toLocaleLowerCase('sv-SE');
+ return name&&Object.hasOwn(letterCueAliases,name)?letterCueAliases[name]:null;
+}
 function recordingFor(text,records=approvedRecordings){
  if(typeof text!=='string'||!Array.isArray(records)||speechSegments(text).includes(M_TOKEN))return null;
  // Whitespace and Unicode composition do not change the words of a fixed line.
  const normalize=t=>typeof t==='string'?t.normalize('NFC').trim().replace(/\s+/gu,' '):null;
  const exact=records.filter(r=>normalize(r?.text)===normalize(text));
- const canonical=standaloneNumber(text);
+ const canonical=standaloneNumber(text)||standaloneLetter(text);
  const matches=exact.length?exact:canonical?records.filter(r=>r?.text===canonical):[];
  if(matches.length!==1)return null;
  const r=matches[0];
@@ -1055,5 +1064,5 @@ function recordedLines(records=approvedRecordings){
  if(!Array.isArray(records))return [];
  return [...new Set(records.map(r=>r?.text).filter(t=>typeof t==='string'&&recordingFor(t,records)))];
 }
-root.LageSchoolAudio={create,speechSegments,recordingFor,standaloneNumber,recordedLines};
+root.LageSchoolAudio={create,speechSegments,recordingFor,standaloneNumber,standaloneLetter,recordedLines};
 })(typeof window!=='undefined'?window:globalThis);

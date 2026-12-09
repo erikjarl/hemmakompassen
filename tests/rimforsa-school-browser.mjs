@@ -834,9 +834,9 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('#start').tap();
   const magicLetters=[];
   for(let i=0;i<5;i++){
-   await page.waitForFunction(()=>['A.','O.','M.','ess.','ell.'].includes(window.__schoolSpeech.at(-1)?.text));
+   await page.waitForFunction(()=>['A.','O.','M.','S.','L.'].includes(window.__schoolSpeech.at(-1)?.text));
    const nameSpoken=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
-   const target=({'A.':'A','O.':'O','M.':'M','ess.':'S','ell.':'L'})[nameSpoken];magicLetters.push(target);
+   const target=({'A.':'A','O.':'O','M.':'M','S.':'S','L.':'L'})[nameSpoken];magicLetters.push(target);
     if(target==='M'){
      assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.source),'phoneme-m');
      await page.evaluate(()=>window.__schoolSpeech.length=0);
@@ -1015,7 +1015,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await page.evaluate(()=>window.__schoolSpeech.length=0);
    await page.locator('#goalListen').tap();
    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-   const forestSound=({'A':'a.','M':'M.','S':'ess.','L':'ell.','O':'o.'})[target];
+   const forestSound=({'A':'A.','M':'M.','S':'S.','L':'L.','O':'O.'})[target];
    assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),forestSound.toLowerCase());
    for(const tile of [tiles.find(x=>x.id!==target),tiles.find(x=>x.id===target)]){
     for(const n of divePath(15,tile.pos,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
@@ -1025,7 +1025,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     await page.evaluate(()=>window.__schoolSpeech.length=0);
     await page.locator('#carryListen').tap();
     await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-    assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),({'A':'a.','M':'m.','S':'ess.','L':'ell.','O':'o.'})[tile.id]);
+    assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),({'A':'a.','M':'m.','S':'s.','L':'l.','O':'o.'})[tile.id]);
     for(const n of divePath(tile.pos,15,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
     assert.equal(await page.locator('#carry').textContent(),tile.id);
     await page.locator('#action').tap();

@@ -223,3 +223,37 @@ test('playing events without real progress cannot postpone the stalled-recording
   [...timers.values()][0].fn();assert.equal(spoken[0].text,'Tre.');assert.equal(c.paused,true);assert.deepEqual(events,[true]);spoken[0].onend();assert.deepEqual(events,[true,false]);
  }
 });
+
+test('letter adventures reuse recorded symbols for independent Swedish letter cues',()=>{
+ const window={};runInNewContext(source,{window});
+ const {recordingFor,standaloneLetter,speechSegments}=window.LageSchoolAudio;
+ const symbols='ABCDEFGHIJKLNOPQRSTUVWXYZÅÄÖ';
+ for(const symbol of symbols){
+  const canonical=symbol+'.',path=recordingFor(canonical);
+  assert.ok(path?.startsWith('./school-audio/letter-'),canonical);
+  for(const cue of [symbol,symbol.toLowerCase(),symbol.toLowerCase()+'.',canonical.normalize('NFD')])
+   assert.equal(recordingFor(cue),path,cue);
+ }
+ for(const [cue,symbol] of Object.entries({'ess.':'S.','ell.':'L.','be.':'B.','kå.':'K.'}))
+  assert.equal(recordingFor(cue),recordingFor(symbol),cue);
+ for(const cue of ['M.','m','em.','be','be om hjälp.','en ess.','ell och ess.','mamma','tjugofyra.','24.'])
+  assert.equal(standaloneLetter(cue),null,cue);
+ assert.deepEqual(Array.from(speechSegments('M.')),['[[phoneme-m]]']);
+ const record={text:'S.',file:'school-audio/letter-18.wav',reviewed:true};
+ assert.equal(recordingFor('ess.',[record,record]),null);
+ assert.equal(recordingFor('ess.',[{...record,reviewed:false}]),null);
+ const exact={text:'ess.',file:'school-audio/exact.wav',reviewed:true};
+ assert.equal(recordingFor('ess.',[record,exact]),'./'+exact.file);
+});
+test('letter cue segments use recordings before device synthesis and keep original fallback text',()=>{
+ const played=[],spoken=[],timers=new Map();let seq=0;
+ const window={Audio:class{constructor(path){this.path=path;played.push(this);}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}},
+  SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},speechSynthesis:{getVoices:()=>[{name:'Local',lang:'sv-SE',localService:true}],speak:u=>spoken.push(u),cancel(){}},
+  setTimeout:(fn,ms)=>{timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
+ runInNewContext(source,{window});const audio=window.LageSchoolAudio.create();
+ audio.say('Lyssna! ... ess.');assert.equal(spoken.at(-1).text,'Lyssna!');
+ spoken.at(-1).onend();const [id,t]=[...timers.entries()].find(([id,t])=>t.ms===500);timers.delete(id);t.fn();
+ assert.equal(played.at(-1).path,window.LageSchoolAudio.recordingFor('S.'));
+ assert.equal(spoken.length,1);played.at(-1).onerror();assert.equal(spoken.at(-1).text,'ess.');
+ spoken.at(-1).onend();assert.equal(audio.isSpeaking(),false);
+});
