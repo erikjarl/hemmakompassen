@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {entries,schoolRequest,checkSources,selectBatch} from '../scripts/lage-tts-school.mjs';
-test('Seventy-one fixed school lines match real game text and approved narrator',()=>{
+test('Seventy-three fixed school lines match real game text and approved narrator',()=>{
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8'),content=readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8');
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
- checkSources(ui,content,audio,...mini);assert.equal(entries.length,71);assert.equal(new Set(entries.map(e=>e[0])).size,71);
+ checkSources(ui,content,audio,...mini);assert.equal(entries.length,73);assert.equal(new Set(entries.map(e=>e[0])).size,73);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -72,5 +72,14 @@ test('Comparison questions and feedback use exact reusable clips without changin
  const lines=new Map(entries);for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
   const q=window.LageSchoolContent.question('compare',level,()=>seed/100),more=q.prompt.includes('flest'),id=more?'compare-most':'compare-least';
   assert.equal(q.prompt,lines.get(id));assert.equal(q.success,lines.get(id+'-correct'));assert.equal(q.target,(more?q.groups[0]>q.groups[1]:q.groups[0]<q.groups[1])?'left':'right');
+ }
+});
+
+
+test('Quantity questions separate reusable recorded instructions from the changing number',()=>{
+ const window={};for(const file of ['skola-content.js','skola-audio.js'])new Function('window',readFileSync(new URL('../spel/rimforsa/'+file,import.meta.url),'utf8'))(window);
+ const lines=new Map(entries);for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
+  const q=window.LageSchoolContent.question('quantity',level,()=>seed/100);
+  assert.deepEqual(window.LageSchoolAudio.speechSegments(q.prompt),[lines.get('quantity-intro'),q.target+'.',lines.get('quantity-question')]);assert.ok(q.options.includes(q.target));assert.equal(q.count,Number(q.target));
  }
 });
