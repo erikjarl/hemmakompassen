@@ -1,2 +1,2 @@
-2026-12-09: one real batch of 26 numbers (75–100), no pilot request or manual listening. Single request, split automatically, preserve raw audio, no automatic retry, no billing change.
-number-75,number-76,number-77,number-78,number-79,number-80,number-81,number-82,number-83,number-84,number-85,number-86,number-87,number-88,number-89,number-90,number-91,number-92,number-93,number-94,number-95,number-96,number-97,number-98,number-99,number-100
+2026-12-09: one real batch of 28 Swedish letter names, excluding M (existing phoneme retained). No pilot request or manual listening. Single request, split automatically, preserve raw audio, no automatic retry, no billing change.
+letter-01,letter-02,letter-03,letter-04,letter-05,letter-06,letter-07,letter-08,letter-09,letter-10,letter-11,letter-12,letter-13,letter-14,letter-15,letter-16,letter-17,letter-18,letter-19,letter-20,letter-21,letter-22,letter-23,letter-24,letter-25,letter-26,letter-27,letter-28
