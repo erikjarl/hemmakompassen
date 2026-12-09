@@ -1,6 +1,9 @@
 (function(root){
 'use strict';
 const numberQuestionIntro='Vilket tal hör du?';
+const letterQuestionIntro='Vilken bokstav hör du?';
+const initialQuestionIntro='Lyssna på ordet:';
+const initialQuestionEnd='Vilken bokstav börjar ordet med?';
 const letters=[{symbol:'A',name:'a'},{symbol:'O',name:'o'},{symbol:'M',name:'em'},{symbol:'S',name:'ess'},{symbol:'L',name:'ell'},{symbol:'E',name:'e'},{symbol:'I',name:'i'},{symbol:'R',name:'ärr'}];
 const alphabet=[...letters,...'BTNUFKDGHÅÄÖPVJCXYZQW'.split('').map(symbol=>({symbol}))];
 // Keep initial-letter words concrete and omit uncommon or ambiguous spellings (C, Q, W, X, Z).
@@ -69,7 +72,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const oldSize=tier>1?[3,5,8,16,24][tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=oldSize,rng);
   const words=initialWords[target.symbol],word=words[Math.floor(rng()*words.length)]||words[0];
   const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
-  return {mode,target:target.symbol,options,word,picture:initialPictures[word],visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:'Lyssna på ordet: ... '+word+'. Vilken bokstav börjar ordet med?',guide:word+' börjar med bokstaven: '+target.symbol+'. Titta på bokstaven och försök igen.',success:'Ja! '+word+' börjar med bokstaven: '+target.symbol+'.'};
+  return {mode,target:target.symbol,options,word,picture:initialPictures[word],visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:initialQuestionIntro+' ... '+word+'. ... '+initialQuestionEnd,guide:word+' börjar med bokstaven: '+target.symbol+'. Titta på bokstaven och försök igen.',success:'Ja! '+word+' börjar med bokstaven: '+target.symbol+'.'};
  }
  if(mode==='compare'){
   const max=[3,5,10][tier-1],pairs=[];
@@ -91,7 +94,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
  const prior=tier>1?(mode==='count'?[3,5,10]:[3,5,8,16,29])[tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>mode==='count'?(Number(x.symbol)===0||Number(x.symbol)>prior):pool.indexOf(x)>=prior,rng);
  const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
  const count=mode==='count'?Number(target.symbol):0;
- return {mode,target:target.symbol,options,count,visualPrompt:mode==='letter'?'Lyssna! Vilken bokstav hör du?':undefined,prompt:mode==='count'?'Räkna äpplena. Vilken siffra visar hur många det är?':'Vilken bokstav hör du? ... '+target.symbol+'.',guide:mode==='count'?(count===0?'Korgen är tom. Noll betyder inga äpplen. Hitta siffran noll.':'Räkna ett äpple i taget. Det är '+count+' äpplen. Hitta siffran '+count+'.'):'Titta här. Bokstaven: '+target.symbol+'. Hitta samma bokstav.',success:mode==='count'?(count===0?'Ja! Noll äpplen. Korgen är tom.':'Ja! '+count+' äpplen.'):'Ja! Det är bokstaven: '+target.symbol+'.'};
+ return {mode,target:target.symbol,options,count,visualPrompt:mode==='letter'?'Lyssna! Vilken bokstav hör du?':undefined,prompt:mode==='count'?'Räkna äpplena. Vilken siffra visar hur många det är?':letterQuestionIntro+' ... '+target.symbol+'.',guide:mode==='count'?(count===0?'Korgen är tom. Noll betyder inga äpplen. Hitta siffran noll.':'Räkna ett äpple i taget. Det är '+count+' äpplen. Hitta siffran '+count+'.'):'Titta här. Bokstaven: '+target.symbol+'. Hitta samma bokstav.',success:mode==='count'?(count===0?'Ja! Noll äpplen. Korgen är tom.':'Ja! '+count+' äpplen.'):'Ja! Det är bokstaven: '+target.symbol+'.'};
 }
 root.LageSchoolContent={question};
 })(typeof window!=='undefined'?window:globalThis);
