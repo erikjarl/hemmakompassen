@@ -35,10 +35,10 @@ jobs:
           const order=JSON.parse(fs.readFileSync('originals/batch-order.json','utf8'));
           const expected=Array.from({length:24},(_,i)=>entries.find(e=>e[0]==='number-'+(51+i)));
           if(JSON.stringify(order)!==JSON.stringify(expected))throw Error('Unexpected order');
-          validateWav(raw,.25);
-          let data=null;
-          for(let p=12;p+8<=raw.length;){const n=raw.readUInt32LE(p+4);if(p+8+n>raw.length)throw Error('Truncated WAV');if(raw.toString('ascii',p,p+4)==='data')data=raw.subarray(p+8,p+8+n);p+=8+n+(n%2);}
-          if(!data||data.length%2)throw Error('Missing PCM');
+          if(raw.length<44||raw.length>24000*2*300+65536||raw.toString('ascii',0,4)!=='RIFF'||raw.toString('ascii',8,12)!=='WAVE'||raw.readUInt32LE(4)!==raw.length-8)throw Error('Invalid batch WAV');
+          let data=null,format=false;
+          for(let p=12;p+8<=raw.length;){const n=raw.readUInt32LE(p+4);if(p+8+n>raw.length)throw Error('Truncated WAV');const id=raw.toString('ascii',p,p+4);if(id==='fmt '&&n>=16)format=raw.readUInt16LE(p+8)===1&&raw.readUInt16LE(p+10)===1&&raw.readUInt32LE(p+12)===24000&&raw.readUInt16LE(p+22)===16;if(id==='data')data=raw.subarray(p+8,p+8+n);p+=8+n+(n%2);}
+          if(!format||!data||data.length%2||data.length>24000*2*300)throw Error('Invalid batch PCM');
           const samples=Int16Array.from({length:data.length/2},(_,i)=>data.readInt16LE(i*2));
           const frame=480,rms=[];
           for(let i=0;i<samples.length;i+=frame){let sum=0,end=Math.min(samples.length,i+frame);for(let j=i;j<end;j++)sum+=samples[j]**2;rms.push(Math.sqrt(sum/(end-i)));}
