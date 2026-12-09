@@ -2,7 +2,7 @@
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {requestBody,audioBlock,validateWav} from './lage-tts-sample.mjs';
+import {requestBody,audioBlock,validateWav,schoolMinimumSeconds} from './lage-tts-sample.mjs';
 export const entries=Object.freeze([
   [
     "welcome",
@@ -129,6 +129,8 @@ export function selectBatch(ids){
 }
 async function main(){
  const batch=selectBatch(process.env.LAGE_TTS_BATCH);
+ const alreadySaved=new Set(['welcome','adventures','surprise','resume','count','equal','uppercase','lowercase','number-0']);
+ if(batch.some(([id])=>alreadySaved.has(id)))throw Error('Batch contains previously saved recordings; stopped without retry.');
  const key=process.env.GEMINI_API_KEY;if(!key)throw Error('Missing secret');
  checkSources(...await Promise.all(['skola-ui.js','skola-content.js','skola-audio.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html','skola-bokstavsskogen.html','skola-ljusparken.html','skola-monsterpost.html','skola-monsterraddning.html','skola-parldykarna.html','skola-skattjakt.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
  const dir='lage-tts-school-review';await mkdir(dir,{recursive:true});
@@ -136,11 +138,13 @@ async function main(){
  for(const [id,text] of batch){
   const res=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(schoolRequest(id)),signal:AbortSignal.timeout(120000),redirect:'error'});
   if(!res.ok)throw Error('Gemini HTTP '+res.status+'; stopped without retry.');
-  const bytes=Buffer.from(audioBlock(await res.json()),'base64'),duration=validateWav(bytes),file=id+'.wav';
+  let bytes,duration;const file=id+'.wav';
+  try{bytes=Buffer.from(audioBlock(await res.json()),'base64');}catch{throw Error('Audio response rejected for '+id+'; stopped without retry.');}
+  try{duration=validateWav(bytes,schoolMinimumSeconds(id));}catch(e){const safe=['Invalid or oversized WAV.','Truncated WAV chunk.','Unexpected PCM layout or duration.','Silent audio.'];throw Error('WAV rejected for '+id+': '+(safe.includes(e.message)?e.message:'Unknown WAV validation error.')+' Stopped without retry.');}
   await writeFile(dir+'/'+file,bytes,{flag:'wx'});
   manifest.push({file,text,duration,sha256:createHash('sha256').update(bytes).digest('hex'),reviewed:false});
   await writeFile(dir+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');
   console.log('Validated '+id+': '+duration.toFixed(1)+' seconds');
  }
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(/^Gemini HTTP [0-9]+;/.test(e.message)?e.message:'Generation stopped: check secret, sources or WAV validation.');process.exitCode=1;});
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(/^(?:Gemini HTTP [0-9]+;|Audio response rejected for [a-z0-9-]+;|WAV rejected for [a-z0-9-]+:|Batch contains previously saved recordings;)/.test(e.message)?e.message:'Generation stopped: check secret, sources or WAV validation.');process.exitCode=1;});
