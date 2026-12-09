@@ -1,0 +1,39 @@
+name: Lage - stage explicitly approved voice recordings
+on:
+  workflow_dispatch:
+    inputs:
+      approval_json:
+        description: Paste contents of listening approval JSON (not a secret)
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-originals-unreviewed-2026-12-08
+          run-id: 48176547332
+          github-token: ${{ github.token }}
+          path: originals
+      - name: Verify originals and stage explicitly selected recordings
+        env:
+          APPROVAL_JSON: ${{ inputs.approval_json }}
+        run: |
+          node scripts/lage-tts-archive.mjs originals
+          node -e 'const fs=require("node:fs"); const data=JSON.parse(process.env.APPROVAL_JSON); fs.writeFileSync("approval.json",JSON.stringify(data),{flag:"wx"})'
+          node scripts/lage-tts-review.mjs originals approval.json reviewed-staging
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lage-reviewed-staging-not-published
+          path: reviewed-staging/
+          if-no-files-found: error
+          retention-days: 30
