@@ -30,7 +30,7 @@ test('offline batch installs valid WAV in a temporary game, preserves old audio 
   const source='const approvedRecordings=Object.freeze('+JSON.stringify([old])+');\n';
   await writeFile(join(root,'skola-audio.js'),source);
   await writeFile(join(root,old.file),'existing fixture');
-  const pages=['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt'];
+  const pages=['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt','skola-talfabriken'];
   for(const [i,page] of pages.entries())await writeFile(join(root,page+'.html'),'<script src="./skola-audio.js?v='+(i===0?24:23)+'"></script>');
   const wav=Buffer.alloc(24044);wav.write('RIFF',0);wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(24000,24);wav.writeUInt32LE(48000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(24000,40);wav.writeInt16LE(1234,44);
   const row={file:'number-3.wav',text:'Tre.',duration:.5,sha256:createHash('sha256').update(wav).digest('hex'),reviewed:false};
