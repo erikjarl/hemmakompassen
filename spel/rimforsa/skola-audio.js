@@ -62,6 +62,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   try{
    const a=new root.Audio(path);recording=a;
    a.playbackRate=rate/.88;
+   if('preservesPitch' in a)a.preservesPitch=true;
    const active=()=>!settled&&current===token&&recording===a;
    // Keep a short progress watchdog; a stalled recording must not hold the lesson hostage.
    let lastPosition=-1,waiting=false;
@@ -109,7 +110,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    if(allowSegmentRecording&&segmentPaths[index])return playRecording(segmentPaths[index],()=>play(index,false),()=>advance(index));
    if(!voice||!root.SpeechSynthesisUtterance){failed();return false;}
    try{
-    const u=new root.SpeechSynthesisUtterance(segments[index]);utterance=u;
+    const u=new root.SpeechSynthesisUtterance(standaloneNumber(segments[index])||segments[index]);utterance=u;
     u.voice=voice;u.lang=voice.lang||'sv-SE';u.rate=speechRate;
     const active=()=>current===token&&utterance===u;
     u.onstart=()=>{if(!active())return;clearTimer();timer=root.setTimeout(failed,30000);};
