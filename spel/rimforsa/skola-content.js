@@ -80,7 +80,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const prior=tier>1?[3,5,10][tier-2]:0,pair=choose(pairs,previous,p=>p.a+':'+p.b,p=>Math.max(p.a,p.b)>prior,rng);
   const more=tier===1||rng()<.5,target=(more?pair.a>pair.b:pair.a<pair.b)?'left':'right';
   const word=more?'flest':'färst';
-  return {mode,target,key:pair.a+':'+pair.b,groups:[pair.a,pair.b],options:['left','right'],prompt:'Vilken korg har '+word+' äpplen?',guide:'Här är '+pair.a+' äpplen, och där är '+pair.b+'. Välj korgen med '+word+' äpplen.',success:'Ja! Den korgen har '+word+' äpplen.'};
+  return {mode,target,key:pair.a+':'+pair.b,groups:[pair.a,pair.b],options:['left','right'],prompt:more?'Vilken korg har flest äpplen?':'Vilken korg har färst äpplen?',guide:'Här är '+pair.a+' äpplen, och där är '+pair.b+'. Välj korgen med '+word+' äpplen.',success:more?'Ja! Den korgen har flest äpplen.':'Ja! Den korgen har färst äpplen.'};
  }
  if(mode==='add'||mode==='subtract'){
   const max=[3,5,10][tier-1],pairs=[],add=mode==='add';
