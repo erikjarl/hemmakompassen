@@ -1057,7 +1057,16 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('#clear').tap();
   await page.locator('#mission').tap();await page.locator('#hint').tap();
   const code=(await page.locator('#request').textContent()).match(/\d{2}/)[0];
-  await factoryDigit(Number(code[0])).tap();await factoryDigit(Number(code[1])).tap();
+  await factoryDigit(Number(code[0])).tap();await factoryDigit((Number(code[1])+1)%10).tap();
+  await page.locator('#send').tap();
+  assert(await page.locator('#left').evaluate(e=>e.classList.contains('correct-place')));
+  assert(await page.locator('#right').evaluate(e=>e.classList.contains('repair-place')));
+  assert.equal(await page.locator('#right').getAttribute('aria-pressed'),'true');
+  assert.match(await page.locator('#feedback').textContent(),/höger/);
+  await factoryDigit(Number(code[1])).tap();
+  assert.equal(await page.locator('#left').textContent(),code[0]);
+  assert.equal(await page.locator('#right').textContent(),code[1]);
+  assert.equal(await page.locator('.repair-place').count(),0);
   await page.locator('#send').tap();await waitVisible(page.locator('#next'));
   assert.equal(await page.locator('#stars').textContent(),'⭐☆☆☆☆');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Number factory horizontal overflow');
