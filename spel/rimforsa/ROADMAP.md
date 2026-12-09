@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 / SKOLA-01 – Monsterrestaurangens upplästa tallriksräkning.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – Pärldykarnas frivilliga kompasshjälp.**
 
 **NÄSTA ROTATIONSPOSITION: number-3..6 när kvot tillåter; annars konkret återanvändning av röster/speluppgifter, inga automatiska omförsök.**
 
@@ -56,7 +56,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och tekniskt kontrollerade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Hörbar kvalitetskontroll är frivillig och blockerar inte färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01 / SKOLA-01: 5/5 saga och 11/83 skolklipp integrerade. Monsterrestaurangen har nu stor knapp för synligt och uppläst antal på tallriken, även noll och efter servering; befintliga inspelade tal återanvänds. Kod 6857ed22; 84 isolerade DOM-/tal-/tillståndskontroller och inline-JS-syntax godkända. Föregående start 48333576314 föll på Taltågets gamla testselektor (högtalarsymbolen i texten); korrigerat selektor och utökat browserprov för både vagnar och tallrik, testcommit 7f458886. Föregående assets 48333576136 godkänd, bred UI 48333576280 underkänd; ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. Ingen ny API-begäran eller betalplansändring; kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
+**Senaste avslutningsnotis:** 2026-12-09 – SKOLA-01: Pärldykarna har frivillig kompasshjälp som markerar och läser nästa steg mot närmaste kvarvarande pärla eller ubåten när rätt antal uppnåtts, utan att flytta spelaren. Kod dbe6bc87; 150 simulerade dyk, 1398 steg, 8718 isolerade kontroller och inline-JS-syntax godkända. Browserprov för hjälp och retur 7c02466a. Föregående start 48336835135 och assets 48336835281 godkända, bred UI 48336835401 underkänd; ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
