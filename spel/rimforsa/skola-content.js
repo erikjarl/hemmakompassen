@@ -58,7 +58,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const target=choose(pool,previous,x=>x,x=>Number(x)===0||Number(x)>prior,rng),count=Number(target);
   const distractors=pool.filter(x=>x!==target).sort((a,b)=>Math.abs(Number(a)-count)-Math.abs(Number(b)-count)).slice(0,2);
   const options=shuffle([target,...distractors],rng),label=count===0?'noll äpplen':count===1?'ett äpple':count+' äpplen';
-  return {mode,target,options,count,cue:target,visualPrompt:'Hitta rätt antal äpplen!',prompt:'Titta på siffran: ... '+target+'. Vilken korg har '+label+'?',guide:count===0?'Noll betyder att det inte finns några äpplen. Välj den tomma korgen.':'Räkna äpplena i korgarna. Siffran '+target+' betyder '+label+'. Försök igen.',success:'Ja! '+label+'.'};
+  return {mode,target,options,count,cue:target,visualPrompt:'Hitta rätt antal äpplen!',prompt:['Titta på siffran:',target+'.','Vilken korg har så många äpplen?'].join(' ... '),guide:count===0?'Noll betyder att det inte finns några äpplen. Välj den tomma korgen.':'Räkna äpplena i korgarna. Siffran '+target+' betyder '+label+'. Försök igen.',success:'Ja! '+label+'.'};
  }
  if(mode==='case'){
   const sizes=[3,5,8,16,29],pool=alphabet.slice(0,sizes[tier-1]),prior=tier>1?sizes[tier-2]:0;
