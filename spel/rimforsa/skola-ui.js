@@ -21,9 +21,11 @@ rateSelect.addEventListener('change',()=>{audioSettings.rate=Number(rateSelect.v
 muteSelect.addEventListener('change',()=>{audioSettings.muted=muteSelect.checked;applySchoolAudio();});
 const schoolWelcomeSpeech='Välkommen till Lages läräventyr! Här finns äventyr med monster, tåg, bokstäver och mycket mer. Du kan också välja talövningar eller bokstavsövningar. Tryck på en bild för att börja spela.';
 $('schoolVoicePreview').addEventListener('click',()=>audio.say('Hej! Vi räknar tillsammans: ... ett ... två ... tre. Nu lyssnar vi på bokstaven: ... A.',false));
-$('schoolGameVoiceInfo').textContent=LageSchoolAudio.recordingFor(schoolWelcomeSpeech)?'Välkomstfrasen har en godkänd inspelning. Reservrösten används om ljudfilen inte kan spelas.':'Välkomstfrasen har ännu ingen godkänd inspelning. Spelrösten använder därför enhetens svenska reservröst.';
-$('schoolGameVoicePreview').addEventListener('click',()=>audio.say(schoolWelcomeSpeech));
-$('schoolCompareLocalVoice').addEventListener('click',()=>audio.say(schoolWelcomeSpeech,false));
+function chooseVoicePreview(lines,recordingFor){return lines.find(line=>recordingFor(line))||lines[0];}
+const voicePreviewSpeech=chooseVoicePreview([schoolWelcomeSpeech,'Räkna äpplena. Vilken siffra visar hur många det är?','Titta på äpplena. Vilken korg har lika många päron som det finns äpplen?','Här är en liten bokstav. Hitta samma stora bokstav.','Här är en stor bokstav. Hitta samma lilla bokstav.'],LageSchoolAudio.recordingFor);
+$('schoolGameVoiceInfo').textContent=LageSchoolAudio.recordingFor(voicePreviewSpeech)?'Här kan du jämföra en godkänd AI-inspelning med enhetens reservröst. Reservrösten används för repliker som saknar inspelning.':'Inget av röstproven har ännu en godkänd inspelning. Du hör därför enhetens svenska reservröst.';
+$('schoolGameVoicePreview').addEventListener('click',()=>audio.say(voicePreviewSpeech));
+$('schoolCompareLocalVoice').addEventListener('click',()=>audio.say(voicePreviewSpeech,false));
 const rearrange=$('rearrangeFruit'),finish=$('finish');
 const recount=$('recountFruit'),helpButton=$('questionHelp');
 const lengthKey='lage-school-length-v1',lengthSelect=$('schoolLength');let sessionLength=5,roundLimit=5;
