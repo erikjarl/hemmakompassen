@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – 17 tidigare inspelade fraser räddade med lokal ordtidsjustering.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – ytterligare 6 fraser räddade från sparade ordtidsstämplar.**
 
-**NÄSTA ROTATIONSPOSITION: BATCH-TTS – kontrollera de 13 återstående fraserna i sparad råfil/ordtidsstämplar, därefter kvarvarande fasta skolfraser (47 totalt saknas).**
+**NÄSTA ROTATIONSPOSITION: BATCH-TTS – 34 ännu aldrig genererade skolfraser, börja med korta, därefter 7 osäkra tidigare inspelade fraser (41 totalt saknas).**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-09 – BATCH-TTS: Räddade 17 av 30 tidigare inspelade fasta skolfraser utan nytt Gemini-anrop med lokal faster-whisper (small, svenska, ordtidsstämplar) och unika exakta ordmatchningar, sannolikhetsgränser samt tysta klippgränser. Workflow 8c39a16f blockerades först av saknat requests-paket; åtgärdat 84939858, körning 48415360225, artifact 16340485413 med råfil/ordtider/17 klipp. 19 integrationstester godkända, main cd706d6, manifest återläst 154/201, 101/101 tal, 28 bokstavsnamn plus separat M-fonem, saga 5/5. 13 av råbatchens 30 fraser återstår, 47 fasta skolfraser totalt saknas. Ingen provlyssning, inga nya Gemini-anrop eller betalplansändring. Inkorg 0 pending, 3 accepted. Tidigare bred UI-körning 48392429469: game-contracts godkända, visual misslyckades på 51 funktionella/backendtester huvudsakligen i Hemmakompassen (t.ex. Schyssta listan); senaste publicering ännu ej verifierad. Nästa: använd sparade ordtidsstämplar och ljudpauser för eventuell ytterligare entydig räddning av 13, annars prioritera kvarvarande korta fraser med explicit batch och spara råfil. För längre fraser mindre batch eller lokal ordtidsjustering. Ingen automatisk nygenerering av osäkra klipp.
+**Senaste avslutningsnotis:** 2026-12-09 – BATCH-TTS: Ytterligare 6 av de 13 återstående fraserna räddade från sparad råfil och befintliga ordtidsstämplar. Unik exakt ordmatchning, tyst intervall minst 160 ms vid tre RMS-trösklar, 19 integrationstester godkända. Workflow 595eb899, run 48417885079, artifact 16340218437, main 4e5d12f. Manifest återläst: 160/201 fasta skolklipp, 101/101 tal, 28 bokstavsnamn plus separat M-fonem, saga 5/5. 23/30 fraser från ursprungsbatchen integrerade, 7 osäkra kvar i råfil, totalt 41 saknade fasta skolfraser. Ingen ny taligenkänning, inget Gemini-anrop, ingen provlyssning eller betalplansändring. Inkorg 0 pending, 3 accepted. Föregående Pages-assets 48415711992 godkänd, bred UI 48415712007 misslyckades; senaste publicering ännu ej verifierad. Nästa: gå vidare med de 34 aldrig genererade fasta fraserna, börja med korta fraser i en explicit batch, spara råfil; lämna de 7 osäkra klippen tills separat återställning eller uttrycklig nygenerering kan göras. Undvik att regenerera befintliga klipp; ingen automatisk omförsök.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
