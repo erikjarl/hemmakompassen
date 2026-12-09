@@ -936,7 +936,7 @@ const letterCueAliases=Object.freeze({ess:'S.',ell:'L.',be:'B.',kå:'K.'});
 function standaloneLetter(text){
  if(typeof text!=='string')return null;
  const cue=text.normalize('NFC').trim();
- if(/^[A-LO-ZÅÄÖa-lo-zåäö]\.?$/u.test(cue))return cue.replace(/\.$/,'').toLocaleUpperCase('sv-SE')+'.';
+ if(/^[A-LN-ZÅÄÖa-ln-zåäö]\.?$/u.test(cue))return cue.replace(/\.$/,'').toLocaleUpperCase('sv-SE')+'.';
  const name=cue.match(/^([\p{L}]+)\.$/u)?.[1]?.toLocaleLowerCase('sv-SE');
  return name&&Object.hasOwn(letterCueAliases,name)?letterCueAliases[name]:null;
 }
