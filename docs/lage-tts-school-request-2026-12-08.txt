@@ -1,1 +1,1 @@
-2026-12-09: request exactly one new batch number-0,number-1,number-2,number-3. Previous eight school recordings already saved; do not repeat. Stop at first error, no automatic retry or billing change. Save unreviewed WAV and listening page.
+2026-12-09: one new explicitly requested batch number-1,number-2,number-3,number-4 after corrected short WAV validation and successful offline tests. Do not repeat saved number-0. Stop at first error; no automatic retry or billing change. Save unreviewed originals and listening page.
