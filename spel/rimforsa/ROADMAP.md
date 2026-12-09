@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – justerbart taltempo i inspelad saga.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – återanvändbara bokstavsfrågor, 65 fasta röstklipp i katalogen.**
 
 **NÄSTA ROTATIONSPOSITION: granska faktiska ljud via provlyssningssidan; integrera godkända ljud med offline-staging; nästa batch count,equal,uppercase,lowercase när kvot tillåter; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: inspelad saga kan nu spelas i valt tempo (0,8/0,88/1), med bevarad tonhöjd när webbläsaren stöder det; tempo kan ändras under pågående inspelning utan omstart av kapitlet (6fe89ffe), permanent regression 84d1c4b9. Sex isolerade tempokontroller och sju inline-syntaxkontroller godkända. Föregående m-ljudsversion start 48200903526 och Pages-assets 48200903421 success; bred UI 48200903480 failure. Ny CI och hörbar fysisk kontroll kvar. Nio original i provlyssningspaket 16234537581 till 8 januari; offline-staging 5ee8f5d8 kräver godkännande. Ingen ny AI-generering eller bekräftad återstående kvot; nästa batch count,equal,uppercase,lowercase när kvot tillåter. Inkorg inga pending, två accepted; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: skolans bokstavs- och begynnelseordsfrågor delar nu upp fasta instruktioner och variabel bokstav/ord i pausade segment (ef9a000b); tre återanvändbara inspelningsrader tillagda, totalt 65 (0f6d6814), regression cac51fd2, innehållscache v20 (6b69b83f). 1000 varierade + 300 deterministiska segmentkontroller och 65 exakta källmatchningar godkända, 15 filer återlästa. M-fonem bevarat. Föregående saga-tempo start 48202993743 och Pages-assets 48202993834 success; bred UI 48202993826 failure. Tidigare dokumenterad Gemini HTTP 429; ingen verifierad kvotåterställning eller ny API-körning, ingen betalaktivering. Nio original i provlyssningspaket 16234537581 till 8 januari; offline-staging 5ee8f5d8 kräver godkännande. Nästa batch count,equal,uppercase,lowercase när kvot tillåter. Ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg inga pending, två accepted; inga statusändringar.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
