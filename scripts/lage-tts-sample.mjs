@@ -13,7 +13,9 @@ export function audioBlock(response){
  if(blocks[0].mime_type&&blocks[0].mime_type!=='audio/wav')throw Error('Unexpected audio format.');
  return blocks[0].data;
 }
-export function validateWav(bytes){
+// Short single-number utterances may naturally be shorter than one second.
+export function schoolMinimumSeconds(id){return /^number-(?:[0-9]|10)(?:\.wav)?$/.test(id)?.25:1;}
+export function validateWav(bytes,minimumSeconds=1){
  if(bytes.length<44||bytes.length>24000*2*45+65536||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WAVE'||bytes.readUInt32LE(4)!==bytes.length-8)throw Error('Invalid or oversized WAV.');
  let fmt=null,data=null;
  for(let p=12;p+8<=bytes.length;){
@@ -23,7 +25,7 @@ export function validateWav(bytes){
   if(id==='data')data=bytes.subarray(start,start+size);
   p=start+size+(size%2);
  }
- if(!fmt||fmt.format!==1||fmt.channels!==1||fmt.rate!==24000||fmt.bits!==16||!data||data.length%2||data.length<48000||data.length>48000*45)throw Error('Unexpected PCM layout or duration.');
+ if(!fmt||fmt.format!==1||fmt.channels!==1||fmt.rate!==24000||fmt.bits!==16||!data||data.length%2||data.length<48000*minimumSeconds||data.length>48000*45)throw Error('Unexpected PCM layout or duration.');
  if(!data.some(v=>v!==0))throw Error('Silent audio.');
  return data.length/48000;
 }
