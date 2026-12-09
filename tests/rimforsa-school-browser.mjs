@@ -785,6 +785,11 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await page.locator('#add').tap();await page.locator('#undo').tap();
    for(let j=0;j<target;j++)await page.locator('#add').tap();
    assert.equal(await page.locator('#plate .filled').count(),target);
+   assert.equal(await page.locator('#plateCount').textContent(),'🔊 '+target);
+   await page.evaluate(()=>window.__schoolSpeech.length=0);
+   await page.locator('#plateCount').tap();
+   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+   assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
    await page.locator('#serve').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('happy')));
    assert.equal(await page.locator('#trail .done').count(),i+1);
    assert(await page.locator('#add').isDisabled());
@@ -801,15 +806,19 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
   await page.locator('#start').tap();
   for(let i=0;i<5;i++){
-   const wagons=await page.locator('#train .wagon').allTextContents(),gap=wagons.indexOf('?');
+   const wagons=await page.locator('#train .wagon .wagon-number').allTextContents(),gap=wagons.indexOf('?');
    assert(gap>=0);assert.equal(wagons.length,3);
    const known=wagons.findIndex(x=>x!=='?'),target=Number(wagons[known])+gap-known;
    assert.match(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),/Hitta den saknade vagnen/);
+   await page.locator('#train .wagon').nth(gap).tap();
+   assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'Vilket tal saknas?');
+   await page.locator('#train .wagon').nth(known).tap();
+   assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][Number(wagons[known])]);
    await page.locator('#choices button:not([data-number="'+target+'"])').first().tap();
    assert.match(await page.locator('#feedback').textContent(),/Nästan/);
    assert.equal(await page.locator('#train .gap').count(),1);
    await page.locator('#choices [data-number="'+target+'"]').tap();
-   assert.equal(await page.locator('#train .fixed').textContent(),String(target));
+   assert.equal(await page.locator('#train .fixed .wagon-number').textContent(),String(target));
    assert(await page.locator('#scene').evaluate(el=>el.classList.contains('depart')));
    assert.equal(await page.locator('#trail .done').count(),i+1);
    await page.locator('#next').tap();
