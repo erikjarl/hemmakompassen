@@ -80,7 +80,7 @@ async function completeMode(page,mode){
  }else if(mode==='quantity'){
   target=await page.locator('.quantity-cue').textContent();
   await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('.quantity-cue').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
-  assert.equal(await page.locator('.quantity-cue').evaluate(el=>el.tagName),'BUTTON');assert((await page.evaluate(()=>window.__schoolSpeech[1].text)).includes(target));
+  assert.equal(await page.locator('.quantity-cue').evaluate(el=>el.tagName),'BUTTON');assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][Number(target)]);
   const baskets=await choices.locator('.basket').evaluateAll(bs=>bs.map(b=>({option:b.dataset.option,n:b.children.length})));
   assert.equal(baskets.length,3);assert(baskets.every(b=>Number(b.option)===b.n));assert(baskets.some(b=>b.option===target));
  }else if(mode==='case'){
