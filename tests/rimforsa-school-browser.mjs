@@ -935,6 +935,12 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   for(let i=0;i<5;i++){
    const labels=await page.locator('#pattern .symbol:not(.gap)').evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-label')));
    assert.deepEqual(labels.slice(0,labels.length/2),labels.slice(labels.length/2));
+   assert.equal(await page.locator('#repeatGroup').getAttribute('aria-pressed'),'false');
+   await page.locator('#repeatGroup').tap();
+   assert.equal(await page.locator('#repeatGroup').getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#pattern.grouped .pattern-group').count(),3);
+   assert.deepEqual(await page.locator('.pattern-group').nth(0).locator('.symbol').allTextContents(),await page.locator('.pattern-group').nth(1).locator('.symbol').allTextContents());
+   assert.equal(await page.locator('#pattern .gap').count(),1);
    const target=labels[0];assert.equal(await page.locator('[data-lantern].lit').count(),i);
    await page.locator('#choices button:not([aria-label="'+target+'"])').first().tap();
    await page.locator('#choices button:not([aria-label="'+target+'"]):not(:disabled)').tap();
