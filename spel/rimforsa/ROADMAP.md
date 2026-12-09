@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – 28 bokstavsnamn genererade och integrerade; befintligt M-fonem bevarat.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – 30 fraser inspelade men ej integrerade på grund av osäker segmentering.**
 
-**NÄSTA ROTATIONSPOSITION: BATCH-TTS – återstående 64 fasta skolfraser, högst 30 per anrop; kontrollera sparade klipp först.**
+**NÄSTA ROTATIONSPOSITION: BATCH-TTS – undersök sparad råinspelning av 30 fraser utan nytt API-anrop, därefter kvarvarande fasta skolfraser.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-09 – BATCH-TTS: Ett enda Gemini-anrop för 28 svenska bokstavsnamn (8c28c20; run 48392191331). Automatisk uppdelning fungerade direkt, 36 förtester och 19 integrationstester godkända. Råinspelning och klipp sparade i artifact 16328527995. Integrerat på main d9a8c19; manifest återläst: 137/201 skolklipp, komplett sifferbibliotek 101/101, 28/28 bokstavsnamn plus befintligt separat M-fonem, saga 5/5. Bokstavsnamn ska inte förväxlas med fonem. Ingen provlyssning/taligenkänning eller betalplansändring. Inkorg 0 pending, 3 accepted. Föregående starttest 48389523622 och Pages-assets 48389523671 godkända, bred UI 48389523518 misslyckades. Senaste publicering och fysisk ljudkontroll ännu ej verifierade. Nästa: återstående 64 fasta skolfraser, högst 30 per anrop; kontrollera sparade klipp före anrop.
+**Senaste avslutningsnotis:** 2026-12-09 – BATCH-TTS: Ett enda Gemini-anrop för 30 korta fasta skolfraser (f9867161; run 48412396932), valda bland 64 saknade. Förtester godkända; råinspelning och ordning sparade i artifact 16337352986. Standarduppdelning gav 39/30 segment. Återställning utan API (035da51c; run 48412602135, artifact 16338414898) fann ingen stabil 30-segmentsuppdelning vid tre RMS-trösklar; pauserna överlappar mellan/inom fraser. Ingen integration, inget nytt API-anrop, ingen betalplansändring eller provlyssning. Main: 137/201 skolklipp, 101/101 tal, 28 bokstavsnamn plus separat M-fonem, saga 5/5. Inkorg 0 pending, 3 accepted. Föregående Pages-assets 48392429562 och starttest 48392429461 godkända, bred UI 48392429469 misslyckades. Nästa: undersök sparad råfil med lokal taligenkänning/tidsjustering om möjlig utan nya API-anrop eller kvalitetsprov; annars lämna batchen ointegrerad. Inga automatiska omförsök. Rotation oförändrad.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
