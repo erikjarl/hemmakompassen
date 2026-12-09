@@ -1,3 +1,7 @@
+## 2026-12-09 – Återanvänd inspelade sifferröster i skolans återkoppling
+
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: Talradens återkoppling och räkneledtrådar använder separata siffersegment för återanvändning av inspelade tal (0–2). Kod 7e6ba5b0; 1200 genererade frågor, 10600 isolerade segment-/innehållskontroller, 1448 träffar på inspelade siffersegment; JS evaluerad. Ingen ny generering eller API-begäran, 5/5 saga och 11/83 skolklipp, kvotåterställning ej verifierad. Inkorg read-only: 0 pending, 2 accepted. Ny CI/Pages och hörbar fysisk kontroll kvar. Nästa: number-3..6 när kvot tillåter, annars annan genomförbar konkret uppgift.
+
 ## 2026-12-09 – Monsterposten: jämför första bokstaven
 
 **Senaste avslutningsnotis:** 2026-12-09 – SKOLA-01: Monsterposten har frivillig jämförelse mellan valt ords första bokstav och adressens bokstav, med visuellt stöd och uppläsning, samt separat adressljud och repetition efter leverans. Kod 697bb738; 500 simulerade omgångar, 2200 isolerade kontroller och inline-JS-syntax godkända. Browserprov för jämförelsen 12500822. Föregående start 48349548192 godkänd, assets 48349548099 avbruten, bred UI 48349548250 underkänd; ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
