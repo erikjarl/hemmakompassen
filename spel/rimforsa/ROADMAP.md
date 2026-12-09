@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – 24 sifferklipp i ett API-anrop.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – 24 sparade sifferklipp 27–50 räddade utan nytt API-anrop.**
 
-**NÄSTA ROTATIONSPOSITION: BATCH-TTS – tal 27–50 eller kvarvarande fasta skolfraser, högst 30 per anrop; kontrollera sparade klipp först.**
+**NÄSTA ROTATIONSPOSITION: BATCH-TTS – tal 51–74 eller kvarvarande fasta skolfraser, högst 30 per anrop; kontrollera sparade klipp först.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-09 – BATCH-TTS: Ett enda Gemini-anrop för tal 27–50 (trigger b9ca3235, run 48380323338) returnerade råinspelning, men uppdelningen gav 23 i stället för 24 segment. Förtester godkända. Råinspelning och ordningslista sparade i artifact 16324080800 (30 dagar); ingen manifestfil eller integration, inget automatiskt omförsök. Main verifierat oförändrat: 35/201 skolklipp, 27/101 tal 0–26, saga 5/5. Inkorg 0 pending, 3 accepted. Nästa: undersök sparad råfil utan nytt API-anrop; om ordning inte kan fastställas, lämna batchen ointegrerad. Ingen provlyssning eller betalplansändring. Passet ofullständigt; rotation oförändrad.
+**Senaste avslutningsnotis:** 2026-12-09 – BATCH-TTS: Räddade sparad råinspelning av tal 27–50 från artifact 16324080800 utan nytt API-anrop. Stabil 24-segmentsuppdelning vid tre RMS-trösklar, tydligt pausgap, WAV/längd/hash och 19 Node-tester godkända i 48383371038; 24 klipp integrerade på main 423b9ca, manifest återläst: 59/201 skolklipp, 51/101 tal 0–50, saga 5/5. Återställningsartifact 16324648766. Talordningen förutsätts från API och segmentordning, ingen taligenkänning/provlyssning. Inkorg 0 pending, 3 accepted. Ingen betalplansändring. Nästa: kontrollera sparade klipp och välj explicit batch tal 51–74, eller kvarvarande skolfraser; stoppa vid kvotfel/osäker segmentering. Pages och fysisk ljudkontroll ännu ej verifierade.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
