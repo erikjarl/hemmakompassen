@@ -1,2 +1,2 @@
-2026-12-09: one real batch of 24 numbers (51–74), no pilot request or manual listening. Single request, split automatically, preserve raw audio, no automatic retry, no billing change.
-number-51,number-52,number-53,number-54,number-55,number-56,number-57,number-58,number-59,number-60,number-61,number-62,number-63,number-64,number-65,number-66,number-67,number-68,number-69,number-70,number-71,number-72,number-73,number-74
+2026-12-09: one real batch of 26 numbers (75–100), no pilot request or manual listening. Single request, split automatically, preserve raw audio, no automatic retry, no billing change.
+number-75,number-76,number-77,number-78,number-79,number-80,number-81,number-82,number-83,number-84,number-85,number-86,number-87,number-88,number-89,number-90,number-91,number-92,number-93,number-94,number-95,number-96,number-97,number-98,number-99,number-100
