@@ -1004,10 +1004,21 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    const blocked=await page.locator('#board .tree').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
    const tiles=await page.locator('#board [data-letter]').evaluateAll(bs=>bs.map(b=>({id:b.dataset.letter,pos:Number(b.dataset.cell)})));
    assert.equal(tiles.length,3);assert.equal(await page.locator('#carry').textContent(),'–');
+   assert(await page.locator('#carryListen').isDisabled());
+   await page.evaluate(()=>window.__schoolSpeech.length=0);
+   await page.locator('#goalListen').tap();
+   await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+   const forestSound=({'A':'a.','M':'M.','S':'ess.','L':'ell.','O':'o.'})[target];
+   assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),forestSound.toLowerCase());
    for(const tile of [tiles.find(x=>x.id!==target),tiles.find(x=>x.id===target)]){
     for(const n of divePath(15,tile.pos,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
     assert.equal(await page.locator('#carry').textContent(),'–');
     await page.locator('#action').tap();assert.equal(await page.locator('#carry').textContent(),tile.id);
+    assert(!(await page.locator('#carryListen').isDisabled()));
+    await page.evaluate(()=>window.__schoolSpeech.length=0);
+    await page.locator('#carryListen').tap();
+    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),({'A':'a.','M':'m.','S':'ess.','L':'ell.','O':'o.'})[tile.id]);
     for(const n of divePath(tile.pos,15,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
     assert.equal(await page.locator('#carry').textContent(),tile.id);
     await page.locator('#action').tap();
