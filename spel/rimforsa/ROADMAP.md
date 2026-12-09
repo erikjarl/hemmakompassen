@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – återanvändning av granskade inspelningar inom pausavgränsade frågor.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – offline-provlyssningspaket med nio verifierade original.**
 
 **NÄSTA ROTATIONSPOSITION: granska faktiska ljud via provlyssningssidan; integrera godkända ljud med offline-staging; nästa batch count,equal,uppercase,lowercase när kvot tillåter; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: skolans ljudmotor kan kombinera individuellt godkända inspelningar och lokal reservröst inom pausavgränsade frågor; 500 ms paus och sammanhängande musikduckning bibehålls, fel i ett klipp faller tillbaka för just den delen, gamla callbacks kan inte avbryta nästa klipp. Kod c5eedc39/cb35d1d0, ljudmodul v14 på tio sidor. Fast frågeintro 'Vilket tal hör du?' tillagt i katalogen (62 repliker), innehåll 95003220/38c4ee94. 25 isolerade kontroller med simulerad ljudmotor samt separat kontroll av gamla callbacks godkända, permanent regressionstest 1019c96c. Föregående oberoende start 48191754865 success, bred UI 48191754704 failure, assets 48191755212 cancelled; ny CI/Pages och hörbar kontroll kvar. Arkiv 16225480480 innehåller nio ej hörbart godkända original, retention till 7 januari. Inga nya AI-ljudfiler eller API-anrop; nästa batch count,equal,uppercase,lowercase när kvot tillåter, därefter talrepliker och frågeintro. Inkorg inga pending, två accepted; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: fristående offline-provlyssningspaket med samtliga nio oförändrade original, text, inbäddade WAV-filer och individuella lyssningsgodkännanden som exporteras till JSON. Sagans fem kapitel godkänns tillsammans; inget publiceras automatiskt. Kod b659143e, workflow 691c32c5, permanent test 0dcb057e; tio isolerade HTML/JS-kontroller godkända. Workflow 48196197483 success; artifact 16234537581 (4 994 471 byte), ej utgånget, retention till 2027-01-08 00:27 UTC. Faktisk hörbar granskning kvar, ingen ny AI-generering eller kvotkontroll via API. Föregående UI 48194065990 failure, assets 48194065812 cancelled; ny CI/Pages kvar. Inkorg inga pending, två accepted; inga statusändringar. Nästa: lyssningsgodkännanden och staging, batch count,equal,uppercase,lowercase när kvot tillåter.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
