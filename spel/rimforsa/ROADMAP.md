@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – fyra jämförelserepliker och korrigerat talradsprov.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – återanvändbara mängdfrågor och dokumenterad kvotåterställning.**
 
 **NÄSTA ROTATIONSPOSITION: granska faktiska ljud via provlyssningssidan; integrera godkända ljud med offline-staging; nästa batch count,equal,uppercase,lowercase när kvot tillåter; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: jämförelseövningens frågor och positiv återkoppling för flest/färst äpplen har nu fyra exakta återanvändbara repliker (23f3985c); katalog 71 fasta rader (80594c6e), permanent test 55f86506, cache v22 (1b86de6a). 300 isolerade jämförelsefall godkända. Föregående Pages-assets 48209255702 success, oberoende start 48209255760 failure: verklig logg 147980988178 visade att browserprovet väntade siffersträngar trots avsiktligt ändrade svenska talord. Testförväntning rättad 08df67ce; ny CI krävs, bred UI 48209255746 failure. Nio original i provlyssningspaket 16234537581 till 8 januari, inväntar hörbar granskning; inga nya AI-klipp eller kvotkontroll efter tidigare HTTP 429. Inkorg inga pending, två accepted; inga statusändringar. Nästa: godkänn faktiska ljud, stage och integrera; nästa batch count,equal,uppercase,lowercase vid tillgänglig kvot.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: mängdövningen använder nu tre separata taldelar med återanvändbar instruktion, valt tal och fast fråga (33493d66), katalog 73 fasta rader (144e8455), permanent test 71555a94, cache v23 (a7d5aa2a), browserförväntning a223b181. 300 isolerade mängdfall godkända. Föregående start 48211364921 och Pages-assets 48211364808 success; bred UI 48211365233 failure. Ny CI/Pages kvar. Googles dagliga RPD-gräns återställs normalt vid midnatt Pacific Time, 09.00 svensk vintertid; detta pass före återställningen, ingen ny API-körning eller verifierad kvot. Tidigare HTTP 429 kan även ha andra orsaker. Nio original i provlyssningspaket 16234537581 till 8 januari, inväntar hörbar granskning. Inkorg inga pending, två accepted; inga statusändringar. Nästa: en avgränsad batch count,equal,uppercase,lowercase efter daglig återställning om tillåtet; stoppa vid första kvotfel, ingen automatisk omkörning eller betalaktivering; godkänn och integrera faktiska ljud.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
