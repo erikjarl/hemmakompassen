@@ -297,7 +297,7 @@ async function highSequence(page){
   await model.tap();
   await page.waitForFunction(()=>window.__schoolSpeech.length>=4);
   const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));
-  assert.deepEqual(spoken.slice(1),[values[0],values[1],values[2]+'.']);
+  assert.deepEqual(spoken.slice(1),values.map(v=>['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][Number(v)]));
   if(gapIndex>0)assert(spoken[0].includes('Efter '+values[gapIndex-1]+' kommer '+target));
   if(gapIndex<2)assert(spoken[0].includes('Före '+values[gapIndex+1]+' kommer '+target));
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),stateBefore);
