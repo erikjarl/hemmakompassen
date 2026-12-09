@@ -136,6 +136,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/finish-3.wav",
+    "text": "Bra jobbat! Du har klarat tre frågor. Vill du spela igen eller välja en annan övning?",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/finish-5-surprise.wav",
     "text": "Bra jobbat! Du har klarat fem frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?",
     "reviewed": true
@@ -883,6 +888,16 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/subtract-step.wav",
     "text": "Ta bort ett äpple i taget.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/surprise-letters.wav",
+    "text": "Överraskning med bokstäver och ord! Jag väljer en bokstavsövning du inte har övat så mycket på.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/surprise-math.wav",
+    "text": "Överraskning med tal och antal! Jag väljer en matteövning du inte har övat så mycket på.",
     "reviewed": true
   },
   {
