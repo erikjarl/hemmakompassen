@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {collectSchoolBatch} from '../scripts/lage-tts-listening-page.mjs';
 import {expected,planReview} from '../scripts/lage-tts-review.mjs';
 function wave(){
  const b=Buffer.alloc(48044);b.write('RIFF',0);b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(24000,24);b.writeUInt32LE(48000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(48000,40);b.writeInt16LE(1234,44);return b;
@@ -30,4 +31,12 @@ test('All five saga chapters are required together',async()=>{
  const ids=Array.from({length:5},(_,i)=>'saga/chapter-'+(i+1)+'.wav'),f=fixture(ids);
  assert.equal((await planReview(f.approval,f.load)).length,5);
  await assert.rejects(planReview({approved:{[ids[0]]:f.digest}},f.load),/all five/);
+});
+
+
+test('New school batches produce listening pages only for verified unreviewed originals',async()=>{
+ const f=fixture(['skola/count.wav']);const row={...f.rows[0],reviewed:false};
+ const clips=await collectSchoolBatch([row],async()=>f.bytes);
+ assert.equal(clips[0].id,'skola/count.wav');assert.equal(clips[0].base64,f.bytes.toString('base64'));
+ for(const rows of [[],[row,row],[{...row,file:'../count.wav'}],[{...row,text:'Wrong'}],[{...row,reviewed:true}],[{...row,sha256:'b'.repeat(64)}],[{...row,duration:2}]])await assert.rejects(collectSchoolBatch(rows,async()=>f.bytes));
 });
