@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – Bokstavsskogens repeterbara bokstavsljud.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – Talfabrikens vägledda kodrättning.**
 
 **NÄSTA ROTATIONSPOSITION: number-3..6 när kvot tillåter; annars konkret återanvändning av röster/speluppgifter, inga automatiska omförsök.**
 
@@ -56,7 +56,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och tekniskt kontrollerade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Hörbar kvalitetskontroll är frivillig och blockerar inte färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – SKOLA-01: Bokstavsskogen har separata ljudknappar för sökt och buren bokstav; tryck på aktuell bokstavsruta igen för att lyssna utan att flytta. Bokstavsljudet separeras från övriga instruktioner, inklusive befintligt M-fonem. Kod 9ba5a039; 33 isolerade kontroller och inline-JS-syntax godkända. Browserprov för ljudknappar e5d06b68. Föregående start 48340006534 godkänd, assets 48340016167 avbruten, bred UI 48340006878 underkänd; ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
+**Senaste avslutningsnotis:** 2026-12-09 – SKOLA-01: Talfabrikens robotuppdrag ger vägledd rättning av tiotal/ental efter fel kod; rätt position markeras grönt, fel position markeras och väljs för nästa siffra, med uppläst råd. Kod 646fe17b; 9000 kodkombinationer, 45000 isolerade kontroller och inline-JS-syntax godkända. Browserprov för rättning 915442ef. Föregående start 48343110792 godkänd, assets 48343110772 avbruten, bred UI 48343110727 underkänd på Schyssta listans funktionstester, spelkontrakt godkända. Ny CI/Pages och hörbar fysisk kontroll kvar. Inkorg read-only: 0 pending, 2 accepted. TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning efter 429 ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan konkret speluppgift/återanvändning.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
