@@ -5,7 +5,7 @@ on:
       batch:
         description: Comma-separated fixed instruction IDs not yet generated
         required: true
-        default: 'count,equal,uppercase,lowercase'
+        default: 'number-0,number-1,number-2,number-3'
   push:
     branches: [main]
     paths:
@@ -27,7 +27,7 @@ jobs:
       - run: node --test tests/lage-tts-sample.test.mjs tests/lage-tts-school.test.mjs
       - name: Generate selected remaining fixed public instructions
         env:
-          LAGE_TTS_BATCH: ${{ github.event_name == 'workflow_dispatch' && inputs.batch || 'count,equal,uppercase,lowercase' }}
+          LAGE_TTS_BATCH: ${{ github.event_name == 'workflow_dispatch' && inputs.batch || 'number-0,number-1,number-2,number-3' }}
           GEMINI_API_KEY: ${{ secrets.GOOGLE_AI_STUDIO || secrets.GEMINI_API_KEY }}
         run: node scripts/lage-tts-school.mjs
       - name: Build offline listening page for completed clips
