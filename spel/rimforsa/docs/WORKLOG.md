@@ -1,3 +1,7 @@
+## 2026-12-09 – Talfabriken: två svårighetsnivåer
+
+**Senaste avslutningsnotis:** 2026-12-09 – SKOLA-01: Talfabrikens robotuppdrag har valbar nivå 10–29 eller 10–99, fem unika slumpade tal, uppläst nivåbyte och repetition utan omstart vid samma nivå. Kod d22eb038; 2000 simulerade uppdragsserier, 14001 modellkontroller, 9 simulerade UI-kontroller och inline-JS-syntax godkända. Tidigare d386aa00: start 48356121336, assets 48356121517 och Pages 48356122504 godkända, bred UI 48356121363 underkänd; ny CI och fysisk ljudkontroll kvar. Inkorg read-only: 0 pending, 2 accepted. TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning ej verifierad. Nästa: number-3..6 när kvot tillåter, annars annan genomförbar konkret uppgift.
+
 ## 2026-12-09 – Återanvänd inspelade sifferröster i skolans återkoppling
 
 **Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: Talradens återkoppling och räkneledtrådar använder separata siffersegment för återanvändning av inspelade tal (0–2). Kod 7e6ba5b0; 1200 genererade frågor, 10600 isolerade segment-/innehållskontroller, 1448 träffar på inspelade siffersegment; JS evaluerad. Ingen ny generering eller API-begäran, 5/5 saga och 11/83 skolklipp, kvotåterställning ej verifierad. Inkorg read-only: 0 pending, 2 accepted. Ny CI/Pages och hörbar fysisk kontroll kvar. Nästa: number-3..6 när kvot tillåter, annars annan genomförbar konkret uppgift.
