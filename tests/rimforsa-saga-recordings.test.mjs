@@ -56,3 +56,20 @@ test('Recorded saga tempo is adjustable without cancelling the current chapter',
  assert.match(html,/if\(recordedMode\)\{if\(recording\)applyRecordedTempo\(recording\);return;\}cancelVoice\(\)/);
  assert.match(html,/\[voiceSelect,voicePreview,sentenceVoice,shortVoice\]/);
 });
+
+
+test('Recorded saga ignores obsolete watchdogs after playback recovers',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
+ const source=html.slice(html.indexOf(' function applyRecordedTempo'),html.indexOf(' function render(preservePractice'));
+ let audio,seq=0;const timers=new Map(),fallback={hidden:true},silent={hidden:true};
+ class Audio{constructor(path){this.path=path;this.currentTime=0;audio=this;}play(){return Promise.resolve();}}
+ const env=new Function('window','document','dialog','status','deviceFallback','silent','setTimeout','clearTimeout',"function speechRate(){return .88;}let generation=1,recording=null,index=0,interrupted=false,voiceTimer=null,approvedPaths=['./saga-audio/chapter-1.mp3'];const calls=[];function clearVoiceTimer(){if(voiceTimer!==null){clearTimeout(voiceTimer);voiceTimer=null;}}function cancelVoice(){generation++;clearVoiceTimer();recording=null;calls.push('cancel');}function updateNextLabel(){}function updatePauseButton(){}function finishChapter(){calls.push('finish');}"+source+";return {play:playApprovedRecording,calls,cancel:cancelVoice};")({Audio},{hidden:false},{open:true},{textContent:''},fallback,silent,(fn,ms)=>{timers.set(++seq,{fn,ms});return seq;},id=>timers.delete(id));
+ env.play({});const first=[...timers.values()][0].fn;audio.onplaying();const second=[...timers.values()][0].fn;audio.currentTime=1;audio.ontimeupdate();first();second();assert.deepEqual(env.calls,[]);audio.onwaiting();assert.equal([...timers.values()][0].ms,4000);const third=[...timers.values()][0].fn;audio.currentTime=2;audio.ontimeupdate();third();assert.deepEqual(env.calls,[]);audio.onended();assert.deepEqual(env.calls,['finish']);first();assert.deepEqual(env.calls,['finish']);env.play({});audio.onstalled();[...timers.values()][0].fn();assert.equal(fallback.hidden,false);assert.equal(silent.hidden,false);
+});
+test('Switching back to approved saga narration preserves the current chapter and practice',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');const start=html.indexOf("recordedButton.addEventListener('click',");const source=html.slice(start,html.indexOf("deviceFallback.addEventListener",start));
+ const make=new Function('approvedPaths','index','recordedMode','open',`const dialog={open},scenes=[1,2,3,4,5];let voiced=false,sentenceIndex=2,callback,rendered=[];const recordedButton={addEventListener(_,cb){callback=cb;}};function setRecordingMode(v){recordedMode=v;}function render(p){rendered.push([index,sentenceIndex,p]);}`+source+`return {click:callback,state:()=>({index,voiced,recordedMode,rendered})};`);
+ for(const [i,p] of [[-1,false],[0,true],[2,true],[4,true]]){const e=make(['x'],i,false,true);e.click();assert.equal(e.state().voiced,true);assert.equal(e.state().recordedMode,true);assert.deepEqual(e.state().rendered,[[Math.max(0,i),0,p]]);}
+ for(const [paths,i,mode,open] of [[null,1,false,true],[['x'],1,true,true],[['x'],1,false,false],[['x'],5,false,true]]){const e=make(paths,i,mode,open);e.click();assert.equal(e.state().rendered.length,0);}
+ assert.match(html,/recordedButton\.hidden=!approvedPaths\|\|recordedMode/);
+});
