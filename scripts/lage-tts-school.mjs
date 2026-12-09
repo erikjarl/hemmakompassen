@@ -95,7 +95,11 @@ export const entries=Object.freeze([
   ["initial-question-intro","Lyssna på ordet:"],
   ["initial-question-end","Vilken bokstav börjar ordet med?"],
   ["sequence-intro","Titta på talraden."],
-  ["sequence-question","Vilket tal saknas?"]
+  ["sequence-question","Vilket tal saknas?"],
+  ["compare-most","Vilken korg har flest äpplen?"],
+  ["compare-least","Vilken korg har färst äpplen?"],
+  ["compare-most-correct","Ja! Den korgen har flest äpplen."],
+  ["compare-least-correct","Ja! Den korgen har färst äpplen."]
 ].map(Object.freeze));
 export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
