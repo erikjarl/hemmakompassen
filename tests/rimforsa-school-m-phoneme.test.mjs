@@ -20,7 +20,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=21/);
+  assert.match(html,/skola-audio\.js\?v=22/);
  }
 });
 
@@ -64,7 +64,7 @@ test('approved exact local school recordings play before device speech, with can
  runInNewContext(source,{window});
  const {recordingFor,create}=window.LageSchoolAudio;
  const text='Räkna äpplena.',record={text,file:'school-audio/count.wav',reviewed:true};
- assert.equal(recordingFor(text),null);
+ assert.equal(recordingFor(text,[]),null);
  assert.equal(recordingFor(text,[record]),'./school-audio/count.wav');
  assert.equal(recordingFor(text,[{...record,reviewed:false}]),null);
  assert.equal(recordingFor(text,[record,record]),null);
@@ -203,4 +203,8 @@ test('zero-position media events cannot postpone a stalled recording fallback',(
   else{assert.equal(current,w);assert.equal(current.ms,4000);}
   [...timers.values()][0].fn();assert.equal(c.paused,true);assert.equal(spoken[0].text,'Tre.');assert.deepEqual(events,[true]);spoken[0].onend();assert.deepEqual(events,[true,false]);
  }
+});
+
+test('all integrated recordings tolerate harmless whitespace and Unicode composition',()=>{
+ const window={};runInNewContext(source,{window});const records=JSON.parse(source.match(/const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);/)[1]);assert.ok(records.length>=11);for(const r of records){for(const t of [r.text,' '+r.text+'\n',r.text.replace(/ /g,' \n '),r.text.normalize('NFD')])assert.equal(window.LageSchoolAudio.recordingFor(t),'./'+r.file);assert.equal(window.LageSchoolAudio.recordingFor(r.text,[r,r]),null);}
 });
