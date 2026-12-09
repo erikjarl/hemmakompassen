@@ -960,6 +960,13 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    const target=Number(await page.locator('#goal').textContent());diveTargets.push(target);
    assert.equal(await page.locator('#count').textContent(),'0');
    const blocked=await page.locator('#board .reef').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
+   await page.locator('#hint').tap();
+   assert.equal(await page.locator('#board .hint-cell').count(),1);
+   const suggested=Number(await page.locator('#board .hint-cell').getAttribute('data-cell'));
+   assert([10,16].includes(suggested)&&!blocked.includes(suggested));
+   assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
+   assert.equal(await page.locator('#count').textContent(),'0');
+   assert.match(await page.locator('#hintNote').textContent(),/Simma/);
    await page.locator('[data-dir="right"]').tap();assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'16');
    await page.locator('[data-dir="left"]').tap();assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
    while(Number(await page.locator('#count').textContent())<target){
@@ -973,7 +980,11 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    }
    assert.equal(Number(await page.locator('#count').textContent()),target);
    const from=Number(await page.locator('#board .here').getAttribute('data-cell'));
+   await page.locator('#hint').tap();
+   const returnHint=Number(await page.locator('#board .hint-cell').getAttribute('data-cell'));
+   assert.equal(divePath(returnHint,15,blocked).length,divePath(from,15,blocked).length-1);
    for(const n of divePath(from,15,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
+   assert(await page.locator('#hint').isDisabled());
    await waitVisible(page.locator('#next'));assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
    assert.equal(Number(await page.locator('#count').textContent()),target);
    await page.locator('#next').tap();
