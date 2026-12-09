@@ -56,6 +56,126 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/number-3.wav",
+    "text": "Tre.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-4.wav",
+    "text": "Fyra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-5.wav",
+    "text": "Fem.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-6.wav",
+    "text": "Sex.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-7.wav",
+    "text": "Sju.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-8.wav",
+    "text": "Åtta.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-9.wav",
+    "text": "Nio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-10.wav",
+    "text": "Tio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-11.wav",
+    "text": "Elva.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-12.wav",
+    "text": "Tolv.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-13.wav",
+    "text": "Tretton.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-14.wav",
+    "text": "Fjorton.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-15.wav",
+    "text": "Femton.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-16.wav",
+    "text": "Sexton.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-17.wav",
+    "text": "Sjutton.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-18.wav",
+    "text": "Arton.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-19.wav",
+    "text": "Nitton.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-20.wav",
+    "text": "Tjugo.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-21.wav",
+    "text": "Tjugoett.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-22.wav",
+    "text": "Tjugotvå.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-23.wav",
+    "text": "Tjugotre.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-24.wav",
+    "text": "Tjugofyra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-25.wav",
+    "text": "Tjugofem.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-26.wav",
+    "text": "Tjugosex.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/resume.wav",
     "text": "Vill du fortsätta där du var? Tryck på pilen. Du kan också välja en annan övning.",
     "reviewed": true
