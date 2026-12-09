@@ -97,7 +97,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   let clipReady=Promise.resolve(true);
   if(segments.includes(M_TOKEN)){try{const C=root.AudioContext||root.webkitAudioContext;if(C){clipContext=clipContext||new C();if(clipContext.state!=='running')clipReady=Promise.resolve(clipContext.resume()).then(()=>true,()=>false);}}catch{clipReady=Promise.resolve(false);}}
   function failed(){if(current!==token)return;cancel();onStatus('Ljudet kunde inte spelas. Tryck på högtalaren för att prova igen.');}
-  function advance(index){if(current!==token)return;clearTimer();if(index+1<segments.length)timer=root.setTimeout(()=>{timer=null;play(index+1);},PAUSE_MS);else setActivity(false);}
+  function advance(index){if(current!==token)return;clearTimer();if(index+1<segments.length){const nextTimer=root.setTimeout(()=>{if(current!==token||timer!==nextTimer)return;timer=null;play(index+1);},PAUSE_MS);timer=nextTimer;}else setActivity(false);}
   function playM(index){
    if(!clipContext||clipContext.state==='closed'){failed();return false;}
    timer=root.setTimeout(failed,10000);
@@ -119,14 +119,16 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
     const u=new root.SpeechSynthesisUtterance(standaloneNumber(segments[index])||segments[index]);utterance=u;
     u.voice=voice;u.lang=voice.lang||'sv-SE';u.rate=speechRate;
     const active=()=>current===token&&utterance===u;
-    u.onstart=()=>{if(!active())return;clearTimer();timer=root.setTimeout(failed,30000);};
+    let watchdogEpoch=0;
+    function arm(delay){clearTimer();const epoch=++watchdogEpoch;timer=root.setTimeout(()=>{if(active()&&epoch===watchdogEpoch)failed();},delay);}
+    u.onstart=()=>{if(active())arm(30000);};
     u.onend=()=>{
      if(!active())return;clearTimer();utterance=null;
      u.onstart=null;u.onend=null;u.onerror=null;
      advance(index);
     };
     u.onerror=()=>{if(active())failed();};
-    timer=root.setTimeout(failed,10000);synth.speak(u);return true;
+    arm(10000);synth.speak(u);return true;
    }catch{failed();return false;}
   }
   onStatus('');setActivity(true);return play(0);

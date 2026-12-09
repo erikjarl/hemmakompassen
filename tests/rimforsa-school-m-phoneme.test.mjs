@@ -20,7 +20,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=18/);
+  assert.match(html,/skola-audio\.js\?v=19/);
  }
 });
 
@@ -179,4 +179,14 @@ test('recording progress rejects stale watchdogs and keeps music ducked through 
  full.onerror();assert.deepEqual(events,[true]);assert.match(clips.at(-1).path,/listen\.wav$/);clips.at(-1).onended();let [id,t]=[...timers.entries()].find(([id,t])=>t.ms===500);timers.delete(id);t.fn();assert.match(clips.at(-1).path,/three\.wav$/);clips.at(-1).onended();assert.deepEqual(events,[true,false]);
  a.say('Tre.');clips.at(-1).onerror();assert.equal(spoken.at(-1).text,'Tre.');assert.deepEqual(events,[true,false,true]);spoken.at(-1).onend();assert.equal(a.isSpeaking(),false);
  window.speechSynthesis.getVoices=()=>[];a.say('Tre.');clips.at(-1).onerror();assert.equal(a.isSpeaking(),false);assert.match(statuses.at(-1),/saknas/);assert.deepEqual(events,[true,false,true,false,true,false]);
+});
+
+
+test('Stale local speech callbacks cannot stop the next prompt',()=>{
+const check=x=>assert.equal(x,true);
+const spoken=[],statuses=[],timers=new Map();let seq=0;
+const window={SpeechSynthesisUtterance:class{constructor(t){this.text=t}},speechSynthesis:{getVoices:()=>[{name:'Local',lang:'sv-SE',localService:true}],speak:u=>spoken.push(u),cancel(){}},setTimeout:(fn,ms)=>{const id=++seq;timers.set(id,{fn:()=>{timers.delete(id);fn();},ms});return id;},clearTimeout:id=>timers.delete(id)};
+new Function('window',source)(window);const a=window.LageSchoolAudio.create(v=>statuses.push(v));const current=()=>[...timers.values()].at(-1);
+a.say('Hej! ... Tre.');let u=spoken.at(-1),old=current().fn;u.onstart();old();check(a.isSpeaking());check(current().ms===30000);const running=current().fn;u.onend();running();check(a.isSpeaking());check(current().ms===500);const gap=current().fn;gap();check(spoken.at(-1).text==='Tre.');const next=current();gap();check(current()===next);check(spoken.length===2);running();check(a.isSpeaking());spoken.at(-1).onend();check(!a.isSpeaking());
+a.say('Hej! ... Två.');spoken.at(-1).onend();const staleGap=current().fn;a.say('Ny fråga.');const live=current();staleGap();check(current()===live);check(spoken.at(-1).text==='Ny fråga.');current().fn();check(!a.isSpeaking());check(statuses.at(-1).includes('inte spelas'));
 });
