@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {collectSchoolBatch} from '../scripts/lage-tts-listening-page.mjs';
 import {expected,planReview} from '../scripts/lage-tts-review.mjs';
 function wave(){
@@ -39,4 +40,11 @@ test('New school batches produce listening pages only for verified unreviewed or
  const clips=await collectSchoolBatch([row],async()=>f.bytes);
  assert.equal(clips[0].id,'skola/count.wav');assert.equal(clips[0].base64,f.bytes.toString('base64'));
  for(const rows of [[],[row,row],[{...row,file:'../count.wav'}],[{...row,text:'Wrong'}],[{...row,reviewed:true}],[{...row,sha256:'b'.repeat(64)}],[{...row,duration:2}]])await assert.rejects(collectSchoolBatch(rows,async()=>f.bytes));
+});
+
+
+test('Voice preview selects the first actually approved candidate and falls back to welcome',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const fn=new Function(ui.match(/function chooseVoicePreview[^\n]+/)[0]+';return chooseVoicePreview')();
+ const lines=['welcome','count','equal'];for(let mask=0;mask<8;mask++){const selected=lines.filter((_,i)=>mask&(1<<i));assert.equal(fn(lines,line=>selected.includes(line)),selected[0]||lines[0]);}
+ assert.ok(ui.includes('audio.say(voicePreviewSpeech,false)'));assert.ok(ui.includes('audio.say(voicePreviewSpeech)'));
 });
