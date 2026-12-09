@@ -1,3 +1,7 @@
+## 2026-12-09 – Samma m-ljud för stor och liten bokstav
+
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: skolans separata m-ljud gäller nu både M och m (ebde2e51), utan att påverka vanliga ord; permanent regressionsprov 3a4baf88 och cache v15 i alla tio skolsidor (senast 33ecc4b8). Sju isolerade kontroller godkända, tolv filer återlästa. Föregående oberoende spel-CI 48198429579 success; ny browser/Pages och hörbar fysisk kontroll kvar. Nio original i provlyssningspaket 16234537581 till 8 januari; offline-staging 5ee8f5d8 kräver godkännande. Ingen ny AI-generering eller kvotkontroll; nästa batch count,equal,uppercase,lowercase när kvot tillåter. Inkorg inga pending, två accepted; inga statusändringar.
+
 ## 2026-12-08 – Bokstavsmagi
 
 **Senaste avslutningsnotis:** 2026-12-08 – SKOLA-01 etapp 54: Bokstavsmagi, separat äventyr med fem kristaller, upplästa svenska bokstavsnamn A O M S L med uttalspaus, visuella ledtrådar utan straff, egen vektorscen med trollkarl, ljuseffekter och originalmusik med avstängningsknapp. Alla gamla övningar och nya spel kvar. Kod d4166f2c/57b822a6; 378 isolerade modellkontroller och JS-syntax godkända, permanent mobilbrowserprov bba9db9f, ny CI kvar. Etapp 53: hela Monsterrestaurangen och Taltåget, mobilmenyn och gamla elva övningar godkända i Chromium och WebKit i 48081771468; assets 48081771440 godkända, bred UI 48081771748 underkänd. Musikdämpning tidsbaserad, fysisk ljud- och visuell kontroll kvar. Inkorg inga pending, två accepted; inga statusändringar.
