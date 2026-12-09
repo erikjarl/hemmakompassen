@@ -416,6 +416,136 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/number-75.wav",
+    "text": "Sjuttiofem.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-76.wav",
+    "text": "Sjuttiosex.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-77.wav",
+    "text": "Sjuttiosju.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-78.wav",
+    "text": "Sjuttioåtta.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-79.wav",
+    "text": "Sjuttionio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-80.wav",
+    "text": "Åttio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-81.wav",
+    "text": "Åttioett.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-82.wav",
+    "text": "Åttiotvå.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-83.wav",
+    "text": "Åttiotre.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-84.wav",
+    "text": "Åttiofyra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-85.wav",
+    "text": "Åttiofem.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-86.wav",
+    "text": "Åttiosex.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-87.wav",
+    "text": "Åttiosju.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-88.wav",
+    "text": "Åttioåtta.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-89.wav",
+    "text": "Åttionio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-90.wav",
+    "text": "Nittio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-91.wav",
+    "text": "Nittioett.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-92.wav",
+    "text": "Nittiotvå.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-93.wav",
+    "text": "Nittiotre.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-94.wav",
+    "text": "Nittiofyra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-95.wav",
+    "text": "Nittiofem.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-96.wav",
+    "text": "Nittiosex.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-97.wav",
+    "text": "Nittiosju.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-98.wav",
+    "text": "Nittioåtta.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-99.wav",
+    "text": "Nittionio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-100.wav",
+    "text": "Hundra.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/resume.wav",
     "text": "Vill du fortsätta där du var? Tryck på pilen. Du kan också välja en annan övning.",
     "reviewed": true
