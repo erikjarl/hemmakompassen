@@ -25,5 +25,5 @@ test('Frost guidance does not consume power; existing 180 range remains',()=>{
 });
 test('Both UI entry points use shared frost guidance',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
- assert.equal((html.match(/powers\.frostHint\(region,state,monsters\.all\)/g)||[]).length,2);
+ assert.equal((html.match(/powers\.frostHint\(region,state,monsters\.all,ranch\.worldNames\)/g)||[]).length,2);
 });
