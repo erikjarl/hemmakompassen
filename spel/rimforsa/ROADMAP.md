@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – återanvändbar talrad och hämtat provlyssningspaket.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – tonhöjd och svenskt reservuttal för skolans tal.**
 
 **NÄSTA ROTATIONSPOSITION: granska faktiska ljud via provlyssningssidan; integrera godkända ljud med offline-staging; nästa batch count,equal,uppercase,lowercase när kvot tillåter; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: talradsfrågor använder nu återanvändbara separata tal och fasta instruktioner med pauser, utan att avslöja saknat tal (b7b67b9b). 300 isolerade segmentkontroller godkända. Katalog 67 fasta rader (a52d0cd3), permanent test 40783256 och innehållscache v21 (8dbfdf75). Provlyssningspaket 16234537581 faktiskt hämtat och extraherat; samtliga nio WAV-klipps SHA-256 och läsbara WAV-format kontrollerade, 24 kHz. Självständig HTML för provlyssning tillgänglig i chatten, ingen hörbar granskning eller publicering av ljud påstås. Föregående start 48205164053 och Pages-assets 48205164101 success; bred UI 48205164090 failure. Ny CI/Pages kvar. Ingen ny API-körning efter tidigare HTTP 429; kvot ej verifierad. Inkorg inga pending, två accepted; inga statusändringar. Nästa: godkänn faktiska ljud, stage och integrera; nästa batch count,equal,uppercase,lowercase vid tillgänglig kvot.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: skolans inspelade tal bevarar tonhöjden vid tempoändring där webbläsaren stöder det; om ett inspelat tal i en segmenterad fråga fallerar använder lokal reservröst motsvarande svenska talord (noll–tio) i stället för siffersträng (eb80076b). 66 isolerade kontroller över tre tempon godkända, permanent regression c768281d och cache v16 i alla tio skolsidor (senast 760f5e03). Föregående talradsversion start 48207239362 och Pages-assets 48207239281 success; bred UI 48207239196 failure. Ny CI/Pages och hörbar fysisk kontroll kvar. Nio original i provlyssningspaket 16234537581 till 8 januari; offline-staging 5ee8f5d8 kräver godkännande. 67 fasta skolrader i katalog. Ingen ny API-körning efter tidigare HTTP 429; kvot ej verifierad. Inkorg inga pending, två accepted; inga statusändringar. Nästa: godkänn faktiska ljud, stage och integrera; nästa batch count,equal,uppercase,lowercase vid tillgänglig kvot.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
