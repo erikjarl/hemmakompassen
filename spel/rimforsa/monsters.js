@@ -286,7 +286,8 @@ const MONSTER_SPECS=Object.freeze([
  {id:'slokis',name:'Slokis',x:125,y:838,worldCoordinates:true,region:'angsbacken',penOffset:-23,penY:-5},
  {id:'siso',name:'Siso',x:1370,y:900,worldCoordinates:true,region:'kisa',penOffset:23,penY:-5},
  {id:'sistba',name:'Sistba',x:1250,y:930,worldCoordinates:true,region:'bjorkdalen',penOffset:-62,penY:30},
- {id:'leegoo',name:'Leegoomonster',x:600,y:751,worldCoordinates:true,region:'tallheden',penOffset:62,penY:30}
+ {id:'leegoo',name:'Leegoomonster',x:600,y:751,worldCoordinates:true,region:'tallheden',penOffset:62,penY:30},
+ {id:'pruchi',name:'Pruchi',x:580,y:940,worldCoordinates:true,region:'bjorkdalen',penOffset:0,penY:34}
 ].map(Object.freeze));
 function makeCollection(storage,canStand,random,findRoute,straight,habitat=null){
  const systems=MONSTER_SPECS.map((spec,index)=>makeMonsters(storage,canStand,random,findRoute,straight,spec,habitat,index));
@@ -331,6 +332,15 @@ function drawLeegoo(ctx,d,camX,camY,w,h){
  if(leegooArt.complete&&leegooArt.naturalWidth===72){ctx.save();ctx.translate(x,y-lift);ctx.scale(d.dir==='left'?-1:1,1);ctx.drawImage(leegooArt,-31,-62,62,62);ctx.restore();}
  ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#143125';ctx.strokeText(d.name,x,y-67-lift);ctx.fillStyle='#ffe07a';ctx.fillText(d.name,x,y-67-lift);
  if(charge){ctx.font='bold 15px sans-serif';ctx.fillText('!',x,y-80-lift);}ctx.restore();
+}
+const pruchiArt=new Image();pruchiArt.src='./pruchi-sprite.svg?v=1';
+function drawPruchi(ctx,d,camX,camY,w,h){
+ const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-100||x>w+100||y<-100||y>h+100)return;
+ const bob=d.moving?Math.round(4*Math.abs(Math.sin(d.phase*Math.PI))):Math.round(Math.sin(d.clock*3));
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#15352666';ctx.beginPath();ctx.ellipse(x,y-2,24,6,0,0,Math.PI*2);ctx.fill();
+ if(pruchiArt.complete&&pruchiArt.naturalWidth===72){ctx.save();ctx.translate(x,y-bob);ctx.scale(d.dir==='left'?-1:1,1);ctx.drawImage(pruchiArt,-36,-64,72,64);ctx.restore();}
+ else{ctx.fillStyle='#eee7d9';ctx.fillRect(x-13,y-25,26,22);}
+ ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#143125';ctx.strokeText(d.name,x,y-66-bob);ctx.fillStyle='#b8eaff';ctx.fillText(d.name,x,y-66-bob);ctx.restore();
 }
 const slokisArt=new Image();slokisArt.src='./slokis-sprite.svg?v=1';
 const sistbaArt=new Image();sistbaArt.src='./sistba-sprite.svg?v=1';
@@ -393,6 +403,7 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
  if(d.region!==region||d.external||riding&&d.mode==='follow')return;
  if(d.id==='slobido'){drawSlobido(ctx,d,camX,camY,w,h);return;}
  if(d.id==='brobroiljo'){drawBrobroiljo(ctx,d,camX,camY,w,h);return;}
+ if(d.id==='pruchi'){drawPruchi(ctx,d,camX,camY,w,h);return;}
  if(d.id==='leegoo'){drawLeegoo(ctx,d,camX,camY,w,h);return;}
  if(d.id==='slokis'||d.id==='siso'||d.id==='sistba'){drawNewMonster(ctx,d,camX,camY,w,h);return;}
  const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-60||x>w+60||y<-60||y>h+60)return;

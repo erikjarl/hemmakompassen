@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="64" viewBox="0 0 72 64" shape-rendering="crispEdges">
+<!-- Original pixel-art interpretation of a mechanical jaw; no photograph or private pixels embedded. -->
+<path fill="#343d46" d="M6 48h8V36h7V23h-5V10h7V5h24v4h11v5h5v9h-5v7h-5v7h8v9h5v10h-8v6H42v-6H28v6H12v-6H6z"/>
+<path fill="#9ea8af" d="M9 49h10V36h7V25h-7V12h7V8h20v4h11v5h3v7h-7v9h-7v6h12v10h5v5h-8v5H44v-6H26v6H15v-6H9z"/>
+<path fill="#d2d7d4" d="M13 47h8V34h9V23h-7V13h9v-3h14v4h9v4h3v4h-9v10h-8v9h15v9h5v3H47v-4H25v5H15z"/>
+<path fill="#f2eee2" d="M24 13h8v-3h14v4h9v4h3v3h-9v4H29v-3h-5zM21 39h10v-8h8v11h16v7H23v-5h-2z"/>
+<path fill="#fffdf3" d="M28 13h18v2h8v3H27zM25 42h7v-4h5v6h17v3H25z"/>
+<path fill="#655f60" d="M17 26h11v7h-4v7h-7zM48 23h10v5h-5v9h-7z"/>
+<path fill="#353039" d="M20 24h29v4h-5v4H30v4H23zM25 35h18v-3h8v7h6v5H29z"/>
+<path fill="#854d56" d="M28 33h14v4h9v5H31z"/>
+<path fill="#ba7771" d="M32 36h9v3h8v2H34z"/>
+<g fill="#e1e9e9" stroke="#747e87" stroke-width="1">
+<path d="M22 24h5v9h-2l-3-3z"/><path d="M28 24h5v7l-3 2-2-3z"/><path d="M34 24h5v6l-3 2-2-3z"/><path d="M40 24h5v5l-3 3-2-3z"/><path d="M46 24h5v4l-3 2-2-3z"/>
+<path d="M26 41h5v-6l-3 1-2 3z"/><path d="M32 42h5v-6l-3 1-2 3z"/><path d="M38 43h5v-5l-3-1-2 3z"/><path d="M44 43h5v-5l-3-2-2 3z"/><path d="M50 43h5v-3l-3-3-2 3z"/>
+</g>
+<path fill="#fff" d="M23 25h2v3h-2zM29 25h2v3h-2zM35 25h2v3h-2zM41 25h2v2h-2zM27 39h2v2h-2zM33 39h2v2h-2zM45 39h2v2h-2z"/>
+<path fill="#65737b" d="M32 16h8v7h-8zM44 16h7v7h-7z"/>
+<path fill="#bde5dd" d="M33 17h6v5h-6zM45 17h5v5h-5z"/>
+<path fill="#234c50" d="M35 18h3v4h-3zM47 18h2v4h-2z"/>
+<path fill="#f8ffff" d="M35 18h1v1h-1zM47 18h1v1h-1z"/>
+<path fill="#6d7e87" d="M14 47h5v5h-5zM47 49h8v3h-8zM19 54h6v2h-6zM47 55h6v2h-6z"/>
+<path fill="#c6d6d5" d="M11 49h5v2h-5zM55 49h5v2h-5zM17 55h5v2h-5zM47 56h5v2h-5z"/>
+<path fill="#899da3" d="M18 29h5v4h-5zM53 30h5v4h-5z"/>
+<path fill="#f5cf76" d="M19 30h2v2h-2zM54 31h2v2h-2z"/>
+</svg>
