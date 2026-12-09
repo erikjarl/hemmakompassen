@@ -1,0 +1,82 @@
+name: Lage - recover stored numbers 27 to 50
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-recover-27-50.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48380323338
+          github-token: ${{ github.token }}
+          path: originals
+      - name: Analyze stored WAV without API
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import {encodeWav} from './scripts/lage-tts-split.mjs';
+          import {validateWav,schoolMinimumSeconds} from './scripts/lage-tts-sample.mjs';
+          import {entries} from './scripts/lage-tts-school.mjs';
+          const raw=fs.readFileSync('originals/batch-original.wav');
+          const order=JSON.parse(fs.readFileSync('originals/batch-order.json','utf8'));
+          const expected=Array.from({length:24},(_,i)=>entries.find(e=>e[0]==='number-'+(27+i)));
+          if(JSON.stringify(order)!==JSON.stringify(expected))throw Error('Unexpected order');
+          validateWav(raw,.25);
+          let data=null;
+          for(let p=12;p+8<=raw.length;){const n=raw.readUInt32LE(p+4);if(p+8+n>raw.length)throw Error('Truncated WAV');if(raw.toString('ascii',p,p+4)==='data')data=raw.subarray(p+8,p+8+n);p+=8+n+(n%2);}
+          if(!data||data.length%2)throw Error('Missing PCM');
+          const samples=Int16Array.from({length:data.length/2},(_,i)=>data.readInt16LE(i*2));
+          const frame=480,rms=[];
+          for(let i=0;i<samples.length;i+=frame){let sum=0,end=Math.min(samples.length,i+frame);for(let j=i;j<end;j++)sum+=samples[j]**2;rms.push(Math.sqrt(sum/(end-i)));}
+          function boundaries(factor){
+            const threshold=Math.max(35,Math.min(250,Math.max(...rms)*.035))*factor;
+            const active=rms.flatMap((v,i)=>v>=threshold?[i]:[]);
+            if(!active.length)throw Error('Silent WAV');
+            const gaps=active.slice(1).map((b,i)=>({a:active[i],b,frames:b-active[i]-1})).sort((a,b)=>b.frames-a.frames);
+            console.log('threshold',threshold,'largest pauses seconds',gaps.slice(0,27).map(g=>g.frames*.02));
+            // Accept only a distinct, substantial gap separating the expected 24 utterances.
+            const smallest=gaps[22]?.frames||0,largestInternal=gaps[23]?.frames||0;
+            if(smallest<25||smallest-largestInternal<10||largestInternal>smallest*.65)return null;
+            return {first:active[0],last:active.at(-1),cuts:gaps.slice(0,23).sort((a,b)=>a.a-b.a)};
+          }
+          const results=[.8,1,1.2].map(boundaries);
+          if(results.some(r=>!r))throw Error('No stable 24-segment separation; preserved original, no integration');
+          const base=results[1];
+          if(results.some(r=>r.cuts.some((g,i)=>Math.abs((g.a+g.b)-(base.cuts[i].a+base.cuts[i].b))>10)))throw Error('Unstable gap positions');
+          const starts=[base.first,...base.cuts.map(g=>g.b)],ends=[...base.cuts.map(g=>g.a),base.last];
+          const clips=starts.map((a,i)=>encodeWav(samples.slice(Math.max(0,a*frame-2400),Math.min(samples.length,(ends[i]+1)*frame+2400))));
+          const manifest=clips.map((bytes,i)=>{const [id,text]=order[i];const duration=validateWav(bytes,schoolMinimumSeconds(id));if(duration>3.5)throw Error('Unexpected clip duration');return {file:id+'.wav',text,duration,sha256:createHash('sha256').update(bytes).digest('hex'),reviewed:false};});
+          for(let i=0;i<clips.length;i++)fs.writeFileSync('originals/'+manifest[i].file,clips[i],{flag:'wx'});
+          fs.writeFileSync('originals/manifest.json',JSON.stringify(manifest,null,2),{flag:'wx'});
+          console.log('Recovered stable 24 boundaries; speech order assumed from request; durations',manifest.map(r=>r.duration));
+          JS
+      - name: Preserve recovered files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lage-tts-recovered-27-50
+          path: originals/
+          retention-days: 30
+      - run: node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
+      - run: node scripts/lage-tts-integrate-school.mjs originals
+      - name: Commit recovered recordings without API call
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html
+          git commit -m "Integrate recovered number recordings 27 to 50"
+          git push origin HEAD:main
