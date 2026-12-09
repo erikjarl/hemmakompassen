@@ -11,6 +11,13 @@ export function mergeRecords(existing,added){
  }
  return out.sort((a,b)=>a.file.localeCompare(b.file,'en',{numeric:true}));
 }
+// Previous updates may have bumped only one entry page. Advance all beyond the highest current version.
+export function advanceCacheVersions(pages){
+ if(!Array.isArray(pages)||!pages.length)throw Error('Missing school pages');
+ const parsed=pages.map(([path,text])=>{const matches=[...text.matchAll(/skola-audio\.js\?v=(\d+)/g)];if(matches.length!==1)throw Error('Missing or ambiguous cache ref: '+path);const v=Number(matches[0][1]);if(!Number.isSafeInteger(v)||v<0||v>=Number.MAX_SAFE_INTEGER)throw Error('Invalid cache version');return [path,text,matches[0][0],v];});
+ const version=Math.max(...parsed.map(row=>row[3]))+1;
+ return parsed.map(([path,text,old])=>[path,text.replace(old,'skola-audio.js?v='+version)]);
+}
 async function main(){
  const source=process.argv[2];if(!source)throw Error('Missing school batch directory');
  const root='spel/rimforsa',audio=join(root,'skola-audio.js');
@@ -24,8 +31,8 @@ async function main(){
  const merged=mergeRecords(JSON.parse(old[1]),plan.map(p=>p.record));
  const pages=['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt'];
  const changes=new Map([[audio,sourceText.replace(pattern,'const approvedRecordings=Object.freeze('+JSON.stringify(merged,null,2)+');')]]);
- let version;
- for(const page of pages){const path=join(root,page+'.html'),text=await readFile(path,'utf8'),matches=[...text.matchAll(/skola-audio\.js\?v=(\d+)/g)];if(matches.length!==1)throw Error('Missing cache ref');const v=Number(matches[0][1]);if(version!==undefined&&v!==version)throw Error('Inconsistent cache ref');version=v;changes.set(path,text.replace(matches[0][0],'skola-audio.js?v='+(v+1)));}
+ const pageTexts=await Promise.all(pages.map(async page=>{const path=join(root,page+'.html');return [path,await readFile(path,'utf8')];}));
+ for(const [path,text] of advanceCacheVersions(pageTexts))changes.set(path,text);
  for(const item of plan){const path=join(root,item.record.file);try{await access(path);throw Error('Audio already exists: '+path);}catch(e){if(e.code!=='ENOENT')throw e;}}
  await mkdir(join(root,'school-audio'),{recursive:true});
  for(const item of plan)await writeFile(join(root,item.record.file),item.bytes,{flag:'wx'});
