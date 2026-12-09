@@ -10,11 +10,11 @@ function speechSegments(text){
  return String(text??'').replace(/(^|[^\p{L}\p{N}])(?:M|m|em)(?=$|[^\p{L}\p{N}])/gu,(_,prefix)=>prefix+' ... '+M_TOKEN+' ... ').split(/\s+\.{3}\s+/).map(s=>s.trim()).flatMap(s=>s===M_TOKEN?[s]:s.includes(M_TOKEN)?s.split(M_TOKEN).flatMap((t,i)=>i?[M_TOKEN,t]:[t]):[s]).filter(s=>s===M_TOKEN||/[\p{L}\p{N}]/u.test(s));
 }
 // Canonical standalone numbers; never rewrite a number within a longer sentence.
-const numberSpeech=Object.freeze(['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.']);
+const numberSpeech=Object.freeze(["Noll.","Ett.","Två.","Tre.","Fyra.","Fem.","Sex.","Sju.","Åtta.","Nio.","Tio.","Elva.","Tolv.","Tretton.","Fjorton.","Femton.","Sexton.","Sjutton.","Arton.","Nitton.","Tjugo.","Tjugoett.","Tjugotvå.","Tjugotre.","Tjugofyra.","Tjugofem.","Tjugosex.","Tjugosju.","Tjugoåtta.","Tjugonio.","Trettio.","Trettioett.","Trettiotvå.","Trettiotre.","Trettiofyra.","Trettiofem.","Trettiosex.","Trettiosju.","Trettioåtta.","Trettionio.","Fyrtio.","Fyrtioett.","Fyrtiotvå.","Fyrtiotre.","Fyrtiofyra.","Fyrtiofem.","Fyrtiosex.","Fyrtiosju.","Fyrtioåtta.","Fyrtionio.","Femtio.","Femtioett.","Femtiotvå.","Femtiotre.","Femtiofyra.","Femtiofem.","Femtiosex.","Femtiosju.","Femtioåtta.","Femtionio.","Sextio.","Sextioett.","Sextiotvå.","Sextiotre.","Sextiofyra.","Sextiofem.","Sextiosex.","Sextiosju.","Sextioåtta.","Sextionio.","Sjuttio.","Sjuttioett.","Sjuttiotvå.","Sjuttiotre.","Sjuttiofyra.","Sjuttiofem.","Sjuttiosex.","Sjuttiosju.","Sjuttioåtta.","Sjuttionio.","Åttio.","Åttioett.","Åttiotvå.","Åttiotre.","Åttiofyra.","Åttiofem.","Åttiosex.","Åttiosju.","Åttioåtta.","Åttionio.","Nittio.","Nittioett.","Nittiotvå.","Nittiotre.","Nittiofyra.","Nittiofem.","Nittiosex.","Nittiosju.","Nittioåtta.","Nittionio.","Hundra."]);
 function standaloneNumber(text){
  if(typeof text!=='string')return null;
  const trimmed=text.trim();
- if(/^(?:[0-9]|10)\.?$/.test(trimmed))return numberSpeech[Number(trimmed.replace(/\.$/,''))];
+ if(/^(?:[0-9]|[1-9][0-9]|100)\.?$/.test(trimmed))return numberSpeech[Number(trimmed.replace(/\.$/,''))];
  const word=trimmed.replace(/\.$/,'').toLocaleLowerCase('sv-SE');
  return numberSpeech.find(n=>n.slice(0,-1).toLocaleLowerCase('sv-SE')===word)||null;
 }
