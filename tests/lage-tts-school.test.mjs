@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {entries,schoolRequest,checkSources,selectBatch} from '../scripts/lage-tts-school.mjs';
-test('Sixty-two fixed school lines match real game text and approved narrator',()=>{
+test('Sixty-five fixed school lines match real game text and approved narrator',()=>{
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8'),content=readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8');
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
- checkSources(ui,content,audio,...mini);assert.equal(entries.length,62);assert.equal(new Set(entries.map(e=>e[0])).size,62);
+ checkSources(ui,content,audio,...mini);assert.equal(entries.length,65);assert.equal(new Set(entries.map(e=>e[0])).size,65);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -40,4 +40,17 @@ test('Fixed finish narration matches all four completion states',()=>{
   assert.equal(entries.find(e=>e[0]===id)[1],expected);
  }
  assert.equal(entries.filter(e=>e[0].startsWith('activity-')).length,11);
+});
+
+
+test('Reusable letter and initial-word prompts match generated questions and preserve the M phoneme',()=>{
+ const window={};for(const file of ['skola-content.js','skola-audio.js'])new Function('window',readFileSync(new URL('../spel/rimforsa/'+file,import.meta.url),'utf8'))(window);
+ const intro=id=>entries.find(e=>e[0]===id)[1];
+ for(let level=1;level<=5;level++)for(let seed=0;seed<30;seed++){
+  const rng=()=>seed/30;
+  const word=window.LageSchoolContent.question('initial',level,rng);
+  assert.deepEqual(window.LageSchoolAudio.speechSegments(word.prompt),[intro('initial-question-intro'),word.word+'.',intro('initial-question-end')]);
+  const letter=window.LageSchoolContent.question('letter',level,rng);
+  assert.deepEqual(window.LageSchoolAudio.speechSegments(letter.prompt),[intro('letter-question'),letter.target==='M'?'[[phoneme-m]]':letter.target+'.']);
+ }
 });
