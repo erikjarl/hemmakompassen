@@ -12,12 +12,13 @@ test('All five exact public captions use the approved voice and model',()=>{
 
 test('Recorded narration recovers from a stall without skipping the current chapter',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
- const start=html.indexOf(' function playApprovedRecording(scene){'),end=html.indexOf(' function render(preservePractice=false)',start);
+ const start=html.indexOf(' function applyRecordedTempo(a){'),end=html.indexOf(' function render(preservePractice=false)',start);
  assert.ok(start>=0&&end>start);
  let timer=null,seq=0,recording=null,generation=0,index=0,completed=0,stopped=0,interrupted=false,voiceTimer=null,obj;
  const dialog={open:true},document={hidden:false},status={textContent:''},deviceFallback={hidden:true},silent={hidden:true};
  const approvedPaths=['./saga-audio/chapter-1.wav'];
  const window={Audio:class{constructor(path){this.path=path;this.currentTime=0;obj=this;}play(){return Promise.resolve();}}};
+ function speechRate(){return .88;}
  function clearVoiceTimer(){timer=null;voiceTimer=null;}
  function setTimeout(fn,ms){timer={fn,ms,id:++seq};return seq;}
  function cancelVoice(){generation++;recording=null;clearVoiceTimer();stopped++;}
