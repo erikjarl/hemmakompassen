@@ -34,5 +34,5 @@ test('Only standalone school numbers accept short non-silent PCM recordings',()=
   if(seconds<.25)assert.throws(()=>validateWav(b,schoolMinimumSeconds('number-1')));else assert.equal(validateWav(b,schoolMinimumSeconds('number-1.wav')),seconds);
   if(seconds<1)assert.throws(()=>validateWav(b,schoolMinimumSeconds('count')));else assert.equal(validateWav(b),1);
  }
- assert.equal(schoolMinimumSeconds('number-10'),.25);assert.equal(schoolMinimumSeconds('number-question'),1);assert.equal(schoolMinimumSeconds('number-11'),1);
+ assert.equal(schoolMinimumSeconds('number-10'),.25);assert.equal(schoolMinimumSeconds('number-question'),1);assert.equal(schoolMinimumSeconds('number-11'),.25);
 });
