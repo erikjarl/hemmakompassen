@@ -2,6 +2,10 @@ name: Lage - stage explicitly approved voice recordings
 on:
   workflow_dispatch:
     inputs:
+      school_run_id:
+        description: Optional school voice workflow run ID; blank uses the original nine clips
+        required: false
+        type: string
       approval_json:
         description: Paste contents of listening approval JSON (not a secret)
         required: true
@@ -19,16 +23,29 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/download-artifact@v4
+        if: inputs.school_run_id == ''
         with:
           name: lage-tts-originals-unreviewed-2026-12-08
           run-id: 48176547332
           github-token: ${{ github.token }}
           path: originals
+      - uses: actions/download-artifact@v4
+        if: inputs.school_run_id != ''
+        with:
+          name: lage-tts-school-review
+          run-id: ${{ inputs.school_run_id }}
+          github-token: ${{ github.token }}
+          path: originals/skola
       - name: Verify originals and stage explicitly selected recordings
         env:
           APPROVAL_JSON: ${{ inputs.approval_json }}
+          SCHOOL_RUN_ID: ${{ inputs.school_run_id }}
         run: |
-          node scripts/lage-tts-archive.mjs originals
+          if [ -z "$SCHOOL_RUN_ID" ]; then
+            node scripts/lage-tts-archive.mjs originals
+          else
+            node scripts/lage-tts-listening-page.mjs --school originals/skola verified-listening.html
+          fi
           node -e 'const fs=require("node:fs"); const data=JSON.parse(process.env.APPROVAL_JSON); fs.writeFileSync("approval.json",JSON.stringify(data),{flag:"wx"})'
           node scripts/lage-tts-review.mjs originals approval.json reviewed-staging
       - uses: actions/upload-artifact@v4
