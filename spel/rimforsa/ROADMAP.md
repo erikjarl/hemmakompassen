@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – direkt batchintegration och säker reservuppspelning.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – valfri förhandsuppspelning av alla installerade skolröster.**
 
 **NÄSTA ROTATIONSPOSITION: number-3..6 när kvot tillåter; tekniskt giltiga delbatchar integreras direkt, inga automatiska omförsök.**
 
@@ -56,7 +56,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och tekniskt kontrollerade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Hörbar kvalitetskontroll är frivillig och blockerar inte färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: 5/5 saga och 11/83 skolklipp integrerade på main 136c28c01a30d43472c75adae26e688672344c99; integration 48288532007 och Pages 48288572297 success. Ny direkt batchintegration d3fc98d3/4113e054/e2e02457/d3c5f24e/0126f862 finns på main: teknisk WAV/hash/textkontroll, bevarar tidigare klipp, dubblettskydd utifrån aktuellt manifest, uppdaterar cache på samtliga tio skolingångar; giltiga delbatchar integreras även vid senare kvotstopp. 5 isolerade mergekontroller godkända, permanent regressionstest. Nytt spelfix aa5a3f6b/e9ef0b0f: upprepade playing-händelser utan faktisk tidsprogression får inte skjuta upp reservrösten, v23; 27 isolerade assertioner och syntax godkända, permanent regressionstest. Ingen ny batch körd, ingen aktuell kvotbekräftelse efter tidigare 429, inga betalplansändringar. Ny full CI, Pages och livekörning av batchintegrationen ännu ej verifierade. Inkorg read-only: 0 pending, 2 accepted. Nästa: number-3..6 när kvot tillåter, inga automatiska omförsök.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: 5/5 saga och 11/83 skolklipp integrerade på main 136c28c01a30d43472c75adae26e688672344c99; integration 48288532007 och Pages 48288572297 success. Direkt batchintegration från föregående pass finns på main men är ännu inte verifierad med verklig ny batch. Nytt i detta pass: skolans ljudinställningar visar antal installerade AI-klipp och låter vuxen välja samtliga spelbara fasta repliker, jämföra samma val med reservrösten samt avbryta vid nytt val. Manifestet lämnas intakt; ljudmotorn returnerar separat lista. Commit 701c3937, 23 isolerade käll-/simulerade DOM-kontroller godkända, permanent regressionstest, cache v24 på skolans huvudsida. Full CI och Pages för ny ändring ännu ej verifierade. Inkorg read-only: 0 pending, 2 accepted. Senaste genereringslogg 48263449943 bekräftar 429 men inte kvottyp/återställning; inga nya API-anrop eller betalplansändringar. Nästa: number-3..6 när kvot tillåter, inga automatiska omförsök.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
