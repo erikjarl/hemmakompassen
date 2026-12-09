@@ -19,7 +19,63 @@ function standaloneNumber(text){
  return numberSpeech.find(n=>n.slice(0,-1).toLocaleLowerCase('sv-SE')===word)||null;
 }
 // Only technically validated and owner-authorized exact public lines can enter this list.
-const approvedRecordings=Object.freeze([]);
+const approvedRecordings=Object.freeze([
+  {
+    "file": "school-audio/adventures.wav",
+    "text": "Välj ett äventyr! Du kan dyka efter pärlor, gå i bokstavsskogen, mata monster, åka tåg, leta skatter, rädda monster, trolla med bokstäver, dela ut post eller tända lyktor. Om du vill kan jag välja ett äventyr åt dig.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/count.wav",
+    "text": "Räkna äpplena. Vilken siffra visar hur många det är?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/equal.wav",
+    "text": "Titta på äpplena. Vilken korg har lika många päron som det finns äpplen?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/lowercase.wav",
+    "text": "Här är en stor bokstav. Hitta samma lilla bokstav.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-0.wav",
+    "text": "Noll.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-1.wav",
+    "text": "Ett.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-2.wav",
+    "text": "Två.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/resume.wav",
+    "text": "Vill du fortsätta där du var? Tryck på pilen. Du kan också välja en annan övning.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/surprise.wav",
+    "text": "Överraskningsövning! Jag väljer något du inte har övat så mycket på. Tryck på stjärnan för att börja.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/uppercase.wav",
+    "text": "Här är en liten bokstav. Hitta samma stora bokstav.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/welcome.wav",
+    "text": "Välkommen till Lages läräventyr! Här finns äventyr med monster, tåg, bokstäver och mycket mer. Du kan också välja talövningar eller bokstavsövningar. Tryck på en bild för att börja spela.",
+    "reviewed": true
+  }
+]);
 function recordingFor(text,records=approvedRecordings){
  if(typeof text!=='string'||!Array.isArray(records)||speechSegments(text).includes(M_TOKEN))return null;
  const exact=records.filter(r=>r?.text===text);
