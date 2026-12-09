@@ -3,6 +3,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {requestBody,audioBlock,validateWav,schoolMinimumSeconds} from './lage-tts-sample.mjs';
+import {splitBatchWav} from './lage-tts-split.mjs';
 export const entries=Object.freeze([
   [
     "welcome",
@@ -119,6 +120,14 @@ export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
  const body=requestBody();body.input[0].content[0].text=entry[1];return body;
 }
+export function schoolBatchRequest(batch){
+ if(!Array.isArray(batch)||!batch.length||batch.length>30||batch.some(([id,line])=>!entries.some(e=>e[0]===id&&e[1]===line)))throw Error('Invalid fixed batch');
+ if(batch.length===1)return schoolRequest(batch[0][0]);
+ const body=requestBody(),content=body.input[0].content[0];
+ content.text=batch.map(e=>e[1]).join('\n');
+ content.annotations[0].style+=' Read every line exactly once in the given order, in isolation. Leave about two full seconds of complete silence between consecutive lines, even for single numbers or letters. Do not speak line numbers, headings, explanations, or the instructions. No music or sound effects.';
+ return body;
+}
 export function checkSources(...sources){
  for(const [id,line] of entries){if(/^letter-\d{2}$/.test(id))continue;if(!sources.some(s=>s.includes(line)))throw Error('School text changed: '+id);}
 }
@@ -126,7 +135,7 @@ export function checkSources(...sources){
 export function selectBatch(ids){
  if(typeof ids!=='string'||!ids.trim())throw Error('Explicit batch required');
  const selected=ids.trim().split(/\s*,\s*/);
- if(new Set(selected).size!==selected.length||selected.some(id=>!entries.some(e=>e[0]===id)))throw Error('Invalid batch');
+ if(selected.length>30||new Set(selected).size!==selected.length||selected.some(id=>!entries.some(e=>e[0]===id)))throw Error('Invalid batch');
  return selected.map(id=>entries.find(e=>e[0]===id));
 }
 async function main(){
@@ -139,17 +148,17 @@ async function main(){
  const key=process.env.GEMINI_API_KEY;if(!key)throw Error('Missing secret');
  checkSources(...await Promise.all(['skola-ui.js','skola-content.js','skola-audio.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html','skola-bokstavsskogen.html','skola-ljusparken.html','skola-monsterpost.html','skola-monsterraddning.html','skola-parldykarna.html','skola-skattjakt.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
  const dir='lage-tts-school-review';await mkdir(dir,{recursive:true});
- const manifest=[];
- for(const [id,text] of batch){
-  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(schoolRequest(id)),signal:AbortSignal.timeout(120000),redirect:'error'});
-  if(!res.ok)throw Error('Gemini HTTP '+res.status+'; stopped without retry.');
-  let bytes,duration;const file=id+'.wav';
-  try{bytes=Buffer.from(audioBlock(await res.json()),'base64');}catch{throw Error('Audio response rejected for '+id+'; stopped without retry.');}
-  try{duration=validateWav(bytes,schoolMinimumSeconds(id));}catch(e){const safe=['Invalid or oversized WAV.','Truncated WAV chunk.','Unexpected PCM layout or duration.','Silent audio.'];throw Error('WAV rejected for '+id+': '+(safe.includes(e.message)?e.message:'Unknown WAV validation error.')+' Stopped without retry.');}
-  await writeFile(dir+'/'+file,bytes,{flag:'wx'});
-  manifest.push({file,text,duration,sha256:createHash('sha256').update(bytes).digest('hex'),reviewed:false});
-  await writeFile(dir+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');
-  console.log('Validated '+id+': '+duration.toFixed(1)+' seconds');
- }
+ // Exactly one request for this explicit batch; preserve the raw recording if segmentation fails.
+ const res=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(schoolBatchRequest(batch)),signal:AbortSignal.timeout(240000),redirect:'error'});
+ if(!res.ok)throw Error('Gemini HTTP '+res.status+'; stopped without retry.');
+ const raw=Buffer.from(audioBlock(await res.json()),'base64');
+ await writeFile(dir+'/batch-original.wav',raw,{flag:'wx'});
+ await writeFile(dir+'/batch-order.json',JSON.stringify(batch,null,2)+'\n',{flag:'wx'});
+ const clips=batch.length===1?[raw]:splitBatchWav(raw,batch.length);
+ const manifest=clips.map((bytes,index)=>{const [id,text]=batch[index];return {file:id+'.wav',text,duration:validateWav(bytes,schoolMinimumSeconds(id)),sha256:createHash('sha256').update(bytes).digest('hex'),reviewed:false};});
+ for(let index=0;index<clips.length;index++)await writeFile(dir+'/'+manifest[index].file,clips[index],{flag:'wx'});
+ await writeFile(dir+'/manifest.json',JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+ console.log('Validated '+manifest.length+' clips from one API request.');
+
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(/^(?:Gemini HTTP [0-9]+;|Audio response rejected for [a-z0-9-]+;|WAV rejected for [a-z0-9-]+:|Batch contains previously saved recordings;)/.test(e.message)?e.message:'Generation stopped: check secret, sources or WAV validation.');process.exitCode=1;});
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)main().catch(e=>{console.error(/^(?:Gemini HTTP [0-9]+;|Audio response rejected for [a-z0-9-]+;|WAV rejected for [a-z0-9-]+:|Batch contains previously saved recordings;)/.test(e.message)?e.message:(/^(?:Batch split count [0-9]+; expected [0-9]+)$/.test(e.message)?e.message:'Generation stopped: check secret, sources or WAV validation.'));process.exitCode=1;});
