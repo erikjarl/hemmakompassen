@@ -127,7 +127,8 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    // A zero-time event is not evidence that the audio actually advanced.
    let lastPosition=0,waiting=false,watchdogEpoch=0;
    function arm(delay){clearTimer();const epoch=++watchdogEpoch;timer=root.setTimeout(()=>{if(active()&&epoch===watchdogEpoch)fallback();},delay);}
-   a.onplaying=()=>{if(!active())return;waiting=false;arm(10000);};
+   // A playing notification alone does not establish progress; only timeupdate does.
+   a.onplaying=()=>{if(!active())return;};
    a.ontimeupdate=()=>{if(!active())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);}};
    a.onwaiting=a.onstalled=()=>{if(!active()||waiting)return;waiting=true;arm(4000);};
    a.onended=()=>{if(!active())return;settled=true;clearTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;onComplete();};
