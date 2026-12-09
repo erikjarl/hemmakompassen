@@ -76,15 +76,18 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    Promise.resolve(a.play()).catch(()=>{if(active())fallback();});return true;
   }catch{return fallback();}
  }
- function say(text,allowRecording=true){
+ function say(text,allowRecording=true,skipPath=null){
   cancel();
   if(muted){onStatus('');return false;}
   const path=allowRecording&&recordingFor(text,records);
-  if(path&&typeof root.Audio==='function')return playRecording(path,()=>say(text,false),()=>setActivity(false));
+  if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>say(text,true,path),()=>setActivity(false));
   const segments=speechSegments(standaloneNumber(text)||text);
   if(!segments.length)return false;
   const available=listVoices();
-  const segmentPaths=segments.map(s=>allowRecording&&typeof root.Audio==='function'&&s!==M_TOKEN?recordingFor(s,records):null);
+  const segmentPaths=segments.map(s=>{
+   const candidate=allowRecording&&typeof root.Audio==='function'&&s!==M_TOKEN?recordingFor(s,records):null;
+   return candidate===skipPath?null:candidate;
+  });
   if(segments.some((s,i)=>s!==M_TOKEN&&!segmentPaths[i])&&(!available.length||!root.SpeechSynthesisUtterance)){onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
   const current=token,voice=resolveVoice(available,preferred)||available[0],speechRate=rate;
   // Start/resume on the user's gesture, but wait for the resume promise before playback.

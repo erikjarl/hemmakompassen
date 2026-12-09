@@ -20,7 +20,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt']){
   const html=readFileSync(new URL('../spel/rimforsa/'+page+'.html',import.meta.url),'utf8');
-  assert.match(html,/skola-audio\.js\?v=16/);
+  assert.match(html,/skola-audio\.js\?v=17/);
  }
 });
 
@@ -153,4 +153,17 @@ test('Numeric segment fallback uses Swedish words and recordings preserve pitch'
   audio.say('Lyssna! ... '+i+'.');spoken.at(-1).onend();const [id,t]=[...timers.entries()].find(([id,t])=>t.ms===500);timers.delete(id);t.fn();
   const clip=clips.at(-1);assert.equal(clip.path,'./school-audio/number-'+i+'.wav');assert.equal(clip.preservesPitch,true);assert.equal(clip.playbackRate,rate/.88);clip.onerror();assert.equal(spoken.at(-1).text,names[i]);spoken.at(-1).onend();assert.equal(audio.isSpeaking(),false);
  }}
+});
+
+
+test('failed full recording reuses approved segments without a device voice',()=>{
+ const clips=[],spoken=[],timers=new Map();let seq=0;
+ const window={Audio:class{constructor(path){this.path=path;clips.push(this)}play(){return Promise.resolve()}pause(){this.paused=true}removeAttribute(){}load(){}},SpeechSynthesisUtterance:class{constructor(t){this.text=t}},speechSynthesis:{getVoices:()=>[],speak:u=>spoken.push(u),cancel(){}},setTimeout:(fn,ms)=>{timers.set(++seq,{fn,ms});return seq},clearTimeout:id=>timers.delete(id)};
+ runInNewContext(source,{window});
+ const records=[['Lyssna! ... Tre.','whole'],['Lyssna!','listen'],['Tre.','three']].map(([text,id])=>({text,file:'school-audio/'+id+'.wav',reviewed:true}));
+ const a=window.LageSchoolAudio.create(()=>{},()=>{},records);
+ assert.equal(a.say(records[0].text),true);assert.match(clips.at(-1).path,/whole\.wav$/);
+ const old=clips.at(-1);old.onerror();assert.equal(old.paused,true);assert.match(clips.at(-1).path,/listen\.wav$/);assert.equal(a.isSpeaking(),true);clips.at(-1).onended();
+ const [id,t]=[...timers.entries()].find(([id,t])=>t.ms===500);timers.delete(id);t.fn();assert.match(clips.at(-1).path,/three\.wav$/);clips.at(-1).onended();assert.equal(a.isSpeaking(),false);assert.equal(spoken.length,0);
+ window.speechSynthesis.getVoices=()=>[{name:'Local',lang:'sv-SE',localService:true}];a.say('Tre.');clips.at(-1).onerror();assert.equal(spoken.length,1);assert.equal(spoken[0].text,'Tre.');spoken[0].onend();assert.equal(a.isSpeaking(),false);
 });
