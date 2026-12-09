@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – separat verifierad röst-CI och manuell staging för godkända original.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – samma m-ljud för versal och gemen; ny cache i skolan.**
 
 **NÄSTA ROTATIONSPOSITION: granska faktiska ljud via provlyssningssidan; integrera godkända ljud med offline-staging; nästa batch count,equal,uppercase,lowercase när kvot tillåter; kontrollera CI.**
 
@@ -54,7 +54,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och granskade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Bedöm faktisk svensk hörbar kvalitet på fysisk enhet innan färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: separat röst-CI kör nu alla lage-tts-tester, inklusive provlyssningssidan; workflow f42e7147, körning 48198411467 success. Spelkontrakt 147936636915 och Pages 48196230494 success; bred UI 147936637170 stoppades före webbläsare av 51 fel i övriga Hemmakompassen (parning/inkorg/Schyssta listan). Oberoende spel-CI 1f6b76a7 inkluderar nu skolans ljudregressioner; 48198429579 pågår. Ny manuell staging-workflow 5ee8f5d8 tar explicit godkännande-JSON, verifierar originalarkiv och producerar endast staging-artifact, aldrig publicering. Ej körd utan hörbart godkännande. Provlyssningspaket 16234537581 med nio original tillgängligt till 8 januari. Ingen ny AI-generering eller API-kvotkontroll; nästa batch count,equal,uppercase,lowercase när kvot tillåter. Inkorg inga pending, två accepted; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01: skolans separata m-ljud gäller nu både M och m (ebde2e51), utan att påverka vanliga ord; permanent regressionsprov 3a4baf88 och cache v15 i alla tio skolsidor (senast 33ecc4b8). Sju isolerade kontroller godkända, tolv filer återlästa. Föregående oberoende spel-CI 48198429579 success; ny browser/Pages och hörbar fysisk kontroll kvar. Nio original i provlyssningspaket 16234537581 till 8 januari; offline-staging 5ee8f5d8 kräver godkännande. Ingen ny AI-generering eller kvotkontroll; nästa batch count,equal,uppercase,lowercase när kvot tillåter. Inkorg inga pending, två accepted; inga statusändringar.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
