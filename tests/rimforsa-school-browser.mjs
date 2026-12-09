@@ -1037,6 +1037,13 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const adventureLinks=await page.locator('#adventures .adventure-feature').evaluateAll(as=>as.map(a=>a.href));
   assert.equal(adventureLinks.length,10);assert.equal(new Set(adventureLinks).size,10);
   assert.equal(await page.locator('.quick-nav a').count(),3);
+  assert.equal(await page.locator('[data-adventure-preview]').count(),10);
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  const menuURL=page.url();
+  await page.locator('[data-adventure-preview="numberFactory"]').tap();
+  await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.includes('väck robotar')));
+  assert.equal(page.url(),menuURL);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure preview buttons overflow');
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await page.locator('#adventureListen').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.includes('Välj ett äventyr')));
