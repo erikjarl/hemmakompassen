@@ -138,3 +138,5 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 **Leveranskrav:** En genererad bild, oavsett var den sparats, räknas inte som genomförd spelintegration. Bilden måste integreras och verifieras. Om användaren uttryckligen beställer enbart bildgenerering eller dokumentationsändring är det en separat leverans, inte ett slutfört utvecklingspass.
 
 
+
+**Direkt ägarönskemål 2026-12-09 – SKOLA-01, Talfabriken och kreativitet:** Utveckla självständigt lekfulla, berättelsedrivna lärospel där själva lärmomentet är en meningsfull spelmekanik, inte bara en traditionell frågesport. Talfabriken låter barnet kombinera två siffror, höra hela talet (0–99), byta plats på siffrorna, se tiotal/ental och väcka robotar genom upplästa koduppdrag. Implementerad och länkad på main d89598c2; 107 ord-/unikhetskontroller och JS-syntax/källkontroller godkända. Svenska talnamn använder den befintliga lokala reservrösten eller matchande inspelade klipp; ingen ny TTS-generering. Verklig mobil, ljud och Pages ej verifierade. Bevara gemensamt mobilskydd; utveckla vid rapporterade problem.
