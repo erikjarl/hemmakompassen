@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – 14 av 23 nya fraser integrerade från sparad råfil.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – 4 av 11 nya längre fraser räddade från sparad råfil och integrerade.**
 
-**NÄSTA ROTATIONSPOSITION: BATCH-TTS – undersök 9 sparade fraser från andra batchen, därefter 11 ännu aldrig genererade långa fraser; 27 totalt saknas inklusive 7 osäkra från första batchen.**
+**NÄSTA ROTATIONSPOSITION: BATCH-TTS – återanvänd sparade råfiler och ordtidsstämplar för 23 kvarvarande fraser (7+9+7); ingen automatisk nygenerering.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-09 – BATCH-TTS: Föregående pass gjorde ett enda Gemini-anrop för 23 tidigare oinspelade korta skolfraser (bcdccf6e; run 48420643997), med 36 godkända förtester; råfil och ordning sparades i artifact 16343110498 men standarduppdelningen gav 28/23 segment. Detta pass räddade 14/23 via lokal faster-whisper och exakta ordmatchningar/stabila tysta klippgränser (1524535c; run 48423318481; artifact 16343374025). 19 integrationstester godkända, main 1c02f01, manifest återläst 174/201 fasta skolklipp, 101/101 tal, 28 bokstavsnamn plus separat M-fonem, saga 5/5. 9 osäkra i andra batchen, 7 i första, 11 aldrig genererade; totalt 27 saknas. Ingen ny Gemini-begäran detta pass, ingen provlyssning eller betalplansändring. Inkorg 0 pending, 3 accepted. Föregående Pages-assets 48418150348 och starttest 48418150400 godkända, bred UI 48418150318 misslyckades; senaste publicering ännu ej verifierad. Nästa: undersök sparade ordtidsstämplar för de 9 i andra batchen, annars gå vidare med 11 aldrig genererade längre instruktioner, explicit batch och sparad råfil. Ingen automatisk nygenerering av osäkra klipp.
+**Senaste avslutningsnotis:** 2026-12-10 – BATCH-TTS: Ett enda Gemini-anrop för de 11 tidigare aldrig begärda längre skolfraserna (10614a81; run 48426020839), 36 förtester godkända. Standarduppdelningen gav 9/11 segment; råfil och ordning sparade i artifact 16345167167. Lokal ordtidsanpassning utan nytt API-anrop (e25b7e93; run 48426247730; artifact 16344223395) räddade fyra: monsterrestaurangens och monsterräddningens intro samt överraskningsavslut för tre/fem frågor. 19 integrationstester godkända, main 9cf31d65; återläst manifest 178/201, inklusive 101/101 tal och 28 bokstavsnamn, separat M-fonem samt tidigare saga 5/5. Alla 23 återstående skolfraser har nu begärts och råfilerna finns sparade: 7 i första, 9 i andra och 7 i tredje batchen. Inga automatiska omförsök, ingen provlyssning eller betalplansändring. Inkorg 0 pending, 3 accepted. Pages-assets på 10614a81 godkänd, bred UI-suite på samma commit misslyckades (51 testfel, spelkontrakt gröna); senaste ljudpublicering ännu ej bekräftad. Nästa: återanvänd sparade ordtidsstämplar för de 23 oklara segmenten, integrera enbart tekniskt säkert matchade klipp och undvik ny Gemini-generering.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
