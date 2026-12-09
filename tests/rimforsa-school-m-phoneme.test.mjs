@@ -208,3 +208,17 @@ test('zero-position media events cannot postpone a stalled recording fallback',(
 test('all integrated recordings tolerate harmless whitespace and Unicode composition',()=>{
  const window={};runInNewContext(source,{window});const records=JSON.parse(source.match(/const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);/)[1]);assert.ok(records.length>=11);for(const r of records){for(const t of [r.text,' '+r.text+'\n',r.text.replace(/ /g,' \n '),r.text.normalize('NFD')])assert.equal(window.LageSchoolAudio.recordingFor(t),'./'+r.file);assert.equal(window.LageSchoolAudio.recordingFor(r.text,[r,r]),null);}
 });
+
+test('playing events without real progress cannot postpone the stalled-recording fallback',()=>{
+ for(const position of [0,.25]){
+  let id=0;const timers=new Map(),clips=[],spoken=[],events=[];
+  const window={Audio:class{constructor(){this.currentTime=0;clips.push(this)}play(){return Promise.resolve()}pause(){this.paused=true}removeAttribute(){}load(){}},SpeechSynthesisUtterance:class{constructor(t){this.text=t}},speechSynthesis:{getVoices:()=>[{name:'Local',lang:'sv-SE',localService:true}],speak:u=>spoken.push(u),cancel(){}},setTimeout:(fn,ms)=>{timers.set(++id,{fn,ms});return id},clearTimeout:id=>timers.delete(id)};
+  runInNewContext(source,{window});
+  const audio=window.LageSchoolAudio.create(()=>{},v=>events.push(v),[{text:'Tre.',file:'school-audio/number-3.wav',reviewed:true}]);
+  assert.equal(audio.say('Tre.'),true);const c=clips[0],start=[...timers.values()][0];c.onplaying();assert.equal([...timers.values()][0],start);
+  c.onwaiting();const wait=[...timers.values()][0];assert.equal(wait.ms,4000);
+  for(let i=0;i<5;i++){c.onplaying();c.onstalled();assert.equal([...timers.values()][0],wait);}
+  c.currentTime=position;c.ontimeupdate();if(position){assert.equal([...timers.values()][0].ms,10000);wait.fn();assert.equal(spoken.length,0);c.onwaiting();}else assert.equal([...timers.values()][0],wait);
+  [...timers.values()][0].fn();assert.equal(spoken[0].text,'Tre.');assert.equal(c.paused,true);assert.deepEqual(events,[true]);spoken[0].onend();assert.deepEqual(events,[true,false]);
+ }
+});
