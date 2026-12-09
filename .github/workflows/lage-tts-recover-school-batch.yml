@@ -1,0 +1,34 @@
+name: Lage - recover saved school batch
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-recover-school-batch.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48375073633
+          github-token: ${{ github.token }}
+          path: originals
+      - run: node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
+      - run: node scripts/lage-tts-integrate-school.mjs originals
+      - name: Commit saved recordings without API call
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html
+          git commit -m "Integrate 24 saved number recordings from one batch"
+          git push origin HEAD:main
