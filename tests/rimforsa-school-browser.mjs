@@ -1,12 +1,36 @@
 import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const installed=JSON.parse(readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8').match(/const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);/)[1]);
 const base='http://127.0.0.1:8765/spel/rimforsa/';
 const modes=['count','quantity','equal','letter','initial','case','compare','add','subtract','sequence','numberSound'];
 // Real browser interaction, deterministic fake Swedish speech engine.
 // This tests timing and UI wiring, NOT audible voice quality or physical iOS.
-function speechStub(){
+function speechStub({recordings=[],simulateRecordings=false}={}){
  const calls=[];let current=null;
  window.__schoolSpeech=calls;
+ const known=new Map(recordings.map(r=>[r.file,r.text]));
+ const NativeAudio=window.Audio;
+ window.__nativeSchoolAudio=[];
+ window.Audio=function(path){
+  const key=String(path||'').replace(/^\.\//,'');
+  if(!known.has(key))return path===undefined?new NativeAudio():new NativeAudio(path);
+  if(!simulateRecordings){
+   const el=new NativeAudio(path);const entry={file:key,text:known.get(key),progress:0,playing:false};window.__nativeSchoolAudio.push(entry);
+   el.addEventListener('playing',()=>{entry.playing=true;});
+   el.addEventListener('timeupdate',()=>{entry.progress=Math.max(entry.progress,el.currentTime);});
+   el.addEventListener('error',()=>{entry.error=true;});
+   return el;
+  }
+  // Deterministic recording stub for UI contracts only. Actual decoding/playback is tested separately.
+  let timer=null;
+  return {playbackRate:1,preservesPitch:true,currentTime:0,
+   play(){calls.push({text:known.get(key),source:'recording-stub',at:performance.now(),rate:this.playbackRate*.88});timer=setTimeout(()=>{timer=null;this.onplaying?.();this.currentTime=.03;this.ontimeupdate?.();this.onended?.();},30);return Promise.resolve();},
+   pause(){if(timer!==null)clearTimeout(timer);timer=null;},removeAttribute(){},load(){}
+  };
+ };
+ window.Audio.prototype=NativeAudio.prototype;
+
  // Observe actual decoded phoneme playback separately from the mocked speech engine.
  // Do not simulate a successful clip: native decode and source.start must succeed.
  const clips=new WeakSet();
@@ -347,11 +371,11 @@ async function schoolVoiceSettings(page){
  await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#schoolGameVoicePreview').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>0);
  const gameWelcome=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);assert(gameWelcome.startsWith('Välkommen till Lages läräventyr!'));
  await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#schoolCompareLocalVoice').tap();await page.waitForFunction(()=>window.__schoolSpeech.length>0);assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),gameWelcome);
- assert.match(await page.locator('#schoolGameVoiceInfo').textContent(),/ingen godkänd inspelning|godkänd inspelning/);
+ assert.match(await page.locator('#schoolGameVoiceInfo').textContent(),/ingen godkänd inspelning|godkänd (?:AI-)?inspelning/);
  await page.reload({waitUntil:'load'});await page.locator('#schoolAudioSettings summary').tap();
  assert.equal(await voice.inputValue(),standardId);assert.equal(await rate.inputValue(),'0.75');
  await page.evaluate(()=>localStorage.setItem('lage-school-audio-v1',JSON.stringify({voice:'test-standard',rate:.75})));await page.reload({waitUntil:'load'});await page.locator('#schoolAudioSettings summary').tap();assert.equal(await voice.inputValue(),standardId);
- await page.locator('#countStart').tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.voice),'Test Standard');
+ await page.locator('#countStart').tap();const played=await page.evaluate(()=>window.__schoolSpeech.at(-1));assert.equal(played.source==='recording-stub'?Math.round(played.rate*100)/100:played.voice,played.source==='recording-stub'?.75:'Test Standard');
  await page.locator('#homeButton').tap();await page.evaluate(()=>localStorage.removeItem('lage-school-audio-v1'));await page.reload({waitUntil:'load'});
 }
 async function shortPractice(page){
@@ -672,12 +696,39 @@ async function variedQuestions(page){
  assert.equal(new Set(seen.slice(0,3)).size,3);
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
+async function nativeRecordingSmoke(browser,name){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  await page.addInitScript(speechStub,{recordings:installed,simulateRecordings:false});
+  await page.goto(base+'skola.html',{waitUntil:'load'});
+  await page.locator('#schoolAudioSettings summary').tap();
+  const select=page.locator('#schoolRecordingSelect'),welcome=installed.find(r=>r.file==='school-audio/welcome.wav');
+  assert(welcome,'Installed welcome recording missing');
+  assert.equal(await select.locator('option').count(),installed.length);
+  await select.selectOption(welcome.text);
+  await page.locator('#schoolGameVoicePreview').tap();
+  await page.waitForFunction(()=>window.__nativeSchoolAudio.some(x=>x.playing&&x.progress>0),{},{timeout:15000});
+  assert.equal(await page.evaluate(()=>window.__schoolSpeech.length),0,'Recording should play instead of local TTS');
+  assert.equal(await page.evaluate(()=>window.__nativeSchoolAudio.at(-1).file),welcome.file);
+  await page.locator('#schoolCompareLocalVoice').tap();
+  await page.waitForFunction(text=>window.__schoolSpeech.some(x=>x.text===text),welcome.text);
+  // A real failed asset request must switch to the exact same local line.
+  await page.route('**/school-audio/welcome.wav',route=>route.abort());
+  await page.reload({waitUntil:'load'});
+  await page.locator('#schoolAudioSettings summary').tap();
+  await select.selectOption(welcome.text);
+  await page.locator('#schoolGameVoicePreview').tap();
+  await page.waitForFunction(text=>window.__schoolSpeech.some(x=>x.text===text),welcome.text,{timeout:15000});
+  console.log('SCHOOL NATIVE RECORDING PROGRESS / MANUAL AND ERROR FALLBACK',name);
+ }finally{await page.close();}
+}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await engine.launch({headless:true});
  try{
+  await nativeRecordingSmoke(browser,name);
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(speechStub);
+  await page.addInitScript(speechStub,{recordings:installed,simulateRecordings:true});
   await page.goto(base+'skola.html',{waitUntil:'load'});
   await positiveLetterFeedback(page);
   console.log('SCHOOL POSITIVE LETTER FEEDBACK',name);
