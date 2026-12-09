@@ -48,3 +48,12 @@ test('Voice preview selects the first actually approved candidate and falls back
  const lines=['welcome','count','equal'];for(let mask=0;mask<8;mask++){const selected=lines.filter((_,i)=>mask&(1<<i));assert.equal(fn(lines,line=>selected.includes(line)),selected[0]||lines[0]);}
  assert.ok(ui.includes('audio.say(voicePreviewSpeech,false)'));assert.ok(ui.includes('audio.say(voicePreviewSpeech)'));
 });
+
+
+test('A half-second number passes both batch verification and review staging, but a full sentence does not',async()=>{
+ const bytes=Buffer.from(wave().subarray(0,24044));bytes.writeUInt32LE(bytes.length-8,4);bytes.writeUInt32LE(bytes.length-44,40);const digest=createHash('sha256').update(bytes).digest('hex');
+ const make=id=>({file:id+'.wav',text:expected.get('skola/'+id+'.wav'),sha256:digest,duration:.5,reviewed:false});
+ const row=make('number-1');assert.equal((await collectSchoolBatch([row],async()=>bytes)).length,1);
+ assert.equal((await planReview({approved:{'skola/number-1.wav':digest}},async id=>id.endsWith('manifest.json')?JSON.stringify([row]):bytes)).length,1);
+ await assert.rejects(collectSchoolBatch([make('count')],async()=>bytes));
+});
