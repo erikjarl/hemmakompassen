@@ -856,6 +856,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/quantity-intro.wav",
+    "text": "Titta på siffran:",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/recount.wav",
     "text": "Räkna igen. Tryck på ett äpple i taget.",
     "reviewed": true
