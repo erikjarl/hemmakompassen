@@ -296,6 +296,126 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/number-51.wav",
+    "text": "Femtioett.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-52.wav",
+    "text": "Femtiotvå.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-53.wav",
+    "text": "Femtiotre.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-54.wav",
+    "text": "Femtiofyra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-55.wav",
+    "text": "Femtiofem.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-56.wav",
+    "text": "Femtiosex.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-57.wav",
+    "text": "Femtiosju.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-58.wav",
+    "text": "Femtioåtta.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-59.wav",
+    "text": "Femtionio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-60.wav",
+    "text": "Sextio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-61.wav",
+    "text": "Sextioett.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-62.wav",
+    "text": "Sextiotvå.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-63.wav",
+    "text": "Sextiotre.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-64.wav",
+    "text": "Sextiofyra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-65.wav",
+    "text": "Sextiofem.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-66.wav",
+    "text": "Sextiosex.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-67.wav",
+    "text": "Sextiosju.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-68.wav",
+    "text": "Sextioåtta.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-69.wav",
+    "text": "Sextionio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-70.wav",
+    "text": "Sjuttio.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-71.wav",
+    "text": "Sjuttioett.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-72.wav",
+    "text": "Sjuttiotvå.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-73.wav",
+    "text": "Sjuttiotre.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/number-74.wav",
+    "text": "Sjuttiofyra.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/resume.wav",
     "text": "Vill du fortsätta där du var? Tryck på pilen. Du kan också välja en annan övning.",
     "reviewed": true
