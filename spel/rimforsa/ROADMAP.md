@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – 3 ytterligare fraser integrerade från sparade ordtidsstämplar.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – ytterligare en fras integrerad med sekvensankare.**
 
-**NÄSTA ROTATIONSPOSITION: BATCH-TTS – riktad lokal återställning av 20 kvarvarande fraser (7+6+7), ingen automatisk nygenerering.**
+**NÄSTA ROTATIONSPOSITION: BATCH-TTS – riktad lokal återställning av 19 kvarvarande fraser (7+5+7) och återanvändning av sparade bokstavsklipp i minispelen, ingen automatisk nygenerering.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – BATCH-TTS: Återanvände råfiler och befintliga ordtidsstämplar från alla tre tidigare frasbatcherna utan nytt Gemini-anrop. Ny lokal algoritm för unika exakta ordmatchningar (tolererar sammansättningsmellanrum) och tysta klippgränser vid tre RMS-trösklar med tre syntetiska gränstester, workflow 89440de9, run 48428531841, artifact 16346800453. Tre nya inspelningar (surprise-math, surprise-letters, finish-3) integrerade på main aab4cf34; 19 integrationstester godkända, manifest återläst 181/201 skolklipp, inklusive 101/101 tal och 28 bokstavsnamn, separat M-fonem samt tidigare saga 5/5. 20 kvar i sparade batcher (7+6+7). Orsaker: ASR-avvikelser, dubbelträffar eller osäkra gränser/sannolikhet. Inkorg 0 pending, 3 accepted. Ingen provlyssning, nytt Gemini-anrop eller betalplansändring. Pages-assets 48428531857 och spelkontrakt 48428531816 godkända för föregående workflow-commit; bred UI-suite fortfarande röd. Senaste ljudpublicering ännu ej verifierad. Nästa: riktad lokal omtranskribering eller entydig matchning med sekvensankare för de återstående klippen; bevara befintliga filer, inga automatiska API-omförsök.
+**Senaste avslutningsnotis:** 2026-12-10 – BATCH-TTS: Sekvensankrad lokal återställning av dubbelträffar från de tre sparade råfilerna, utan nytt Gemini-anrop. Workflow 0cee393a, run 48430848325, artifact 16347393169. En ny fras (quantity-intro: Titta på siffran:) integrerad på main b43e4775; 19 integrationstester godkända, manifest återläst 182/201 skolklipp, inklusive 101/101 tal och 28 bokstavsnamn, separat M-fonem samt tidigare saga 5/5. 19 kvar i sparade batcher (7+5+7), huvudsakligen ASR-avvikelser och två osäkra gränser/sannolikhet; sekvensankare gav en av två dubbelträffar. Inkorg 0 pending, 3 accepted. Ingen provlyssning, nytt Gemini-anrop eller betalplansändring. Pages-assets 48430848375 och spelkontrakt 48430848432 godkända för föregående workflow-commit; bred UI-suite fortfarande röd. Senaste ljudpublicering ännu ej verifierad. Kodgranskning hittade att bokstavsmagin, bokstavsskogen och monsterposten använder vissa utskrivna bokstavsnamn i stället för symboler, vilket kan kringgå de sparade AI-klippen; detta är ännu inte åtgärdat. Nästa: riktad lokal omtranskribering av återstående fraser eller koppla bokstavssymboler till befintliga ljudklipp i dessa spel, bevara M-fonemet och undvik automatiska API-omförsök.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
