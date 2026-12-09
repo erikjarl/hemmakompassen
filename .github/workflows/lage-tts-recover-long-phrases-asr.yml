@@ -1,0 +1,157 @@
+name: Lage - recover stored long school instructions with offline word alignment
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-recover-long-phrases-asr.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48426020839
+          github-token: ${{ github.token }}
+          path: originals
+      - name: Install local speech recognizer (no audio API)
+        run: python -m pip install 'faster-whisper==1.1.1' 'requests==2.32.5'
+      - name: Align known phrases to recognized word timestamps
+        run: |
+          python - <<'PY'
+          import json, re, math, wave, hashlib, pathlib, unicodedata
+          import numpy as np
+          from faster_whisper import WhisperModel
+
+          root=pathlib.Path('originals')
+          order=json.loads((root/'batch-order.json').read_text())
+          assert len(order)==11 and len({r[0] for r in order})==11
+          assert all(re.fullmatch(r'[a-z0-9-]+',r[0]) for r in order)
+          source=pathlib.Path('spel/rimforsa/skola-audio.js').read_text()
+          live=json.loads(re.search(r'const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);',source)[1])
+          assert not any('school-audio/'+i+'.wav' in {r['file'] for r in live} for i,t in order)
+          with wave.open(str(root/'batch-original.wav'),'rb') as w:
+              assert (w.getnchannels(),w.getsampwidth(),w.getframerate())==(1,2,24000)
+              audio=np.frombuffer(w.readframes(w.getnframes()),dtype='<i2')
+          rate=24000
+          assert 0<len(audio)<=rate*300
+          duration=len(audio)/rate
+          digits={'0':'noll','1':'ett','2':'två','3':'tre','4':'fyra','5':'fem','6':'sex','7':'sju','8':'åtta','9':'nio','10':'tio'}
+          def tokens(s):
+              return [digits.get(v,v) for v in re.findall(r'[^\W_]+',unicodedata.normalize('NFC',s).casefold())]
+          model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=4)
+          segments,_=model.transcribe(str(root/'batch-original.wav'),language='sv',beam_size=5,word_timestamps=True,condition_on_previous_text=False,temperature=0.0,vad_filter=False)
+          words=[]
+          for segment in segments:
+              for word in segment.words or []:
+                  for token in tokens(word.word):
+                      words.append(dict(text=token,start=float(word.start),end=float(word.end),probability=float(word.probability)))
+          assert words and all(math.isfinite(w[k]) for w in words for k in ('start','end','probability'))
+          (root/'recognized-words.json').write_text(json.dumps(words,ensure_ascii=False,indent=2))
+          heard=[w['text'] for w in words]
+          matches=[]
+          for id,text in order:
+              wanted=tokens(text)
+              matches.append([j for j in range(len(heard)-len(wanted)+1) if heard[j:j+len(wanted)]==wanted])
+          # Accept only unique, non-overlapping exact matches in expected order.
+          candidates=[]
+          for (id,text),found in zip(order,matches):
+              n=len(tokens(text))
+              if len(found)==1:
+                  j=found[0]
+                  candidates.append((id,text,j,j+n))
+          if any(a[3]>b[2] for a,b in zip(candidates,candidates[1:])):
+              raise ValueError('Ambiguous transcript order')
+          # Whisper may place a word boundary inside the inter-phrase silence.
+          # Find a sustained quiet interval in the neighborhood of BOTH word endpoints,
+          # not just the gap between estimated timestamps. Reject distant or competing pauses.
+          def pause_cut(left,right):
+              mid=(left+right)/2
+              lo=max(0,min(left,right)-.35);hi=min(duration,max(left,right)+.35)
+              frame=240
+              starts=np.arange(int(lo*rate),int(hi*rate)-frame+1,frame)
+              rms=np.array([np.sqrt(np.mean(audio[i:i+frame].astype(float)**2)) for i in starts])
+              cuts=[]
+              for threshold in (150,250,350):
+                  spans=[];a=None
+                  for k,v in enumerate(list(rms)+[float('inf')]):
+                      if v<threshold and a is None:a=k
+                      elif v>=threshold and a is not None:
+                          if k-a>=16:
+                              p=starts[a]/rate;q=(starts[k-1]+frame)/rate
+                              if p-.12<=mid<=q+.12:spans.append((p,q))
+                          a=None
+                  if len(spans)!=1:return None
+                  p,q=spans[0];cuts.append((p+q)/2)
+              if max(cuts)-min(cuts)>.10:return None
+              return cuts[1]
+          manifest=[]
+          for id,text,j,end in candidates:
+              ww=words[j:end]
+              if min(w['probability'] for w in ww)<.35 or np.mean([w['probability'] for w in ww])<.75:
+                  print('Skip low confidence',id);continue
+              start=ww[0]['start'];stop=ww[-1]['end']
+              before=words[j-1]['end'] if j else 0
+              after=words[end]['start'] if end<len(words) else duration
+              if not (0<=before<=start<stop<=after<=duration+.05):
+                  print('Skip inconsistent times',id);continue
+              a=pause_cut(before,start) if j else (0 if start<.5 else pause_cut(0,start))
+              b=pause_cut(stop,after) if end<len(words) else (duration if duration-stop<.5 else pause_cut(stop,duration))
+              if j==0 and a is None and start<.2:a=0
+              if end==len(words) and b is None and duration-stop<.2:b=duration
+              if a is None or b is None or not 1<=b-a<=30:
+                  print('Skip ambiguous boundary/duration',id);continue
+              path=root/(id+'.wav')
+              with wave.open(str(path),'wb') as w:
+                  w.setparams((1,2,rate,0,'NONE','not compressed'))
+                  w.writeframes(audio[int(a*rate):int(b*rate)].tobytes())
+              with wave.open(str(path),'rb') as w:seconds=w.getnframes()/rate
+              manifest.append(dict(file=path.name,text=text,duration=seconds,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),reviewed=False))
+              print('Aligned',id,round(a,2),round(b,2))
+          print('Recovered',len(manifest),'of',len(order),'phrases; unmatched remain unintegrated')
+          if not manifest:raise ValueError('No unambiguous exact matches with silent boundaries')
+          (root/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+          PY
+      - name: Preserve alignment evidence and recovered clips
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lage-tts-aligned-long-phrases
+          path: originals/
+          retention-days: 30
+  integrate:
+    needs: align
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-aligned-long-phrases
+          path: originals
+      - run: node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
+      - run: node scripts/lage-tts-integrate-school.mjs originals
+      - name: Commit only aligned recordings
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html
+          git commit -m "Integrate stored long school instructions using local word timestamps"
+          git push origin HEAD:main
