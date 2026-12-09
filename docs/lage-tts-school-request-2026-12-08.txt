@@ -1,1 +1,1 @@
-2026-12-09 09:12 CET: owner-authorized single new quota-window attempt for four remaining fixed public school instructions: count,equal,uppercase,lowercase. Stop at first HTTP error; no automatic retry or billing change. Store verified unreviewed originals and listening page.
+2026-12-09: request exactly one new batch number-0,number-1,number-2,number-3. Previous eight school recordings already saved; do not repeat. Stop at first error, no automatic retry or billing change. Save unreviewed WAV and listening page.
