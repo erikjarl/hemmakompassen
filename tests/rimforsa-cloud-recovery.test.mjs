@@ -57,7 +57,7 @@ test('interrupted local activation remains guarded across reload and failed retr
 
 test('legacy cloud snapshots restore every monster to the correct ranch home without leaking guest or other account data',()=>{
  const sources=Object.fromEntries(['save-storage.js','ranch-world.js','monsters.js'].map(name=>[name,fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8')]));
- const ids=['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken','slokis','siso','sistba','leegoo'];
+ const ids=['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken','slokis','siso','sistba','leegoo','pruchi'];
  const key=id=>id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1';
  const account='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
  function store(){const m=new Map();return {get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}
@@ -67,7 +67,7 @@ test('legacy cloud snapshots restore every monster to the correct ranch home wit
   const ranch=window.RimforsaRanchWorld;
   return {slot:window.RimforsaCloudSlot,ranch,monsters:()=>window.RimforsaMonsters.create(window.RimforsaSaveStorage,ranch.canStand,()=>.5,undefined,undefined,ranch.habitat)};
  }
- const sets=[[],...ids.map(id=>[id]),ids.filter((_,i)=>i%2===0),ids];
+ const sets=[[],...ids.map(id=>[id]),ids.filter((_,i)=>i%2===0),ids.filter(id=>id!=='pruchi'),ids];
  const local=store();local.setItem(key('dudda'),JSON.stringify({dudda:true}));
  for(const captured of sets){
   const progress=Object.fromEntries(captured.map(id=>[key(id),JSON.stringify({[id]:true})]));
