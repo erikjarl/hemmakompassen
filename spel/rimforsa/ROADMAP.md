@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-PRUCHI-01 – Björkdalens klickbara monstermarkörer.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01/BATCH-TTS – 24 sifferklipp i ett API-anrop.**
 
-**NÄSTA ROTATIONSPOSITION: number-3..6 när kvot tillåter; annars konkret återanvändning av röster/speluppgifter, inga automatiska omförsök.**
+**NÄSTA ROTATIONSPOSITION: BATCH-TTS – tal 27–50 eller kvarvarande fasta skolfraser, högst 30 per anrop; kontrollera sparade klipp först.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -58,7 +58,9 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **Direkt ägarinstruktion 2026-12-08 – TTS-KVALITET-01:** Byt stegvis från webbläsarens otillräckliga talsyntes till naturligt svenskt förgenererat AI-tal, exempelvis Google Gemini TTS. Prioritera sagan och skolans instruktioner, frågor, respons samt fonetiskt korrekta bokstavsljud (M ska vara m-ljudet, inte bokstavsnamnet). Använd lokalt distribuerade och tekniskt kontrollerade ljudfiler för fasta repliker, bevara musikduckning, upprepning, tystläge och säker reservröst för dynamiska texter. Ingen API-nyckel i klient eller repo; generering via säker separat konfiguration, ingen betald aktivering utan uttrycklig överenskommelse. Hörbar kvalitetskontroll är frivillig och blockerar inte färdigmarkering.
 
-**Senaste avslutningsnotis:** 2026-12-09 – MONSTER-PRUCHI-01: Björkdalen visar nu namn på vilda monster, teckenförklaring och klickbara monstermarkörer med närmaste mål prioriterat framför närliggande landmärke. Kod 63546d2b; 26 isolerade kartkontroller och 7 inline-JS-syntaxkontroller godkända. Föregående Pages 48368924885 och assets 48368926849 godkända; start 48368926498 föll på ytterligare gammalt fast antal 13 i browserprovet. Browserprovet uppdaterat för 14 monster, Pruchis porträtt, filter och ranchbesättning; ny CI kvar. Inkorg: 0 pending, 3 accepted (Pruchi kvar tills verifierad leverans). TTS 5/5 saga, 11/83 skolklipp; ingen ny API-begäran, kvotåterställning ej verifierad.
+**ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
+
+**Senaste avslutningsnotis:** 2026-12-09 – TTS-KVALITET-01/BATCH-TTS: Ett enda verkligt Gemini-anrop genererade 24 tal 3–26; automatisk PCM-uppdelning och teknisk WAV-validering godkända (48375073633). Två äldre testförväntningar korrigerades, sparade klipp integrerades utan nya API-anrop i 48375510488 (godkänd); main-manifest verifierat 35/201 skolklipp, 27/101 tal 0–26, saga 5/5. Ursprunglig skolkö 19/83; utökad katalog 201 fasta texter inklusive tal 0–100 och 28 bokstavsnamn, M-fonem separat. Ingen provlyssning eller taligenkänning, ordningen förutsätts från API och segmentantal. Inkorg 0 pending, 3 accepted. Nästa: välj ny explicit batch tal 27–50 eller kvarvarande skolfraser, kontrollera sparade klipp först; inga automatiska API-omförsök. Pages ännu ej verifierad.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
