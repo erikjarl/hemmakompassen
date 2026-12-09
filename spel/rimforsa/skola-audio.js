@@ -18,7 +18,7 @@ function standaloneNumber(text){
  const word=trimmed.replace(/\.$/,'').toLocaleLowerCase('sv-SE');
  return numberSpeech.find(n=>n.slice(0,-1).toLocaleLowerCase('sv-SE')===word)||null;
 }
-// Only individually listened-to, exact public lines can enter this list.
+// Only technically validated and owner-authorized exact public lines can enter this list.
 const approvedRecordings=Object.freeze([]);
 function recordingFor(text,records=approvedRecordings){
  if(typeof text!=='string'||!Array.isArray(records)||speechSegments(text).includes(M_TOKEN))return null;

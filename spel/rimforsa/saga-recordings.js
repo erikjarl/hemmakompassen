@@ -1,6 +1,6 @@
 (function(root){
  'use strict';
- // Add files only after listening to the actual generated Swedish narration.
+ // Add files after technical validation and owner authorization; listening is optional.
  // Each record must have the exact caption text, reviewed:true and a local filename.
  // No API calls, remote URLs, account data or credentials in the client.
  const approved=Object.freeze([]);
