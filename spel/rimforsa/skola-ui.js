@@ -149,6 +149,7 @@ function makeQuestion(retry=false){
 }
 function fruitLabel(n){return n===0?'noll äpplen':n===1?'ett äpple':n+' äpplen';}
 function emptyBasket(){const empty=document.createElement('span');empty.className='empty-basket';empty.textContent='🧺';empty.setAttribute('aria-label','Tom korg');return empty;}
+function arithmeticStepSpeech(mode,remaining){return (mode==='add'?'Lägg till ett äpple i taget.':'Ta bort ett äpple i taget.')+' ... '+(mode==='add'?'Antal kvar att lägga till:':'Antal kvar att ta bort:')+' ... '+remaining+'.';}
 function renderFruitButton(){
  const remaining=q.change-fruitSteps,add=q.mode==='add',button=$('changeFruit');
  button.textContent=(add?'➕ Lägg till ett':'➖ Ta bort ett')+' äpple · '+remaining+' kvar';
@@ -167,7 +168,7 @@ $('changeFruit').addEventListener('click',()=>{
   renderFruitButton();
   const remaining=q.change-fruitSteps;
   prompt.textContent=(q.mode==='add'?'Lägg till ':'Ta bort ')+fruitLabel(remaining)+' till, ett i taget.';
-  speakTask(prompt.textContent);return;
+  speakTask(arithmeticStepSpeech(q.mode,remaining));return;
  }
  $('changeFruit').hidden=true;$('changeFruit').disabled=true;choices.hidden=false;helpButton.hidden=false;
  prompt.textContent=q.mode==='add'?'Hur många äpplen finns nu tillsammans?':'Hur många äpplen är kvar?';speakTask(prompt.textContent);
