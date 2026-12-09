@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {entries,schoolRequest,checkSources,selectBatch} from '../scripts/lage-tts-school.mjs';
-test('Sixty-five fixed school lines match real game text and approved narrator',()=>{
+test('Sixty-seven fixed school lines match real game text and approved narrator',()=>{
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8'),content=readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8');
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
- checkSources(ui,content,audio,...mini);assert.equal(entries.length,65);assert.equal(new Set(entries.map(e=>e[0])).size,65);
+ checkSources(ui,content,audio,...mini);assert.equal(entries.length,67);assert.equal(new Set(entries.map(e=>e[0])).size,67);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -52,5 +52,16 @@ test('Reusable letter and initial-word prompts match generated questions and pre
   assert.deepEqual(window.LageSchoolAudio.speechSegments(word.prompt),[intro('initial-question-intro'),word.word+'.',intro('initial-question-end')]);
   const letter=window.LageSchoolContent.question('letter',level,rng);
   assert.deepEqual(window.LageSchoolAudio.speechSegments(letter.prompt),[intro('letter-question'),letter.target==='M'?'[[phoneme-m]]':letter.target+'.']);
+ }
+});
+
+
+test('Number sequences reuse fixed instructions and number clips without revealing the missing number',()=>{
+ const window={};for(const file of ['skola-content.js','skola-audio.js'])new Function('window',readFileSync(new URL('../spel/rimforsa/'+file,import.meta.url),'utf8'))(window);
+ for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
+  const q=window.LageSchoolContent.question('sequence',level,()=>seed/100);
+  const segments=window.LageSchoolAudio.speechSegments(q.prompt);
+  assert.deepEqual(segments,['Titta på talraden.',...q.display.map(n=>n===null?'Här saknas ett tal.':n+'.'),'Vilket tal saknas?']);
+  assert.ok(!segments.includes(q.target+'.'));
  }
 });
