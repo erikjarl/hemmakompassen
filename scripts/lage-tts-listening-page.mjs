@@ -4,6 +4,8 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {verifyArchive,originalHashes} from './lage-tts-archive.mjs';
 import {expected} from './lage-tts-review.mjs';
+import {validateWav} from './lage-tts-sample.mjs';
+import {createHash} from 'node:crypto';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function renderReview(clips){
  return '<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Provlyssna på Lages röster</title><style>body{font:17px system-ui;max-width:760px;margin:auto;padding:20px;background:#f8f5eb;color:#252c26}article{background:white;border:1px solid #ccc;padding:16px;margin:12px 0;border-radius:12px}audio{width:100%}button{padding:12px;font:inherit}label{display:block;margin:12px 0}input{width:20px;height:20px}p{line-height:1.55}</style><h1>Provlyssna på Lages AI-röster</h1><p>Lyssna på varje klipp i sin helhet. Kontrollera uttal, text, naturlighet och avbrott. Markera endast de klipp du verkligen godkänner. Sagans fem kapitel måste godkännas tillsammans. Inget publiceras från denna sida.</p>'+clips.map(c=>'<article><h2>'+esc(c.id)+'</h2><p>'+esc(c.text)+'</p><audio controls preload="none" src="data:audio/wav;base64,'+c.base64+'"></audio><label><input type="checkbox" disabled data-id="'+esc(c.id)+'" data-hash="'+esc(c.hash)+'"> Jag har lyssnat och godkänner detta klipp</label></article>').join('')+'<button id="save" disabled>Spara godkännanden (JSON)</button><p id="status" role="status"></p><script>'+String.raw`
@@ -18,4 +20,22 @@ export async function buildPage(source,out){
  const clips=await Promise.all(Object.entries(originalHashes).map(async([id,hash])=>({id,hash,text:expected.get(id),base64:(await readFile(join(source,id))).toString('base64')})));
  await writeFile(out,renderReview(clips),{flag:'wx'});
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)buildPage(process.argv[2],process.argv[3]).catch(e=>{console.error(e.message);process.exitCode=1;});
+// Later batches have their own manifests. Verify the bytes and exact public text before making a listening page.
+export async function collectSchoolBatch(rows,load,validate=validateWav,hash=bytes=>createHash('sha256').update(bytes).digest('hex')){
+ if(!Array.isArray(rows)||!rows.length)throw Error('Empty school batch');
+ const seen=new Set(),clips=[];
+ for(const row of rows){
+  const file=row?.file,id='skola/'+file;
+  if(typeof file!=='string'||!expected.has(id)||seen.has(id)||row.reviewed!==false||row.text!==expected.get(id)||!/^[a-f0-9]{64}$/.test(row.sha256)||!Number.isFinite(row.duration))throw Error('Invalid school batch manifest');
+  const bytes=await load(file),duration=validate(bytes);
+  if(hash(bytes)!==row.sha256||Math.abs(duration-row.duration)>0.001)throw Error('School batch audio mismatch');
+  seen.add(id);clips.push({id,hash:row.sha256,text:row.text,base64:bytes.toString('base64')});
+ }
+ return clips;
+}
+export async function buildSchoolPage(source,out){
+ const rows=JSON.parse(await readFile(join(source,'manifest.json'),'utf8'));
+ const clips=await collectSchoolBatch(rows,file=>readFile(join(source,file)));
+ await writeFile(out,renderReview(clips),{flag:'wx'});
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)(process.argv[2]==='--school'?buildSchoolPage(process.argv[3],process.argv[4]):buildPage(process.argv[2],process.argv[3])).catch(e=>{console.error(e.message);process.exitCode=1;});
