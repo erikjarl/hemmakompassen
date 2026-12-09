@@ -129,7 +129,8 @@ test('standalone numbers reuse only matching reviewed recordings and leave sente
  const window={};runInNewContext(source,{window});const api=window.LageSchoolAudio;
  const names=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'];
  for(let i=0;i<names.length;i++){const record={text:names[i],file:'school-audio/number-'+i+'.wav',reviewed:true};for(const text of [String(i),String(i)+'.',names[i],names[i].slice(0,-1).toLowerCase()]){assert.equal(api.standaloneNumber(text),names[i]);assert.equal(api.recordingFor(text,[record]),'./'+record.file);assert.equal(api.recordingFor(text,[{...record,reviewed:false}]),null);}}
- for(const text of ['11','01','-1','1,5','1 äpple','Tal 2.','M.','ett äpple','2 ... 3'])assert.equal(api.standaloneNumber(text),null);
+ assert.equal(api.standaloneNumber('11'),'Elva.');assert.equal(api.standaloneNumber('24'),'Tjugofyra.');assert.equal(api.standaloneNumber('100'),'Hundra.');
+ for(const text of ['101','01','-1','1,5','1 äpple','Tal 2.','M.','ett äpple','2 ... 3'])assert.equal(api.standaloneNumber(text),null);
 });
 
 

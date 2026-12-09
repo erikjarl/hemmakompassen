@@ -1,4 +1,5 @@
 name: Lage - recover saved school batch
+# Retry saved artifact only after updating the obsolete 0–10 vocabulary test.
 on:
   push:
     branches: [main]
