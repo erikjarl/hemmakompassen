@@ -100,3 +100,18 @@ test('Counting one apple uses correct Swedish singular and fixed reviewed-clip t
   if(q.count===1){assert.equal(q.success,lines.get('count-one-correct'));assert.equal(q.guide,lines.get('count-one-guide'));one++;}else if(q.count===0){assert.equal(q.success,lines.get('count-zero-correct'));assert.equal(q.guide,lines.get('count-zero-guide'));}else assert.ok(q.success.includes(q.count+' äpplen'));
  }assert.ok(one>0);
 });
+
+test('Treasure and pearl collection reuse standalone number recordings without changing game counts',()=>{
+ const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const api=window.LageSchoolAudio;
+ const coin=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8'),pearl=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
+ const coinSpeech=new Function(coin.match(/function coinCountSpeech[^\n]+/)[0]+';return coinCountSpeech')();
+ const pearlSpeech=new Function(pearl.match(/function pearlCountSpeech[^\n]+/)[0]+';return pearlCountSpeech')();
+ for(let n=0;n<=10;n++){
+  assert.deepEqual(api.speechSegments(coinSpeech(n)),['Antal mynt i påsen:',n+'.']);
+  for(const done of [false,true])assert.deepEqual(api.speechSegments(pearlSpeech(n,done)),['Antal pärlor:',n+'.',...(done?['Simma hem till ubåten!']:[])]);
+  if(n<=2)assert.equal(api.recordingFor(n+'.'),'./school-audio/number-'+n+'.wav');
+ }
+ assert.equal((coin.match(/coinCountSpeech\(s\.picked\.length\)/g)||[]).length,2);
+ assert.ok(pearl.includes('pearlCountSpeech(s.picked.length,full())'));
+});
