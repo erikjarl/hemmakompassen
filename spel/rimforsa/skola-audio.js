@@ -21,8 +21,33 @@ function standaloneNumber(text){
 // Only technically validated and owner-authorized exact public lines can enter this list.
 const approvedRecordings=Object.freeze([
   {
+    "file": "school-audio/activity-add.wav",
+    "text": "Lägg till. Lägg äpplen i korgen och räkna hur många det blir.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/activity-number-sound.wav",
+    "text": "Lyssna på tal. Lyssna och välj rätt siffra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/activity-sequence.wav",
+    "text": "Vilket tal saknas? Hitta talet som fattas i talraden.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/activity-subtract.wav",
+    "text": "Ta bort. Ta äpplen ur korgen och räkna hur många som är kvar.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/adventures.wav",
     "text": "Välj ett äventyr! Du kan dyka efter pärlor, gå i bokstavsskogen, mata monster, åka tåg, leta skatter, rädda monster, trolla med bokstäver, dela ut post eller tända lyktor. Om du vill kan jag välja ett äventyr åt dig.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/category-letters.wav",
+    "text": "Bokstäver och ord. Här kan du lyssna på bokstäver och ord.",
     "reviewed": true
   },
   {
@@ -33,6 +58,16 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/equal.wav",
     "text": "Titta på äpplena. Vilken korg har lika många päron som det finns äpplen?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/initial-question-end.wav",
+    "text": "Vilken bokstav börjar ordet med?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/initial-question-intro.wav",
+    "text": "Lyssna på ordet:",
     "reviewed": true
   },
   {
@@ -176,8 +211,28 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/ljusparken-finish.wav",
+    "text": "Hurra! Alla fem lyktor lyser. Tack för att du räddade ljusfesten!",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/lowercase.wav",
     "text": "Här är en stor bokstav. Hitta samma lilla bokstav.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/monstermat-finish.wav",
+    "text": "Hurra! Alla fem monster har fått mat. Du är restaurangmästare!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/monsterpost-finish.wav",
+    "text": "Hurra! Alla fem paket är framme! Tack för hjälpen!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/monsterraddning-finish.wav",
+    "text": "Hurra! Du byggde fem broar och räddade alla monster!",
     "reviewed": true
   },
   {
@@ -686,13 +741,43 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/number-gap.wav",
+    "text": "Här saknas ett tal.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/parldykarna-finish.wav",
+    "text": "Hurra! Du levererade pärlor på alla fem dyk!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/recount.wav",
+    "text": "Räkna igen. Tryck på ett äpple i taget.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/resume.wav",
     "text": "Vill du fortsätta där du var? Tryck på pilen. Du kan också välja en annan övning.",
     "reviewed": true
   },
   {
+    "file": "school-audio/sequence-intro.wav",
+    "text": "Titta på talraden.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/surprise.wav",
     "text": "Överraskningsövning! Jag väljer något du inte har övat så mycket på. Tryck på stjärnan för att börja.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/taltaget-finish.wav",
+    "text": "Hurra! Alla fem stationer är klara. Tåget kom fram tack vare dig!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/taltaget-next.wav",
+    "text": "Tåget kan åka!",
     "reviewed": true
   },
   {
