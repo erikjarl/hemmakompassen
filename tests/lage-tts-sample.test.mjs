@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {requestBody,audioBlock,validateWav} from '../scripts/lage-tts-sample.mjs';
+import {requestBody,audioBlock,validateWav,schoolMinimumSeconds} from '../scripts/lage-tts-sample.mjs';
 function wave(){
  const b=Buffer.alloc(44+48000);
  b.write('RIFF',0);b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);
@@ -25,4 +25,14 @@ test('Reject failed, missing, multiple and non-WAV audio responses',()=>{
 test('Validate WAV size, RIFF chunks, format, nonempty sound and duration',()=>{
  assert.equal(validateWav(wave()),1);
  for(const modify of [b=>b.subarray(0,40),b=>{b.write('NOPE');return b;},b=>{b.writeUInt32LE(16000,24);return b;},b=>{b.writeUInt16LE(2,22);return b;},b=>{b.fill(0,44);return b;},b=>{b.writeUInt32LE(9900000,40);return b;}])assert.throws(()=>validateWav(modify(wave())));
+});
+
+
+test('Only standalone school numbers accept short non-silent PCM recordings',()=>{
+ for(const seconds of [.1,.25,.5,.99,1]){
+  const b=Buffer.from(wave().subarray(0,44+48000*seconds));b.writeUInt32LE(b.length-8,4);b.writeUInt32LE(b.length-44,40);
+  if(seconds<.25)assert.throws(()=>validateWav(b,schoolMinimumSeconds('number-1')));else assert.equal(validateWav(b,schoolMinimumSeconds('number-1.wav')),seconds);
+  if(seconds<1)assert.throws(()=>validateWav(b,schoolMinimumSeconds('count')));else assert.equal(validateWav(b),1);
+ }
+ assert.equal(schoolMinimumSeconds('number-10'),.25);assert.equal(schoolMinimumSeconds('number-question'),1);assert.equal(schoolMinimumSeconds('number-11'),1);
 });
