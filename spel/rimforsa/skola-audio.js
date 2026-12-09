@@ -31,8 +31,18 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/activity-equal.wav",
+    "text": "Lika många. Hitta korgen med lika många päron som det finns äpplen.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/activity-number-sound.wav",
     "text": "Lyssna på tal. Lyssna och välj rätt siffra.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/activity-quantity.wav",
+    "text": "Hitta rätt antal. Titta på siffran och välj korgen med rätt antal äpplen.",
     "reviewed": true
   },
   {
@@ -43,6 +53,21 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/activity-subtract.wav",
     "text": "Ta bort. Ta äpplen ur korgen och räkna hur många som är kvar.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/add-remaining.wav",
+    "text": "Antal kvar att lägga till:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/add-result-question.wav",
+    "text": "Hur många äpplen finns nu tillsammans?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/add-step.wav",
+    "text": "Lägg till ett äpple i taget.",
     "reviewed": true
   },
   {
@@ -63,6 +88,36 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/category-letters.wav",
     "text": "Bokstäver och ord. Här kan du lyssna på bokstäver och ord.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/category-math.wav",
+    "text": "Tal och antal. Här kan du räkna, lyssna på tal och öva på plus och minus.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/compare-least-correct.wav",
+    "text": "Ja! Den korgen har färst äpplen.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/compare-most-correct.wav",
+    "text": "Ja! Den korgen har flest äpplen.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/count-one-correct.wav",
+    "text": "Ja! Ett äpple.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/count-one-guide.wav",
+    "text": "Räkna ett äpple i taget. Det är ett äpple. Hitta siffran:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/count-zero-guide.wav",
+    "text": "Korgen är tom. Noll betyder inga äpplen. Hitta siffran:",
     "reviewed": true
   },
   {
@@ -793,6 +848,21 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/skattjakt-finish.wav",
     "text": "Hurra! Du hittade alla fem skatterna!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/subtract-remaining.wav",
+    "text": "Antal kvar att ta bort:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/subtract-result-question.wav",
+    "text": "Hur många äpplen är kvar?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/subtract-step.wav",
+    "text": "Ta bort ett äpple i taget.",
     "reviewed": true
   },
   {
