@@ -311,6 +311,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/guide-letter-match.wav",
+    "text": "Hitta samma bokstav.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/guide-letter-success.wav",
     "text": "Ja! Det är bokstaven:",
     "reviewed": true
