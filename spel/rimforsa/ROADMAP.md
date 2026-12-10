@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – 239 klipp, helt inspelad talradsfråga, hjälp och rättsvar.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – 240 skolklipp; fem matematiska vägledningsvägar använder inspelat tal.**
 
-**NÄSTA ROTATIONSPOSITION: Verifiera återvinning av sju kvarvarande vägledningsfraser.**
+**NÄSTA ROTATIONSPOSITION: Verifiera ny CI och återstående talfragment (jämförelse, noll, övriga fasta spelrepliker).**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik] Monsterindex visar Björkdalen för Pruchi och kartdel för övriga vilda monster (9884dfe5), 15 isolerade snapshot-kontroller, mobilbrowserassertioner 7ad99da9; ny CI kvar. Lokal indexgenväg b33985e0; 216 isolerade knappvillkor, simulerad individuell fångst/följe/sparning/omladdning godkända. Permanent touch-/portal-/sparbrowserprov 2c2f000c, CI kvar. Oberoende start 48457042994 med individuell touchfångst, sex portaler och gästsparning/omladdning godkänd; served assets 48457030801 godkänd. Verkligt konto och visuell kontroll kvar.
@@ -62,7 +62,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – 19/26 nya vägledningsklipp återvunna i 48525705746, commit 03291d64, 239 totalt, integrationstest godkänt och Pages 48525996455 success. Sju kvar: guide-add-result, guide-subtract-result, guide-compare-right, guide-equal-count, guide-quantity-count, guide-number-sound, guide-letter-match. Ny offlineåtervinning av exakta ljudgap d13ce268/48528287824 pågår, ingen Gemini-generering. Talradens tidigare inspelade Här saknas ett tal återanvänds i frågan för att undvika dubbel frågefras; 18a1cd66/2b84c7ac/45860bc9, 600 genererade frågor och 8400 faktiska ljuduppslag för fråga, vägledning och rättsvar godkända, inget avslöjande av luckans svar. Ny browser/Pages för ändringen ej verifierad. Inkorg 0 pending, 3 accepted. Nästa: kontrollera sju återstående ljud innan ny batch.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS: Offlineåtervinning 48528287824 success, guide-letter-match integrerat 08d846b8, 240 skolklipp, Pages 48528678681 success. Fem matematikövningars hjälp (tal, likhet, antal >0, plus, minus) återanvänder befintliga inspelningar genom omformulerade pedagogiska fraser, main 506562bc, cache cf64c582, permanent regression 92101358. 4725 faktiska ljuduppslag godkända. Ingen ny Gemini-begäran eller provlyssning. Jämförelsens högra korg och nollspecifik mängdvägledning använder fortsatt reservröst; sex originalfrasfiler saknas men fem vägar har ersättningsinspelningar. Bred visual 48528484622 föll på separata Schyssta-listan-tester, game-contracts godkänt. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted. ALFABETSHAGE-01 planerad, ej implementerad. Nästa: verifiera ny CI och återstående talfragment.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
