@@ -9,3 +9,6 @@ guide-compare-right,model-compare-difference,model-compare-left-most,model-compa
 
 2026-12-10: previous workflow stopped at outdated test before any API call; corrected test. Same five clips, single actual attempt only.
 guide-compare-right,model-compare-difference,model-compare-left-most,model-compare-right-most,model-compare-pair
+
+# 2026-12-10: remaining arithmetic, sequence and adventure menu fragments
+math-minus,sequence-after,sequence-before,sequence-comes,adventures-factory
