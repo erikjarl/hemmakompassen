@@ -1,4 +1,6 @@
-**Senaste avslutningsnotis:** 2026-12-10 – Rättat M i Lages läräventyr: även ”Em” med stor begynnelsebokstav använder det inspelade M-ljudet; Alfabetshagen behåller separat bokstavsnamn. Samma WAV används som reserv om Web Audio inte fungerar. Tolv sidor laddar ljudversion 59, 27 riktade tester godkända. GitHub Pages för version 58 kontrollerad (200 och separat Em-klipp); version 59 och faktiskt uttal på iPhone ej verifierade vid testtillfället. Inga nya Gemini-anrop. Inkorg: tre accepterade, ett oklart väntande; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-10 – Sagans inspelade kapitel återanvänder samma ljudspelare efter första trycket. Endast faktisk uppspelningsprogress skjuter upp felvakten; vid avbrott erbjuds omförsök, enhetsröst eller tyst fortsättning. Två riktade uppspelningstester och syntaxkontroll godkända. M-fix v59 verifierad på den publika skolsidan. Inget nytt Gemini-anrop. Hörbar iPhone-kontroll av sagan kvar; inkorgens status oförändrad.
+
+- 2026-12-10 – START-SAGA-01: behåll berättelsens ljudspelare mellan kapitel och ge återförsök vid stillastående uppspelning. Två isolerade regressionstestfall och syntaxkontroll godkända.
 
 - 2026-12-10 – M-fix v59: versalt Em kopplas till fonemet i lärospelen, separat namn i Alfabetshagen; samma inspelning via ljudspelaren vid Web Audio-fel. 27 riktade testfall godkända. Ingen ny röst genererad.
 

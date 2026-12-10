@@ -4267,8 +4267,8 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
  ];
  const recordedButton=get('lageSagaRecorded'),deviceFallback=get('lageSagaDeviceFallback');
  const approvedPaths=window.RimforsaSagaRecordings?.select(scenes)||null;
- let offered=false,index=-1,voiced=false,generation=0,utterance=null,narrator=null,sentenceIndex=0,interrupted=false,voiceTimer=null,recordedMode=false,recording=null;
- function setRecordingMode(value){recordedMode=!!value;for(const control of [voiceSelect,voicePreview,sentenceVoice,shortVoice])control.disabled=recordedMode;deviceFallback.hidden=true;}
+ let offered=false,index=-1,voiced=false,generation=0,utterance=null,narrator=null,sentenceIndex=0,interrupted=false,voiceTimer=null,recordedMode=false,recording=null,recordedPlayer=null;
+ function setRecordingMode(value){recordedMode=!!value;if(!recordedMode)recordedPlayer=null;for(const control of [voiceSelect,voicePreview,sentenceVoice,shortVoice])control.disabled=recordedMode;deviceFallback.hidden=true;}
  function clearVoiceTimer(){if(voiceTimer!==null){clearTimeout(voiceTimer);voiceTimer=null;}}
  function updatePauseButton(){pause.hidden=!(dialog.open&&index>=0&&voiced&&(utterance||recording||voiceTimer!==null));}
  function pauseNarration(){if(!dialog.open||index<0||!voiced||(!utterance&&!recording&&voiceTimer===null))return false;cancelVoice();interrupted=true;updateNextLabel();status.textContent='Uppläsningen är pausad. Tryck Fortsätt lyssna för att höra samma del.';next.focus();return true;}
@@ -4360,7 +4360,7 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
  function seen(){try{return localStorage.getItem(key())==='1';}catch{return false;}}
  function remember(){try{localStorage.setItem(key(),'1');}catch{}}
  function cancelVoice(){generation++;clearVoiceTimer();if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=old.onwaiting=old.onstalled=old.ontimeupdate=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}if(utterance){utterance.onstart=null;utterance.onend=null;utterance.onerror=null;utterance=null;try{window.speechSynthesis?.cancel();}catch{}}updatePauseButton();}
- function close(){cancelVoice();resetPractice();remember();offered=true;if(dialog.open)dialog.close();window.RimforsaAudio?.setVisible(!document.hidden);replay.focus();}
+ function close(){cancelVoice();recordedPlayer=null;resetPractice();remember();offered=true;if(dialog.open)dialog.close();window.RimforsaAudio?.setVisible(!document.hidden);replay.focus();}
  function show(){if(dialog.open||locked()||!window.RimforsaStartup.ready())return false;index=-1;sentenceIndex=0;interrupted=false;voiced=false;narrator=null;setRecordingMode(false);recordedButton.hidden=!approvedPaths;recordedButton.textContent='▶ Berätta sagan';play.textContent=approvedPaths?'🔊 Använd enhetens röst':'▶ Berätta sagan';restoreManualVoice();restoreRate();refreshVoiceChoices();voicePreview.hidden=false;offered=true;art.hidden=true;practice.hidden=true;caption.textContent='Vill du höra hur äventyret började?';status.textContent='';play.hidden=false;silent.hidden=false;next.hidden=true;back.hidden=true;listen.hidden=true;skip.textContent='Hoppa över';dialog.showModal();window.dispatchEvent(new Event('lage-saga-open'));window.RimforsaAudio?.setVisible(false);return true;}
  function finishChapter(scene,token){if(hasNextSentence()){status.textContent='Mening klar. Tryck Nästa mening för att lyssna vidare.';return;}if(hasMoreSentences()){scheduleVoiceContinuation(token,()=>{sentenceIndex++;render(true);});return;}if(scene.practice){status.textContent='Prova gärna hypnosövningen. Välj Nästa när du är klar.';}else if(index<scenes.length-1){if(manualVoice.checked||(!recordedMode&&sentenceVoice.checked)){status.textContent='Kapitel klart. Tryck Nästa för att höra fortsättningen.';}else{scheduleVoiceContinuation(token,()=>{index++;sentenceIndex=0;render();});}}else{status.textContent='Sagan är slut. Börja äventyret!';}}
  function applyRecordedTempo(a){a.playbackRate=speechRate();if('preservesPitch' in a)a.preservesPitch=true;}
@@ -4369,17 +4369,17 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
   const fail=()=>{if(token!==generation||!dialog.open)return;cancelVoice();interrupted=true;updateNextLabel();status.textContent='Inspelningen kunde inte spelas. Prova igen eller välj enhetens röst.';deviceFallback.hidden=false;silent.hidden=false;};
   try{
    if(!approvedPaths?.[index]||!window.Audio){fail();return;}
-   const a=new window.Audio(approvedPaths[index]);recording=a;applyRecordedTempo(a);
+   // Reuse the media element unlocked by the first tap across automatic chapters.
+   const a=recordedPlayer||(recordedPlayer=new window.Audio());recording=a;applyRecordedTempo(a);
    const current=()=>token===generation&&recording===a&&dialog.open&&!document.hidden;
    status.textContent+=' · Inspelad röst';
-   let lastPosition=-1,waiting=false,watchdogEpoch=0;
+   let lastPosition=0,waiting=false,watchdogEpoch=0;
    function arm(delay){clearVoiceTimer();const epoch=++watchdogEpoch;voiceTimer=setTimeout(()=>{if(current()&&epoch===watchdogEpoch)fail();},delay);}
-   a.onplaying=()=>{if(!current())return;waiting=false;arm(10000);};
    a.ontimeupdate=()=>{if(!current())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);}};
    a.onwaiting=a.onstalled=()=>{if(!current()||waiting)return;waiting=true;arm(4000);};
    a.onended=()=>{if(!current())return;clearVoiceTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;updatePauseButton();finishChapter(scene,token);};
    a.onerror=()=>{if(current())fail();};
-   arm(12000);updatePauseButton();
+   a.src=approvedPaths[index];arm(12000);updatePauseButton();
    Promise.resolve(a.play()).catch(()=>{if(current())fail();});
   }catch{fail();}
  }
