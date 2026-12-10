@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – inspelad talåterkoppling och 26 nya vägledningsfraser förberedda.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – inspelat frågetecken, offlineåtervinning av vägledningsfraser.**
 
-**NÄSTA ROTATIONSPOSITION: Kontrollera nästa röstbatch och integrera sparat material före ny generering.**
+**NÄSTA ROTATIONSPOSITION: Verifiera offlineåtervinning av 26 vägledningsfraser.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik] Monsterindex visar Björkdalen för Pruchi och kartdel för övriga vilda monster (9884dfe5), 15 isolerade snapshot-kontroller, mobilbrowserassertioner 7ad99da9; ny CI kvar. Lokal indexgenväg b33985e0; 216 isolerade knappvillkor, simulerad individuell fångst/följe/sparning/omladdning godkända. Permanent touch-/portal-/sparbrowserprov 2c2f000c, CI kvar. Oberoende start 48457042994 med individuell touchfångst, sex portaler och gästsparning/omladdning godkänd; served assets 48457030801 godkänd. Verkligt konto och visuell kontroll kvar.
@@ -62,7 +62,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – 220 tidigare skolklipp bevarade. Lyssna på tal använder inspelad återkoppling Rätt + tal, och initialord återanvänder Rätt (af3b8b09/55fe72e4); 600 genererade nummerfrågor godkända med faktiska ljuduppslag. 26 nya fasta vägledningsfraser tillagda i allowlist (6285c0db), 249 unika ID och samtliga aktiva texter matchade mot källkod; regressionstest uppdaterat eca96381. Nästa: en explicit Gemini-batch via befintligt workflow, kontrollera råmaterial/manifest och faktiskt integrerade klipp före nytt API-anrop. Ingen provlyssning eller betalplansändring. Inkorg 0 pending, 3 accepted. ALFABETSHAGE-01 planerad, ej påbörjad. Ny browser/Pages och full Node-CI ej verifierade.
+**Senaste avslutningsnotis:** 2026-12-10 – 26 nya vägledningsfraser genererades i 48523457165, men automatisk delning gav 31 segment mot 26; råinspelning sparad i artefakt 16392817713. Offlineåtervinning bf987355/48525705746 pågår, inga nya Gemini-anrop. 220 befintliga klipp kvar. Talradens frågetecken använder nu inspelade Vilket tal saknas? (abc7ba36/42c21beb); 12 faktiska ljuduppslag godkända. Browserkontrakt 8bc3d97f rättat för tidigare ändrade Rätt-frase och frågetecken; tidigare start 48523412558 föll på gammal Ja-förväntan, ny CI ej verifierad. Inkorg 0 pending, 3 accepted. Nästa: kontrollera återvinning och integrerade klipp före ny generering.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
