@@ -23,7 +23,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const wildRegion=spec.region||'south';
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
- const dudda={id:spec.id,name:spec.name,region:saved?homeRegion:wildRegion,x:saved?penHome.x:home.x,y:saved?penHome.y:home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
+ const dudda={id:spec.id,name:spec.name,letter:spec.letter||null,region:saved?homeRegion:wildRegion,x:saved?penHome.x:home.x,y:saved?penHome.y:home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
  let landedAttack=false,attackCount=0,saveRetry=0;
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
@@ -287,7 +287,9 @@ const MONSTER_SPECS=Object.freeze([
  {id:'siso',name:'Siso',x:1370,y:900,worldCoordinates:true,region:'kisa',penOffset:23,penY:-5},
  {id:'sistba',name:'Sistba',x:1250,y:930,worldCoordinates:true,region:'bjorkdalen',penOffset:-62,penY:30},
  {id:'leegoo',name:'Leegoomonster',x:600,y:751,worldCoordinates:true,region:'tallheden',penOffset:62,penY:30},
- {id:'pruchi',name:'Pruchi',x:580,y:940,worldCoordinates:true,region:'bjorkdalen',penOffset:0,penY:34}
+ {id:'pruchi',name:'Pruchi',x:580,y:940,worldCoordinates:true,region:'bjorkdalen',penOffset:0,penY:34},
+ {id:'letter-a',name:'A',letter:'A',x:1200,y:240,worldCoordinates:true,region:'south',penOffset:-20},
+ {id:'letter-b',name:'B',letter:'B',x:1010,y:350,worldCoordinates:true,region:'south',penOffset:20}
 ].map(Object.freeze));
 function makeCollection(storage,canStand,random,findRoute,straight,habitat=null){
  const systems=MONSTER_SPECS.map((spec,index)=>makeMonsters(storage,canStand,random,findRoute,straight,spec,habitat,index));
@@ -399,8 +401,29 @@ const slobidoArt=new Image();slobidoArt.src='./slobido-sprites.png?v=1';
 function draw(ctx,system,region,camX,camY,w,h,riding){
  for(const d of system.all||[system.dudda])drawOne(ctx,d,region,camX,camY,w,h,riding);
 }
+const letterArt=Object.fromEntries(['A','B'].map(letter=>{const img=new Image();img.src='./letter-'+letter.toLowerCase()+'-sprite.svg?v=1';return [letter,img];}));
+function drawLetter(ctx,d,camX,camY,w,h){
+ const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-60||x>w+60||y<-60||y>h+60)return;
+ const art=letterArt[d.letter],bob=d.moving?Math.round(4*Math.abs(Math.sin(d.phase*Math.PI))):Math.round(Math.sin(d.clock*3));
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#15352666';ctx.beginPath();ctx.ellipse(x,y-2,16,5,0,0,Math.PI*2);ctx.fill();
+ if(art?.complete&&art.naturalWidth)ctx.drawImage(art,x-24,y-49-bob,48,48);else{ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#25364a';ctx.strokeText(d.letter,x,y-6-bob);ctx.fillStyle='#fff0a0';ctx.fillText(d.letter,x,y-6-bob);}ctx.restore();
+}
+// Speak once on entering the inner zone; rearm only after leaving the outer zone.
+function letterEncounter(){
+ const heard=new Set();let nextTry=0,current=null;
+ function find(all,region,x,y,straight,radius){return all.filter(m=>m.letter&&m.ready&&m.region===region&&m.mode!=='follow'&&Math.hypot(m.x-x,m.y-y)<=radius&&straight(x,y,m.x,m.y)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null;}
+ function update(all,region,x,y,playing,straight,now,speak){
+  for(const id of heard){const m=all.find(m=>m.id===id);if(!m||m.region!==region||m.mode==='follow'||Math.hypot(m.x-x,m.y-y)>52)heard.delete(id);}
+  current=playing?find(all,region,x,y,straight,34):null;
+  if(current&&!heard.has(current.id)&&now>=nextTry){nextTry=now+800;if(speak(current.letter,true))heard.add(current.id);}
+  return current;
+ }
+ function repeat(speak){if(!current)return false;const ok=speak(current.letter,false);if(ok)heard.add(current.id);return ok;}
+ return {update,repeat};
+}
 function drawOne(ctx,d,region,camX,camY,w,h,riding){
  if(d.region!==region||d.external||riding&&d.mode==='follow')return;
+ if(d.letter){drawLetter(ctx,d,camX,camY,w,h);return;}
  if(d.id==='slobido'){drawSlobido(ctx,d,camX,camY,w,h);return;}
  if(d.id==='brobroiljo'){drawBrobroiljo(ctx,d,camX,camY,w,h);return;}
  if(d.id==='pruchi'){drawPruchi(ctx,d,camX,camY,w,h);return;}
@@ -493,5 +516,5 @@ function drawPen(ctx,system,camX,camY,w,h,mapArt,layer='all'){
  if(layer==='all'||layer==='labels'){ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);ctx.strokeText('↓ Ingång',x,b+13);ctx.fillText('↓ Ingång',x,b+13);}ctx.restore();
 }
 function paintDepth(actors){actors.sort((a,b)=>a.y-b.y||(a.order||0)-(b.order||0)).forEach(actor=>actor.paint());}
-root.RimforsaMonsters={create:makeCollection,draw,drawPen,paintDepth,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
+root.RimforsaMonsters={create:makeCollection,draw,drawPen,paintDepth,letterEncounter,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
 })(window);

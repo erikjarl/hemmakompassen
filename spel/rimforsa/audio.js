@@ -847,7 +847,7 @@
     }
     speechMusicVolume(volume);
   }
-  function speak(text,speaker){
+  function speak(text,speaker,letterFile=null){
     if(!enabled||hidden||scene!=='land'||!ctx||ctx.state!=='running')return false;
     const words=String(text||'').trim();
     if(!words)return false;
@@ -871,8 +871,8 @@
         arm(stopSpeech,10000);root.speechSynthesis.speak(u);return true;
       }catch(_){finish();return false;}
     }
-    const file=Object.hasOwn(npcRecordings,words)?npcRecordings[words]:null;
-    if(typeof file!=='string'||!/^npc-audio\/[a-z0-9-]+\.wav$/.test(file)||typeof root.Audio!=='function')return local();
+    const file=letterFile||(Object.hasOwn(npcRecordings,words)?npcRecordings[words]:null);
+    if(typeof file!=='string'||! /^(?:npc-audio\/[a-z0-9-]+|school-audio\/letter-(?:0[1-9]|1[0-9]|2[0-8]))\.wav$/.test(file)||typeof root.Audio!=='function')return local();
     try{
       const a=new root.Audio('./'+file);npcRecording=a;
       const current=()=>active()&&npcRecording===a;
@@ -885,6 +885,14 @@
       arm(fallback,10000);Promise.resolve(a.play()).catch(fallback);return true;
     }catch(_){return local();}
   }
+  function speakLetter(letter,automatic=false){
+    const alphabet='ABCDEFGHIJKLNOPQRSTUVWXYZÅÄÖ',i=alphabet.indexOf(letter);
+    if(typeof letter!=='string'||letter.length!==1||(i<0&&letter!=='M'))return false;
+    if(automatic&&(npcRecording||npcUtterance||npcTimer!==null||root.speechSynthesis?.speaking))return false;
+    const names={B:'Be',C:'Se',D:'De',F:'Eff',G:'Ge',H:'Hå',J:'Ji',K:'Kå',L:'Ell',M:'Em',N:'Enn',P:'Pe',Q:'Ku',R:'Ärr',S:'Ess',T:'Te',V:'Ve',W:'Dubbel-ve',X:'Ex',Z:'Säta'};
+    const file=i<0?null:'school-audio/letter-'+String(i+1).padStart(2,'0')+'.wav';
+    return speak((names[letter]||letter)+'.','letter',file);
+  }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
-  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,stopSpeech,setVisible,status};
+  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
 })(window);
