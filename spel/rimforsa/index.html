@@ -4365,19 +4365,19 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
  function finishChapter(scene,token){if(hasNextSentence()){status.textContent='Mening klar. Tryck Nästa mening för att lyssna vidare.';return;}if(hasMoreSentences()){scheduleVoiceContinuation(token,()=>{sentenceIndex++;render(true);});return;}if(scene.practice){status.textContent='Prova gärna hypnosövningen. Välj Nästa när du är klar.';}else if(index<scenes.length-1){if(manualVoice.checked||(!recordedMode&&sentenceVoice.checked)){status.textContent='Kapitel klart. Tryck Nästa för att höra fortsättningen.';}else{scheduleVoiceContinuation(token,()=>{index++;sentenceIndex=0;render();});}}else{status.textContent='Sagan är slut. Börja äventyret!';}}
  function applyRecordedTempo(a){a.playbackRate=speechRate();if('preservesPitch' in a)a.preservesPitch=true;}
  function playApprovedRecording(scene){
-  const token=generation;
-  const fail=()=>{if(token!==generation||!dialog.open)return;cancelVoice();interrupted=true;updateNextLabel();status.textContent='Inspelningen kunde inte spelas. Prova igen eller välj enhetens röst.';deviceFallback.hidden=false;silent.hidden=false;};
+  const token=generation;let settled=false;
+  const fail=()=>{if(settled||token!==generation||!dialog.open)return;settled=true;cancelVoice();interrupted=true;updateNextLabel();status.textContent='Inspelningen kunde inte spelas. Prova igen eller välj enhetens röst.';deviceFallback.hidden=false;silent.hidden=false;};
   try{
    if(!approvedPaths?.[index]||!window.Audio){fail();return;}
    // Reuse the media element unlocked by the first tap across automatic chapters.
    const a=recordedPlayer||(recordedPlayer=new window.Audio());recording=a;applyRecordedTempo(a);
-   const current=()=>token===generation&&recording===a&&dialog.open&&!document.hidden;
+   const current=()=>!settled&&token===generation&&recording===a&&dialog.open&&!document.hidden;
    status.textContent+=' · Inspelad röst';
    let lastPosition=0,waiting=false,watchdogEpoch=0;
    function arm(delay){clearVoiceTimer();const epoch=++watchdogEpoch;voiceTimer=setTimeout(()=>{if(current()&&epoch===watchdogEpoch)fail();},delay);}
    a.ontimeupdate=()=>{if(!current())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);}};
    a.onwaiting=a.onstalled=()=>{if(!current()||waiting)return;waiting=true;arm(4000);};
-   a.onended=()=>{if(!current())return;clearVoiceTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;updatePauseButton();finishChapter(scene,token);};
+   a.onended=()=>{if(!current())return;settled=true;clearVoiceTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;updatePauseButton();finishChapter(scene,token);};
    a.onerror=()=>{if(current())fail();};
    a.src=approvedPaths[index];arm(12000);updatePauseButton();
    Promise.resolve(a.play()).catch(()=>{if(current())fail();});

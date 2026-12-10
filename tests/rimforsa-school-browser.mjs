@@ -730,7 +730,9 @@ async function nativeRecordingSmoke(browser,name){
   await page.locator('#schoolAudioSettings summary').tap();
   const select=page.locator('#schoolRecordingSelect'),welcome=installed.find(r=>r.file==='school-audio/welcome.wav');
   assert(welcome,'Installed welcome recording missing');
-  assert.equal(await select.locator('option').count(),installed.length);
+  // The ranch's separate Em recording is deliberately not a school phoneme preview.
+  const expected=installed.filter(r=>r.file!=='school-audio/alphabet-m-name.wav').map(r=>r.text);
+  assert.deepEqual((await select.locator('option').evaluateAll(options=>options.map(o=>o.value))).sort(),expected.sort());
   await select.selectOption(welcome.text);
   await page.locator('#schoolGameVoicePreview').tap();
   await page.waitForFunction(()=>window.__nativeSchoolAudio.some(x=>x.playing&&x.progress>0),{},{timeout:15000});

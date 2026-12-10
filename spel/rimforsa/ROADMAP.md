@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – robust återanvändning av inspelat tal.**
+**SENAST BEARBETAD HUVUDUPPGIFT: START-SAGA-01 – robust återanvändning av inspelad ljudspelare.**
 
 **NÄSTA ROTATIONSPOSITION: ALFABETSHAGE-01 – återstående ljud och spritegrafik.**
 
@@ -62,7 +62,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – Skolans inspelade tal återanvänds för entydigt identiska repliker med annan versalisering eller utelämnat sluttecken; uttryckliga fråge-/satsmarkeringar skiljs åt, M-fonem och Em-namn bevaras. 291 isolerade kontroller godkända; 86 befintliga repliker kan återanvändas utan sluttecken. Skola-audio v60 i samtliga berörda HTML-sidor, permanent regressionstest tillagt. Inget nytt Gemini-anrop. Fullstart/WebKit, fysisk hörbar kontroll och Pages kvar. Inkorg: tre accepterade, ett oklart väntande ärende; inga statusändringar.
+**Senaste avslutningsnotis:** 2026-12-10 – Föregående Pages och served assets godkända (48646892681/48646897474). Starttest 48646897710 och game-contracts underkända på gamla testantaganden om Em-förhandsval och ny ljudspelare; bred UI även underkänd på separata Hemmakompassen-tester. Sagans återanvända spelare skyddas nu mot gamla slut-/felhändelser från redan avslutad uppspelning. Testdubblar anpassade till faktisk återanvändning och progressvakt; skolans browserprov jämför exakta 280 förhandsval och håller separat Em utanför skolans fonem. 19 riktade sagaassertioner och exakt manifestjämförelse godkända. Ny CI/Pages kvar; ingen fysisk ljudkontroll eller ny Gemini-begäran. Inkorg oförändrad.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
