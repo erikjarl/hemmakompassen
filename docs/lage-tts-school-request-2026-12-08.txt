@@ -3,3 +3,6 @@ factory-build,factory-wake,factory-tens,factory-value,factory-ones,math-plus,mat
 
 2026-12-10: one new batch of 26 fixed public school guidance cues; preserve raw recording, no automatic retry or billing change.
 guide-count-correct,guide-count-step,guide-count-find,guide-math-initial,guide-add-many,guide-subtract-many,guide-add-result,guide-subtract-result,guide-compare-left,guide-compare-right,guide-equal-count,guide-equal-find,guide-equal-pears,guide-equal-success,guide-quantity-count,guide-sequence-order,guide-sequence-answer,guide-number-sound,guide-letter-look,guide-letter-match,guide-letter-success,guide-initial-answer,guide-initial-retry,guide-case-retry,guide-case-match,guide-case-success
+
+2026-12-10: one batch of five comparison explanation clips; right basket remains missing from the integrated manifest. No automatic retry or listening review.
+guide-compare-right,model-compare-difference,model-compare-left-most,model-compare-right-most,model-compare-pair
