@@ -195,3 +195,25 @@ test('Alphabet animal plates reject wrong matches, persist correct matches and p
  for(const plate of api.letterPlates)assert(ranch.canStand(plate.x,plate.y));assert(ranch.canStand(api.alphabetPen.x,api.alphabetPen.y));assert.equal(ranch.landmarks.alphabet.x,api.alphabetPen.x);
  const pos=[a.x,a.y];for(let i=0;i<100;i++)next.update(.05,'ranch',500,500);assert.deepEqual([a.x,a.y],pos);
 });
+
+
+test('Alphabet escape preserves the learned plate, limits fugitives and returns to the same plate',()=>{
+ const window={},context={window,Image:class {}};
+ for(const name of ['monsters.js','south-world.js','ranch-world.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
+ const api=window.RimforsaMonsters,ranch=window.RimforsaRanchWorld,south=window.RimforsaSouthWorld,aKey='rimforsa-monsters-letter-a-v1',bKey='rimforsa-monsters-letter-b-v1',memory=new Map([[aKey,'{"letter-a":true}'],[bKey,'{"letter-b":true}']]);
+ let region='ranch',reject=false;const storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>{if(reject)throw Error('blocked');memory.set(k,v);}};
+ const make=()=>api.create(storage,(x,y)=>(region==='ranch'?ranch:south).canStand(x,y),()=>.5,()=>[],()=>true,ranch.habitat);
+ let m=make();assert.equal(m.placeLetter('letter-a','A'),'placed');assert.equal(m.placeLetter('letter-b','B'),'placed');
+ const due=Math.max(m['letter-a'].escapeDue,m['letter-b'].escapeDue);
+ assert(due>Date.now()+29*60*1000);assert.equal(m.checkLetterEscape(m['letter-a'].escapeDue-1),null);
+ reject=true;assert.equal(m.checkLetterEscape(due),null);assert.equal(m['letter-a'].mode,'collected');reject=false;
+ assert.equal(m.checkLetterEscape(due).id,'letter-a');assert.equal(m.checkLetterEscape(due+1),null);assert.equal(m['letter-b'].mode,'collected');
+ const record=JSON.parse(memory.get(aKey));assert(record['letter-a']&&record.alphabetPlaced&&record.alphabetEscaped);
+ m=make();const a=m['letter-a'];assert(a.alphabetPlaced&&a.alphabetEscaped);assert.equal(a.mode,'wild');assert.equal(a.region,'south');assert(south.canStand(a.x,a.y));
+ region='south';assert(m.canHypnotize(a.id,'south',a.x+10,a.y));assert(m.open(a.id));for(let i=0;i<3;i++){m.game.elapsed=i+1;m.game.position=.5;m.strike();}
+ assert.equal(a.mode,'follow');assert.equal(m.checkLetterEscape(due+100),null);
+ region='ranch';const pen=m.pen;m.cross(region,pen.x,pen.y);for(let i=0;i<100;i++)m.update(.05,region,pen.x,pen.y);
+ assert.equal(a.mode,'collected');assert.equal(a.alphabetEscaped,false);assert.equal(a.alphabetPlaced,true);assert.equal(a.x,api.letterPlates[0].x);assert.equal(a.y,api.letterPlates[0].y);
+ const restored=make();assert.equal(restored['letter-a'].mode,'collected');assert.equal(restored['letter-a'].x,a.x);assert.equal(restored['letter-a'].alphabetEscaped,false);
+ memory.set(aKey,'{"letter-a":true,"alphabetPlaced":true}');memory.delete(bKey);const legacy=make();assert.equal(legacy.checkLetterEscape(due),null);assert.equal(legacy['letter-a'].mode,'collected');assert(JSON.parse(memory.get(aKey)).escapeDue>due);
+});
