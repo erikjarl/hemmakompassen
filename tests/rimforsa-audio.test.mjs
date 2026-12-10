@@ -245,3 +245,14 @@ test('Alphabet speech reuses approved recordings while missing clips use local v
  assert(audio.speak('Björn.','letter'));assert.equal(spoken.at(-1).text,'Björn.');spoken.at(-1).onend();
  audio.disable();assert.equal(audio.speak('Apa.','letter'),false);
 });
+
+test('Alphabet matching uses approved recorded feedback, rejects unrelated paths and retains local fallback',()=>{
+ const clips=[],spoken=[];let counter=0;
+ class Clip{constructor(path){this.path=path;clips.push(this);}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+ const records=new Map([["Bra!","./school-audio/feedback-good.wav"],["Titta på bokstaven och försök igen.","./school-audio/guide-initial-retry.wav"],["Hurra! Alla magiska bokstäver är hemma!","./school-audio/bokstavsskogen-finish.wav"],["Otillåtet.","./school-audio/number-1.wav"],["Fel sökväg.","./school-audio/../private.wav"]]);
+ const {audio}=audioFixture({LageSchoolAudio:{recordingFor:word=>records.get(word)||null},Audio:Clip,setTimeout:()=>++counter,clearTimeout(){},SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},speechSynthesis:{speaking:false,getVoices:()=>[{localService:true,lang:'sv-SE'}],speak:u=>spoken.push(u),cancel(){}}});
+ audio.enable();
+ for(const [text,path] of [["Bra!","./school-audio/feedback-good.wav"],["Titta på bokstaven och försök igen.","./school-audio/guide-initial-retry.wav"],["Hurra! Alla magiska bokstäver är hemma!","./school-audio/bokstavsskogen-finish.wav"]]){assert(audio.speak(text,'letter'));assert.equal(clips.at(-1).path,path);clips.at(-1).onended();}
+ for(const text of ['Otillåtet.','Fel sökväg.','Ett okänt djur.']){assert(audio.speak(text,'letter'));assert.equal(spoken.at(-1).text,text);spoken.at(-1).onend();}
+ assert.equal(clips.length,3);audio.disable();assert.equal(audio.speak('Bra!','letter'),false);
+});

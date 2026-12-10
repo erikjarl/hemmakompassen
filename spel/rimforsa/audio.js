@@ -873,7 +873,7 @@
     }
     const school=speaker==='letter'?root.LageSchoolAudio?.recordingFor(words):null;
     const file=letterFile||(Object.hasOwn(npcRecordings,words)?npcRecordings[words]:null)||(typeof school==='string'&&school.startsWith('./school-audio/')?school.slice(2):null);
-    if(typeof file!=='string'||! /^(?:npc-audio\/[a-z0-9-]+|school-audio\/(?:letter-(?:0[1-9]|1[0-9]|2[0-8])|alphabet-[a-z0-9-]+))\.wav$/.test(file)||typeof root.Audio!=='function')return local();
+    if(typeof file!=='string'||! /^(?:npc-audio\/[a-z0-9-]+|school-audio\/(?:letter-(?:0[1-9]|1[0-9]|2[0-8])|alphabet-[a-z0-9-]+|feedback-good|guide-initial-retry|bokstavsskogen-finish))\.wav$/.test(file)||typeof root.Audio!=='function')return local();
     try{
       const a=new root.Audio('./'+file);npcRecording=a;
       const current=()=>active()&&npcRecording===a;
