@@ -317,7 +317,7 @@ test('five math guidance paths reuse recorded phrases and numbers',()=>{
  const {recordingFor,speechSegments}=window.LageSchoolAudio;
  let seed=1271;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  for(const mode of ['numberSound','equal','quantity','add','subtract'])for(let level=1;level<=3;level++)for(let i=0;i<100;i++){
-  const q=window.LageSchoolContent.question(mode,level,rng);if(mode==='quantity'&&q.count===0)continue;
+  const q=window.LageSchoolContent.question(mode,level,rng);if((mode==='quantity'||mode==='equal')&&q.count===0||mode==='subtract'&&q.total===0){assert.doesNotMatch(q.guide,/ett äpple i taget/);assert.match(q.guide,/(?:Noll|0)\./);}
   for(const segment of speechSegments(q.guide))assert.ok(recordingFor(segment),mode+': '+segment);
  }
 });
