@@ -915,6 +915,44 @@ try {
    assert.deepEqual(errors,[]);
    console.log('SOUTHERN FOLLOWER 13 PORTALS RANCH DELIVERY AND GUEST SAVE RELOAD OK',trip.out.map(x=>x.to));
   }finally{await followerPage.close();}
+  // Pruchi: use real local index route, capture through the touch UI and
+  // traverse each west-chain boundary; persist only after arrival at the ranch.
+  const pruchiPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  try{
+   const errors=[];pruchiPage.on('pageerror',e=>errors.push(e.message));
+   const ready=()=>pruchiPage.waitForFunction(()=>window.__rimforsaTest?.isReady()&&window.__rimforsaTest.frames()>10&&window.RimforsaBirchWorld.artworkReady()&&window.RimforsaRanchWorld.artworkReady(),{},{timeout:25000});
+   await pruchiPage.goto('http://127.0.0.1:8765/spel/rimforsa/',{waitUntil:'load'});await ready();
+   const outward=await pruchiPage.evaluate(()=>{
+    const t=window.__rimforsaTest,w=window.RimforsaWestWorld,f=window.RimforsaForestWorld,m=window.RimforsaMeadowWorld,h=window.RimforsaHeathWorld;
+    t.moveTo(24,w.rimY(24));if(!t.crossSouthPortal(0,-1)||t.region()!=='west')return false;
+    for(const [world,to] of [[w,'skogsvagen'],[f,'angsbacken'],[m,'tallheden'],[h,'bjorkdalen']]){t.moveTo(24,world.roadY(24));if(!t.crossSouthPortal(0,-1)||t.region()!==to)return false;}
+    const p=t.monsters.pruchi;return p.ready&&p.mode==='wild'&&t.canStand(p.x,p.y)&&t.pathTo(p.x,p.y).length>0;
+   });assert(outward,'Pruchi is reachable in Björkdalen');
+   await pruchiPage.locator('#showMonsterIndex').tap();
+   const card=pruchiPage.locator('[data-monster-id="pruchi"]');
+   assert.match(await card.textContent(),/Björkdalen/);assert.equal(await card.locator('button').textContent(),'Gå till monstret');
+   await card.locator('button').tap();
+   await pruchiPage.waitForFunction(()=>!document.getElementById('monsterIndexDialog').open&&window.__rimforsaTest.state.path.length>0,{},{timeout:10000});
+   await pruchiPage.waitForFunction(()=>{const t=window.__rimforsaTest;return !t.state.path.length&&t.state.nearKey==='pruchi'&&t.monsters.canHypnotize('pruchi','bjorkdalen',t.state.x,t.state.y);},{},{timeout:35000});
+   await pruchiPage.locator('#interact').tap();await pruchiPage.locator('#hypHit').waitFor({state:'visible'});
+   for(let i=0;i<3;i++){await pruchiPage.waitForFunction(()=>{const g=window.__rimforsaTest.monsters.game;return g.active&&Math.abs(g.position-.5)<.055&&g.elapsed-g.lastAttempt>=.5;},{},{timeout:5000});await pruchiPage.locator('#hypHit').tap();}
+   const trip=await pruchiPage.evaluate(()=>{
+    const t=window.__rimforsaTest,p=t.monsters.pruchi,key='rimforsa-monsters-pruchi-v1',out=[];
+    if(p.mode!=='follow'||localStorage.getItem(key)!==null)return {error:'hypnosis or early save'};
+    const worlds=[window.RimforsaBirchWorld,window.RimforsaHeathWorld,window.RimforsaMeadowWorld,window.RimforsaForestWorld,window.RimforsaWestWorld];
+    const destinations=['tallheden','angsbacken','skogsvagen','west','rimforsa'];
+    for(let i=0;i<worlds.length;i++){const w=worlds[i],x=w.W-24;t.moveTo(x,w.roadY(x));if(!t.crossSouthPortal(0,1)||t.region()!==destinations[i])return {error:'portal',i,out};out.push(p.mode==='follow'&&p.region===destinations[i]&&t.canStand(p.x,p.y)&&Math.hypot(p.x-t.state.x,p.y-t.state.y)<65&&localStorage.getItem(key)===null);}
+    const portal=window.RimforsaRanchWorld.target('rimforsa');t.moveTo(portal.x,portal.y);if(!t.crossSouthPortal(-1)||t.region()!=='ranch')return {error:'ranch portal',out};
+    out.push(p.mode==='follow'&&p.region==='ranch'&&localStorage.getItem(key)===null);
+    return {out};
+   });assert(!trip.error&&trip.out.length===6&&trip.out.every(Boolean),JSON.stringify(trip));
+   await pruchiPage.locator('#miniMapBtn').tap();assert.match(await pruchiPage.locator('#goPenHome').textContent(),/Pruchi/);await pruchiPage.locator('#goPenHome').tap();
+   await pruchiPage.waitForFunction(()=>window.__rimforsaTest.monsters.pruchi.mode==='collected',{},{timeout:35000});
+   assert.equal(await pruchiPage.evaluate(()=>JSON.parse(localStorage.getItem('rimforsa-monsters-pruchi-v1')).pruchi),true);
+   await pruchiPage.reload({waitUntil:'load'});await ready();
+   assert(await pruchiPage.evaluate(()=>{const p=window.__rimforsaTest.monsters.pruchi;return p.mode==='collected'&&p.region==='ranch'&&window.RimforsaRanchWorld.canStand(p.x,p.y);}));
+   assert.deepEqual(errors,[]);console.log('PRUCHI INDEX ROUTE HYPNOSIS SIX PORTALS GUEST SAVE RELOAD OK');
+  }finally{await pruchiPage.close();}
   // Real image decoding, mobile form, failure/reload/idempotency. No live inbox pollution.
  const monsterPage=await gamePage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try {
