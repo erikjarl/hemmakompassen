@@ -266,6 +266,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/guide-compare-right.wav",
+    "text": "Antal äpplen i högra korgen:",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/guide-count-correct.wav",
     "text": "Ja! Antal äpplen:",
     "reviewed": true
@@ -518,6 +523,26 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/math-result.wav",
     "text": "Blir.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/model-compare-difference.wav",
+    "text": "Skillnaden är:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/model-compare-left-most.wav",
+    "text": "Den vänstra korgen har flest.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/model-compare-pair.wav",
+    "text": "Ett äpple i varje korg bildar ett par.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/model-compare-right-most.wav",
+    "text": "Den högra korgen har flest.",
     "reviewed": true
   },
   {
