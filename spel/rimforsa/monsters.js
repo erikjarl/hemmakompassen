@@ -1,8 +1,8 @@
 (function(root){'use strict';
 const DRAGON_HYPNOSIS_RADIUS=280;
 const LETTER_ESCAPE_MIN=30*60*1000,LETTER_ESCAPE_JITTER=15*60*1000;
-const ALPHABET_PEN=Object.freeze({x:1104,y:1018,w:600,h:94});
-const LETTER_PLATES=Object.freeze([Object.freeze({letter:'A',animal:'Apa',picture:'🐒',x:858,y:1004}),Object.freeze({letter:'B',animal:'Björn',picture:'🐻',x:958,y:1004}),Object.freeze({letter:'C',animal:'Chinchilla',picture:'🐭',x:1058,y:1004}),Object.freeze({letter:'D',animal:'Delfin',picture:'🐬',x:1158,y:1004}),Object.freeze({letter:'E',animal:'Elefant',picture:'🐘',x:1258,y:1004}),Object.freeze({letter:'F',animal:'Fjäril',picture:'🦋',x:1350,y:1004})]);
+const ALPHABET_PEN=Object.freeze({x:1104,y:1018,w:620,h:176});
+const LETTER_PLATES=Object.freeze([Object.freeze({letter:'A',animal:'Apa',picture:'🐒',x:858,y:1004}),Object.freeze({letter:'B',animal:'Björn',picture:'🐻',x:958,y:1004}),Object.freeze({letter:'C',animal:'Chinchilla',picture:'🐭',x:1058,y:1004}),Object.freeze({letter:'D',animal:'Delfin',picture:'🐬',x:1158,y:1004}),Object.freeze({letter:'E',animal:'Elefant',picture:'🐘',x:1258,y:1004}),Object.freeze({letter:'F',animal:'Fjäril',picture:'🦋',x:1350,y:1004}),Object.freeze({letter:'G',animal:'Giraff',picture:'🦒',x:815,y:958}),Object.freeze({letter:'H',animal:'Hund',picture:'🐶',x:900,y:958}),Object.freeze({letter:'I',animal:'Igelkott',picture:'🦔',x:985,y:958}),Object.freeze({letter:'J',animal:'Jaguar',picture:'🐆',x:1070,y:958}),Object.freeze({letter:'K',animal:'Katt',picture:'🐱',x:1155,y:958}),Object.freeze({letter:'L',animal:'Lejon',picture:'🦁',x:1240,y:958}),Object.freeze({letter:'M',animal:'Mus',picture:'🐭',x:1325,y:958})]);
 const PEN=Object.freeze({x:756,y:130,w:160,h:104,gate:48});
 function residentFacing(mx,my,x,y,riding,inside,straight){
  if(riding||!inside)return null;
@@ -317,7 +317,14 @@ const MONSTER_SPECS=Object.freeze([
  {id:'letter-c',name:'C',letter:'C',x:1311,y:125,worldCoordinates:true,region:'south',penOffset:20},
  {id:'letter-d',name:'D',letter:'D',x:1225,y:440,worldCoordinates:true,region:'south',penOffset:20},
  {id:'letter-e',name:'E',letter:'E',x:1006,y:710,worldCoordinates:true,region:'south',penOffset:20},
- {id:'letter-f',name:'F',letter:'F',x:1146,y:880,worldCoordinates:true,region:'south',penOffset:20}
+ {id:'letter-f',name:'F',letter:'F',x:1146,y:880,worldCoordinates:true,region:'south',penOffset:20},
+ {id:'letter-g',name:'G',letter:'G',x:1081,y:65,worldCoordinates:true,region:'south',penOffset:20},
+ {id:'letter-h',name:'H',letter:'H',x:1023,y:175,worldCoordinates:true,region:'south',penOffset:20},
+ {id:'letter-i',name:'I',letter:'I',x:895,y:790,worldCoordinates:true,region:'south',penOffset:20},
+ {id:'letter-j',name:'J',letter:'J',x:1245,y:790,worldCoordinates:true,region:'south',penOffset:20},
+ {id:'letter-k',name:'K',letter:'K',x:876,y:945,worldCoordinates:true,region:'south',penOffset:20},
+ {id:'letter-l',name:'L',letter:'L',x:1226,y:945,worldCoordinates:true,region:'south',penOffset:20},
+ {id:'letter-m',name:'M',letter:'M',x:1135,y:1020,worldCoordinates:true,region:'south',penOffset:20}
 ].map(Object.freeze));
 function makeCollection(storage,canStand,random,findRoute,straight,habitat=null){
  const systems=MONSTER_SPECS.map((spec,index)=>makeMonsters(storage,canStand,random,findRoute,straight,spec,habitat,index));
@@ -456,8 +463,8 @@ function letterEncounter(){
  return {update,repeat};
 }
 function drawAlphabetPen(ctx,all,camX,camY,w,h){
- const ox=w/2-camX,oy=h/2-camY,p=ALPHABET_PEN,x=p.x+ox,y=p.y+oy;ctx.save();ctx.translate(x,y);ctx.fillStyle='#47784b';ctx.fillRect(-p.w/2,-45,p.w,86);ctx.fillStyle='#9ec675';ctx.fillRect(-p.w/2+4,-41,p.w-8,78);ctx.strokeStyle='#6b4832';ctx.lineWidth=4;ctx.strokeRect(-p.w/2,-45,p.w,86);ctx.fillStyle='#d5b477';for(const dx of [-p.w/2,p.w/2])for(const dy of [-45,41])ctx.fillRect(dx-4,dy-5,8,10);
- ctx.fillStyle='#513b29';ctx.fillRect(-69,-56,138,20);ctx.fillStyle='#ffeab0';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('ALFABETSHAGEN',0,-42);
+ const ox=w/2-camX,oy=h/2-camY,p=ALPHABET_PEN,x=p.x+ox,y=p.y+oy;ctx.save();ctx.translate(x,y);ctx.fillStyle='#47784b';const top=-(p.h-41);ctx.fillRect(-p.w/2,top,p.w,p.h);ctx.fillStyle='#9ec675';ctx.fillRect(-p.w/2+4,top+4,p.w-8,p.h-8);ctx.strokeStyle='#6b4832';ctx.lineWidth=4;ctx.strokeRect(-p.w/2,top,p.w,p.h);ctx.fillStyle='#d5b477';for(const dx of [-p.w/2,p.w/2])for(const dy of [top,41])ctx.fillRect(dx-4,dy-5,8,10);
+ ctx.fillStyle='#513b29';ctx.fillRect(-69,top-8,138,20);ctx.fillStyle='#ffeab0';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('ALFABETSHAGEN',0,top+6);
  for(const plate of LETTER_PLATES){const px=plate.x-p.x,py=plate.y-p.y,occupied=all.some(m=>m.letter===plate.letter&&m.mode==='collected'&&m.alphabetPlaced);ctx.fillStyle=occupied?'#e1bd58':'#c3d8e0';ctx.fillRect(px-27,py-5,54,30);ctx.strokeStyle='#486270';ctx.lineWidth=2;ctx.strokeRect(px-27,py-5,54,30);ctx.font='22px sans-serif';ctx.fillText(plate.picture,px,py+20);}ctx.restore();
 }
 function drawOne(ctx,d,region,camX,camY,w,h,riding){
