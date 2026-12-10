@@ -342,9 +342,10 @@ try {
      assert(await forestPage.evaluate(key=>{const t=window.__rimforsaTest,p=window.RimforsaMeadowWorld.landmarks[key];return t.state.path.length>0||Math.hypot(t.state.x-p.x,t.state.y-p.y)<8;},key));
     }
     console.log('ANGSBACKEN LANDMARK SHORTCUTS OK');
-    // Opening the map must hide the stop control before the canvas can be tapped.
+    // The dynamic HUD stop control must not shift the layout during a route.
+    assert.equal(await forestPage.locator('#cancelWalkRoute').count(),0);
     await forestPage.locator('#miniMapBtn').click();
-    assert(await forestPage.locator('#cancelWalkRoute').isHidden());
+    assert.equal(await forestPage.locator('#cancelWalkRoute').count(),0);
     assert(await forestPage.locator('#cancelPausedMapRoute').isVisible());
     await forestPage.locator('#cancelPausedMapRoute').click();
     assert(await forestPage.locator('#cancelPausedMapRoute').isHidden());
