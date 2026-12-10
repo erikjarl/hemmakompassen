@@ -1,0 +1,112 @@
+name: Lage - recover three anchored alphabet recordings
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-recover-alphabet-anchored.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48584739304
+          github-token: ${{ github.token }}
+          path: batch1
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48563124683
+          github-token: ${{ github.token }}
+          path: batch2
+      - name: Recover known isolated segments from saved batches
+        run: |
+          python - <<'PY'
+          import json, re, wave, hashlib, pathlib, array, math, sys
+          # Previous independent medium recognition, run 48614283001:
+          # Apa exact, probability .559; wombat transcribed vombat (.697);
+          # xylofon transcribed sylofon (.711). Known chronological positions
+          # and adjacent exact matches corroborate these three candidates.
+          # No other substitutions or low-confidence words are accepted.
+          candidates=[
+              ('batch2','alphabet-apa','Apa.',0.87,2.50),
+              ('batch1','alphabet-word-wombat','Wombat.',36.59,38.29),
+              ('batch1','alphabet-word-xylofon','Xylofon.',38.29,39.82),
+          ]
+          live=json.loads(re.search(r'const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);',pathlib.Path('spel/rimforsa/skola-audio.js').read_text())[1])
+          existing={r['file'] for r in live}
+          assert len(existing)==len(live)
+          output=pathlib.Path('recovered')
+          output.mkdir()
+          manifest=[]
+          def rms(samples):
+              return math.sqrt(sum(x*x for x in samples)/len(samples)) if samples else 0
+          for batch,id,text,a,b in candidates:
+              if 'school-audio/'+id+'.wav' in existing or any(r['text']==text for r in live):continue
+              source=pathlib.Path(batch)
+              order=dict(json.loads((source/'batch-order.json').read_text()))
+              assert order[id]==text
+              with wave.open(str(source/'batch-original.wav'),'rb') as wav:
+                  assert (wav.getnchannels(),wav.getsampwidth(),wav.getframerate())==(1,2,24000)
+                  audio=array.array('h',wav.readframes(wav.getnframes()))
+              if sys.byteorder!='little':audio.byteswap()
+              i,j=round(a*24000),round(b*24000)
+              assert 0<=i<j<=len(audio) and .4<=b-a<=4
+              clip=audio[i:j]
+              # Confirm both cut points are quiet, and there is real speech energy.
+              if rms(clip[:720])>=350 or rms(clip[-720:])>=350 or rms(clip)<100:
+                  print('Rejected boundary or energy',id);continue
+              dest=output/(id+'.wav')
+              assert not dest.exists()
+              if sys.byteorder!='little':clip.byteswap()
+              with wave.open(str(dest),'wb') as wav:
+                  wav.setparams((1,2,24000,0,'NONE','not compressed'))
+                  wav.writeframes(clip.tobytes())
+              manifest.append(dict(file=dest.name,text=text,duration=len(clip)/24000,sha256=hashlib.sha256(dest.read_bytes()).hexdigest(),reviewed=False))
+              print('Recovered anchored candidate',id)
+          (output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+          print('Total new clips',len(manifest))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lage-tts-alphabet-anchored-recovery
+          path: recovered/
+          retention-days: 30
+  integrate:
+    needs: recover
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-alphabet-anchored-recovery
+          path: recovered
+      - run: node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
+      - name: Integrate only new clips
+        run: |
+          if [ "$(node -p "require('./recovered/manifest.json').length")" = 0 ]; then exit 0; fi
+          node scripts/lage-tts-integrate-school.mjs recovered
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html spel/rimforsa/index.html
+          git commit -m "Integrate anchored alphabet words from stored audio"
+          git push origin HEAD:main
