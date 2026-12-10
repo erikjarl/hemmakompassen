@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: BATCH-TTS – lokal medium-omtranskribering av sju saknade introduktioner startad; resultat ej verifierat.**
+**SENAST BEARBETAD HUVUDUPPGIFT: BATCH-TTS – fyra längre introduktioner återställda och integrerade; medium-omtranskribering av äldre batcher startad.**
 
-**NÄSTA ROTATIONSPOSITION: BATCH-TTS – kontrollera run 48435627737 och manifest först; sedan riktad lokal återställning av återstående fraser, ingen automatisk nygenerering.**
+**NÄSTA ROTATIONSPOSITION: BATCH-TTS – kontrollera run 48437860657 och aktuellt manifest, därefter kvarvarande fraser; ingen automatisk nygenerering.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – BATCH-TTS: Ny riktad lokal omtranskribering av sparad tredje batch (11 originalfraser, 7 ännu saknade introduktioner) med faster-whisper medium, CPU/int8, utan textprompt, med exakt ordmatchning och stabila tysta gränser. Workflow 97993654; första run 48435516184 stoppades av saknat requests-paket innan transkribering; korrigerat på main 3c854eaf, ny run 48435627737. Vid denna notis pågår lokal omtranskribering; inga nya klipp ännu bekräftade, manifest senast 182/201, 19 återstår (7+5+7), 101/101 tal, 28 bokstavsnamn, separat M-fonem, saga 5/5. Tidigare bokstavsåtgärd 83ac720c nu verifierad: 86 speltester och 18 rösttester godkända, bokstavsmagi/monsterpost/bokstavsskog i Chromium och WebKit godkända i 48433441954, spelkontrakt 48433442046 godkänt. Pages-assets 48435627849 och spelkontrakt 48435627730 godkända; bred funktionell/UI-suite fortsatt röd. Inkorg 0 pending, 3 accepted. Inga nya Gemini-anrop, ingen provlyssning eller betalplansändring. Nästa: läs resultat/logg och faktiskt manifest från 48435627737 innan ytterligare ändringar; därefter riktad lokal omtranskribering av övriga batcher vid behov. Inga automatiska API-omförsök.
+**Senaste avslutningsnotis:** 2026-12-10 – BATCH-TTS: Föregående lokala medium-omtranskribering 48435627737 färdig: fyra långa introduktioner (taltaget-intro, bokstavsmagi-intro, ljusparken-intro, parldykarna-intro) återställda och integrerade på main 7595caf1, artifact 16349114955; 21 integrationstester godkända. Manifest återläst 186/201, inklusive 101/101 tal, 28 bokstavsnamn, separat M-fonem samt saga 5/5. 15 kvar (7+5+3): tredje batchens bokstavsskogen och monsterposten saknar exakt ASR-träff, skattjakten har osäker klippgräns. Ny lokal medium-omtranskribering av de två äldre batcherna startad med workflow 132f09a9, run 48437860657, utan Gemini-anrop. Resultatet från den körningen ännu inte bekräftat vid notisen. Inkorg 0 pending, 3 accepted. Ingen provlyssning, nytt Gemini-anrop eller betalplansändring. Nästa: läs resultat/logg och faktiskt manifest från 48437860657 innan nya ändringar; återstående långfraser kan undersökas med sparade medium-ordtidsstämplar. Ingen automatisk API-nygenerering.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
