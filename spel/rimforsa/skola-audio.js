@@ -181,6 +181,41 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/factory-build.wav",
+    "text": "Bygg talet.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/factory-free.wav",
+    "text": "Bygg vilket tal du vill!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/factory-ones.wav",
+    "text": "Ental.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/factory-tens.wav",
+    "text": "Tiotal.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/factory-value.wav",
+    "text": "Värde.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/factory-wake.wav",
+    "text": "Roboten vaknar!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/feedback-good.wav",
+    "text": "Bra!",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/finish-3-surprise.wav",
     "text": "Bra jobbat! Du har klarat tre frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?",
     "reviewed": true
@@ -931,6 +966,26 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/pearl-collected.wav",
+    "text": "Antal du har samlat.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/pearl-goal.wav",
+    "text": "Samla så här många pärlor.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/pearl-home.wav",
+    "text": "Simma hem till ubåten!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/plate-fill.wav",
+    "text": "Lägg maten på tallriken.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/quantity-intro.wav",
     "text": "Titta på siffran:",
     "reviewed": true
@@ -1013,6 +1068,26 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/taltaget-next.wav",
     "text": "Tåget kan åka!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/train-find.wav",
+    "text": "Hitta den saknade vagnen.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/treasure-bag.wav",
+    "text": "Lägg dem i påsen och öppna skattkistan.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/treasure-open.wav",
+    "text": "Kistan öppnas!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/treasure-right.wav",
+    "text": "Rätt antal mynt.",
     "reviewed": true
   },
   {
