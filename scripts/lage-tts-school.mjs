@@ -117,6 +117,113 @@ export const entries=Object.freeze([
  ...[["number-11","Elva."],["number-12","Tolv."],["number-13","Tretton."],["number-14","Fjorton."],["number-15","Femton."],["number-16","Sexton."],["number-17","Sjutton."],["number-18","Arton."],["number-19","Nitton."],["number-20","Tjugo."],["number-21","Tjugoett."],["number-22","Tjugotvå."],["number-23","Tjugotre."],["number-24","Tjugofyra."],["number-25","Tjugofem."],["number-26","Tjugosex."],["number-27","Tjugosju."],["number-28","Tjugoåtta."],["number-29","Tjugonio."],["number-30","Trettio."],["number-31","Trettioett."],["number-32","Trettiotvå."],["number-33","Trettiotre."],["number-34","Trettiofyra."],["number-35","Trettiofem."],["number-36","Trettiosex."],["number-37","Trettiosju."],["number-38","Trettioåtta."],["number-39","Trettionio."],["number-40","Fyrtio."],["number-41","Fyrtioett."],["number-42","Fyrtiotvå."],["number-43","Fyrtiotre."],["number-44","Fyrtiofyra."],["number-45","Fyrtiofem."],["number-46","Fyrtiosex."],["number-47","Fyrtiosju."],["number-48","Fyrtioåtta."],["number-49","Fyrtionio."],["number-50","Femtio."],["number-51","Femtioett."],["number-52","Femtiotvå."],["number-53","Femtiotre."],["number-54","Femtiofyra."],["number-55","Femtiofem."],["number-56","Femtiosex."],["number-57","Femtiosju."],["number-58","Femtioåtta."],["number-59","Femtionio."],["number-60","Sextio."],["number-61","Sextioett."],["number-62","Sextiotvå."],["number-63","Sextiotre."],["number-64","Sextiofyra."],["number-65","Sextiofem."],["number-66","Sextiosex."],["number-67","Sextiosju."],["number-68","Sextioåtta."],["number-69","Sextionio."],["number-70","Sjuttio."],["number-71","Sjuttioett."],["number-72","Sjuttiotvå."],["number-73","Sjuttiotre."],["number-74","Sjuttiofyra."],["number-75","Sjuttiofem."],["number-76","Sjuttiosex."],["number-77","Sjuttiosju."],["number-78","Sjuttioåtta."],["number-79","Sjuttionio."],["number-80","Åttio."],["number-81","Åttioett."],["number-82","Åttiotvå."],["number-83","Åttiotre."],["number-84","Åttiofyra."],["number-85","Åttiofem."],["number-86","Åttiosex."],["number-87","Åttiosju."],["number-88","Åttioåtta."],["number-89","Åttionio."],["number-90","Nittio."],["number-91","Nittioett."],["number-92","Nittiotvå."],["number-93","Nittiotre."],["number-94","Nittiofyra."],["number-95","Nittiofem."],["number-96","Nittiosex."],["number-97","Nittiosju."],["number-98","Nittioåtta."],["number-99","Nittionio."],["number-100","Hundra."],["letter-01","A."],["letter-02","B."],["letter-03","C."],["letter-04","D."],["letter-05","E."],["letter-06","F."],["letter-07","G."],["letter-08","H."],["letter-09","I."],["letter-10","J."],["letter-11","K."],["letter-12","L."],["letter-13","N."],["letter-14","O."],["letter-15","P."],["letter-16","Q."],["letter-17","R."],["letter-18","S."],["letter-19","T."],["letter-20","U."],["letter-21","V."],["letter-22","W."],["letter-23","X."],["letter-24","Y."],["letter-25","Z."],["letter-26","Å."],["letter-27","Ä."],["letter-28","Ö."]]
 ,
  ...[["factory-build","Bygg talet."],["factory-wake","Roboten vaknar!"],["factory-tens","Tiotal."],["factory-value","Värde."],["factory-ones","Ental."],["math-plus","Plus."],["math-result","Blir."],["feedback-right","Rätt!"],["feedback-good","Bra!"],["factory-free","Bygg vilket tal du vill!"],["train-find","Hitta den saknade vagnen."],["plate-count","Antal på tallriken:"],["plate-fill","Lägg maten på tallriken."],["pearl-goal","Samla så här många pärlor."],["pearl-collected","Antal du har samlat."],["pearl-home","Simma hem till ubåten!"],["pearl-count","Antal pärlor:"],["treasure-goal","Hitta så här många guldmynt."],["treasure-count","Antal mynt i påsen:"],["treasure-open","Kistan öppnas!"],["treasure-bag","Lägg dem i påsen och öppna skattkistan."],["treasure-right","Rätt antal mynt."]]
+,
+ ...[
+  [
+    "guide-count-correct",
+    "Ja! Antal äpplen:"
+  ],
+  [
+    "guide-count-step",
+    "Räkna ett äpple i taget. Antal äpplen:"
+  ],
+  [
+    "guide-count-find",
+    "Hitta siffran:"
+  ],
+  [
+    "guide-math-initial",
+    "Antal äpplen i korgen:"
+  ],
+  [
+    "guide-add-many",
+    "Lägg till så här många:"
+  ],
+  [
+    "guide-subtract-many",
+    "Ta bort så här många:"
+  ],
+  [
+    "guide-add-result",
+    "Räkna alla äpplena tillsammans. Antalet blir:"
+  ],
+  [
+    "guide-subtract-result",
+    "Räkna bara äpplena som är kvar. Antalet är:"
+  ],
+  [
+    "guide-compare-left",
+    "Antal äpplen i vänstra korgen:"
+  ],
+  [
+    "guide-compare-right",
+    "Antal äpplen i högra korgen:"
+  ],
+  [
+    "guide-equal-count",
+    "Räkna äpplena och päronen, ett i taget. Antal äpplen:"
+  ],
+  [
+    "guide-equal-find",
+    "Hitta päronkorgen med samma antal."
+  ],
+  [
+    "guide-equal-pears",
+    "Antal päron:"
+  ],
+  [
+    "guide-equal-success",
+    "Det är lika många!"
+  ],
+  [
+    "guide-quantity-count",
+    "Räkna äpplena och välj korgen med det antalet."
+  ],
+  [
+    "guide-sequence-order",
+    "Räkna i ordning:"
+  ],
+  [
+    "guide-sequence-answer",
+    "Talet som saknas är:"
+  ],
+  [
+    "guide-number-sound",
+    "Titta på siffran och räkna äpplena. Talet är:"
+  ],
+  [
+    "guide-letter-look",
+    "Titta här. Bokstaven:"
+  ],
+  [
+    "guide-letter-match",
+    "Hitta samma bokstav."
+  ],
+  [
+    "guide-letter-success",
+    "Ja! Det är bokstaven:"
+  ],
+  [
+    "guide-initial-answer",
+    "Det börjar med bokstaven:"
+  ],
+  [
+    "guide-initial-retry",
+    "Titta på bokstaven och försök igen."
+  ],
+  [
+    "guide-case-retry",
+    "Titta på paret och försök igen."
+  ],
+  [
+    "guide-case-match",
+    "Stor och liten bokstav hör ihop. Bokstaven:"
+  ],
+  [
+    "guide-case-success",
+    "Ja! Stor och liten bokstav:"
+  ]
+]
 ].map(Object.freeze));
 export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
@@ -131,7 +238,7 @@ export function schoolBatchRequest(batch){
  return body;
 }
 // Keep historical IDs for artifact validation, but never regenerate obsolete lead-ins.
-export const retiredSchoolIds=Object.freeze(['plate-count','pearl-count','treasure-count']);
+export const retiredSchoolIds=Object.freeze(['plate-count','pearl-count','treasure-count','number-gap']);
 export function checkSources(...sources){
  for(const [id,line] of entries){if(/^letter-\d{2}$/.test(id)||retiredSchoolIds.includes(id))continue;if(!sources.some(s=>s.includes(line)))throw Error('School text changed: '+id);}
 }
