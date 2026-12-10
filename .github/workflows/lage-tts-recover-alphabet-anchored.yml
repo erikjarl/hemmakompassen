@@ -37,11 +37,15 @@ jobs:
           # Apa exact, probability .559; wombat transcribed vombat (.697);
           # xylofon transcribed sylofon (.711). Known chronological positions
           # and adjacent exact matches corroborate these three candidates.
-          # No other substitutions or low-confidence words are accepted.
+          # Second targeted pass: Swedish ASR "m" is consistent with the
+          # isolated spoken letter name Em; "sincilla" and "kocka" are
+          # plausible phonetic renderings of the catalogued loanwords.
+          # The manifest's batch order and measured quiet windows anchor them.
+          # Do not recover Giraff (no recognition) or Varg ("varje").
           candidates=[
-              ('batch2','alphabet-apa','Apa.',0.87,2.50),
-              ('batch1','alphabet-word-wombat','Wombat.',36.59,38.29),
-              ('batch1','alphabet-word-xylofon','Xylofon.',38.29,39.82),
+              ('batch2','alphabet-m-name','Em.',0.0,0.87),
+              ('batch1','alphabet-word-chinchilla','Chinchilla.',0.0,1.84),
+              ('batch1','alphabet-word-quokka','Quokka.',26.45,28.31),
           ]
           live=json.loads(re.search(r'const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);',pathlib.Path('spel/rimforsa/skola-audio.js').read_text())[1])
           existing={r['file'] for r in live}
