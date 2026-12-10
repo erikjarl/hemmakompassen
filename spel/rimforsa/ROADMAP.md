@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: FOEREMAL-01 – gånghjälp för Frostkronan.**
+**SENAST BEARBETAD HUVUDUPPGIFT: REGRESSION – Frostkrona och skolans ekvationsuppläsning.**
 
-**NÄSTA ROTATIONSPOSITION: Verifiera accepterade spelärenden och välj genomförbar spelnytta utan API; TTS har 22 fraser väntande på fri kvot.**
+**NÄSTA ROTATIONSPOSITION: Kontrollera oberoende start/CI, rätta Lage-regressioner och verifiera accepterade spelärenden; 22 TTS-fraser väntar på fri kvot.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – FOEREMAL-01: Frostkronan har en separat Gå mot-monstret-knapp när närmaste frysbara vilda landmonster är utanför 180 px och kraften är redo. Återanvänder säker levande monsterrutt; ingen kraftförbrukning eller automatisk frysning. Knappen döljs när mål saknas, är inom räckhåll, kraften laddas om, spelet pausas eller Lage kör/flyger. Lyckad/misslyckad rutt ger uppläst besked. Main 0ca516bb, sju inline-syntaxkontroller och 320 isolerade villkors-/ruttkontroller av faktiska funktioner godkända. Ny browser/Pages och fysisk kontroll inte verifierade. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop; 22 fraser väntar på fri kvot, 201 skolklipp, 9 NPC och 5 saga bevarade. Nästa: verifiera färdiga accepterade ärenden och fortsätt med spelnytta utan nya API-anrop.
+**Senaste avslutningsnotis:** 2026-12-10 – REGRESSION/FOEREMAL-01/TTS: Föregående Frostkrona-commit 0ca516bb: served assets 48450917922 godkänd, oberoende start 48450917896 föll på gammal förväntan om hel ekvationsuppläsning och game-contracts 148826609549 på felaktig extraktion av DOM-kod i kraftmätartestet. Rättat testavgränsningen och lagt permanent gånghjälpsregression (08abc541), 3 faktiska isolerade testfall med 1122 assertioner godkända. Webbläsartestet kontrollerar nu alla fem ekvationssegment inklusive tre förinspelade tal och oförändrad progression (ba369793). Ny oberoende start 48452911747 och assets 48452911780 startade, slutresultat ännu ej verifierat. Bred UI har separat Schyssta-listan-fel (schysstaDecisionUnverified), utanför Lage-pass. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop, 22 fraser väntar på fri kvot. Nästa: kontrollera nytt CI-resultat, åtgärda Lage-regressioner och fortsätt accepterade ärenden.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
