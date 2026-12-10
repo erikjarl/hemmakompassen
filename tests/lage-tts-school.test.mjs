@@ -6,7 +6,7 @@ test('Fixed school lines and reusable vocabulary match real game text and approv
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8'),content=readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8');
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt','talfabriken'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
- checkSources(ui,content,audio,...mini);assert.equal(entries.length,253);assert.equal(new Set(entries.map(e=>e[0])).size,253);
+ checkSources(ui,content,audio,...mini);assert.equal(entries.length,258);assert.equal(new Set(entries.map(e=>e[0])).size,258);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -155,4 +155,12 @@ test('Tappable comparison and equality models reuse exact recorded speech fragme
   for(const i of [0,1,3,5])assert.ok(api.recordingFor(fragments[i]));
  }
  for(let n=0;n<=10;n++)assert.ok(api.speechSegments(equality(n)).every(fragment=>api.recordingFor(fragment)));
+});
+
+
+test('Quantity model uses only installed fixed recordings for all eleven counts',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const source=[...ui.matchAll(/const spoken=([^\n]+);/g)].find(m=>m[1].startsWith("['Titta på siffran:'"));
+ assert.ok(source);const model=new Function('n','return '+source[1]);
+ for(let n=0;n<=10;n++){const segments=window.LageSchoolAudio.speechSegments(model(n));assert.deepEqual(segments,n===0?['Titta på siffran:','0.','Ja! Noll äpplen. Korgen är tom.']:['Titta på siffran:',n+'.','Antal äpplen i korgen:',n+'.']);assert.ok(segments.every(s=>window.LageSchoolAudio.recordingFor(s)));}
 });
