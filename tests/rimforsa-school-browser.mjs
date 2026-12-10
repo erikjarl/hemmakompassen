@@ -332,7 +332,7 @@ async function highSequence(page){
   const expected=[
    ...(gapIndex>0?['Efter talet:',name(values[gapIndex-1]),'kommer talet:',name(target)]:[]),
    ...(gapIndex<2?['Före talet:',name(values[gapIndex+1]),'kommer talet:',name(target)]:[]),
-   'Vi räknar i ordning:',...values.map(name)
+   'Räkna i ordning:',...values.map(name)
   ];
   await page.waitForFunction(n=>window.__schoolSpeech.length>=n,expected.length);
   const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));

@@ -1,5 +1,7 @@
 (function(root){'use strict';
 const DRAGON_HYPNOSIS_RADIUS=280;
+const ALPHABET_PEN=Object.freeze({x:908,y:1018,w:204,h:94});
+const LETTER_PLATES=Object.freeze([Object.freeze({letter:'A',animal:'Apa',picture:'🐒',x:858,y:1004}),Object.freeze({letter:'B',animal:'Björn',picture:'🐻',x:958,y:1004})]);
 const PEN=Object.freeze({x:756,y:130,w:160,h:104,gate:48});
 function residentFacing(mx,my,x,y,riding,inside,straight){
  if(riding||!inside)return null;
@@ -22,8 +24,9 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const residentInside=(x,y)=>habitat?habitat.residentContains(penHome,x,y):insideFence(x,y);
  const wildRegion=spec.region||'south';
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
- let saved=false;try{saved=JSON.parse(storage.getItem(key)||'{}')[spec.id]===true;}catch{}
- const dudda={id:spec.id,name:spec.name,letter:spec.letter||null,region:saved?homeRegion:wildRegion,x:saved?penHome.x:home.x,y:saved?penHome.y:home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
+ const plate=habitat?.region==='ranch'&&spec.letter?LETTER_PLATES.find(p=>p.letter===spec.letter):null;
+ let saved=false,placed=false;try{const record=JSON.parse(storage.getItem(key)||'{}');saved=record[spec.id]===true;placed=!!plate&&saved&&record.alphabetPlaced===true;}catch{}
+ const dudda={id:spec.id,name:spec.name,letter:spec.letter||null,alphabetPlaced:placed,region:saved?homeRegion:wildRegion,x:saved?(placed?plate.x:penHome.x):home.x,y:saved?(placed?plate.y:penHome.y):home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
  let landedAttack=false,attackCount=0,saveRetry=0;
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
@@ -100,6 +103,13 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
    if(JSON.parse(storage.getItem(key)||'{}')[spec.id]!==true)throw Error('Monster save not retained');
   }catch{saveRetry=1;dudda.saveBlocked=true;return false;}
   dudda.saveBlocked=false;saveRetry=0;resetWild();dudda.region=homeRegion;dudda.mode='collected';dudda.x=penHome.x;dudda.y=penHome.y;dudda.ready=true;trail=[];last=null;detour=[];retry=0;penApproach=false;return true;
+ }
+ function placeLetter(choice){
+  if(!plate||dudda.mode!=='collected'||dudda.region!=='ranch')return 'unavailable';
+  if(choice!==spec.letter)return 'wrong';if(dudda.alphabetPlaced)return 'already';
+  if(!canStand(plate.x,plate.y))return 'blocked';
+  try{const value=JSON.stringify({[spec.id]:true,alphabetPlaced:true});storage.setItem(key,value);if(storage.getItem(key)!==value)throw Error('Save not retained');}catch{return 'save-error';}
+  resetWild();Object.assign(dudda,{alphabetPlaced:true,x:plate.x,y:plate.y,dir:'down'});return 'placed';
  }
  function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;penApproach=false;}
  function reset(){close();resetWild();saveRetry=0;dudda.saveBlocked=false;boatSpawned=false;boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;trail=[];last=null;detour=[];retry=0;penApproach=false;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external||!!spec.nativeWild});}
@@ -200,6 +210,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   dt=Math.max(0,Math.min(.1,Number(dt)||0));dudda.clock+=dt;dudda.poseTime+=dt;dudda.moving=false;
   if(dudda.mode==='wild'){if(!spec.external||spec.nativeWild)updateWild(dt,x,y,riding);return false;}
   if(dudda.mode==='collected'){
+   if(dudda.alphabetPlaced&&plate){dudda.x=plate.x;dudda.y=plate.y;pose('idle');return false;}
    // Residents notice a nearby visitor inside the pen, without walking into
    // the gate corridor or looking through the fence. Resume their own patrol
    // after Lage moves away; collection and save flags are unchanged.
@@ -270,7 +281,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   }
   if(region===homeRegion&&inPen(x,y)&&insideFence(dudda.x,dudda.y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){return placeInPen();}return false;
  }
- return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,spawnBoat,updateBoat,relocateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
+ return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,placeLetter,spawnBoat,updateBoat,relocateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
 }
 // One curated registry for all monster identities, wild locations and pen slots.
 const MONSTER_SPECS=Object.freeze([
@@ -298,7 +309,7 @@ function makeCollection(storage,canStand,random,findRoute,straight,habitat=null)
  const byId=id=>index.get(id);
  const a=byId('dudda'),b=byId('robot'),c=byId('slobido');
  let current=a,lastCollected='';
- return {...Object.fromEntries(systems.map(s=>[s.dudda.id,s.dudda])),getMonster:id=>byId(id)?.dudda,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,homeRegion:habitat?.region||'rimforsa',
+ return {...Object.fromEntries(systems.map(s=>[s.dudda.id,s.dudda])),getMonster:id=>byId(id)?.dudda,placeLetter:(id,choice)=>byId(id)?.placeLetter(choice)||'unavailable',syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,homeRegion:habitat?.region||'rimforsa',
  get game(){return current.game;},get activeName(){return current.dudda.name;},get lastCollected(){return lastCollected;},
  near:(...args)=>systems.some(s=>s.near(...args)),
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
@@ -421,6 +432,11 @@ function letterEncounter(){
  function repeat(speak){if(!current)return false;const ok=speak(current.letter,false);if(ok)heard.add(current.id);return ok;}
  return {update,repeat};
 }
+function drawAlphabetPen(ctx,all,camX,camY,w,h){
+ const ox=w/2-camX,oy=h/2-camY,p=ALPHABET_PEN,x=p.x+ox,y=p.y+oy;ctx.save();ctx.translate(x,y);ctx.fillStyle='#47784b';ctx.fillRect(-102,-45,204,86);ctx.fillStyle='#9ec675';ctx.fillRect(-98,-41,196,78);ctx.strokeStyle='#6b4832';ctx.lineWidth=4;ctx.strokeRect(-102,-45,204,86);ctx.clearRect?.(0,0,0,0);ctx.fillStyle='#d5b477';for(const dx of [-102,102])for(const dy of [-45,41])ctx.fillRect(dx-4,dy-5,8,10);
+ ctx.fillStyle='#513b29';ctx.fillRect(-69,-56,138,20);ctx.fillStyle='#ffeab0';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('ALFABETSHAGEN',0,-42);
+ for(const plate of LETTER_PLATES){const px=plate.x-p.x,py=plate.y-p.y,occupied=all.some(m=>m.letter===plate.letter&&m.mode==='collected'&&m.alphabetPlaced);ctx.fillStyle=occupied?'#e1bd58':'#c3d8e0';ctx.fillRect(px-27,py-5,54,30);ctx.strokeStyle='#486270';ctx.lineWidth=2;ctx.strokeRect(px-27,py-5,54,30);ctx.font='22px sans-serif';ctx.fillText(plate.picture,px,py+20);}ctx.restore();
+}
 function drawOne(ctx,d,region,camX,camY,w,h,riding){
  if(d.region!==region||d.external||riding&&d.mode==='follow')return;
  if(d.letter){drawLetter(ctx,d,camX,camY,w,h);return;}
@@ -516,5 +532,5 @@ function drawPen(ctx,system,camX,camY,w,h,mapArt,layer='all'){
  if(layer==='all'||layer==='labels'){ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);ctx.strokeText('↓ Ingång',x,b+13);ctx.fillText('↓ Ingång',x,b+13);}ctx.restore();
 }
 function paintDepth(actors){actors.sort((a,b)=>a.y-b.y||(a.order||0)-(b.order||0)).forEach(actor=>actor.paint());}
-root.RimforsaMonsters={create:makeCollection,draw,drawPen,paintDepth,letterEncounter,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
+root.RimforsaMonsters={create:makeCollection,draw,drawPen,paintDepth,letterEncounter,drawAlphabetPen,alphabetPen:ALPHABET_PEN,letterPlates:LETTER_PLATES,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
 })(window);
