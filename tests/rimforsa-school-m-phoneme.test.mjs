@@ -288,3 +288,11 @@ test('letter adventures reuse recorded question and word prompts',()=>{
  for(const g of groups)for(const t of groups){const q=runInNewContext(fn(page('monsterpost'),'compareInitial')+';compareInitial(word,t)',{groups,word:words[g.letter],t});assert.equal(q.matches,g.letter===t.letter);assert.equal(recordingFor(speechSegments(q.words)[0]),'./school-audio/initial-question-intro.wav');}
  assert.equal(recordingFor('Kristallen lyser! Välj nästa kristall.'),'./school-audio/bokstavsmagi-next.wav');
 });
+
+
+test('adventure menu uses existing recorded introductions for nine adventures',()=>{
+ const window={};runInNewContext(source,{window});const {recordingFor}=window.LageSchoolAudio;
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const descriptions=JSON.parse(ui.match(/const adventureDescriptions=Object\.freeze\((\{[^\n]+\})\);/)[1]);
+ const paths={pearlDivers:'parldykarna',letterForest:'bokstavsskogen',monsterRestaurant:'monstermat',numberTrain:'taltaget',treasureHunt:'skattjakt',monsterRescue:'monsterraddning',letterMagic:'bokstavsmagi',monsterPost:'monsterpost',lightPark:'ljusparken'};
+ assert.equal(Object.keys(descriptions).length,10);for(const [key,file] of Object.entries(paths)){assert.equal(recordingFor(descriptions[key]),'./school-audio/'+file+'-intro.wav');const page=readFileSync(new URL('../spel/rimforsa/skola-'+file+'.html',import.meta.url),'utf8');assert.ok(page.includes(descriptions[key]));}assert.match(descriptions.numberFactory,/väck robotar/);
+});
