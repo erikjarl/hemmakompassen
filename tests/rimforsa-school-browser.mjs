@@ -167,8 +167,9 @@ async function completeMode(page,mode){
   else assert.equal(await model.locator('.letter-example').count(),0);
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await model.tap();
-  await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
-  assert((await page.evaluate(()=>window.__schoolSpeech[0].text)).includes(mode==='initial'?'Lyssna på ordet':'Bokstaven'));
+  await page.waitForFunction(n=>window.__schoolSpeech.length>=n,mode==='initial'?2:1);
+  const firstModelSpeech=await page.evaluate(()=>window.__schoolSpeech[0].text);
+  if(mode==='initial')assert(firstModelSpeech.includes('Lyssna på ordet'));else assert.equal(firstModelSpeech,target+'.');
  }
  // Hide the model and retry the exact question, without earning independent progress.
  const retry=page.locator('.school-retry');
@@ -628,7 +629,8 @@ async function positiveLetterFeedback(page){
   const saved=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
   assert.equal(JSON.parse(saved)[mode].streak,1);
   await page.evaluate(()=>window.__schoolSpeech.length=0);
-  await model.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+  await model.tap();await page.waitForFunction(n=>window.__schoolSpeech.length>=n,mode==='initial'?2:1);
+  if(mode!=='initial')assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),'A.');
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
   await page.locator('#next').tap();assert.equal(await page.locator('.letter-model').count(),0);
  }
@@ -810,7 +812,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await page.locator('#plateCount').textContent(),'🔊 '+target);
    await page.evaluate(()=>window.__schoolSpeech.length=0);
    await page.locator('#plateCount').tap();
-   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
+   await page.waitForFunction(()=>window.__schoolSpeech.length>=1);
    assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
    await page.locator('#serve').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('happy')));
    assert.equal(await page.locator('#trail .done').count(),i+1);
