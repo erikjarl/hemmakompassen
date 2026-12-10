@@ -59,7 +59,7 @@ const landmarks=Object.freeze({
  delivery:Object.freeze({x:delivery.x,y:delivery.y,label:'Mottagningshagen',field:2}),
  pondBank:Object.freeze({x:1110,y:900,label:'Dammhagen',field:3}),
  barn:Object.freeze({x:724,y:279,label:'Ladan'}),
- alphabet:Object.freeze({x:908,y:1018,label:'Alfabetshagen'})
+ alphabet:Object.freeze({x:1104,y:1018,label:'Alfabetshagen'})
 });
 function counts(monsters){
  const out=[0,0,0,0];

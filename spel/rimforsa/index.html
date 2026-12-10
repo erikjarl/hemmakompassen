@@ -282,7 +282,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
  });
 })();
 </script>
-<script src="./save-storage.js?v=13"></script>
+<script src="./save-storage.js?v=14"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=48"></script>
 <script src="./audio.js?v=58"></script>
@@ -308,7 +308,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./forest-world.js?v=18"></script>
 <script src="./meadow-world.js?v=24"></script>
 <script src="./heath-world.js?v=19"></script>
-<script src="./ranch-world.js?v=16"></script>
+<script src="./ranch-world.js?v=17"></script>
 <script src="./birch-world.js?v=4"></script>
 <script src="./fox-world.js?v=4"></script>
 <script src="./gran-art-geometry.js?v=1"></script>
@@ -324,7 +324,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./lamp-chamber.js?v=2"></script>
 <script src="./butterfly-room.js?v=2"></script>
 <script src="./squirrel-store.js?v=2"></script>
-<script src="./monsters.js?v=43"></script>
+<script src="./monsters.js?v=44"></script>
 <script src="./inventory.js?v=38"></script>
 <script src="./item-art.js?v=1"></script>
 <script src="./car.js?v=13"></script>
@@ -1122,7 +1122,7 @@ alphabetDialog.innerHTML='<h2 id="alphabetTitle" style="margin:0 0 8px">🐾 Alf
 document.body.appendChild(alphabetDialog);
 let alphabetSelected=null,alphabetWasAtRanch=false;
 const alphabetStatus=document.getElementById('alphabetStatus'),alphabetLetters=document.getElementById('alphabetLetters'),alphabetPlates=document.getElementById('alphabetPlates');
-function alphabetNear(){const p=alphabetApi.alphabetPen;return region==='ranch'&&!state.inCar&&!state.inHeli&&Math.hypot(state.x-p.x,state.y-p.y)<=84&&canWalkStraight(state.x,state.y,p.x,p.y);}
+function alphabetNear(){const p=alphabetApi.alphabetPen;return region==='ranch'&&!state.inCar&&!state.inHeli&&Math.abs(state.x-p.x)<=p.w/2+36&&Math.abs(state.y-p.y)<=90&&canWalkStraight(state.x,state.y,Math.max(p.x-p.w/2+12,Math.min(p.x+p.w/2-12,state.x)),p.y);}
 const alphabetAnimalSpeech=Object.freeze({Apa:'Apa.',Björn:'Björn.'});
 function alphabetSay(words){return audio.speak?.(words,'letter');}
 const alphabetEscapeHint=document.getElementById('alphabetEscapeHint');
