@@ -160,6 +160,22 @@ export const entries=Object.freeze([
     "Antal äpplen i högra korgen:"
   ],
   [
+    "model-compare-difference",
+    "Skillnaden är:"
+  ],
+  [
+    "model-compare-left-most",
+    "Den vänstra korgen har flest."
+  ],
+  [
+    "model-compare-right-most",
+    "Den högra korgen har flest."
+  ],
+  [
+    "model-compare-pair",
+    "Ett äpple i varje korg bildar ett par."
+  ],
+  [
     "guide-equal-count",
     "Räkna äpplena och päronen, ett i taget. Antal äpplen:"
   ],
