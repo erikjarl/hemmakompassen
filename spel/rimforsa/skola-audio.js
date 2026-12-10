@@ -226,6 +226,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-word-zebra.wav",
+    "text": "Zebra.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/bokstavsmagi-finish.wav",
     "text": "Hurra! Alla fem kristaller lyser igen. Tack för din magi!",
     "reviewed": true
