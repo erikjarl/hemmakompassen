@@ -847,14 +847,14 @@
     }
     speechMusicVolume(volume);
   }
-  function speak(text,speaker,letterFile=null){
+  function speak(text,speaker,letterFile=null,onComplete=null){
     if(!enabled||hidden||scene!=='land'||!ctx||ctx.state!=='running')return false;
     const words=String(text||'').trim();
     if(!words)return false;
     stopSpeech();
     const token=speechToken,profile=npcVoices[speaker]||{rate:.91,pitch:1};
     const active=()=>token===speechToken;
-    const finish=()=>{if(active()){clearNpcTimer();clearNpcRecording();npcUtterance=null;speechMusicVolume(volume);}};
+    const finish=(completed=false)=>{if(active()){clearNpcTimer();clearNpcRecording();npcUtterance=null;speechMusicVolume(volume);if(completed&&typeof onComplete==='function')onComplete();}};
     const arm=(fn,ms)=>{clearNpcTimer();npcTimer=root.setTimeout(()=>{if(active())fn();},ms);};
     function local(){
       if(!active())return false;
@@ -868,7 +868,7 @@
         const u=new root.SpeechSynthesisUtterance(words);npcUtterance=u;
         u.lang=swedish.lang||'sv-SE';u.voice=swedish;u.rate=profile.rate;u.pitch=profile.pitch;u.volume=.9;
         u.onstart=()=>{if(active()&&npcUtterance===u){speechMusicVolume(volume*.20);arm(stopSpeech,30000);}};
-        u.onend=u.onerror=()=>{if(active()&&npcUtterance===u)finish();};
+        u.onend=()=>{if(active()&&npcUtterance===u)finish(true);};u.onerror=()=>{if(active()&&npcUtterance===u)finish();};
         arm(stopSpeech,10000);root.speechSynthesis.speak(u);return true;
       }catch(_){finish();return false;}
     }
@@ -883,18 +883,18 @@
       a.volume=.9;
       a.onplaying=()=>{if(current())speechMusicVolume(volume*.20);};
       a.ontimeupdate=()=>{if(current()&&a.currentTime>progress){progress=a.currentTime;arm(fallback,10000);}};
-      a.onended=()=>{if(current())finish();};a.onerror=fallback;
+      a.onended=()=>{if(current())finish(true);};a.onerror=fallback;
       arm(fallback,10000);Promise.resolve(a.play()).catch(fallback);return true;
     }catch(_){return local();}
   }
-  function speakLetter(letter,automatic=false){
+  function speakLetter(letter,automatic=false,onComplete=null){
     const alphabet='ABCDEFGHIJKLNOPQRSTUVWXYZÅÄÖ',i=alphabet.indexOf(letter);
     if(typeof letter!=='string'||letter.length!==1||(i<0&&letter!=='M'))return false;
     if(automatic&&(npcRecording||npcUtterance||npcTimer!==null||root.speechSynthesis?.speaking))return false;
     const names={B:'Be',C:'Se',D:'De',F:'Eff',G:'Ge',H:'Hå',J:'Ji',K:'Kå',L:'Ell',M:'Em',N:'Enn',P:'Pe',Q:'Ku',R:'Ärr',S:'Ess',T:'Te',V:'Ve',W:'Dubbel-ve',X:'Ex',Z:'Säta'};
     const recorded=root.LageSchoolAudio?.alphabetNameRecording?.(letter);
     const file=typeof recorded==='string'&&recorded.startsWith('./school-audio/')?recorded.slice(2):(i<0?null:'school-audio/letter-'+String(i+1).padStart(2,'0')+'.wav');
-    return speak(letter==='M'?'Em.':(names[letter]||letter)+'.','letter',file);
+    return speak(letter==='M'?'Em.':(names[letter]||letter)+'.','letter',file,onComplete);
   }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
   root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
