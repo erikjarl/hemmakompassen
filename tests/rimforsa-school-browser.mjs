@@ -892,6 +892,11 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const treasureTargets=[];
   for(let i=0;i<5;i++){
    const target=Number(await page.locator('#goal').textContent());treasureTargets.push(target);
+   for(const [id,n] of [['goalListen',target],['countListen',0]]){
+    await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#'+id).tap();
+    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]);
+   }
    await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Du behöver/);
    for(let j=0;j<target+1;j++){
     await page.evaluate(()=>window.__schoolSpeech.length=0);
