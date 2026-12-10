@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 **SENAST BEARBETAD HUVUDUPPGIFT: TTS – 15 återvunna klipp integrerade.**
 
-**NÄSTA ROTATIONSPOSITION: Verifiera offlineåtervinning av fyra återstående fraser.**
+**NÄSTA ROTATIONSPOSITION: Verifiera offlineåtervinning av tre återstående fraser.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik] Monsterindex visar Björkdalen för Pruchi och kartdel för övriga vilda monster (9884dfe5), 15 isolerade snapshot-kontroller, mobilbrowserassertioner 7ad99da9; ny CI kvar. Lokal indexgenväg b33985e0; 216 isolerade knappvillkor, simulerad individuell fångst/följe/sparning/omladdning godkända. Permanent touch-/portal-/sparbrowserprov 2c2f000c, CI kvar. Oberoende start 48457042994 med individuell touchfångst, sex portaler och gästsparning/omladdning godkänd; served assets 48457030801 godkänd. Verkligt konto och visuell kontroll kvar.
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS: 15 nya klipp återvunna och integrerade i 707bd29 (48505155975); manifest verifierat 216/220 utan dubletter. Kvar math-plus, math-result, feedback-right, treasure-goal. Ny offlinekörning från exakt identifierade ljudgränser i sparat material (a933749f); inga Gemini-anrop. Inkorg 0 pending, 3 accepted. HUD oberoende speltest godkänt, bred UI underkänd. Nästa: verifiera ny återvinning och faktiska klipp på main.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS: skattjaktens treasure-goal återvunnen i 1f7b349 (48507625612), verifierad WAV mono 24 kHz/16 bit, 2,74 s, Pages 48507823439 godkänd. Manifest 217/220; math-plus, math-result, feedback-right kvar. Ny offlinekörning 81dbfb84 / 48510186727 använder oberoende ASR-bekräftelse och befintliga säkra ljudgränser, ingen Gemini-kvot. Resultat ännu ej verifierat; ingen ny spelkod eller ytterligare klipp levererat i detta pass. Inkorg 0 pending, 3 accepted. Nästa: verifiera ny körning och klipp på main.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
