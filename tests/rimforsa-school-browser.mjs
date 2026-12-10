@@ -662,8 +662,14 @@ async function comparisonAndQuantityFeedback(page){
   assert.equal(await model.locator('.quantity-model-digit').textContent(),String(n));
   assert.equal(await model.locator('[data-count-hint]').count(),n);
   assert.equal(await model.locator('.quantity-model-empty').count(),n===0?1:0);
-  const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));await model.tap();
-  assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes(n?'Siffran '+n:'noll'));
+  const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+  await page.evaluate(()=>window.__schoolSpeech.length=0);await model.tap();
+  await page.waitForFunction(()=>window.__schoolSpeech.length>=3);
+  const spoken=await page.evaluate(()=>window.__schoolSpeech.slice(0,3));
+  assert.equal(spoken[0].text,'Titta på siffran:');assert.equal(spoken[0].source,'recording-stub');
+  assert.equal(spoken[1].text,installed.find(r=>r.file==='school-audio/number-'+n+'.wav').text);
+  assert.equal(spoken[1].source,'recording-stub');
+  assert.match(spoken[2].text,n?/Siffran visar hur många äpplen/:/Noll betyder inga äpplen/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Quantity feedback overflow');
   await page.locator('#next').tap();assert.equal(await model.count(),0);
