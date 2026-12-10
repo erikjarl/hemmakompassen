@@ -32,7 +32,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const target=choose(pool,previous,x=>x,x=>Number(x)===0||Number(x)>prior,rng),count=Number(target);
   const names=['Noll','Ett','Två','Tre','Fyra','Fem','Sex','Sju','Åtta','Nio','Tio'],name=names[count];
   const options=shuffle([target,...shuffle(pool.filter(x=>x!==target),rng).slice(0,2)],rng);
-  return {mode,target,options,count,name,visualPrompt:'Lyssna! Vilken siffra hör du?',prompt:numberQuestionIntro+' ... '+name+'.',guide:'Titta på siffran och räkna äpplena. Talet är: ... '+name+'.',success:'Ja! Det är talet: ... '+name+'.'};
+  return {mode,target,options,count,name,visualPrompt:'Lyssna! Vilken siffra hör du?',prompt:numberQuestionIntro+' ... '+name+'.',guide:'Titta på siffran och räkna äpplena. Talet är: ... '+name+'.',success:'Rätt! ... '+name+'.'};
  }
  if(mode==='sequence'){
   const max=[3,5,10][tier-1],prior=tier>1?[3,5,10][tier-2]:0,pool=Array.from({length:max-1},(_,i)=>i+1);
@@ -72,7 +72,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const oldSize=tier>1?[3,5,8,16,24][tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=oldSize,rng);
   const words=initialWords[target.symbol],word=words[Math.floor(rng()*words.length)]||words[0];
   const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
-  return {mode,target:target.symbol,options,word,picture:initialPictures[word],visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:initialQuestionIntro+' ... '+word+'. ... '+initialQuestionEnd,guide:initialQuestionIntro+' ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'. ... Titta på bokstaven och försök igen.',success:'Ja! ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'.'};
+  return {mode,target:target.symbol,options,word,picture:initialPictures[word],visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:initialQuestionIntro+' ... '+word+'. ... '+initialQuestionEnd,guide:initialQuestionIntro+' ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'. ... Titta på bokstaven och försök igen.',success:'Rätt! ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'.'};
  }
  if(mode==='compare'){
   const max=[3,5,10][tier-1],pairs=[];
