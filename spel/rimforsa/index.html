@@ -1137,7 +1137,15 @@ function playAlphabetMatch(engine,letter,word,praise,isOpen){
 function alphabetSay(words){const played=audio.speak?.(words,'letter')===true;if(!played&&alphabetDialog.open)alphabetStatus.textContent='Ljudet är inte tillgängligt just nu. Slå på ljudet eller be en vuxen hjälpa till.';return played;}
 const alphabetEscapeHint=document.getElementById('alphabetEscapeHint'),alphabetEscapeRoute=document.getElementById('alphabetEscapeRoute');
 function canRouteEscapedLetter(m,region,playing,inCar,inHeli){return !!(playing&&!inCar&&!inHeli&&m?.letter&&m.alphabetEscaped&&m.ready&&m.mode==='wild'&&m.region===region&&Number.isFinite(m.x)&&Number.isFinite(m.y));}
-alphabetEscapeRoute.addEventListener('click',()=>{const m=escapedLetter();if(!canRouteEscapedLetter(m,region,worldIsPlaying(),state.inCar,state.inHeli))return;openMap();routeToWildMonster(m);});
+function escapedLetterLeg(m,current,playing,inCar,inHeli,homeRoute,southAvailable){
+ if(!playing||inCar||inHeli||!m?.letter||!m.alphabetEscaped||!m.ready||m.mode!=='wild'||m.region!=='south'||!southAvailable||!Number.isFinite(m.x)||!Number.isFinite(m.y))return null;
+ if(current==='south')return 'monster';
+ if(current==='rimforsa')return 'south';
+ if(current==='ranch')return 'rimforsa';
+ return Array.isArray(homeRoute)&&homeRoute[0]===current&&homeRoute.includes('rimforsa')&&homeRoute.length>1?homeRoute[1]:null;
+}
+function currentEscapeLeg(m,playing){return escapedLetterLeg(m,region,playing,state.inCar,state.inHeli,ranch.routeToRanch(region),southReady);}
+alphabetEscapeRoute.addEventListener('click',()=>{const m=escapedLetter(),leg=currentEscapeLeg(m,worldIsPlaying());if(!leg)return;const target=leg==='monster'?null:region==='rimforsa'?{region,x:490,y:H-24,dx:0,dy:1}:returnPortalTarget();if(leg!=='monster'&&!target)return;openMap();if(leg==='monster')routeToWildMonster(m);else if(beginMapPortalRoute(target)){message.textContent='Lage går mot '+ranch.worldNames[leg]+' för att hitta '+m.letter+'!';coinNoticeUntil=performance.now()+4000;}});
 function escapedLetter(){return monsters.all.find(m=>m.alphabetEscaped&&m.mode==='wild')||null;}
 function escapeClue(m){return 'Bokstavsmonstret '+m.letter+' är ute på äventyr! Leta i Södra skogen vid Helvetets portar. Hypnotisera det igen och ta det hem till Monsterranchen.';}
 alphabetEscapeHint.addEventListener('click',()=>{const m=escapedLetter();if(!worldIsPlaying()||!m)return;const clue=escapeClue(m);message.textContent=clue;coinNoticeUntil=performance.now()+8000;alphabetSay(clue);});
@@ -3560,7 +3568,7 @@ function tick(now){
  letterListen.hidden=!letterTarget;
  alphabetOpen.hidden=!(worldPlaying&&alphabetNear());
  alphabetEscapeHint.hidden=!(worldPlaying&&escapedLetter());
- const escapedTarget=escapedLetter();alphabetEscapeRoute.hidden=!canRouteEscapedLetter(escapedTarget,region,worldPlaying,state.inCar,state.inHeli);if(!alphabetEscapeRoute.hidden){const label='👣 Gå till '+escapedTarget.letter;if(alphabetEscapeRoute.textContent!==label)alphabetEscapeRoute.textContent=label;}
+ const escapedTarget=escapedLetter(),escapeLeg=currentEscapeLeg(escapedTarget,worldPlaying);alphabetEscapeRoute.hidden=!escapeLeg;if(escapeLeg){const label=escapeLeg==='monster'?'👣 Gå till '+escapedTarget.letter:'👣 Mot '+ranch.worldNames[escapeLeg]+' – '+escapedTarget.letter;if(alphabetEscapeRoute.textContent!==label)alphabetEscapeRoute.textContent=label;}
  // Only check upon arriving at the ranch, not continuously during a visit or offline.
  if(worldPlaying){if(region==='ranch'&&!alphabetWasAtRanch){alphabetWasAtRanch=true;const fugitive=monsters.checkLetterEscape(Date.now());if(fugitive){const clue=escapeClue(fugitive);message.textContent=clue;coinNoticeUntil=performance.now()+8000;alphabetSay(clue);}}else if(region!=='ranch')alphabetWasAtRanch=false;}
  // A moving monster can enter or leave hypnosis range while Lage stands still.
