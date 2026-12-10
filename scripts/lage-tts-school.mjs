@@ -238,7 +238,12 @@ export const entries=Object.freeze([
   [
     "guide-case-success",
     "Ja! Stor och liten bokstav:"
-  ]
+  ],
+  ["math-minus","Minus."],
+  ["sequence-after","Efter talet:"],
+  ["sequence-before","Före talet:"],
+  ["sequence-comes","kommer talet:"],
+  ["adventures-factory","Du kan också bygga tal och väcka robotar i Talfabriken. Tryck på högtalaren bredvid ett äventyr för att höra mer."]
 ]
 ].map(Object.freeze));
 export function schoolRequest(id){
