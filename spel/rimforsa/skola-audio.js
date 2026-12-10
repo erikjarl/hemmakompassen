@@ -101,6 +101,21 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-save-error.wav",
+    "text": "Det gick inte att placera monstret just nu. Försök igen.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-select.wav",
+    "text": "Välj först ett bokstavsmonster.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-success.wav",
+    "text": "Bra! Bokstavsmonstret har hittat hem!",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/bokstavsmagi-finish.wav",
     "text": "Hurra! Alla fem kristaller lyser igen. Tack för din magi!",
     "reviewed": true
