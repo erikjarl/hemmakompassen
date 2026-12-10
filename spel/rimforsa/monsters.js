@@ -463,11 +463,36 @@ function draw(ctx,system,region,camX,camY,w,h,riding){
 }
 const animalArt=Object.fromEntries(Object.entries({C:'chinchilla',Q:'quokka',W:'wombat',X:'xylofon',Y:'yngel',Å:'al'}).map(([letter,name])=>{const img=new Image();img.src='./alphabet-'+name+'.svg?v=1';return [letter,img];}));
 const letterArt=Object.fromEntries(LETTER_PLATES.map(p=>p.letter).map(letter=>{const img=new Image();img.src=letterSprite(letter);return [letter,img];}));
+// Visual-only personalities. Keep glyphs upright and collision positions unchanged.
+const LETTER_MOTIONS=Object.freeze({
+ A:'hop',B:'waddle',C:'sway',D:'float',E:'squash',F:'flutter',G:'stretch',H:'hop',I:'stretch',J:'waddle',
+ K:'sway',L:'stretch',M:'waddle',N:'squash',O:'roll',P:'hop',Q:'waddle',R:'sway',S:'float',T:'stretch',
+ U:'float',V:'hop',W:'waddle',X:'sway',Y:'flutter',Z:'roll',Å:'float',Ä:'stretch',Ö:'flutter'
+});
+function letterMotion(letter,clock,phase,moving=false,reduce=false){
+ const index=LETTER_PLATES.findIndex(p=>p.letter===letter),kind=LETTER_MOTIONS[letter]||'hop';
+ if(reduce)return {kind,bob:0,dx:0,sx:1,sy:1,angle:0};
+ const t=(Number.isFinite(clock)?clock:0)*(2.2+(index%5)*.24)+Math.max(index,0)*.71;
+ const wave=Math.sin(t),step=Math.sin((Number.isFinite(phase)?phase:0)*Math.PI);
+ let bob=moving?2+3*Math.abs(step):1+wave,dx=0,sx=1,sy=1,angle=0;
+ switch(kind){
+ case 'hop':bob+=Math.max(0,wave)*4;sy=1+.04*wave;sx=1-.03*wave;break;
+ case 'waddle':dx=2*wave;angle=.065*wave;bob+=Math.abs(wave);break;
+ case 'sway':dx=2.5*wave;angle=.055*wave;break;
+ case 'float':bob+=3+2*wave;break;
+ case 'squash':sx=1+.055*wave;sy=1-.055*wave;break;
+ case 'flutter':bob+=2+1.5*Math.sin(t*2);dx=1.5*Math.sin(t);break;
+ case 'stretch':sy=1+.065*wave;sx=1-.035*wave;break;
+ case 'roll':angle=.09*wave;dx=2*wave;break;
+ }
+ return {kind,bob,dx,sx,sy,angle};
+}
 function drawLetter(ctx,d,camX,camY,w,h){
  const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-60||x>w+60||y<-60||y>h+60)return;
- const art=letterArt[d.letter],bob=d.moving?Math.round(4*Math.abs(Math.sin(d.phase*Math.PI))):Math.round(Math.sin(d.clock*3));
+ const art=letterArt[d.letter],motion=letterMotion(d.letter,d.clock,d.phase,d.moving,!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#15352666';ctx.beginPath();ctx.ellipse(x,y-2,16,5,0,0,Math.PI*2);ctx.fill();
- if(art?.complete&&art.naturalWidth)ctx.drawImage(art,x-24,y-49-bob,48,48);else{ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#25364a';ctx.strokeText(d.letter,x,y-6-bob);ctx.fillStyle='#fff0a0';ctx.fillText(d.letter,x,y-6-bob);}ctx.restore();
+ ctx.translate(x+Math.round(motion.dx),y-Math.round(motion.bob));ctx.rotate(motion.angle);ctx.scale(motion.sx,motion.sy);
+ if(art?.complete&&art.naturalWidth)ctx.drawImage(art,-24,-49,48,48);else{ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#25364a';ctx.strokeText(d.letter,0,-6);ctx.fillStyle='#fff0a0';ctx.fillText(d.letter,0,-6);}ctx.restore();
 }
 // Speak once on entering the inner zone; rearm only after leaving the outer zone.
 function letterEncounter(){
@@ -582,5 +607,5 @@ function drawPen(ctx,system,camX,camY,w,h,mapArt,layer='all'){
  if(layer==='all'||layer==='labels'){ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);ctx.strokeText('↓ Ingång',x,b+13);ctx.fillText('↓ Ingång',x,b+13);}ctx.restore();
 }
 function paintDepth(actors){actors.sort((a,b)=>a.y-b.y||(a.order||0)-(b.order||0)).forEach(actor=>actor.paint());}
-root.RimforsaMonsters={create:makeCollection,draw,drawPen,paintDepth,letterEncounter,drawAlphabetPen,alphabetPen:ALPHABET_PEN,letterPlates:LETTER_PLATES,letterId,letterSprite,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
+root.RimforsaMonsters={create:makeCollection,draw,drawPen,paintDepth,letterEncounter,drawAlphabetPen,alphabetPen:ALPHABET_PEN,letterPlates:LETTER_PLATES,letterId,letterSprite,letterMotion,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
 })(window);

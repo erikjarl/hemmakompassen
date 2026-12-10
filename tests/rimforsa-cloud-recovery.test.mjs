@@ -241,3 +241,11 @@ test('Alphabet portrait paths use the same local sprite as the world, including 
  for(const path of paths){assert(images.includes(path));assert.match(path,/^\.\/letter-[a-z]+-sprite\.svg\?v=1$/);assert(fs.existsSync(new URL('../spel/rimforsa/'+path.slice(2).split('?')[0],import.meta.url)));}
  assert.equal(api.letterSprite('Å'),'./letter-aa-sprite.svg?v=1');assert.equal(api.letterSprite('Ä'),'./letter-ae-sprite.svg?v=1');assert.equal(api.letterSprite('Ö'),'./letter-oe-sprite.svg?v=1');
 });
+
+
+test('Every alphabet monster has a bounded individual animation and a still reduced-motion mode',()=>{
+ const window={};vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/monsters.js',import.meta.url),'utf8'),{window,Image:class {}});
+ const api=window.RimforsaMonsters,kinds=new Set();for(const p of api.letterPlates){const still=api.letterMotion(p.letter,9,3,true,true);assert.equal(still.bob,0);assert.equal(still.dx,0);assert.equal(still.sx,1);assert.equal(still.sy,1);assert.equal(still.angle,0);kinds.add(still.kind);
+ for(let i=0;i<60;i++)for(const moving of [false,true]){const a=api.letterMotion(p.letter,i/10,i/7,moving);assert(Object.values(a).slice(1).every(Number.isFinite));assert(Math.abs(a.dx)<=3&&a.bob>=0&&a.bob<=10);assert(a.sx>=.9&&a.sx<=1.1&&a.sy>=.9&&a.sy<=1.1&&Math.abs(a.angle)<=.1);}}
+ assert.equal(kinds.size,8);assert.notDeepEqual(api.letterMotion('A',1,0),api.letterMotion('B',1,0));
+});
