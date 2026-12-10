@@ -330,3 +330,14 @@ test('five math guidance paths reuse recorded phrases and numbers',()=>{
   for(const segment of speechSegments(q.guide))assert.ok(recordingFor(segment),mode+': '+segment);
  }
 });
+
+
+test('Gemini-derived M letter name is separate from school phoneme',()=>{
+ const window={};runInNewContext(source,{window});const api=window.LageSchoolAudio;
+ assert.equal(api.alphabetNameRecording('M'),'./school-audio/alphabet-m-name.wav');
+ assert.equal(api.recordingFor('M.'),null);assert.equal(api.recordingFor('Em.'),null);
+ const clip=readFileSync(new URL('../spel/rimforsa/school-audio/alphabet-m-name.wav',import.meta.url));
+ assert.equal(clip.toString('ascii',0,4),'RIFF');assert.equal(clip.readUInt32LE(24),24000);
+ assert.equal(clip.readUInt16LE(22),1);assert.equal(clip.readUInt16LE(34),16);assert.equal(clip.readUInt32LE(40),24000);
+ assert.equal(clip.length,24044);assert.equal(clip.readInt16LE(44),0);assert.equal(clip.readInt16LE(clip.length-2),0);
+});

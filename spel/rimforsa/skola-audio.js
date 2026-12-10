@@ -116,6 +116,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-m-name.wav",
+    "text": "Em.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/alphabet-save-error.wav",
     "text": "Det gick inte att placera monstret just nu. Försök igen.",
     "reviewed": true
