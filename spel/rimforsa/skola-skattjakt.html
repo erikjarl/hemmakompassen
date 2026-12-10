@@ -30,7 +30,7 @@ const target=()=>s.targets[s.round];
 function treasureGoalSpeech(n){return 'Hitta så här många guldmynt. ... '+n+'. ... Lägg dem i påsen och öppna skattkistan.';}
 function prompt(){return treasureGoalSpeech(target());}
 function feedback(t,spoken=t){$('feedback').textContent=t;say(spoken);}
-function coinCountSpeech(n){return 'Antal mynt i påsen: ... '+n+'.';}
+function coinCountSpeech(n){return n+'.';}
 function missingCoinSpeech(delta){return delta>0?'Lägg till så här många mynt. ... '+delta+'.':'Lägg tillbaka så här många mynt med pilen. ... '+(-delta)+'.';}
 function render(){const done=s.round+Number(s.opened);$('trail').textContent='★'.repeat(done)+'☆'.repeat(5-done);$('trail').setAttribute('aria-label',done+' av fem skatter');$('place').textContent=places[s.round];$('goal').textContent=target();$('count').textContent=s.picked.length;$('count').setAttribute('aria-label',s.picked.length+' mynt i påsen');$('scene').classList.toggle('open',s.opened);$('scene').style.setProperty('--sky',['#558db1','#345b72','#6e9a80','#55517d','#d5a261'][s.round]);$('scene').style.setProperty('--land',['#d9b677','#879da0','#b3bd77','#b49a86','#e5c27a'][s.round]);$('coins').querySelectorAll('button').forEach((b,i)=>{const picked=s.picked.includes(i);b.classList.toggle('picked',picked);b.disabled=picked||s.opened;b.setAttribute('aria-label',picked?'Mynt insamlat':'Plocka guldmynt '+(i+1));b.textContent=picked?'✓':'🪙';});$('undo').disabled=!s.picked.length||s.opened;$('open').disabled=s.opened;$('next').hidden=!s.opened;$('next').textContent=s.round===4?'🏆 Hitta den stora skatten!':'➡️ Nästa plats';}
 function showTask(){render();$('feedback').textContent='';say(prompt());$('listen').focus({preventScroll:true});}
