@@ -50,7 +50,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const target=choose(pool,previous,x=>x,x=>Number(x)===0||Number(x)>prior,rng),count=Number(target);
   const distractors=pool.filter(x=>x!==target).sort((a,b)=>Math.abs(Number(a)-count)-Math.abs(Number(b)-count)).slice(0,2);
   const options=shuffle([target,...distractors],rng),label=count===0?'inga äpplen och inga päron':count===1?'ett äpple och ett päron':count+' äpplen och '+count+' päron';
-  return {mode,target,options,count,visualPrompt:'Hitta lika många!',prompt:'Titta på äpplena. Vilken korg har lika många päron som det finns äpplen?',guide:['Räkna ett äpple i taget. Antal äpplen:',count+'.','Hitta päronkorgen med samma antal.'].join(' ... '),success:['Ja! Antal äpplen:',count+'.','Antal päron:',count+'.','Det är lika många!'].join(' ... ')};
+  return {mode,target,options,count,visualPrompt:'Hitta lika många!',prompt:'Titta på äpplena. Vilken korg har lika många päron som det finns äpplen?',guide:[count===0?'Antal äpplen i korgen:':'Räkna ett äpple i taget. Antal äpplen:',count+'.','Hitta päronkorgen med samma antal.'].join(' ... '),success:['Ja! Antal äpplen:',count+'.','Antal päron:',count+'.','Det är lika många!'].join(' ... ')};
  }
  if(mode==='quantity'){
   const sizes=[3,5,10],max=sizes[tier-1],prior=tier>1?sizes[tier-2]:0;
@@ -58,7 +58,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const target=choose(pool,previous,x=>x,x=>Number(x)===0||Number(x)>prior,rng),count=Number(target);
   const distractors=pool.filter(x=>x!==target).sort((a,b)=>Math.abs(Number(a)-count)-Math.abs(Number(b)-count)).slice(0,2);
   const options=shuffle([target,...distractors],rng),label=count===0?'noll äpplen':count===1?'ett äpple':count+' äpplen';
-  return {mode,target,options,count,cue:target,visualPrompt:'Hitta rätt antal äpplen!',prompt:['Titta på siffran:',target+'.','Vilken korg har så många äpplen?'].join(' ... '),guide:count===0?'Titta på siffran: ... Noll. ... Noll betyder att det inte finns några äpplen. Välj den tomma korgen.':['Titta på siffran:',target+'.','Räkna ett äpple i taget. Antal äpplen:',target+'.','Vilken korg har så många äpplen?'].join(' ... '),success:count===0?'Ja! Noll äpplen. Korgen är tom.':count===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+target+'.'};
+  return {mode,target,options,count,cue:target,visualPrompt:'Hitta rätt antal äpplen!',prompt:['Titta på siffran:',target+'.','Vilken korg har så många äpplen?'].join(' ... '),guide:count===0?'Titta på siffran: ... Noll. ... Antal äpplen i korgen: ... Noll. ... Vilken korg har så många äpplen?':['Titta på siffran:',target+'.','Räkna ett äpple i taget. Antal äpplen:',target+'.','Vilken korg har så många äpplen?'].join(' ... '),success:count===0?'Ja! Noll äpplen. Korgen är tom.':count===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+target+'.'};
  }
  if(mode==='case'){
   const sizes=[3,5,8,16,29],pool=alphabet.slice(0,sizes[tier-1]),prior=tier>1?sizes[tier-2]:0;
@@ -88,7 +88,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const prior=tier>1?[3,5,10][tier-2]:0,p=choose(pairs,previous,p=>p.a+':'+p.b,p=>(add?p.a+p.b:p.a)>prior,rng);
   const total=add?p.a+p.b:p.a-p.b,other=Array.from({length:max+1},(_,i)=>i).filter(i=>i!==total).sort((a,b)=>Math.abs(a-total)-Math.abs(b-total));
   const options=shuffle([total,...other.slice(0,2)],rng).map(String);
-  return {mode,target:String(total),key:p.a+':'+p.b,initial:p.a,change:p.b,total,options,prompt:['Antal äpplen i korgen:',p.a+'.',add?'Lägg till så här många:':'Ta bort så här många:',p.b+'.',add?'Lägg till ett äpple i taget.':'Ta bort ett äpple i taget.'].join(' ... '),guide:['Räkna ett äpple i taget. Antal äpplen:',total+'.'].join(' ... '),success:total===0?'Ja! Noll äpplen. Korgen är tom.':total===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+total+'.'};
+  return {mode,target:String(total),key:p.a+':'+p.b,initial:p.a,change:p.b,total,options,prompt:['Antal äpplen i korgen:',p.a+'.',add?'Lägg till så här många:':'Ta bort så här många:',p.b+'.',add?'Lägg till ett äpple i taget.':'Ta bort ett äpple i taget.'].join(' ... '),guide:[total===0?'Antal äpplen i korgen:':'Räkna ett äpple i taget. Antal äpplen:',total+'.'].join(' ... '),success:total===0?'Ja! Noll äpplen. Korgen är tom.':total===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+total+'.'};
  }
  const pool=mode==='count'?Array.from({length:[3,5,10][tier-1]+(tier===3?1:0)},(_,i)=>({symbol:String(i+(tier===3?0:1)),name:String(i+(tier===3?0:1))})):alphabet.slice(0,[3,5,8,16,29][tier-1]);
  const prior=tier>1?(mode==='count'?[3,5,10]:[3,5,8,16,29])[tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>mode==='count'?(Number(x.symbol)===0||Number(x.symbol)>prior):pool.indexOf(x)>=prior,rng);
