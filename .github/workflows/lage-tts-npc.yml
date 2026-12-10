@@ -1,0 +1,40 @@
+name: Lage - fixed NPC voice batch
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-npc.yml']
+permissions:
+  contents: write
+jobs:
+  npc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check spel/rimforsa/audio.js
+          node scripts/lage-tts-npc.mjs --check
+          node --test tests/lage-tts-sample.test.mjs tests/lage-tts-split.test.mjs
+      - name: Generate nine fixed lines once
+        env:
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_AI_STUDIO || secrets.GEMINI_API_KEY }}
+        run: node scripts/lage-tts-npc.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lage-npc-voice-batch
+          path: lage-npc-batch/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Integrate validated clips
+        run: |
+          node scripts/lage-tts-npc.mjs --integrate
+          node --check spel/rimforsa/audio.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add spel/rimforsa/npc-audio spel/rimforsa/audio.js spel/rimforsa/index.html
+          git commit -m 'Integrate nine validated NPC voice recordings'
+          git push origin HEAD:main
