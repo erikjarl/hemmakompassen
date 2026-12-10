@@ -1,2 +1,2 @@
-2026-12-10: one final missing fixed school phrase; the archived ASR confused färst with först. Exactly one request, preserve original, no retry or billing change, integrate only technically validated new clip.
-activity-compare
+2026-12-10: 22 unique fixed fragments already used in school adventures. One batch only; save raw and order, no automatic retries or billing change. Existing 201 recordings remain untouched.
+factory-build,factory-wake,factory-tens,factory-value,factory-ones,math-plus,math-result,feedback-right,feedback-good,factory-free,train-find,plate-count,plate-fill,pearl-goal,pearl-collected,pearl-home,pearl-count,treasure-goal,treasure-count,treasure-open,treasure-bag,treasure-right
