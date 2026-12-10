@@ -836,7 +836,7 @@
   function clearNpcRecording(){
     if(!npcRecording)return;
     const a=npcRecording;npcRecording=null;
-    a.onplaying=a.onended=a.onerror=a.ontimeupdate=null;
+    a.onplaying=a.onended=a.onerror=a.ontimeupdate=a.onwaiting=a.onstalled=null;
     try{a.pause();a.removeAttribute('src');a.load();}catch(_){}
   }
   function stopSpeech(){
@@ -855,7 +855,8 @@
     const token=speechToken,profile=npcVoices[speaker]||{rate:.91,pitch:1};
     const active=()=>token===speechToken;
     const finish=(completed=false)=>{if(active()){clearNpcTimer();clearNpcRecording();npcUtterance=null;speechMusicVolume(volume);if(completed&&typeof onComplete==='function')onComplete();}};
-    const arm=(fn,ms)=>{clearNpcTimer();npcTimer=root.setTimeout(()=>{if(active())fn();},ms);};
+    let watchdogEpoch=0;
+    const arm=(fn,ms)=>{clearNpcTimer();const epoch=++watchdogEpoch;npcTimer=root.setTimeout(()=>{if(active()&&epoch===watchdogEpoch&&npcTimer!==null){clearNpcTimer();fn();}},ms);};
     function local(){
       if(!active())return false;
       clearNpcTimer();clearNpcRecording();
@@ -879,10 +880,11 @@
       const a=new root.Audio('./'+file);npcRecording=a;
       const current=()=>active()&&npcRecording===a;
       const fallback=()=>{if(current())local();};
-      let progress=0;
+      let progress=0,waiting=false;
       a.volume=.9;
       a.onplaying=()=>{if(current())speechMusicVolume(volume*.20);};
-      a.ontimeupdate=()=>{if(current()&&a.currentTime>progress){progress=a.currentTime;arm(fallback,10000);}};
+      a.ontimeupdate=()=>{const position=Number(a.currentTime);if(current()&&Number.isFinite(position)&&position>progress){progress=position;waiting=false;arm(fallback,10000);}};
+      a.onwaiting=a.onstalled=()=>{if(current()&&!waiting){waiting=true;arm(fallback,4000);}};
       a.onended=()=>{if(current())finish(true);};a.onerror=fallback;
       arm(fallback,10000);Promise.resolve(a.play()).catch(fallback);return true;
     }catch(_){return local();}

@@ -265,3 +265,25 @@ test('Alphabet speech reports unavailable audio inside the open matching dialog 
  audio.speak=()=>true;status.textContent='initial';assert.equal(say('Apa.'),true);assert.equal(status.textContent,'initial');
  dialog.open=false;audio.speak=()=>false;assert.equal(say('Apa.'),false);assert.equal(status.textContent,'initial');
 });
+
+
+test('Letter recordings recover from real stalls and ignore obsolete watchdogs',()=>{
+ const clips=[],spoken=[],timers=new Map();let seq=0,completed=0;
+ class Clip{constructor(path){this.path=path;this.currentTime=0;clips.push(this);}play(){return Promise.resolve();}pause(){this.paused=true;}removeAttribute(){}load(){}}
+ const {audio}=audioFixture({LageSchoolAudio:{recordingFor:t=>t==='Apa.'?'./school-audio/alphabet-apa.wav':null},Audio:Clip,setTimeout:(fn,ms)=>{timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id),SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},speechSynthesis:{speaking:false,getVoices:()=>[{localService:true,lang:'sv-SE'}],speak:u=>spoken.push(u),cancel(){}}});
+ const timer=()=>[...timers.values()][0];
+ audio.enable();assert.equal(audio.speak('Apa.','letter',null,()=>completed++),true);
+ const a=clips.at(-1),initial=timer();assert.equal(initial.ms,10000);
+ a.onplaying();a.ontimeupdate();assert.equal(timer(),initial);
+ a.onwaiting();const wait=timer();assert.equal(wait.ms,4000);a.onstalled();assert.equal(timer(),wait);
+ a.currentTime=.5;a.ontimeupdate();const progress=timer();assert.equal(progress.ms,10000);
+ initial.fn();wait.fn();assert.equal(spoken.length,0);assert.equal(timer(),progress);
+ a.onstalled();const stalled=timer();assert.equal(stalled.ms,4000);stalled.fn();
+ assert.equal(spoken.length,1);assert.equal(spoken[0].text,'Apa.');assert.equal(a.paused,true);assert.equal(a.onstalled,null);
+ const localStart=timer();spoken[0].onstart();const localEnd=timer();assert.equal(localEnd.ms,30000);
+ localStart.fn();progress.fn();stalled.fn();assert.equal(timer(),localEnd);
+ spoken[0].onend();assert.equal(completed,1);assert.equal(timers.size,0);localEnd.fn();assert.equal(completed,1);
+ audio.speak('Apa.','letter');const b=clips.at(-1),stale=b.onwaiting,old=timer();
+ audio.stopSpeech();stale();old.fn();assert.equal(timers.size,0);assert.equal(spoken.length,1);
+ audio.disable();
+});
