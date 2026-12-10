@@ -72,7 +72,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const oldSize=tier>1?[3,5,8,16,24][tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=oldSize,rng);
   const words=initialWords[target.symbol],word=words[Math.floor(rng()*words.length)]||words[0];
   const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
-  return {mode,target:target.symbol,options,word,picture:initialPictures[word],visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:initialQuestionIntro+' ... '+word+'. ... '+initialQuestionEnd,guide:word+' börjar med bokstaven: '+target.symbol+'. Titta på bokstaven och försök igen.',success:'Ja! '+word+' börjar med bokstaven: '+target.symbol+'.'};
+  return {mode,target:target.symbol,options,word,picture:initialPictures[word],visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:initialQuestionIntro+' ... '+word+'. ... '+initialQuestionEnd,guide:initialQuestionIntro+' ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'. ... Titta på bokstaven och försök igen.',success:'Ja! ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'.'};
  }
  if(mode==='compare'){
   const max=[3,5,10][tier-1],pairs=[];
@@ -94,7 +94,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
  const prior=tier>1?(mode==='count'?[3,5,10]:[3,5,8,16,29])[tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>mode==='count'?(Number(x.symbol)===0||Number(x.symbol)>prior):pool.indexOf(x)>=prior,rng);
  const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
  const count=mode==='count'?Number(target.symbol):0;
- return {mode,target:target.symbol,options,count,visualPrompt:mode==='letter'?'Lyssna! Vilken bokstav hör du?':undefined,prompt:mode==='count'?'Räkna äpplena. Vilken siffra visar hur många det är?':letterQuestionIntro+' ... '+target.symbol+'.',guide:mode==='count'?(count===0?'Korgen är tom. Noll betyder inga äpplen. Hitta siffran: ... Noll.':count===1?'Räkna ett äpple i taget. Det är ett äpple. Hitta siffran: ... Ett.':'Räkna ett äpple i taget. Det är '+count+' äpplen. Hitta siffran: ... '+count+'.'):'Titta här. Bokstaven: '+target.symbol+'. Hitta samma bokstav.',success:mode==='count'?(count===0?'Ja! Noll äpplen. Korgen är tom.':count===1?'Ja! Ett äpple.':'Ja! '+count+' äpplen.'):'Ja! Det är bokstaven: '+target.symbol+'.'};
+ return {mode,target:target.symbol,options,count,visualPrompt:mode==='letter'?'Lyssna! Vilken bokstav hör du?':undefined,prompt:mode==='count'?'Räkna äpplena. Vilken siffra visar hur många det är?':letterQuestionIntro+' ... '+target.symbol+'.',guide:mode==='count'?(count===0?'Korgen är tom. Noll betyder inga äpplen. Hitta siffran: ... Noll.':count===1?'Räkna ett äpple i taget. Det är ett äpple. Hitta siffran: ... Ett.':'Räkna ett äpple i taget. Det är '+count+' äpplen. Hitta siffran: ... '+count+'.'):'Titta här. Bokstaven: ... '+target.symbol+'. ... Hitta samma bokstav.',success:mode==='count'?(count===0?'Ja! Noll äpplen. Korgen är tom.':count===1?'Ja! Ett äpple.':'Ja! '+count+' äpplen.'):'Ja! Det är bokstaven: ... '+target.symbol+'.'};
 }
 root.LageSchoolContent={question};
 })(typeof window!=='undefined'?window:globalThis);

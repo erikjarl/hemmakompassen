@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-PRUCHI-01/TTS – godkänd browserfångst och återanvänd röst i antalmodell.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – inspelade bokstavssegment i hjälp och respons.**
 
 **NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 22 fraser väntar på fri kvot.**
 
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – MONSTER-PRUCHI-01/TTS: Pruchis verkliga automatiserade mobilbrowserprov godkänt i oberoende start 48457042994, jobb 148847660830 (PRUCHI INDEX ROUTE HYPNOSIS SIX PORTALS GUEST SAVE RELOAD OK), served assets 48457030801 godkänd. Verkligt konto och visuell kontroll kvar; bred UI fortfarande underkänd. Skolans upplästa antalmodell återanvänder nu inspelad instruktion Titta på siffran och det inspelade talet, separat lokal förklaringsfras (538d52b8, cache 18e42137). 11 isolerade faktiska modellprov för 0–10 och 22 befintliga segmentträffar godkända, JS-syntax godkänd. Permanent browserregression 3fcc341f, ny start 48458948173 och assets 48458948001 ännu ej slutverifierade. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop; 22 fraser väntar på fri kvot. Nästa: återanvänd fler inspelade segment och verifiera CI/accepterade ärenden.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: skolans bokstavshjälp och rättsvar i Bokstäver och Första bokstaven delar upp förklaringen så att befintligt inspelat bokstavsljud eller separat M-fonem återanvänds. Ordet och saknade förklaringsfraser använder lokal reservröst. 800 isolerade guide-/responsprov (800 inspelningsträffar, 0 M-fonem), JS-syntax godkänd. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop; 22 fraser väntar på fri kvot. Nästa: återanvänd fler segment och verifiera CI/accepterade ärenden.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
