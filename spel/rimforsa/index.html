@@ -1125,7 +1125,7 @@ function shuffleAlphabetPlates(plates,random=Math.random){const order=[...plates
 const alphabetStatus=document.getElementById('alphabetStatus'),alphabetLetters=document.getElementById('alphabetLetters'),alphabetPlates=document.getElementById('alphabetPlates');
 function alphabetNear(){const p=alphabetApi.alphabetPen;return region==='ranch'&&!state.inCar&&!state.inHeli&&Math.abs(state.x-p.x)<=p.w/2+36&&state.y>=p.y-(p.h-41)-36&&state.y<=p.y+77&&canWalkStraight(state.x,state.y,Math.max(p.x-p.w/2+12,Math.min(p.x+p.w/2-12,state.x)),p.y);}
 const alphabetAnimalSpeech=Object.freeze({"Apa":"Apa.","Björn":"Björn.","Chinchilla":"Chinchilla.","Delfin":"Delfin.","Elefant":"Elefant.","Fjäril":"Fjäril.","Giraff":"Giraff.","Hund":"Hund.","Igelkott":"Igelkott.","Jaguar":"Jaguar.","Katt":"Katt.","Lejon":"Lejon.","Mus":"Mus.","Noshörning":"Noshörning.","Orm":"Orm.","Pingvin":"Pingvin.","Quokka":"Quokka.","Räv":"Räv.","Säl":"Säl.","Tiger":"Tiger.","Uggla":"Uggla.","Varg":"Varg.","Wombat":"Wombat.","Xylofon":"Xylofon.","Yngel":"Yngel.","Zebra":"Zebra.","Ål":"Ål.","Älg":"Älg.","Örn":"Örn."});
-function alphabetSay(words){return audio.speak?.(words,'letter');}
+function alphabetSay(words){const played=audio.speak?.(words,'letter')===true;if(!played&&alphabetDialog.open)alphabetStatus.textContent='Ljudet är inte tillgängligt just nu. Slå på ljudet eller be en vuxen hjälpa till.';return played;}
 const alphabetEscapeHint=document.getElementById('alphabetEscapeHint');
 function escapedLetter(){return monsters.all.find(m=>m.alphabetEscaped&&m.mode==='wild')||null;}
 function escapeClue(m){return 'Bokstavsmonstret '+m.letter+' är ute på äventyr! Leta i Södra skogen vid Helvetets portar. Hypnotisera det igen och ta det hem till Monsterranchen.';}

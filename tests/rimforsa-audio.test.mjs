@@ -256,3 +256,12 @@ test('Alphabet matching uses approved recorded feedback, rejects unrelated paths
  for(const text of ['Otillåtet.','Fel sökväg.','Ett okänt djur.']){assert(audio.speak(text,'letter'));assert.equal(spoken.at(-1).text,text);spoken.at(-1).onend();}
  assert.equal(clips.length,3);audio.disable();assert.equal(audio.speak('Bra!','letter'),false);
 });
+
+
+test('Alphabet speech reports unavailable audio inside the open matching dialog only',()=>{
+ const status={textContent:'initial'},dialog={open:true},audio={speak:()=>false};
+ const fn=html.match(/function alphabetSay\(words\)\{[^\n]+\}/)[0];const say=new Function('audio','alphabetDialog','alphabetStatus',fn+';return alphabetSay')(audio,dialog,status);
+ assert.equal(say('Apa.'),false);assert.match(status.textContent,/Ljudet är inte tillgängligt/);
+ audio.speak=()=>true;status.textContent='initial';assert.equal(say('Apa.'),true);assert.equal(status.textContent,'initial');
+ dialog.open=false;audio.speak=()=>false;assert.equal(say('Apa.'),false);assert.equal(status.textContent,'initial');
+});

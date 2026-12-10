@@ -1,0 +1,144 @@
+name: Lage - recover remaining alphabet words in isolated windows
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-recover-alphabet-final.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48584739304
+          github-token: ${{ github.token }}
+          path: batch1
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48563124683
+          github-token: ${{ github.token }}
+          path: batch2
+      - run: python -m pip install 'numpy==2.2.6' 'faster-whisper==1.1.1' 'requests==2.32.5'
+      - name: Recover uniquely matched phrases with stable quiet cuts
+        run: |
+          python - <<'PY'
+          import json, re, wave, hashlib, pathlib, unicodedata
+          import numpy as np
+          from faster_whisper import WhisperModel
+          live=json.loads(re.search(r'const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);',pathlib.Path('spel/rimforsa/skola-audio.js').read_text())[1])
+          existing={r['file'] for r in live}
+          output=pathlib.Path('recovered')
+          output.mkdir()
+          manifest=[]
+          # Windows are bounded by the previous successful quiet cuts and known catalog order.
+          # Never assign a clip based on ordinal position alone: isolated recognition must agree.
+          windows={
+           'batch1':[(0,1.84,['alphabet-word-chinchilla']),(7.96,9.84,['alphabet-word-giraff']),(24.82,28.31,['alphabet-word-pingvin','alphabet-word-quokka']),(31.59,39.82,['alphabet-word-tiger','alphabet-word-uggla','alphabet-word-varg','alphabet-word-wombat']),(41.85,43.41,['alphabet-word-zebra']),(0,54.78,['alphabet-word-xylofon'])],
+           'batch2':[(0,13.13,['alphabet-m-name','alphabet-apa','alphabet-bjorn'])]
+          }
+          def norm(s):
+              return ''.join(re.findall(r'[^\W_]+',unicodedata.normalize('NFC',s).casefold()))
+          def quiet_runs(rms,threshold=180):
+              edges=np.flatnonzero(np.diff(np.r_[False,rms<threshold,False].astype(np.int8)))
+              return [(int(a),int(b)) for a,b in zip(edges[::2],edges[1::2]) if b-a>=22]
+          def split_intervals(audio,lo,hi,rate=24000):
+              a=round(lo*rate);b=min(len(audio),round(hi*rate))
+              frames=audio[a:b];n=len(frames)//240
+              if n<25:return []
+              rms=np.sqrt(np.mean(frames[:n*240].reshape(-1,240).astype(float)**2,axis=1))
+              cuts=[0]+[(x+y)//2 for x,y in quiet_runs(rms) if x>0 and y<n]+[n]
+              out=[]
+              for x,y in zip(cuts,cuts[1:]):
+                  if y-x<25 or y-x>450:continue
+                  region=rms[x:y]
+                  if np.count_nonzero(region>350)<12:continue
+                  # Reject cuts that are not quiet at the edges, except original recording ends.
+                  if x and max(rms[max(0,x-3):x+3])>=350:continue
+                  if y<n and max(rms[max(0,y-3):y+3])>=350:continue
+                  out.append((a+x*240,a+y*240))
+              return out
+          # Synthetic two isolated pulses, and silence, must behave deterministically.
+          synthetic=np.zeros(24000*4,dtype=np.int16)
+          synthetic[24000//2:24000]=1200;synthetic[60000:72000]=1200
+          assert len(split_intervals(synthetic,0,4))==2
+          assert not split_intervals(np.zeros(24000*2,dtype=np.int16),0,2)
+          model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=4)
+          for batch,groups in windows.items():
+              root=pathlib.Path(batch)
+              order=dict(json.loads((root/'batch-order.json').read_text()))
+              assert len(order)==(28 if batch=='batch1' else 8)
+              with wave.open(str(root/'batch-original.wav'),'rb') as wav:
+                  assert (wav.getnchannels(),wav.getsampwidth(),wav.getframerate())==(1,2,24000)
+                  audio=np.frombuffer(wav.readframes(wav.getnframes()),dtype='<i2')
+              assert 0<len(audio)<=24000*300
+              for lo,hi,ids in groups:
+                  targets={norm(order[id]):id for id in ids if 'school-audio/'+id+'.wav' not in existing}
+                  if not targets:continue
+                  matches={id:[] for id in targets.values()}
+                  for a,b in split_intervals(audio,lo,hi):
+                      sample=audio[a:b].astype(np.float32)/32768.
+                      # faster-whisper array inputs are 16 kHz, not 24 kHz.
+                      sample=np.interp(np.arange(0,len(sample),1.5),np.arange(len(sample)),sample).astype(np.float32)
+                      segments,_=model.transcribe(sample,language='sv',beam_size=5,temperature=0.,condition_on_previous_text=False,vad_filter=False)
+                      heard=norm(' '.join(s.text for s in segments))
+                      id=targets.get(heard)
+                      if id:matches[id].append((a,b))
+                  for id,hits in matches.items():
+                      if len(hits)!=1:
+                          print('Not uniquely recognized',batch,id,len(hits));continue
+                      a,b=hits[0]
+                      dest=output/(id+'.wav')
+                      assert not dest.exists() and re.fullmatch(r'[a-z0-9-]+',id)
+                      with wave.open(str(dest),'wb') as wav:
+                          wav.setparams((1,2,24000,0,'NONE','not compressed'))
+                          wav.writeframes(audio[a:b].tobytes())
+                      manifest.append(dict(file=dest.name,text=order[id],duration=(b-a)/24000,sha256=hashlib.sha256(dest.read_bytes()).hexdigest(),reviewed=False))
+                      existing.add('school-audio/'+id+'.wav')
+                      print('Recovered',batch,id,round(a/24000,2),round(b/24000,2))
+          print('Total new clips',len(manifest))
+          (output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lage-tts-alphabet-final-recovery
+          path: recovered/
+          retention-days: 30
+  integrate:
+    needs: recover
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-alphabet-final-recovery
+          path: recovered
+      - run: node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
+      - name: Integrate only new clips
+        run: |
+          if [ "$(node -p "require('./recovered/manifest.json').length")" = 0 ]; then exit 0; fi
+          node scripts/lage-tts-integrate-school.mjs recovered
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html spel/rimforsa/index.html
+          git commit -m "Integrate isolated alphabet words from stored audio"
+          git push origin HEAD:main
