@@ -9,7 +9,7 @@ on:
       run_id:
         description: Existing school voice workflow run with saved artifact
         required: true
-        default: '48549433118'
+        default: '48554535766'
 permissions:
   contents: write
   actions: read
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: lage-tts-school-review
-          run-id: ${{ inputs.run_id || '48549433118' }}
+          run-id: ${{ inputs.run_id || '48554535766' }}
           github-token: ${{ github.token }}
           path: recovered-school-voice
       - name: Validate and publish existing clips without Gemini
