@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – direkt inspelade mynt- och pärlantal.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – Skattjaktens ljudknappar och aktiv röstbatch.**
 
-**NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 22 fraser väntar på fri kvot.**
+**NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 19 aktiva fraser väntar på fri kvot.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik] Monsterindex visar Björkdalen för Pruchi och kartdel för övriga vilda monster (9884dfe5), 15 isolerade snapshot-kontroller, mobilbrowserassertioner 7ad99da9; ny CI kvar. Lokal indexgenväg b33985e0; 216 isolerade knappvillkor, simulerad individuell fångst/följe/sparning/omladdning godkända. Permanent touch-/portal-/sparbrowserprov 2c2f000c, CI kvar. Oberoende start 48457042994 med individuell touchfångst, sex portaler och gästsparning/omladdning godkänd; served assets 48457030801 godkänd. Verkligt konto och visuell kontroll kvar.
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Skattjakten och Pärldykarna spelar upp det inspelade antalet direkt vid insamling/återlämning, utan robotisk inledning; Pärldykarnas instruktion om retur till ubåten bevarad (dbd24758/1c498a0b). 33 isolerade kontroller av ljudsegment och inspelningskopplingar samt JS-syntax godkända. Permanenta enhets- och browserregressioner uppdaterade (2f6bde73/d7008ba5). Föregående korrigerat start/WebKit 48480034243 och assets 48480034261 godkända; bred UI 48480034136 underkänd. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop eller provlyssning; 22 fraser väntar på fri kvot enligt föregående inventering, ingen ny kvotkontroll. Nästa: verifiera ny CI och fortsätt accepterade ärenden.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Skattjakten har tryckbara mål- och påsantal med direkt befintlig talinspelning (b94ede05). 70 isolerade klick-/ljudkontroller godkända. Tre oanvända inledningsfraser undantas från ny generering och källgrind, historiska ID:n bevarade (dfdfb80c); källgrind mot 13 verkliga spelfiler godkänd, befintlig batch filtreras från 22 till 19 aktiva fraser. 201/220 aktiva skolklipp, saga/NPC oförändrade; permanenta tester 57534422/2c0ab655. Föregående start/WebKit 48481944576 godkänt, bred UI underkänd och assets avbruten. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop, ingen ny kvotkontroll; nästa batch väntar på fri kvot. Nästa: verifiera ny CI och fortsätt accepterade ärenden.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
