@@ -63,7 +63,7 @@ test('Number sequences reuse fixed instructions and number clips without reveali
  for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
   const q=window.LageSchoolContent.question('sequence',level,()=>seed/100);
   const segments=window.LageSchoolAudio.speechSegments(q.prompt);
-  assert.deepEqual(segments,['Titta på talraden.',...q.display.map(n=>n===null?'Vilket tal saknas?':n+'.'),...(q.gap===q.display.length-1?[]:['Vilket tal saknas?'])]);
+  assert.deepEqual(segments,['Titta på talraden.',...q.display.map(n=>n===null?'Här saknas ett tal.':n+'.'),'Vilket tal saknas?']);
   assert.ok(!segments.includes(q.target+'.'));
  }
 });
