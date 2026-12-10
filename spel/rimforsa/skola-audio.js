@@ -206,6 +206,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-word-quokka.wav",
+    "text": "Quokka.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/alphabet-word-rav.wav",
     "text": "Räv.",
     "reviewed": true
