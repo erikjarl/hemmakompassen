@@ -921,6 +921,16 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    const missing=await page.locator('#bridge .gap').count();
    const existing=await page.locator('#bridge .filled').count();
    assert.equal(Number(await page.locator('#total').textContent()),existing+missing);
+   assert.equal(Number(await page.locator('#base').textContent()),existing);
+   for(const [id,n] of [['baseListen',existing],['totalListen',existing+missing],['gapCount',0]]){
+    await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#'+id).tap();
+    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][n]);
+   }
+   await page.locator('#bridge .gap').first().tap();
+   await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#gapCount').tap();
+   await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+   assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),'Ett.');
    await page.locator('#choices button:not([data-amount="'+missing+'"])').first().tap();
    assert.equal(await page.locator('#bridge .gap').count(),missing);
    await page.locator('#choices button:not([data-amount="'+missing+'"]):not(:disabled)').tap();
