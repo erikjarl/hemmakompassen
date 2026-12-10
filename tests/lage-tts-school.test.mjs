@@ -6,7 +6,7 @@ test('Fixed school lines and reusable vocabulary match real game text and approv
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8'),content=readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8');
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt','talfabriken'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
- checkSources(ui,content,audio,...mini);assert.equal(entries.length,249);assert.equal(new Set(entries.map(e=>e[0])).size,249);
+ checkSources(ui,content,audio,...mini);assert.equal(entries.length,253);assert.equal(new Set(entries.map(e=>e[0])).size,253);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -136,4 +136,23 @@ test('Superseded guidance remains in the historical catalog but cannot be genera
  for(const id of old)assert.ok(entries.some(e=>e[0]===id));
  assert.throws(()=>selectBatch(old.join(',')));
  assert.deepEqual(selectBatch([...old,'guide-compare-right'].join(',')).map(e=>e[0]),['guide-compare-right']);
+});
+
+test('Tappable comparison and equality models reuse exact recorded speech fragments',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const api=window.LageSchoolAudio, lines=new Map(entries);
+ const models=[...ui.matchAll(/const spoken=\[(.*?)\]\.join\(' \.\.\. '\);/g)];
+ const compare=models.find(m=>m[1].includes('vänstra korgen:'));
+ const equal=models.find(m=>m[1].includes('Antal päron:'));
+ assert.ok(compare&&equal);
+ const comparison=new Function('left','right','extra','return ['+compare[1]+'].join(" ... ")');
+ const equality=new Function('n','return ['+equal[1]+'].join(" ... ")');
+ for(let left=0;left<=10;left++)for(let right=0;right<=10;right++){
+  if(left===right)continue;
+  const fragments=api.speechSegments(comparison(left,right,Math.abs(left-right)));
+  assert.deepEqual(fragments,[lines.get('guide-compare-left'),left+'.',lines.get('guide-compare-right'),right+'.',lines.get('model-compare-difference'),Math.abs(left-right)+'.',lines.get(left>right?'model-compare-left-most':'model-compare-right-most'),lines.get('model-compare-pair')]);
+  for(const i of [0,1,3,5])assert.ok(api.recordingFor(fragments[i]));
+ }
+ for(let n=0;n<=10;n++)assert.ok(api.speechSegments(equality(n)).every(fragment=>api.recordingFor(fragment)));
 });
