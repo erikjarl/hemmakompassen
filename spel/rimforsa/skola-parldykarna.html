@@ -25,7 +25,7 @@ function say(words){speech.say(words);}
 function musicButton(){$('music').textContent=on?'🎵 Musik på':'🎵 Musik av';$('music').setAttribute('aria-pressed',String(on));}
 const target=()=>s.tasks[s.round].target,full=()=>s.picked.length===target();
 function count(n){return n===1?'en pärla':names[n]+' pärlor';}
-function pearlCountSpeech(n,complete){return 'Antal pärlor: ... '+n+'.'+(complete?' ... Simma hem till ubåten!':'');}
+function pearlCountSpeech(n,complete){return n+'.'+(complete?' ... Simma hem till ubåten!':'');}
 function diveGoalSpeech(n,picked){return 'Samla så här många pärlor. ... '+n+'. ... Antal du har samlat. ... '+picked+'. ... Simma med pilarna eller tryck på en ruta bredvid dykaren.';}
 function missingPearlSpeech(n){return 'Samla så här många pärlor till. ... '+n+'.';}
 function prompt(){return s.done?'Bra! Välj nästa dyk.':full()?'Nu har du rätt antal. Simma tillbaka till ubåten.':diveGoalSpeech(target(),s.picked.length);}
