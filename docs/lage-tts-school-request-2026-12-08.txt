@@ -12,3 +12,6 @@ guide-compare-right,model-compare-difference,model-compare-left-most,model-compa
 
 # 2026-12-10: remaining arithmetic, sequence and adventure menu fragments
 math-minus,sequence-after,sequence-before,sequence-comes,adventures-factory
+
+# 2026-12-10: alphabet paddock names and feedback, one explicit batch
+alphabet-m-name,alphabet-apa,alphabet-bjorn,alphabet-help,alphabet-select,alphabet-success,alphabet-retry,alphabet-save-error
