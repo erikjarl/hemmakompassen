@@ -252,7 +252,7 @@ function showArithmeticModel(){
  const message=q.initial+(add?' plus ':' minus ')+q.change+' är lika med '+q.total+'.';
  const model=document.createElement('button');model.type='button';model.className='arithmetic-model';model.textContent=q.initial+' '+operator+' '+q.change+' = '+q.total+' 🔊';
  model.setAttribute('aria-label','Lyssna: '+message);
- model.addEventListener('click',()=>speak(message));feedback.append(model);
+ model.addEventListener('click',()=>speak([q.initial+'.',add?'Plus.':'Minus.',q.change+'.','Blir.',q.total+'.'].join(' ... ')));feedback.append(model);
 }
 // One-to-one correspondence: every apple gets exactly one pear after a correct answer.
 function showEqualityModel(){
