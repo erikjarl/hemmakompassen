@@ -1081,6 +1081,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/treasure-goal.wav",
+    "text": "Hitta så här många guldmynt.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/treasure-open.wav",
     "text": "Kistan öppnas!",
     "reviewed": true
