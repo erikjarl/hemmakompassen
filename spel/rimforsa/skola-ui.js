@@ -283,13 +283,14 @@ function showComparisonModel(){
 function showQuantityModel(){
  const n=q.count,model=document.createElement('button');model.type='button';model.className='quantity-model';
  const message=n===0?'Siffran noll betyder inga äpplen. Korgen är tom.':'Siffran '+n+' visar hur många äpplen det finns. '+fruitLabel(n)+'.';
+ const spoken=['Titta på siffran:',n+'.',n===0?'Noll betyder inga äpplen. Korgen är tom.':'Siffran visar hur många äpplen det finns. '+fruitLabel(n)+'.'].join(' ... ');
  model.setAttribute('aria-label','Lyssna: '+message);
  const numeral=document.createElement('span');numeral.className='quantity-model-digit';numeral.textContent=String(n);
  const group=document.createElement('span');group.className='quantity-model-fruits';group.setAttribute('aria-hidden','true');
  for(let i=0;i<n;i++){const fruit=document.createElement('span');fruit.textContent='🍎';fruit.dataset.countHint=String(i+1);group.append(fruit);}
  if(n===0){const empty=document.createElement('span');empty.className='quantity-model-empty';empty.textContent='🧺';group.append(empty);}
  const speaker=document.createElement('span');speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');
- model.append(numeral,group,speaker);model.addEventListener('click',()=>speak(message));feedback.append(model);
+ model.append(numeral,group,speaker);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
 }
 // Keep the child's own counting order and complete the remaining labels after success.
 function completeCountingModel(){
