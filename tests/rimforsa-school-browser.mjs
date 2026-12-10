@@ -893,7 +893,13 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   for(let i=0;i<5;i++){
    const target=Number(await page.locator('#goal').textContent());treasureTargets.push(target);
    await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Du behöver/);
-   for(let j=0;j<target+1;j++)await page.locator('#coins button:not(:disabled)').first().tap();
+   for(let j=0;j<target+1;j++){
+    await page.evaluate(()=>window.__schoolSpeech.length=0);
+    await page.locator('#coins button:not(:disabled)').first().tap();
+    const expected=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.'][j+1];
+    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),expected);
+   }
    await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Lägg tillbaka/);
    await page.locator('#undo').tap();assert.equal(Number(await page.locator('#count').textContent()),target);
    await page.locator('#open').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('open')));
@@ -1006,7 +1012,14 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     assert(pearls.length>0);
     for(const n of divePath(from,pearls[0],blocked)){
      if(Number(await page.locator('#count').textContent())===target)break;
+     const beforeCount=Number(await page.locator('#count').textContent());
+     await page.evaluate(()=>window.__schoolSpeech.length=0);
      await page.locator('#board [data-cell="'+n+'"]').tap();
+     const afterCount=Number(await page.locator('#count').textContent());
+     if(afterCount>beforeCount){
+      await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+      assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][afterCount]);
+     }
     }
    }
    assert.equal(Number(await page.locator('#count').textContent()),target);
