@@ -257,3 +257,13 @@ test('letter cue segments use recordings before device synthesis and keep origin
  assert.equal(spoken.length,1);played.at(-1).onerror();assert.equal(spoken.at(-1).text,'ess.');
  spoken.at(-1).onend();assert.equal(audio.isSpeaking(),false);
 });
+
+
+test('arithmetic questions reuse recorded numbers, steps and results',()=>{
+ const window={};runInNewContext(source,{window});runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});
+ const {recordingFor,speechSegments}=window.LageSchoolAudio;let seed=123456;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ for(const mode of ['add','subtract'])for(let level=1;level<=3;level++)for(let i=0;i<200;i++){
+  const q=window.LageSchoolContent.question(mode,level,rng),p=speechSegments(q.prompt),g=speechSegments(q.guide);
+  assert.equal(recordingFor(p[1]),'./school-audio/number-'+q.initial+'.wav');assert.equal(recordingFor(p[3]),'./school-audio/number-'+q.change+'.wav');assert.equal(recordingFor(p[4]),'./school-audio/'+mode+'-step.wav');assert.equal(recordingFor(g[1]),'./school-audio/number-'+q.total+'.wav');assert.ok(q.total<=1?recordingFor(q.success):recordingFor(speechSegments(q.success).at(-1)));
+ }
+});

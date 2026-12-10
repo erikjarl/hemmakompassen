@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – inspelade bokstavssegment i hjälp och respons.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – inspelade räknetal, steg och resultat i plus/minus.**
 
 **NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 22 fraser väntar på fri kvot.**
 
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: skolans bokstavshjälp och rättsvar i Bokstäver och Första bokstaven delar upp förklaringen så att befintligt inspelat bokstavsljud eller separat M-fonem återanvänds. Ordet och saknade förklaringsfraser använder lokal reservröst. 2000 isolerade guide-/responsprov (1776 inspelningsträffar, 224 M-fonem, alla 29 bokstäver), JS-syntax godkänd. Föregående antalmodell: start/WebKit 48458948173 och assets 48458948001 godkända. Ny bokstavsversion CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop; 22 fraser väntar på fri kvot. Nästa: återanvänd fler segment och verifiera CI/accepterade ärenden.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: plus/minus återanvänder båda inspelade operandtal, inspelad stegfras och resultat (0/1 befintligt helt svar, annars inspelat tal). Saknade fraser lokal reservröst. 6000 isolerade källkodskontroller över 96 distinkta räknepar godkända, permanent regressionstest tillagt. Föregående bokstavsversion: start/WebKit 48461065708, assets 48461065883, Pages 48461063116 godkända; bred UI 48461065835 underkänd. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop; 22 fraser väntar på fri kvot. Nästa: återanvänd fler segment och verifiera CI/accepterade ärenden.
 
 ## Kvar att göra – aktiv arbetskö (11)
 

@@ -87,8 +87,8 @@ function question(mode,level=1,rng=Math.random,previous=null){
   for(let a=1;a<=max;a++)for(let b=1;b<=max;b++)if(add?a+b<=max:b<=a)pairs.push({a,b});
   const prior=tier>1?[3,5,10][tier-2]:0,p=choose(pairs,previous,p=>p.a+':'+p.b,p=>(add?p.a+p.b:p.a)>prior,rng);
   const total=add?p.a+p.b:p.a-p.b,other=Array.from({length:max+1},(_,i)=>i).filter(i=>i!==total).sort((a,b)=>Math.abs(a-total)-Math.abs(b-total));
-  const options=shuffle([total,...other.slice(0,2)],rng).map(String),fruit=n=>n===1?'ett äpple':n+' äpplen';
-  return {mode,target:String(total),key:p.a+':'+p.b,initial:p.a,change:p.b,total,options,prompt:add?'Här är '+fruit(p.a)+'. Lägg till '+fruit(p.b)+'. Lägg till ett i taget.':'Här är '+fruit(p.a)+'. Ta bort '+fruit(p.b)+'. Ta bort ett i taget.',guide:add?'Räkna alla äpplena tillsammans. Det blir '+fruit(total)+'.':'Räkna bara äpplena som är kvar. Det är '+fruit(total)+'.',success:'Ja! '+fruit(total)+'.'};
+  const options=shuffle([total,...other.slice(0,2)],rng).map(String);
+  return {mode,target:String(total),key:p.a+':'+p.b,initial:p.a,change:p.b,total,options,prompt:['Antal äpplen i korgen:',p.a+'.',add?'Lägg till så här många:':'Ta bort så här många:',p.b+'.',add?'Lägg till ett äpple i taget.':'Ta bort ett äpple i taget.'].join(' ... '),guide:[add?'Räkna alla äpplena tillsammans. Antalet blir:':'Räkna bara äpplena som är kvar. Antalet är:',total+'.'].join(' ... '),success:total===0?'Ja! Noll äpplen. Korgen är tom.':total===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+total+'.'};
  }
  const pool=mode==='count'?Array.from({length:[3,5,10][tier-1]+(tier===3?1:0)},(_,i)=>({symbol:String(i+(tier===3?0:1)),name:String(i+(tier===3?0:1))})):alphabet.slice(0,[3,5,8,16,29][tier-1]);
  const prior=tier>1?(mode==='count'?[3,5,10]:[3,5,8,16,29])[tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>mode==='count'?(Number(x.symbol)===0||Number(x.symbol)>prior):pool.indexOf(x)>=prior,rng);
