@@ -308,7 +308,7 @@ async function highSequence(page){
   const known=tiles.nth(knownIndex),gap=tiles.nth(gapIndex);
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await gap.tap();
-  assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),'Här saknas ett tal.');
+  assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),'Vilket tal saknas?');
   assert.equal(await gap.textContent(),'?');
   assert.equal(await gap.getAttribute('aria-label'),'Lyssna: här saknas ett tal');
   await known.tap();
@@ -338,8 +338,10 @@ async function highSequence(page){
   const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));
   assert.deepEqual(spoken,expected);
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),stateBefore);
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
   await page.locator('#repeat').tap();
-  assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).startsWith('Ja!'));
+  await page.waitForFunction(()=>window.__schoolSpeech.length>=1);
+  assert.equal(await page.evaluate(()=>window.__schoolSpeech[0]?.text),'Rätt!');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Sequence horizontal overflow');
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).sequence);
   assert.equal(saved.rounds,1);assert.equal(saved.support,1);assert.equal(saved.level,level);
