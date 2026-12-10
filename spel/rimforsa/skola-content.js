@@ -42,7 +42,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const options=shuffle([target,...Array.from({length:max+1},(_,i)=>String(i)).filter(x=>x!==target&&Number(x)>0).sort((a,b)=>Math.abs(Number(a)-Number(target))-Math.abs(Number(b)-Number(target))).slice(0,2)],rng);
   const display=numbers.map((n,i)=>i===gap?null:n);
   const words=numbers.map(n=>n+'.').join(' ... ');
-  return {mode,target,key:String(start),options,display,gap,visualPrompt:'Vilket tal saknas?',prompt:['Titta på talraden.',...display.map(n=>n===null?'Här saknas ett tal.':n+'.'),'Vilket tal saknas?'].join(' ... '),guide:'Räkna i ordning: ... '+words+' ... Talet som saknas är: ... '+target+'.',success:'Ja! ... '+words};
+  return {mode,target,key:String(start),options,display,gap,visualPrompt:'Vilket tal saknas?',prompt:['Titta på talraden.',...display.map(n=>n===null?'Vilket tal saknas?':n+'.'),...(gap===display.length-1?[]:['Vilket tal saknas?'])].join(' ... '),guide:'Räkna i ordning: ... '+words+' ... Talet som saknas är: ... '+target+'.',success:'Rätt! ... '+words};
  }
  if(mode==='equal'){
   const sizes=[3,5,10],max=sizes[tier-1],prior=tier>1?sizes[tier-2]:0;
