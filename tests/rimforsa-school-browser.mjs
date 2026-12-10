@@ -654,9 +654,9 @@ async function comparisonAndQuantityFeedback(page){
   const rows=await model.locator('.comparison-pair').evaluateAll(xs=>xs.map(row=>Array.from(row.children,c=>c.textContent)));
   assert.equal(rows.filter(row=>row[0]==='🍎').length,left);assert.equal(rows.filter(row=>row[1]==='🍎').length,right);
   const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
-  await page.evaluate(()=>window.__schoolSpeech.length=0);await model.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=7);
-  const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));const name=v=>['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][v];
-  assert(spoken[0].includes('den '+(left>right?'vänstra':'högra')+' korgen'));assert.deepEqual(spoken.slice(1),['Antal äpplen till vänster:',name(left),'Antal äpplen till höger:',name(right),'Skillnaden är:',name(Math.abs(left-right))]);
+  await page.evaluate(()=>window.__schoolSpeech.length=0);await model.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=8);
+  const spoken=await page.evaluate(()=>window.__schoolSpeech.slice(0,8).map(x=>x.text));const name=v=>['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][v];
+  assert.deepEqual(spoken,['Antal äpplen i vänstra korgen:',name(left),'Antal äpplen i högra korgen:',name(right),'Skillnaden är:',name(Math.abs(left-right)),left>right?'Den vänstra korgen har flest.':'Den högra korgen har flest.','Ett äpple i varje korg bildar ett par.']);
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
   await page.locator('#next').tap();assert.equal(await model.count(),0);
  }
@@ -674,12 +674,12 @@ async function comparisonAndQuantityFeedback(page){
   assert.equal(await model.locator('.quantity-model-empty').count(),n===0?1:0);
   const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
   await page.evaluate(()=>window.__schoolSpeech.length=0);await model.tap();
-  await page.waitForFunction(()=>window.__schoolSpeech.length>=3);
-  const spoken=await page.evaluate(()=>window.__schoolSpeech.slice(0,3));
+  await page.waitForFunction(n=>window.__schoolSpeech.length>=(n===0?3:4),n);
+  const spoken=await page.evaluate(n=>window.__schoolSpeech.slice(0,n===0?3:4),n);
   assert.equal(spoken[0].text,'Titta på siffran:');assert.equal(spoken[0].source,'recording-stub');
   assert.equal(spoken[1].text,installed.find(r=>r.file==='school-audio/number-'+n+'.wav').text);
   assert.equal(spoken[1].source,'recording-stub');
-  assert.match(spoken[2].text,n?/Siffran visar hur många äpplen/:/Noll betyder inga äpplen/);
+  assert.equal(spoken[2].text,n?'Antal äpplen i korgen:':'Ja! Noll äpplen. Korgen är tom.');if(n)assert.equal(spoken[3].text,spoken[1].text);assert.ok(spoken.every(x=>x.source==='recording-stub'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Quantity feedback overflow');
   await page.locator('#next').tap();assert.equal(await model.count(),0);
@@ -701,7 +701,7 @@ async function equalityPairs(page){
   const saved=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
   await page.evaluate(()=>window.__schoolSpeech.length=0);await model.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=5);
   const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));const name=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][n];
-  assert(spoken[0].includes(n?'Ett päron till varje äpple':'Noll är lika med noll'));assert.deepEqual(spoken.slice(1),['Antal äpplen:',name,'Antal päron:',name]);
+  assert.deepEqual(spoken,['Antal äpplen i korgen:',name,'Antal päron:',name,'Det är lika många!']);
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Equality model overflow');
   await page.locator('#next').tap();assert.equal(await model.count(),0);
