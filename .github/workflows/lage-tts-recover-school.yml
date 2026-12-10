@@ -1,0 +1,54 @@
+name: Lage - Recover saved school voice batch
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lage-tts-recover-school.yml'
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Existing school voice workflow run with saved artifact
+        required: true
+        default: '48549433118'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: lage-tts-school
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: ${{ inputs.run_id || '48549433118' }}
+          github-token: ${{ github.token }}
+          path: recovered-school-voice
+      - name: Validate and publish existing clips without Gemini
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            if node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; const rows=JSON.parse(fs.readFileSync("recovered-school-voice/manifest.json","utf8")); const code=fs.readFileSync("spel/rimforsa/skola-audio.js","utf8"); const approved=JSON.parse(code.match(/const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);/)[1]); process.exit(rows.length && rows.every(r=>approved.some(a=>a.file==="school-audio/"+r.file && a.reviewed===true) && fs.existsSync("spel/rimforsa/school-audio/"+r.file) && crypto.createHash("sha256").update(fs.readFileSync("spel/rimforsa/school-audio/"+r.file)).digest("hex")===r.sha256)?0:1);'; then
+              echo 'All recovered clips already present and hash-verified.'
+              exit 0
+            fi
+            node scripts/lage-tts-integrate-school.mjs recovered-school-voice
+            node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
+            git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html
+            git commit -m 'Recover technically validated school voice recordings'
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo 'Main changed repeatedly; saved artifact remains available.' >&2
+          exit 1
