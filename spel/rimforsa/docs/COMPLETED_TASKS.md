@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **79 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 7 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **80 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 10 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (79)
+## Avslutade uppgifter (80)
+
+- [x] **HUD-STANNA-01 – Stabil statusrad utan Stanna-knapp (2026-12-10).** Inkorg f97cc920-1e3c-405d-b72e-59634ed42736. Knappen och dynamiska uppdateringar borttagna, ledtext uppdaterad; manuell styrning och stor kartas separata avbryt kvar. Källgranskning på main 649838c8 godkänd, browserregression ada72f81. Ny CI ännu ej slutverifierad; fysisk mobil separat.
 
 - [x] **JULHUS-01 – Snötäckt pepparkakshus (2026-12-07).** Godisdekorerad byggnad, snöanimation, kollision, bevarad odling och säker kartknapp. Startbrowser 47890620606 godkänt; faktisk mobilskärmbild från artifact 16090588685 visuellt granskad. Fysisk telefonkontroll separat.
 
