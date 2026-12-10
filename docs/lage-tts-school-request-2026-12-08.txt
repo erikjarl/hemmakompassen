@@ -6,3 +6,6 @@ guide-count-correct,guide-count-step,guide-count-find,guide-math-initial,guide-a
 
 2026-12-10: one batch of five comparison explanation clips; right basket remains missing from the integrated manifest. No automatic retry or listening review.
 guide-compare-right,model-compare-difference,model-compare-left-most,model-compare-right-most,model-compare-pair
+
+2026-12-10: previous workflow stopped at outdated test before any API call; corrected test. Same five clips, single actual attempt only.
+guide-compare-right,model-compare-difference,model-compare-left-most,model-compare-right-most,model-compare-pair
