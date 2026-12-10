@@ -1,2 +1,2 @@
-2026-12-10: 22 unique fixed fragments already used in school adventures. One batch only; save raw and order, no automatic retries or billing change. Existing 201 recordings remain untouched.
-factory-build,factory-wake,factory-tens,factory-value,factory-ones,math-plus,math-result,feedback-right,feedback-good,factory-free,train-find,plate-count,plate-fill,pearl-goal,pearl-collected,pearl-home,pearl-count,treasure-goal,treasure-count,treasure-open,treasure-bag,treasure-right
+2026-12-10 09:00 CET: one real batch of the 19 remaining active fixed public school fragments after documented quota reset window. No pilot, no automatic retry, no billing change. Preserve raw audio and order; leave existing 201 recordings untouched.
+factory-build,factory-wake,factory-tens,factory-value,factory-ones,math-plus,math-result,feedback-right,feedback-good,factory-free,train-find,plate-fill,pearl-goal,pearl-collected,pearl-home,treasure-goal,treasure-open,treasure-bag,treasure-right
