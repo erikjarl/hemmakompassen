@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – direkt inspelat tal och bokstav i klickbara modeller.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – direkt inspelat tallriksantal och korrigerat browserkontrakt.**
 
 **NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 22 fraser väntar på fri kvot.**
 
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: klickbara siffer- och bokstavsmodeller i skolans lyssna-/bokstavs-/stor-liten-övningar spelar nu själva talet/bokstavsljudet direkt utan robotisk inledning; ordexempel och särskilt M-fonem bevarade (ddea6fb5), cache v58 (8eb6c858). 160 isolerade klick-/inspelningstester (tal 0–100, båda bokstavslägen, ordexempel) samt syntax godkända. Föregående räknehjälp: start/WebKit 48476194754 och assets 48476194634 godkända; game-contracts godkänt men bred UI 48476194574 underkänd på funktionella/backendtester, bland annat odefinierad variabel i Schyssta listan. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop eller provlyssning; 22 fraser väntar på fri kvot enligt föregående inventering, ingen ny kvotkontroll. Nästa: verifiera ny CI och fortsätt accepterade ärenden.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Monsterrestaurangens tallriksknapp spelar upp befintlig talinspelning direkt, utan reservröstens inledning (48aff6ef). Sex isolerade inspelningskontroller 0–5 samt JS-syntax godkända. Föregående starttest 48478159470 föll på föråldrad förväntan om två repliker i positiveLetterFeedback; browserkontrakt för båda bokstavsmodellerna och tallriksknappen rättat (d30aad9c). Ny CI, WebKit och Pages ännu ej verifierade; tidigare bred UI underkänd och assets avbruten. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop eller provlyssning; 22 fraser väntar på fri kvot enligt föregående inventering, ingen ny kvotkontroll. Nästa: verifiera korrigerat starttest och fortsätt accepterade ärenden.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
