@@ -101,6 +101,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-help-images.wav",
+    "text": "Välj ett bokstavsmonster. Lyssna på bilderna. Vilket ord börjar med bokstaven?",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/alphabet-save-error.wav",
     "text": "Det gick inte att placera monstret just nu. Försök igen.",
     "reviewed": true
@@ -113,6 +118,91 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/alphabet-success.wav",
     "text": "Bra! Bokstavsmonstret har hittat hem!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-al.wav",
+    "text": "Ål.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-alg.wav",
+    "text": "Älg.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-delfin.wav",
+    "text": "Delfin.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-elefant.wav",
+    "text": "Elefant.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-fjaril.wav",
+    "text": "Fjäril.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-hund.wav",
+    "text": "Hund.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-igelkott.wav",
+    "text": "Igelkott.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-jaguar.wav",
+    "text": "Jaguar.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-katt.wav",
+    "text": "Katt.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-lejon.wav",
+    "text": "Lejon.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-mus.wav",
+    "text": "Mus.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-noshorning.wav",
+    "text": "Noshörning.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-orm.wav",
+    "text": "Orm.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-orn.wav",
+    "text": "Örn.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-rav.wav",
+    "text": "Räv.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-sal.wav",
+    "text": "Säl.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-yngel.wav",
+    "text": "Yngel.",
     "reviewed": true
   },
   {
