@@ -101,6 +101,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-bjorn.wav",
+    "text": "Björn.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/alphabet-help-images.wav",
     "text": "Välj ett bokstavsmonster. Lyssna på bilderna. Vilket ord börjar med bokstaven?",
     "reviewed": true
@@ -191,6 +196,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-word-pingvin.wav",
+    "text": "Pingvin.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/alphabet-word-rav.wav",
     "text": "Räv.",
     "reviewed": true
@@ -198,6 +208,16 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/alphabet-word-sal.wav",
     "text": "Säl.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-tiger.wav",
+    "text": "Tiger.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-uggla.wav",
+    "text": "Uggla.",
     "reviewed": true
   },
   {
