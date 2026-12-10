@@ -57,7 +57,7 @@ test('interrupted local activation remains guarded across reload and failed retr
 
 test('legacy cloud snapshots restore every monster to the correct ranch home without leaking guest or other account data',()=>{
  const sources=Object.fromEntries(['save-storage.js','ranch-world.js','monsters.js'].map(name=>[name,fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8')]));
- const ids=['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken','slokis','siso','sistba','leegoo','pruchi','letter-a','letter-b'];
+ const ids=['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken','slokis','siso','sistba','leegoo','pruchi','letter-a','letter-b','letter-c','letter-d','letter-e','letter-f'];
  const key=id=>id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1';
  const account='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
  function store(){const m=new Map();return {get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}
@@ -216,4 +216,20 @@ test('Alphabet escape preserves the learned plate, limits fugitives and returns 
  assert.equal(a.mode,'collected');assert.equal(a.alphabetEscaped,false);assert.equal(a.alphabetPlaced,true);assert.equal(a.x,api.letterPlates[0].x);assert.equal(a.y,api.letterPlates[0].y);
  const restored=make();assert.equal(restored['letter-a'].mode,'collected');assert.equal(restored['letter-a'].x,a.x);assert.equal(restored['letter-a'].alphabetEscaped,false);
  memory.set(aKey,'{"letter-a":true,"alphabetPlaced":true}');memory.delete(bKey);const legacy=make();assert.equal(legacy.checkLetterEscape(due),null);assert.equal(legacy['letter-a'].mode,'collected');assert(JSON.parse(memory.get(aKey)).escapeDue>due);
+});
+
+
+test('Alphabet expansion A–F has unique safe plates, clear wild approach and persistent matching',()=>{
+ const window={},context={window,Image:class {}};
+ for(const name of ['monsters.js','south-world.js','ranch-world.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
+ const api=window.RimforsaMonsters,ranch=window.RimforsaRanchWorld,south=window.RimforsaSouthWorld,memory=new Map();
+ let region='south';const storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
+ const make=()=>api.create(storage,(x,y)=>(region==='south'?south:ranch).canStand(x,y),()=>.5,()=>[],()=>true,ranch.habitat);
+ let m=make();assert.equal(m.all.length,20);assert.equal(api.letterPlates.map(p=>p.letter).join(''),'ABCDEF');
+ const coords=new Set();for(const plate of api.letterPlates){const id='letter-'+plate.letter.toLowerCase(),a=m[id];assert.equal(a.letter,plate.letter);assert(ranch.canStand(plate.x,plate.y));coords.add(plate.x+','+plate.y);
+ for(let i=0;i<32;i++)for(let r=0;r<=28;r+=4)assert(south.canStand(a.x+Math.cos(i*Math.PI/16)*r,a.y+Math.sin(i*Math.PI/16)*r));
+ if('CDEF'.includes(a.letter)){for(let t=0;t<=1;t+=.02)assert(south.canStand(a.x+(south.roadX(a.y)-a.x)*t,a.y));assert(m.open(id));for(let i=0;i<3;i++){m.game.elapsed=i+1;m.game.position=.5;m.strike();}assert.equal(a.mode,'follow');}}
+ assert.equal(coords.size,6);region='ranch';const pen=m.pen;m.cross(region,pen.x,pen.y);for(let i=0;i<100;i++)m.update(.05,region,pen.x,pen.y);
+ for(const plate of api.letterPlates.slice(2)){const id='letter-'+plate.letter.toLowerCase();assert.equal(m[id].mode,'collected');assert.equal(m.placeLetter(id,plate.letter),'placed');assert.equal(m[id].x,plate.x);}
+ m=make();for(const plate of api.letterPlates.slice(2)){const a=m['letter-'+plate.letter.toLowerCase()];assert(a.alphabetPlaced);assert.equal(a.x,plate.x);assert.equal(a.y,plate.y);}
 });
