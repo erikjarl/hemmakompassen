@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – nio fasta NPC-repliker integrerade.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – återanvändning i räkneekvationer; 22 nya fraser väntar på kvot.**
 
-**NÄSTA ROTATIONSPOSITION: TTS-KVALITET-01 – återstående talande spelvyer och återanvändning vid dynamiska skolfrågor; därefter accepterade ärenden.**
+**NÄSTA ROTATIONSPOSITION: TTS-KVALITET-01 – återanvänd befintligt ljud utan API; välj därefter genomförbara accepterade ärenden. 22 fraser väntar på fri kvot.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Inventerat huvudkartans NPC-tal: nio fasta unika repliker för Maja, Oliver och Saga; inga exakta träffar i skolbiblioteket. Samtliga nio genererade i ett Gemini-anrop, råinspelning och manifest arkiverade (workflow 48446816096), WAV/antal/ordning enligt batch/sha256 kontrollerade; main dc37382b, nio filer och exakt textkoppling återlästa. Uppspelning i audio.js med musikduckning, avbrott vid scenbyte/döljning/avstängning, timeout och svensk lokal reservröst. Fem automatiska tester och 14 isolerade simulerade kontroller godkända. Samma Kore-röst i batchen; ingen provlyssning, inga automatiska omförsök eller betalplansändring. 201 skolklipp, saga 5/5 och separat M-fonem bevarade. Inkorg 0 pending, 3 accepted, inga statusändringar. Pages för senaste ljudcommit ej verifierad. Nästa: kontrollera om andra talande spelvyer har fasta repliker och om dynamiska skolfrågor kan återanvända biblioteket, därefter accepterade spelärenden enligt prioritet.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Skolans upplästa räkneekvationer använder nu pausavgränsade tal från befintligt bibliotek (skola-ui.js, main 1a2835a5; cache 0e6c9c83). 126 faktiska simulerade addition-/subtraktionsmodeller med 378 verifierade talträffar godkända, JS-syntax godkänd. Utökad fast fraslista med 22 unika källbelagda fragment i Talfabriken, Taltåget, Monsterrestaurangen, Pärldykarna och Skattjakten (223 planerade, 201 integrerade). Ett batchanrop beställt 876576b3, workflow 48448926956: föregående tekniska tester godkända, Gemini HTTP 429, ingen ny WAV eller integration, inget automatiskt omförsök eller betalplansändring. Befintliga 201 skolklipp, 9 NPC och 5 saga bevarade samt M-fonem. Inkorg 0 pending, 3 accepted, inga statusändringar. Pages ej verifierad. Nästa: återanvänd befintliga klipp eller prioritera andra genomförbara accepterade ärenden; de 22 väntande fraserna får endast nygenereras vid tillgänglig fri kvot, aldrig automatisk retry.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
