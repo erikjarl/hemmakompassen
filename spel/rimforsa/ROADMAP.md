@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – jämförelse- och likhetsmodeller, fem ljudfragment beställda.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – fem sparade jämförelseklipp återintegrerade.**
 
-**NÄSTA ROTATIONSPOSITION: Verifiera batch och CI; återstående talfragment eller bokstavsmonster.**
+**NÄSTA ROTATIONSPOSITION: Återstående talfragment eller bokstavsmonster; kontrollera starttestfelet.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik] Monsterindex visar Björkdalen för Pruchi och kartdel för övriga vilda monster (9884dfe5), 15 isolerade snapshot-kontroller, mobilbrowserassertioner 7ad99da9; ny CI kvar. Lokal indexgenväg b33985e0; 216 isolerade knappvillkor, simulerad individuell fångst/följe/sparning/omladdning godkända. Permanent touch-/portal-/sparbrowserprov 2c2f000c, CI kvar. Oberoende start 48457042994 med individuell touchfångst, sex portaler och gästsparning/omladdning godkänd; served assets 48457030801 godkänd. Verkligt konto och visuell kontroll kvar.
@@ -62,7 +62,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS: jämförelsemodellen använder exakta frasgränser för vänster/höger korg, skillnad och största korg; likhetsmodellen återanvänder endast befintliga inspelningar, talraden återanvänder fast räknefras (3b82f62c, cache 9b8f0ebf). Fem nya klipp beställda i en batch 5477dce4 (fyra nya katalog-ID, totalt 253; höger korg saknas sedan föregående batch). 240 integrerade skolklipp vid inventeringen; ny generering/CI/Pages ännu ej verifierad, ingen provlyssning. Permanent regression 02054f7e tillagd, ej körd lokalt; befintliga fem fasta fraser matchade manifestet. Föregående start 48533877116, served assets 48533876688 och game-contracts 149107987623 godkända, bred visual 149107987206 underkänd. Inkorg 0 pending, 3 accepted, inga statusändringar. ALFABETSHAGE-01 planerad. Nästa: kontrollera batch och CI, återstående talfragment eller bokstavsmonster. Första batchkörningen 48549221019 stoppades före API-anrop av en äldre testextraktion (spoken is not defined); korrigerad 34a87de9. Ny batchtrigger 817db86e, körning 48549433118 köad vid kontroll. Inga nya klipp ännu. Served assets 48549220939 godkänt; senaste CI ej färdig.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS: batch 48549433118 genererade fem klipp, tekniska tester godkända men push nekades på grund av samtidig main-ändring. Sparat artifact 16408237115 återintegrerat utan nytt Gemini-anrop via recovery 48551642206 (success), commit 9ce0e402; 245 klipp verifierade i main-manifestet. Nya klipp: höger korg, skillnad, vänster störst, korgpar, höger störst. Ordinarie publiceringsrutin integrerar mot färsk main med upp till tre pushförsök utan ny generering (ac7289f4). Ingen provlyssning. Inkorg 1 otydligt pending (lämnat orört), 3 accepted; inga statusändringar. Pages för ljudcommit ej verifierad; föregående start/UI underkänd. ALFABETSHAGE-01 planerad; nästa: återstående talfragment eller bokstavsmonster och konkret starttestfel.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
