@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – direkt inspelat tallriksantal och korrigerat browserkontrakt.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – direkt inspelade mynt- och pärlantal.**
 
 **NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 22 fraser väntar på fri kvot.**
 
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Monsterrestaurangens tallriksknapp spelar upp befintlig talinspelning direkt, utan reservröstens inledning (48aff6ef). Sex isolerade inspelningskontroller 0–5 samt JS-syntax godkända. Föregående starttest 48478159470 föll på föråldrad förväntan om två repliker i positiveLetterFeedback; browserkontrakt för båda bokstavsmodellerna och tallriksknappen rättat (d30aad9c). Ny CI, WebKit och Pages ännu ej verifierade; tidigare bred UI underkänd och assets avbruten. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop eller provlyssning; 22 fraser väntar på fri kvot enligt föregående inventering, ingen ny kvotkontroll. Nästa: verifiera korrigerat starttest och fortsätt accepterade ärenden.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Skattjakten och Pärldykarna spelar upp det inspelade antalet direkt vid insamling/återlämning, utan robotisk inledning; Pärldykarnas instruktion om retur till ubåten bevarad (dbd24758/1c498a0b). 33 isolerade kontroller av ljudsegment och inspelningskopplingar samt JS-syntax godkända. Permanenta enhets- och browserregressioner uppdaterade (2f6bde73/d7008ba5). Föregående korrigerat start/WebKit 48480034243 och assets 48480034261 godkända; bred UI 48480034136 underkänd. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop eller provlyssning; 22 fraser väntar på fri kvot enligt föregående inventering, ingen ny kvotkontroll. Nästa: verifiera ny CI och fortsätt accepterade ärenden.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
