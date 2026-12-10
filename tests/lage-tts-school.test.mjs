@@ -108,9 +108,9 @@ test('Treasure and pearl collection reuse standalone number recordings without c
  const coinSpeech=new Function(coin.match(/function coinCountSpeech[^\n]+/)[0]+';return coinCountSpeech')();
  const pearlSpeech=new Function(pearl.match(/function pearlCountSpeech[^\n]+/)[0]+';return pearlCountSpeech')();
  for(let n=0;n<=10;n++){
-  assert.deepEqual(api.speechSegments(coinSpeech(n)),['Antal mynt i påsen:',n+'.']);
-  for(const done of [false,true])assert.deepEqual(api.speechSegments(pearlSpeech(n,done)),['Antal pärlor:',n+'.',...(done?['Simma hem till ubåten!']:[])]);
-  if(n<=2)assert.equal(api.recordingFor(n+'.'),'./school-audio/number-'+n+'.wav');
+  assert.deepEqual(api.speechSegments(coinSpeech(n)),[n+'.']);
+  for(const done of [false,true])assert.deepEqual(api.speechSegments(pearlSpeech(n,done)),[n+'.',...(done?['Simma hem till ubåten!']:[])]);
+  assert.equal(api.recordingFor(n+'.'),'./school-audio/number-'+n+'.wav');
  }
  assert.equal((coin.match(/coinCountSpeech\(s\.picked\.length\)/g)||[]).length,2);
  assert.ok(pearl.includes('pearlCountSpeech(s.picked.length,full())'));
