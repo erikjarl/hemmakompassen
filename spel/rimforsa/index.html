@@ -1236,8 +1236,8 @@ function ranchResidentField(m,fields){
 function ranchFieldLabel(field,landmarks){
  return field<0?'':Object.values(landmarks).find(p=>p.field===field)?.label||'Hage '+(field+1);
 }
-function monsterIndexSnapshot(all,fields=[],landmarks={}){
- const rows=all.map(m=>{const field=ranchResidentField(m,fields);return {id:m.id,name:m.name,mode:m.mode==='collected'?'collected':m.mode==='follow'?'follow':'wild',field,fieldLabel:ranchFieldLabel(field,landmarks)};});
+function monsterIndexSnapshot(all,fields=[],landmarks={},worldNames={}){
+ const rows=all.map(m=>{const field=ranchResidentField(m,fields),mode=m.mode==='collected'?'collected':m.mode==='follow'?'follow':'wild';const location=mode==='wild'?(m.region==='boat'?'Åsunden – båtäventyret':Object.hasOwn(worldNames,m.region)?worldNames[m.region]:''):'';return {id:m.id,name:m.name,mode,field,fieldLabel:ranchFieldLabel(field,landmarks),location};});
  return {rows,home:rows.filter(m=>m.mode==='collected').length,following:rows.filter(m=>m.mode==='follow').length,total:rows.length};
 }
 function filterMonsterIndex(rows,filter){
@@ -1269,7 +1269,7 @@ function paintIndexPortrait(canvas,m){
  else window.RimforsaMonsters.draw(g,{all:[portrait]},'rimforsa',0,cy,w,h,false);
 }
 function refreshMonsterIndex(){
- const snapshot=monsterIndexSnapshot(monsters.all,ranch.fields,ranch.landmarks),count=snapshot.home+'/'+snapshot.total;
+ const snapshot=monsterIndexSnapshot(monsters.all,ranch.fields,ranch.landmarks,ranch.worldNames),count=snapshot.home+'/'+snapshot.total;
  const counter=document.getElementById('monsterIndexCount');if(counter.textContent!==count)counter.textContent=count;
  if(!monsterIndexDialog.open)return;
  const ranchShortcut=document.getElementById('indexGoRanch'),showRanchShortcut=canGoRanchFromIndex(region,ranch.routeToRanch(region));
@@ -1287,7 +1287,7 @@ function refreshMonsterIndex(){
   for(const row of visible){
    const li=document.createElement('li'),canvas=document.createElement('canvas'),name=document.createElement('strong'),status=document.createElement('span');
    li.dataset.monsterId=row.id;li.dataset.mode=row.mode;canvas.width=192;canvas.height=112;canvas.setAttribute('aria-hidden','true');
-   name.textContent=row.name;status.textContent=row.mode==='collected'?(row.fieldLabel?'Hemma · '+row.fieldLabel:'Hemma på Monsterranchen'):row.mode==='follow'?'Följer Lage':'Inte fångat';
+   name.textContent=row.name;status.textContent=row.mode==='collected'?(row.fieldLabel?'Hemma · '+row.fieldLabel:'Hemma på Monsterranchen'):row.mode==='follow'?'Följer Lage':'Inte fångat'+(row.location?' · '+row.location:'');
    li.append(canvas,name,status);
    if(visitIds.includes(row.id)){
     const visit=document.createElement('button');visit.type='button';visit.className='smallBtn';visit.textContent=region==='ranch'?'Gå dit':'Besök';visit.style.cssText='min-height:44px;margin-top:6px;max-width:100%;white-space:normal';visit.setAttribute('aria-label','Gå till '+row.name);
