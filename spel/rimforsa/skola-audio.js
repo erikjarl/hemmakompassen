@@ -81,6 +81,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/bokstavsmagi-intro.wav",
+    "text": "Välkommen till bokstavsmagin! Lyssna på bokstaven och tryck på den som passar. För varje rätt svar tänds en magisk kristall.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/bokstavsskogen-finish.wav",
     "text": "Hurra! Alla magiska bokstäver är hemma!",
     "reviewed": true
@@ -303,6 +308,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/ljusparken-finish.wav",
     "text": "Hurra! Alla fem lyktor lyser. Tack för att du räddade ljusfesten!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/ljusparken-intro.wav",
+    "text": "Välkommen till ljusparken! Titta på symbolerna och lyssna på mönstret. Välj symbolen som kommer sedan. Då tänds en lykta.",
     "reviewed": true
   },
   {
@@ -856,6 +866,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/parldykarna-intro.wav",
+    "text": "Välkommen till pärldykarna! Lyssna på hur många pärlor du ska samla. Simma till pärlorna och räkna dem. När du har rätt antal simmar du tillbaka till ubåten.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/quantity-intro.wav",
     "text": "Titta på siffran:",
     "reviewed": true
@@ -913,6 +928,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/taltaget-finish.wav",
     "text": "Hurra! Alla fem stationer är klara. Tåget kom fram tack vare dig!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/taltaget-intro.wav",
+    "text": "Välkommen till taltåget! Tryck på en vagn för att höra dess nummer. Hitta numret som saknas och tryck på rätt vagn. Då kan tåget köra vidare till nästa station.",
     "reviewed": true
   },
   {
