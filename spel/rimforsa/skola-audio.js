@@ -101,6 +101,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-apa.wav",
+    "text": "Apa.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/alphabet-bjorn.wav",
     "text": "Björn.",
     "reviewed": true
@@ -218,6 +223,16 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/alphabet-word-uggla.wav",
     "text": "Uggla.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-wombat.wav",
+    "text": "Wombat.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-xylofon.wav",
+    "text": "Xylofon.",
     "reviewed": true
   },
   {
