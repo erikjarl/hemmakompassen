@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: BATCH-TTS – fem sista riktade återställningar integrerade, 200/201.**
+**SENAST BEARBETAD HUVUDUPPGIFT: BATCH-TTS – fasta skolbiblioteket komplett, 201/201.**
 
-**NÄSTA ROTATIONSPOSITION: BATCH-TTS – sista activity-compare: kontrollera färst/först med lokal omtranskribering eller enstaka ny generering inom fri kvot.**
+**NÄSTA ROTATIONSPOSITION: TTS-KVALITET-01 – inventera övriga fasta spelrepliker, återanvänd inspelningar; accepterade inkorgsärenden kvarstår.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – BATCH-TTS: Riktad diagnostik av sista sex fraser från sparade medium-ordtidsstämplar (workflow 9a900cde, run 48442349900) visade två exakta träffar med tidsförskjutna gränser och tre nära ASR-träffar med avgränsade stavnings-/böjningsvarianter. Fem klipp återställda vid uppmätta tysta gränser (activity-count, compare-least, bokstavsskogen-intro, monsterpost-intro, skattjakt-intro), workflow 229964ce, run 48442496489, artifact 16353335098; main 1cd1feb9, 21 integrationstester godkända. Manifest återläst 200/201, inklusive 101/101 tal, 28 bokstavsnamn, separat M-fonem samt saga 5/5. Tre klipp har små ASR-avvikelser som inte har provlyssnats. Endast activity-compare återstår; medium-ASR återger 'först' i stället för 'färst', semantiskt olik betydelse, så denna fras integrerades inte. Inkorg 0 pending, 3 accepted. Ingen ny Gemini-generering, ingen provlyssning, ingen betalplansändring. Senaste webbpublicering ej verifierad. Nästa: riktad lokal omtranskribering av activity-compare från batch1 (ca 81–87 s); om inte korrekt ord kan beläggas, behåll reservröst eller gör ett medvetet enstaka nytt Gemini-anrop inom fri kvot, aldrig automatiska omförsök.
+**Senaste avslutningsnotis:** 2026-12-10 – BATCH-TTS: Samtliga 201 planerade fasta skolklipp integrerade på main f0bc643f. Sista activity-compare genererad med ett enda Gemini-anrop (workflow 48444549532, request 8a6a8ea5), råinspelning arkiverad enligt workflow; 38 tester före och 21 efter integration godkända. Manifest återläst: 201/201 (101 tal, 28 bokstavsnamn, 72 fasta fraser), separat M-fonem samt saga 5/5 sedan tidigare. Ingen provlyssning, inga automatiska omförsök eller betalplansändring. Inkorg 0 pending, 3 accepted. Senaste webbpublicering ej verifierad. Fasta skolbiblioteket komplett; övriga fasta spelrepliker och dynamiska skolfraser kan fortsatt använda lokal reservröst. Nästa: inventera återstående fasta repliker och återanvänd befintligt bibliotek före eventuell batchgenerering; följ accepterade ärenden.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
