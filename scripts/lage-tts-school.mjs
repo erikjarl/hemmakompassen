@@ -130,15 +130,19 @@ export function schoolBatchRequest(batch){
  content.annotations[0].style+=' Read every line exactly once in the given order, in isolation. Leave about two full seconds of complete silence between consecutive lines, even for single numbers or letters. Do not speak line numbers, headings, explanations, or the instructions. No music or sound effects.';
  return body;
 }
+// Keep historical IDs for artifact validation, but never regenerate obsolete lead-ins.
+export const retiredSchoolIds=Object.freeze(['plate-count','pearl-count','treasure-count']);
 export function checkSources(...sources){
- for(const [id,line] of entries){if(/^letter-\d{2}$/.test(id))continue;if(!sources.some(s=>s.includes(line)))throw Error('School text changed: '+id);}
+ for(const [id,line] of entries){if(/^letter-\d{2}$/.test(id)||retiredSchoolIds.includes(id))continue;if(!sources.some(s=>s.includes(line)))throw Error('School text changed: '+id);}
 }
 // A fresh runner has no prior files. Require an explicit, allowlisted batch to avoid regenerating existing recordings.
 export function selectBatch(ids){
  if(typeof ids!=='string'||!ids.trim())throw Error('Explicit batch required');
  const selected=ids.trim().split(/\s*,\s*/);
  if(selected.length>30||new Set(selected).size!==selected.length||selected.some(id=>!entries.some(e=>e[0]===id)))throw Error('Invalid batch');
- return selected.map(id=>entries.find(e=>e[0]===id));
+ const active=selected.filter(id=>!retiredSchoolIds.includes(id));
+ if(!active.length)throw Error('Batch contains only retired lines');
+ return active.map(id=>entries.find(e=>e[0]===id));
 }
 async function main(){
  const batch=selectBatch(process.env.LAGE_TTS_BATCH);
