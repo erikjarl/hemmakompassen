@@ -931,6 +931,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/sequence-question.wav",
+    "text": "Vilket tal saknas?",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/skattjakt-finish.wav",
     "text": "Hurra! Du hittade alla fem skatterna!",
     "reviewed": true
