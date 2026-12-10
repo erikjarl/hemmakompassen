@@ -285,7 +285,7 @@ function showComparisonModel(){
 function showQuantityModel(){
  const n=q.count,model=document.createElement('button');model.type='button';model.className='quantity-model';
  const message=n===0?'Siffran noll betyder inga äpplen. Korgen är tom.':'Siffran '+n+' visar hur många äpplen det finns. '+fruitLabel(n)+'.';
- const spoken=['Titta på siffran:',n+'.',n===0?'Noll betyder inga äpplen. Korgen är tom.':'Siffran visar hur många äpplen det finns. '+fruitLabel(n)+'.'].join(' ... ');
+ const spoken=['Titta på siffran:',n+'.',...(n===0?['Ja! Noll äpplen. Korgen är tom.']:['Antal äpplen i korgen:',n+'.'])].join(' ... ');
  model.setAttribute('aria-label','Lyssna: '+message);
  const numeral=document.createElement('span');numeral.className='quantity-model-digit';numeral.textContent=String(n);
  const group=document.createElement('span');group.className='quantity-model-fruits';group.setAttribute('aria-hidden','true');
