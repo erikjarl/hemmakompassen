@@ -1405,6 +1405,16 @@ function standaloneLetter(text){
  const name=cue.match(/^([\p{L}]+)\.$/u)?.[1]?.toLocaleLowerCase('sv-SE');
  return name&&Object.hasOwn(letterCueAliases,name)?letterCueAliases[name]:null;
 }
+function alphabetNameRecording(letter,records=approvedRecordings){
+ if(typeof letter!=='string'||letter.length!==1||!Array.isArray(records))return null;
+ const alphabet='ABCDEFGHIJKLNOPQRSTUVWXYZÅÄÖ';
+ const i=alphabet.indexOf(letter);
+ if(i<0&&letter!=='M')return null;
+ const text=letter==='M'?'Em.':letter+'.';
+ const file=letter==='M'?'school-audio/alphabet-m-name.wav':'school-audio/letter-'+String(i+1).padStart(2,'0')+'.wav';
+ const matches=records.filter(r=>r?.text===text);
+ return matches.length===1&&matches[0].reviewed===true&&matches[0].file===file?'./'+file:null;
+}
 function recordingFor(text,records=approvedRecordings){
  if(typeof text!=='string'||!Array.isArray(records)||speechSegments(text).includes(M_TOKEN))return null;
  // Whitespace and Unicode composition do not change the words of a fixed line.
@@ -1529,5 +1539,5 @@ function recordedLines(records=approvedRecordings){
  if(!Array.isArray(records))return [];
  return [...new Set(records.map(r=>r?.text).filter(t=>typeof t==='string'&&recordingFor(t,records)))];
 }
-root.LageSchoolAudio={create,speechSegments,recordingFor,standaloneNumber,standaloneLetter,recordedLines};
+root.LageSchoolAudio={create,speechSegments,recordingFor,standaloneNumber,standaloneLetter,recordedLines,alphabetNameRecording};
 })(typeof window!=='undefined'?window:globalThis);

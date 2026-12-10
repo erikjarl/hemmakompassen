@@ -862,7 +862,8 @@
       if(!root.speechSynthesis||!root.SpeechSynthesisUtterance){finish();return false;}
       try{
         const voices=typeof root.speechSynthesis.getVoices==='function'?root.speechSynthesis.getVoices():[];
-        const swedish=voices.find(v=>v.localService&&/^sv(?:-|_|$)/i.test(v.lang||''));
+        const localSwedish=voices.filter(v=>v.localService&&/^sv(?:-|_|$)/i.test(v.lang||''));
+        const swedish=localSwedish.find(v=>/premium|enhanced|natural/i.test(v.name||''))||localSwedish[0];
         if(!swedish){finish();return false;}
         const u=new root.SpeechSynthesisUtterance(words);npcUtterance=u;
         u.lang=swedish.lang||'sv-SE';u.voice=swedish;u.rate=profile.rate;u.pitch=profile.pitch;u.volume=.9;
@@ -891,7 +892,8 @@
     if(typeof letter!=='string'||letter.length!==1||(i<0&&letter!=='M'))return false;
     if(automatic&&(npcRecording||npcUtterance||npcTimer!==null||root.speechSynthesis?.speaking))return false;
     const names={B:'Be',C:'Se',D:'De',F:'Eff',G:'Ge',H:'Hå',J:'Ji',K:'Kå',L:'Ell',M:'Em',N:'Enn',P:'Pe',Q:'Ku',R:'Ärr',S:'Ess',T:'Te',V:'Ve',W:'Dubbel-ve',X:'Ex',Z:'Säta'};
-    const file=i<0?null:'school-audio/letter-'+String(i+1).padStart(2,'0')+'.wav';
+    const recorded=root.LageSchoolAudio?.alphabetNameRecording?.(letter);
+    const file=typeof recorded==='string'&&recorded.startsWith('./school-audio/')?recorded.slice(2):(i<0?null:'school-audio/letter-'+String(i+1).padStart(2,'0')+'.wav');
     return speak(letter==='M'?'Em.':(names[letter]||letter)+'.','letter',file);
   }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
