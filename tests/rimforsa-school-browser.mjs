@@ -803,6 +803,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const served=[];
   for(let i=0;i<5;i++){
    const target=Number(await page.locator('#target').textContent());served.push(target);
+   await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#targetListen').tap();
+   await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+   assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
+   await page.locator('#listen').tap();
    assert.equal(await page.locator('#plate .filled').count(),0);
    assert.match(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),/Jag vill ha/);
    await page.locator('#serve').tap();assert.match(await page.locator('#feedback').textContent(),/Nästan/);
