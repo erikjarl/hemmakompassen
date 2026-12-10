@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – Monsterräddningens tre ljudräknare.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – Monsterrestaurangens beställningssiffra.**
 
 **NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 19 aktiva fraser väntar på fri kvot.**
 
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Monsterräddningen har tryckbara antal befintliga plankor, totalmål och redan räknade luckor med direkt befintlig talinspelning, utan att avslöja saknat antal före räkning (b19d4350); 336 isolerade klick-/ljud-/spärrkontroller samt JS-syntax godkända, browserregression 3efef419. Föregående start/WebKit 48485865011 godkänt, bred UI underkänd och assets avbruten. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. 201/220 aktiva skolklipp, 19 återstår; detta pass 07.29 före normal dygnskvotåterställning kl 09, inga Gemini-anrop eller ny kvotkontroll. Nästa: verifiera ny CI och endast vid tillåten fri kvot en avgränsad batch.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Monsterrestaurangen har tryckbar beställningssiffra med direkt befintlig talinspelning, separat från hela beställningen och tallrikens antal (6f3d25d6); 60 isolerade klick-/ljudkontroller och JS-syntax godkända, browserregression 76164982. Föregående start/WebKit 48487843573 godkänt, bred UI underkänd och assets avbruten. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. 201/220 aktiva skolklipp, 19 återstår; detta pass 07.44 före normal dygnskvotåterställning kl 09, inga Gemini-anrop eller ny kvotkontroll. Nästa: verifiera ny CI och endast vid tillåten fri kvot en avgränsad batch.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
