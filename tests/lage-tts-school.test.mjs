@@ -15,6 +15,8 @@ test('Explicit batch excludes previously generated school recordings and rejects
  assert.deepEqual(selectBatch('count,equal,uppercase,lowercase').map(e=>e[0]),['count','equal','uppercase','lowercase']);
  assert.deepEqual(selectBatch('uppercase, count').map(e=>e[0]),['uppercase','count']);
  assert.deepEqual(selectBatch('resume').map(e=>e[0]),['resume']);
+ assert.deepEqual(selectBatch('plate-count,resume,pearl-count,treasure-count').map(e=>e[0]),['resume']);
+ assert.throws(()=>selectBatch('plate-count,pearl-count,treasure-count'));
  for(const value of ['', 'count,count','foo','count,','count,foo',null])assert.throws(()=>selectBatch(value));
 });
 
