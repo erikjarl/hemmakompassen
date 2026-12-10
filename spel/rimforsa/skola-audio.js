@@ -31,6 +31,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/activity-compare.wav",
+    "text": "Jämför antal. Hitta korgen med flest eller färst äpplen.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/activity-count.wav",
     "text": "Räkna. Tryck på äpplena och välj hur många det är.",
     "reviewed": true
