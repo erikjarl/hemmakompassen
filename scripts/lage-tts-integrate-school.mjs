@@ -29,7 +29,7 @@ async function main(){
  const sourceText=await readFile(audio,'utf8'),pattern=/const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);/;
  const old=sourceText.match(pattern);if(!old)throw Error('Missing existing manifest');
  const merged=mergeRecords(JSON.parse(old[1]),plan.map(p=>p.record));
- const pages=['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt','skola-talfabriken'];
+ const pages=['index','skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt','skola-talfabriken'];
  const changes=new Map([[audio,sourceText.replace(pattern,'const approvedRecordings=Object.freeze('+JSON.stringify(merged,null,2)+');')]]);
  const pageTexts=await Promise.all(pages.map(async page=>{const path=join(root,page+'.html');return [path,await readFile(path,'utf8')];}));
  for(const [path,text] of advanceCacheVersions(pageTexts))changes.set(path,text);

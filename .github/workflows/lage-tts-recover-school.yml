@@ -46,7 +46,7 @@ jobs:
             fi
             node scripts/lage-tts-integrate-school.mjs recovered-school-voice
             node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
-            git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html
+            git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html spel/rimforsa/index.html
             git commit -m 'Recover technically validated school voice recordings'
             if git push origin HEAD:main; then exit 0; fi
           done

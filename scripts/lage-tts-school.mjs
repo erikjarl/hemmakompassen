@@ -243,7 +243,15 @@ export const entries=Object.freeze([
   ["sequence-after","Efter talet:"],
   ["sequence-before","Före talet:"],
   ["sequence-comes","kommer talet:"],
-  ["adventures-factory","Du kan också bygga tal och väcka robotar i Talfabriken. Tryck på högtalaren bredvid ett äventyr för att höra mer."]
+  ["adventures-factory","Du kan också bygga tal och väcka robotar i Talfabriken. Tryck på högtalaren bredvid ett äventyr för att höra mer."],
+ ["alphabet-m-name","Em."],
+ ["alphabet-apa","Apa."],
+ ["alphabet-bjorn","Björn."],
+ ["alphabet-help","Välj ett bokstavsmonster. Lyssna på djuren. Vilket djur börjar med bokstaven?"],
+ ["alphabet-select","Välj först ett bokstavsmonster."],
+ ["alphabet-success","Bra! Bokstavsmonstret har hittat hem!"],
+ ["alphabet-retry","Prova en annan platta. Lyssna på djuren igen!"],
+ ["alphabet-save-error","Det gick inte att placera monstret just nu. Försök igen."]
 ]
 ].map(Object.freeze));
 export function schoolRequest(id){
@@ -280,7 +288,7 @@ async function main(){
  const alreadySaved=new Set(JSON.parse(match[1]).map(r=>r.file.replace(/^school-audio\//,'').replace(/\.wav$/,'')));
  if(batch.some(([id])=>alreadySaved.has(id)))throw Error('Batch contains previously saved recordings; stopped without retry.');
  const key=process.env.GEMINI_API_KEY;if(!key)throw Error('Missing secret');
- checkSources(...await Promise.all(['skola-ui.js','skola-content.js','skola-audio.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html','skola-bokstavsskogen.html','skola-ljusparken.html','skola-monsterpost.html','skola-monsterraddning.html','skola-parldykarna.html','skola-skattjakt.html','skola-talfabriken.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
+ checkSources(...await Promise.all(['index.html','audio.js','skola-ui.js','skola-content.js','skola-audio.js','skola-monstermat.html','skola-taltaget.html','skola-bokstavsmagi.html','skola-bokstavsskogen.html','skola-ljusparken.html','skola-monsterpost.html','skola-monsterraddning.html','skola-parldykarna.html','skola-skattjakt.html','skola-talfabriken.html'].map(file=>readFile('spel/rimforsa/'+file,'utf8'))));
  const dir='lage-tts-school-review';await mkdir(dir,{recursive:true});
  // Exactly one request for this explicit batch; preserve the raw recording if segmentation fails.
  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(schoolBatchRequest(batch)),signal:AbortSignal.timeout(240000),redirect:'error'});

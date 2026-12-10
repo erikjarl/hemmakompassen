@@ -233,3 +233,15 @@ test('Letter names use existing local school audio, never interrupt automaticall
  for(let i=0;i<letters.length;i++){assert(audio.speakLetter(letters[i],true));assert.equal(clips.at(-1).path,'./school-audio/letter-'+String(i+1).padStart(2,'0')+'.wav');assert.equal(audio.speakLetter('A',true),false);clips.at(-1).onended();}
  assert(audio.speakLetter('M',true));assert.equal(spoken.at(-1).text,'Em.');spoken.at(-1).onend();assert.equal(audio.speakLetter('AA',true),false);audio.disable();assert.equal(audio.speakLetter('B',true),false);
 });
+
+
+test('Alphabet speech reuses approved recordings while missing clips use local voice',()=>{
+ const clips=[],spoken=[];let counter=0;
+ class Clip{constructor(path){this.path=path;clips.push(this);}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+ const recordings=new Map([['Em.','./school-audio/alphabet-m-name.wav'],['Apa.','./school-audio/alphabet-apa.wav']]);
+ const {audio}=audioFixture({LageSchoolAudio:{recordingFor:word=>recordings.get(word)||null},Audio:Clip,setTimeout:()=>++counter,clearTimeout(){},SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},speechSynthesis:{speaking:false,getVoices:()=>[{localService:true,lang:'sv-SE'}],speak:u=>spoken.push(u),cancel(){}}});
+ audio.enable();assert(audio.speakLetter('M'));assert.equal(clips.at(-1).path,'./school-audio/alphabet-m-name.wav');clips.at(-1).onended();
+ assert(audio.speak('Apa.','letter'));assert.equal(clips.at(-1).path,'./school-audio/alphabet-apa.wav');clips.at(-1).onended();
+ assert(audio.speak('Björn.','letter'));assert.equal(spoken.at(-1).text,'Björn.');spoken.at(-1).onend();
+ audio.disable();assert.equal(audio.speak('Apa.','letter'),false);
+});
