@@ -258,7 +258,7 @@ function showArithmeticModel(){
 function showEqualityModel(){
  const n=q.count,model=document.createElement('button');model.type='button';model.className='equality-model';
  const message=n===0?'Båda korgarna är tomma. Noll är lika med noll.':'Ett päron till varje äpple. Inget blir över. Det är lika många.';
- const spoken=[message,'Antal äpplen:',n+'.','Antal päron:',n+'.'].join(' ... ');
+ const spoken=['Antal äpplen i korgen:',n+'.','Antal päron:',n+'.','Det är lika många!'].join(' ... ');
  model.setAttribute('aria-label','Lyssna: '+message);
  const pairs=document.createElement('span');pairs.className='equality-pairs';pairs.setAttribute('aria-hidden','true');
  for(let i=0;i<n;i++){const pair=document.createElement('span');pair.className='equality-pair';pair.textContent='🍎↔🍐';pairs.append(pair);}
@@ -270,7 +270,7 @@ function showEqualityModel(){
 function showComparisonModel(){
  const [left,right]=q.groups,matched=Math.min(left,right),extra=Math.abs(left-right),larger=left>right?'vänstra':'högra',smaller=left>right?'högra':'vänstra';
  const message='Ett äpple i varje korg bildar ett par. '+fruitLabel(extra)+' blir över i den '+larger+' korgen. Den har flest. Den '+smaller+' korgen har färst.';
- const spoken=[message,'Antal äpplen till vänster:',left+'.','Antal äpplen till höger:',right+'.','Skillnaden är:',extra+'.'].join(' ... ');
+ const spoken=['Antal äpplen i vänstra korgen:',left+'.','Antal äpplen i högra korgen:',right+'.','Skillnaden är:',extra+'.',left>right?'Den vänstra korgen har flest.':'Den högra korgen har flest.','Ett äpple i varje korg bildar ett par.'].join(' ... ');
  const model=document.createElement('button');model.type='button';model.className='comparison-model';model.setAttribute('aria-label','Lyssna: '+message);
  const pairs=document.createElement('span');pairs.className='comparison-pairs';pairs.setAttribute('aria-hidden','true');
  for(let i=0;i<Math.max(left,right);i++){
@@ -313,7 +313,7 @@ function completeCountingModel(){
 // Explain the missing number using its immediate neighbours, after the answer.
 function showSequenceModel(){
  const values=q.display.map((n,i)=>i===q.gap?q.target:String(n)),before=values[q.gap-1],after=values[q.gap+1];
- const message=(before?'Efter talet: ... '+before+'. ... kommer talet: ... '+q.target+'. ... ':'')+(after?'Före talet: ... '+after+'. ... kommer talet: ... '+q.target+'. ... ':'')+'Vi räknar i ordning: ... '+values.join(' ... ')+'.';
+ const message=(before?'Efter talet: ... '+before+'. ... kommer talet: ... '+q.target+'. ... ':'')+(after?'Före talet: ... '+after+'. ... kommer talet: ... '+q.target+'. ... ':'')+'Räkna i ordning: ... '+values.join(' ... ')+'.';
  const model=document.createElement('button');model.type='button';model.className='sequence-model';model.setAttribute('aria-label','Lyssna: '+message);
  const line=document.createElement('span');line.className='sequence-model-line';line.setAttribute('aria-hidden','true');
  values.forEach((value,i)=>{
