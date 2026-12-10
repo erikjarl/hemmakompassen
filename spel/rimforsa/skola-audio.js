@@ -241,6 +241,101 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/guide-add-many.wav",
+    "text": "Lägg till så här många:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-case-match.wav",
+    "text": "Stor och liten bokstav hör ihop. Bokstaven:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-case-retry.wav",
+    "text": "Titta på paret och försök igen.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-case-success.wav",
+    "text": "Ja! Stor och liten bokstav:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-compare-left.wav",
+    "text": "Antal äpplen i vänstra korgen:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-count-correct.wav",
+    "text": "Ja! Antal äpplen:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-count-find.wav",
+    "text": "Hitta siffran:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-count-step.wav",
+    "text": "Räkna ett äpple i taget. Antal äpplen:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-equal-find.wav",
+    "text": "Hitta päronkorgen med samma antal.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-equal-pears.wav",
+    "text": "Antal päron:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-equal-success.wav",
+    "text": "Det är lika många!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-initial-answer.wav",
+    "text": "Det börjar med bokstaven:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-initial-retry.wav",
+    "text": "Titta på bokstaven och försök igen.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-letter-look.wav",
+    "text": "Titta här. Bokstaven:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-letter-success.wav",
+    "text": "Ja! Det är bokstaven:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-math-initial.wav",
+    "text": "Antal äpplen i korgen:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-sequence-answer.wav",
+    "text": "Talet som saknas är:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-sequence-order.wav",
+    "text": "Räkna i ordning:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/guide-subtract-many.wav",
+    "text": "Ta bort så här många:",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/initial-question-end.wav",
     "text": "Vilken bokstav börjar ordet med?",
     "reviewed": true
