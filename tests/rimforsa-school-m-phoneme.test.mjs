@@ -304,3 +304,10 @@ test('letter and sequence models isolate recorded cues',()=>{
  for(const mode of ['case','initial'])for(let level=1;level<=5;level++)for(let i=0;i<100;i++){const q=window.LageSchoolContent.question(mode,level,rng),spoken=runInNewContext(letterLine+';message',{q});assert.ok(cue(spoken,q.target));if(mode==='case')assert.ok(cue(q.guide,q.target));else assert.equal(recordingFor(speechSegments(spoken)[0]),'./school-audio/initial-question-intro.wav');}
  for(let level=1;level<=3;level++)for(let i=0;i<100;i++){const q=window.LageSchoolContent.question('sequence',level,rng),values=q.display.map((n,j)=>j===q.gap?q.target:String(n)),before=values[q.gap-1],after=values[q.gap+1],seg=speechSegments(runInNewContext(seqLine+';message',{q,values,before,after}));for(const n of values)assert.ok(seg.some(x=>recordingFor(x)==='./school-audio/number-'+n+'.wav'));assert.equal(seg.filter(x=>recordingFor(x)==='./school-audio/number-'+q.target+'.wav').length,1+Number(!!before)+Number(!!after));}
 });
+
+
+test('equality and comparison explanations use recorded basket counts and difference',()=>{
+ const window={};runInNewContext(source,{window});const {recordingFor,speechSegments}=window.LageSchoolAudio;const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const eq=ui.split('\n').find(x=>x.includes("const spoken=[message,'Antal äpplen:'"));const cmp=ui.split('\n').find(x=>x.includes("const spoken=[message,'Antal äpplen till vänster:'"));const number=n=>'./school-audio/number-'+n+'.wav';
+ for(let n=0;n<=10;n++){const seg=speechSegments(runInNewContext(eq+';spoken',{n,message:'Förklaring.'}));for(const i of [2,4])assert.equal(recordingFor(seg[i]),number(n));}
+ for(let left=0;left<=10;left++)for(let right=0;right<=10;right++)if(left!==right){const extra=Math.abs(left-right),seg=speechSegments(runInNewContext(cmp+';spoken',{left,right,extra,message:'Förklaring.'}));for(const [i,n] of [[2,left],[4,right],[6,extra]])assert.equal(recordingFor(seg[i]),number(n));}
+});

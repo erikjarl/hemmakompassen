@@ -650,7 +650,9 @@ async function comparisonAndQuantityFeedback(page){
   const rows=await model.locator('.comparison-pair').evaluateAll(xs=>xs.map(row=>Array.from(row.children,c=>c.textContent)));
   assert.equal(rows.filter(row=>row[0]==='🍎').length,left);assert.equal(rows.filter(row=>row[1]==='🍎').length,right);
   const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
-  await model.tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes('den '+(left>right?'vänstra':'högra')+' korgen'));
+  await page.evaluate(()=>window.__schoolSpeech.length=0);await model.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=7);
+  const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));const name=v=>['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][v];
+  assert(spoken[0].includes('den '+(left>right?'vänstra':'högra')+' korgen'));assert.deepEqual(spoken.slice(1),['Antal äpplen till vänster:',name(left),'Antal äpplen till höger:',name(right),'Skillnaden är:',name(Math.abs(left-right))]);
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
   await page.locator('#next').tap();assert.equal(await model.count(),0);
  }
@@ -693,7 +695,9 @@ async function equalityPairs(page){
   assert.equal(await model.locator('.equality-empty').count(),n===0?1:0);
   assert.equal(await model.locator('.equality-equation').textContent(),n+' = '+n+' 🔊');
   const saved=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
-  await model.tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes(n?'Ett päron till varje äpple':'Noll är lika med noll'));
+  await page.evaluate(()=>window.__schoolSpeech.length=0);await model.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=5);
+  const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));const name=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][n];
+  assert(spoken[0].includes(n?'Ett päron till varje äpple':'Noll är lika med noll'));assert.deepEqual(spoken.slice(1),['Antal äpplen:',name,'Antal päron:',name]);
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Equality model overflow');
   await page.locator('#next').tap();assert.equal(await model.count(),0);

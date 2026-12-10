@@ -258,17 +258,19 @@ function showArithmeticModel(){
 function showEqualityModel(){
  const n=q.count,model=document.createElement('button');model.type='button';model.className='equality-model';
  const message=n===0?'Båda korgarna är tomma. Noll är lika med noll.':'Ett päron till varje äpple. Inget blir över. Det är lika många.';
+ const spoken=[message,'Antal äpplen:',n+'.','Antal päron:',n+'.'].join(' ... ');
  model.setAttribute('aria-label','Lyssna: '+message);
  const pairs=document.createElement('span');pairs.className='equality-pairs';pairs.setAttribute('aria-hidden','true');
  for(let i=0;i<n;i++){const pair=document.createElement('span');pair.className='equality-pair';pair.textContent='🍎↔🍐';pairs.append(pair);}
  if(n===0){const pair=document.createElement('span');pair.className='equality-empty';pair.textContent='🧺 = 🧺';pairs.append(pair);}
  const equation=document.createElement('span');equation.className='equality-equation';equation.textContent=n+' = '+n+' 🔊';
- model.append(pairs,equation);model.addEventListener('click',()=>speak(message));feedback.append(model);
+ model.append(pairs,equation);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
 }
 // Explain the comparison by matching the original left and right baskets.
 function showComparisonModel(){
  const [left,right]=q.groups,matched=Math.min(left,right),extra=Math.abs(left-right),larger=left>right?'vänstra':'högra',smaller=left>right?'högra':'vänstra';
  const message='Ett äpple i varje korg bildar ett par. '+fruitLabel(extra)+' blir över i den '+larger+' korgen. Den har flest. Den '+smaller+' korgen har färst.';
+ const spoken=[message,'Antal äpplen till vänster:',left+'.','Antal äpplen till höger:',right+'.','Skillnaden är:',extra+'.'].join(' ... ');
  const model=document.createElement('button');model.type='button';model.className='comparison-model';model.setAttribute('aria-label','Lyssna: '+message);
  const pairs=document.createElement('span');pairs.className='comparison-pairs';pairs.setAttribute('aria-hidden','true');
  for(let i=0;i<Math.max(left,right);i++){
@@ -277,7 +279,7 @@ function showComparisonModel(){
   pairs.append(row);
  }
  const caption=document.createElement('span');caption.className='comparison-caption';caption.textContent=left+'   |   '+right+' 🔊';
- model.append(pairs,caption);model.addEventListener('click',()=>speak(message));feedback.append(model);
+ model.append(pairs,caption);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
 }
 // Link the chosen basket back to the numeral after an independent or supported answer.
 function showQuantityModel(){

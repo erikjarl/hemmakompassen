@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – rättad webbläsarregression för talradens inspelade förklaringar.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – inspelade mängder och differens i klickbara förklaringar.**
 
 **NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 22 fraser väntar på fri kvot.**
 
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: anpassat talradens webbläsarregression till nya segmenterade före/efter-förklaringen, väntar på hela sekvensen och kontrollerar exakt ordning, inga produktionsändringar. 24 isolerade sekvensfall för alla tre luckpositioner samt testsyntax godkända. Föregående Pages 48470496143 och assets 48470496852 godkända; start/WebKit 48470496809 föll på gammal sekvensförväntan i Chromium (jobb 148893196402), bred UI 48470496716 underkänd. Ny CI kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop; 22 fraser väntar på fri kvot enligt föregående logg, ingen ny API-kvotkontroll. Nästa: verifiera korrigerad CI och återanvänd fler segment.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: klickbara likhets- och jämförelsemodeller läser upp båda korgarnas antal samt skillnaden vid jämförelse med befintliga inspelningar. Tidigare pedagogisk förklaring bevarad som reservröst. 352 isolerade inspelningsträffar och syntax godkända, permanent enhets- och browserregression uppdaterade. Föregående talradskorrigering: start/WebKit 48472398492, assets 48472398450 och Pages 48472395220 godkända; bred UI 48472398759 underkänd. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop; 22 fraser väntar på fri kvot enligt senaste inventering (201/223 skolklipp, saga 5, NPC 9); ingen ny API-kvotkontroll. Nästa: verifiera ny CI och fortsätt accepterade ärenden.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
