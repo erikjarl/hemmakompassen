@@ -1032,6 +1032,9 @@ try {
   assert.equal(await indexPage.locator('#monsterIndexList li').count(),14);
   assert.equal(await indexPage.locator('#monsterIndexList [data-mode="wild"]').count(),14);
   assert(await indexPage.locator('[data-monster-id="slokis"]').isVisible());assert(await indexPage.locator('[data-monster-id="siso"]').isVisible());assert(await indexPage.locator('[data-monster-id="sistba"]').isVisible());assert(await indexPage.locator('[data-monster-id="pruchi"]').isVisible());
+  assert.match(await indexPage.locator('[data-monster-id="pruchi"]').textContent(),/Inte fångat · Björkdalen/);
+  assert.match(await indexPage.locator('[data-monster-id="leegoo"]').textContent(),/Tallheden/);
+  assert.match(await indexPage.locator('[data-monster-id="dudda"]').textContent(),/Inte fångat/);
   await indexPage.waitForFunction(()=>[...document.querySelectorAll('#monsterIndexList canvas')].every(c=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return a.some((v,i)=>i%4===3&&v>0);}),{},{timeout:15000});
   assert(await indexPage.locator('#monsterIndexDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
   const position=await indexPage.evaluate(()=>({x:window.__rimforsaTest.state.x,y:window.__rimforsaTest.state.y}));
@@ -1052,6 +1055,7 @@ try {
   await close();await indexPage.reload({waitUntil:'load'});await ready();await open();
   assert.equal(await indexPage.locator('[data-monster-id="dudda"]').getAttribute('data-mode'),'collected');
   assert.match(await indexPage.locator('#monsterIndexSummary').textContent(),/1 av 14/);
+  assert.match(await indexPage.locator('[data-monster-id="dudda"]').textContent(),/Hemma/);assert.doesNotMatch(await indexPage.locator('[data-monster-id="dudda"]').textContent(),/Inte fångat/);
   assert.equal(await indexPage.evaluate(()=>window.__rimforsaTest.region()),'rimforsa');
   await close();await indexPage.evaluate(()=>window.__rimforsaTest.moveTo(635,54));await open();
   const visitDudda=indexPage.locator('[data-monster-id="dudda"] button');
