@@ -1,5 +1,6 @@
 (function(root){'use strict';
 const DRAGON_HYPNOSIS_RADIUS=280;
+const LETTER_ESCAPE_MIN=30*60*1000,LETTER_ESCAPE_JITTER=15*60*1000;
 const ALPHABET_PEN=Object.freeze({x:908,y:1018,w:204,h:94});
 const LETTER_PLATES=Object.freeze([Object.freeze({letter:'A',animal:'Apa',picture:'🐒',x:858,y:1004}),Object.freeze({letter:'B',animal:'Björn',picture:'🐻',x:958,y:1004})]);
 const PEN=Object.freeze({x:756,y:130,w:160,h:104,gate:48});
@@ -25,8 +26,9 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const wildRegion=spec.region||'south';
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
  const plate=habitat?.region==='ranch'&&spec.letter?LETTER_PLATES.find(p=>p.letter===spec.letter):null;
- let saved=false,placed=false;try{const record=JSON.parse(storage.getItem(key)||'{}');saved=record[spec.id]===true;placed=!!plate&&saved&&record.alphabetPlaced===true;}catch{}
- const dudda={id:spec.id,name:spec.name,letter:spec.letter||null,alphabetPlaced:placed,region:saved?homeRegion:wildRegion,x:saved?(placed?plate.x:penHome.x):home.x,y:saved?(placed?plate.y:penHome.y):home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:saved?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
+ let saved=false,placed=false,escaped=false,escapeDue=0;try{const record=JSON.parse(storage.getItem(key)||'{}');saved=record[spec.id]===true;placed=!!plate&&saved&&record.alphabetPlaced===true;escaped=placed&&record.alphabetEscaped===true;escapeDue=placed&&Number.isSafeInteger(record.escapeDue)&&record.escapeDue>0?record.escapeDue:0;}catch{}
+ const atHome=saved&&!escaped;
+ const dudda={id:spec.id,name:spec.name,letter:spec.letter||null,alphabetPlaced:placed,alphabetEscaped:escaped,escapeDue,region:atHome?homeRegion:wildRegion,x:atHome?(placed?plate.x:penHome.x):home.x,y:atHome?(placed?plate.y:penHome.y):home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:atHome?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
  let landedAttack=false,attackCount=0,saveRetry=0;
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
@@ -96,20 +98,31 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   const inset=16,candidate={x:Math.max(pen.x-pen.w/2+inset,Math.min(pen.x+pen.w/2-inset,x)),y:Math.max(pen.y-pen.h/2+inset,Math.min(pen.y+pen.h/2-inset,y))};
   return canStand(candidate.x,candidate.y)?candidate:canStand(pen.x,pen.y)?{x:pen.x,y:pen.y}:{x,y};
  }
+ function nextEscape(now){return Math.floor(now+LETTER_ESCAPE_MIN+Math.max(0,Math.min(1,random()))*LETTER_ESCAPE_JITTER);}
+ function writeLetter(escaped,due){const value=JSON.stringify({[spec.id]:true,alphabetPlaced:true,alphabetEscaped:escaped,escapeDue:due});storage.setItem(key,value);if(storage.getItem(key)!==value)throw Error('Save not retained');}
  function placeInPen(){
   if(saveRetry>0)return false;
+  const returning=!!plate&&dudda.alphabetPlaced&&dudda.alphabetEscaped,due=returning?nextEscape(Date.now()):0;
   try{
-   storage.setItem(key,JSON.stringify({[spec.id]:true}));
-   if(JSON.parse(storage.getItem(key)||'{}')[spec.id]!==true)throw Error('Monster save not retained');
+   if(returning){if(!canStand(plate.x,plate.y))throw Error('Plate blocked');writeLetter(false,due);}
+   else{storage.setItem(key,JSON.stringify({[spec.id]:true}));if(JSON.parse(storage.getItem(key)||'{}')[spec.id]!==true)throw Error('Monster save not retained');}
   }catch{saveRetry=1;dudda.saveBlocked=true;return false;}
-  dudda.saveBlocked=false;saveRetry=0;resetWild();dudda.region=homeRegion;dudda.mode='collected';dudda.x=penHome.x;dudda.y=penHome.y;dudda.ready=true;trail=[];last=null;detour=[];retry=0;penApproach=false;return true;
+  dudda.saveBlocked=false;saveRetry=0;resetWild();dudda.region=homeRegion;dudda.mode='collected';dudda.x=returning?plate.x:penHome.x;dudda.y=returning?plate.y:penHome.y;dudda.ready=true;if(returning){dudda.alphabetEscaped=false;dudda.escapeDue=due;}trail=[];last=null;detour=[];retry=0;penApproach=false;return true;
  }
  function placeLetter(choice){
   if(!plate||dudda.mode!=='collected'||dudda.region!=='ranch')return 'unavailable';
   if(choice!==spec.letter)return 'wrong';if(dudda.alphabetPlaced)return 'already';
   if(!canStand(plate.x,plate.y))return 'blocked';
-  try{const value=JSON.stringify({[spec.id]:true,alphabetPlaced:true});storage.setItem(key,value);if(storage.getItem(key)!==value)throw Error('Save not retained');}catch{return 'save-error';}
-  resetWild();Object.assign(dudda,{alphabetPlaced:true,x:plate.x,y:plate.y,dir:'down'});return 'placed';
+  const due=nextEscape(Date.now());try{writeLetter(false,due);}catch{return 'save-error';}
+  resetWild();Object.assign(dudda,{alphabetPlaced:true,alphabetEscaped:false,escapeDue:due,x:plate.x,y:plate.y,dir:'down'});return 'placed';
+ }
+ function maybeEscape(now,allowEscape=true){
+  if(!plate||!dudda.alphabetPlaced||dudda.alphabetEscaped||dudda.mode!=='collected'||dudda.region!==homeRegion||!Number.isSafeInteger(now)||now<1)return false;
+  // Old saves receive a grace period instead of immediately losing a resident.
+  if(!dudda.escapeDue){const due=nextEscape(now);try{writeLetter(false,due);dudda.escapeDue=due;}catch{}return false;}
+  if(!allowEscape||now<dudda.escapeDue)return false;
+  try{writeLetter(true,dudda.escapeDue);}catch{return false;}
+  resetWild();Object.assign(dudda,{alphabetEscaped:true,mode:'wild',region:wildRegion,x:home.x,y:home.y,dir:'down',ready:true});return true;
  }
  function cross(region,x,y){if(dudda.mode!=='follow')return;Object.assign(dudda,{region,x,y,dir:'down'});trail=[];last=null;detour=[];retry=0;penApproach=false;}
  function reset(){close();resetWild();saveRetry=0;dudda.saveBlocked=false;boatSpawned=false;boatTrail=[];boatLast=null;boatRoute=[];boatRetry=0;trail=[];last=null;detour=[];retry=0;penApproach=false;wasRiding=false;if(dudda.mode!=='collected')Object.assign(dudda,{region:wildRegion,mode:'wild',x:home.x,y:home.y,ready:!spec.external||!!spec.nativeWild});}
@@ -281,7 +294,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   }
   if(region===homeRegion&&inPen(x,y)&&insideFence(dudda.x,dudda.y)&&Math.hypot(dudda.x-x,dudda.y-y)<65&&straight(dudda.x,dudda.y,x,y)){return placeInPen();}return false;
  }
- return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,placeLetter,spawnBoat,updateBoat,relocateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
+ return {dudda,pen,game,open,advance,strike,close,near,inPen,update,cross,reset,placeLetter,maybeEscape,spawnBoat,updateBoat,relocateBoat,leaveBoat,syncNpc,takeAttack(){const hit=landedAttack;landedAttack=false;return hit;}};
 }
 // One curated registry for all monster identities, wild locations and pen slots.
 const MONSTER_SPECS=Object.freeze([
@@ -309,7 +322,13 @@ function makeCollection(storage,canStand,random,findRoute,straight,habitat=null)
  const byId=id=>index.get(id);
  const a=byId('dudda'),b=byId('robot'),c=byId('slobido');
  let current=a,lastCollected='';
- return {...Object.fromEntries(systems.map(s=>[s.dudda.id,s.dudda])),getMonster:id=>byId(id)?.dudda,placeLetter:(id,choice)=>byId(id)?.placeLetter(choice)||'unavailable',syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,homeRegion:habitat?.region||'rimforsa',
+ function checkLetterEscape(now){
+  // One escape at a time, even while the fugitive is following the player.
+  const outstanding=systems.some(s=>s.dudda.alphabetEscaped);
+  for(const s of systems){if(s.maybeEscape(now,!outstanding))return s.dudda;}
+  return null;
+ }
+ return {...Object.fromEntries(systems.map(s=>[s.dudda.id,s.dudda])),getMonster:id=>byId(id)?.dudda,placeLetter:(id,choice)=>byId(id)?.placeLetter(choice)||'unavailable',checkLetterEscape,syncNpc(id,p){byId(id)?.syncNpc(p);},spawnBoat:(...args)=>c.spawnBoat(...args),updateBoat:(...args)=>c.updateBoat(...args),relocateBoat:(...args)=>c.relocateBoat(...args),leaveBoat:(...args)=>c.leaveBoat(...args),all:systems.map(s=>s.dudda),pen:a.pen,homeRegion:habitat?.region||'rimforsa',
  get game(){return current.game;},get activeName(){return current.dudda.name;},get lastCollected(){return lastCollected;},
  near:(...args)=>systems.some(s=>s.near(...args)),
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
