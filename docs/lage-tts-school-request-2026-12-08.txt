@@ -15,3 +15,6 @@ math-minus,sequence-after,sequence-before,sequence-comes,adventures-factory
 
 # 2026-12-10: alphabet paddock names and feedback, one explicit batch
 alphabet-m-name,alphabet-apa,alphabet-bjorn,alphabet-help,alphabet-select,alphabet-success,alphabet-retry,alphabet-save-error
+
+# 2026-12-10: 27 never-requested alphabet plate words + new image-based help, one explicit API request; no retry. Previously attempted Em/Apa/Björn excluded.
+alphabet-word-chinchilla,alphabet-word-delfin,alphabet-word-elefant,alphabet-word-fjaril,alphabet-word-giraff,alphabet-word-hund,alphabet-word-igelkott,alphabet-word-jaguar,alphabet-word-katt,alphabet-word-lejon,alphabet-word-mus,alphabet-word-noshorning,alphabet-word-orm,alphabet-word-pingvin,alphabet-word-quokka,alphabet-word-rav,alphabet-word-sal,alphabet-word-tiger,alphabet-word-uggla,alphabet-word-varg,alphabet-word-wombat,alphabet-word-xylofon,alphabet-word-yngel,alphabet-word-zebra,alphabet-word-al,alphabet-word-alg,alphabet-word-orn,alphabet-help-images

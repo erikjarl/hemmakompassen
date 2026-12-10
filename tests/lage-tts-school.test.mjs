@@ -7,7 +7,7 @@ test('Fixed school lines and reusable vocabulary match real game text and approv
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt','talfabriken'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
  const land=['index.html','audio.js'].map(name=>readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'));
- checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,266);assert.equal(new Set(entries.map(e=>e[0])).size,266);
+ checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,294);assert.equal(new Set(entries.map(e=>e[0])).size,294);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -164,4 +164,16 @@ test('Quantity model uses only installed fixed recordings for all eleven counts'
  const source=[...ui.matchAll(/const spoken=([^\n]+);/g)].find(m=>m[1].startsWith("['Titta på siffran:'"));
  assert.ok(source);const model=new Function('n','return '+source[1]);
  for(let n=0;n<=10;n++){const segments=window.LageSchoolAudio.speechSegments(model(n));assert.deepEqual(segments,n===0?['Titta på siffran:','0.','Ja! Noll äpplen. Korgen är tom.']:['Titta på siffran:',n+'.','Antal äpplen i korgen:',n+'.']);assert.ok(segments.every(s=>window.LageSchoolAudio.recordingFor(s)));}
+});
+
+
+test('Alphabet ranch word batch covers every new animal or object and stable shuffled choices',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8'),monster=readFileSync(new URL('../spel/rimforsa/monsters.js',import.meta.url),'utf8');
+ const names=[...monster.matchAll(/letter:'([^']+)',animal:'([^']+)',picture:/g)].map(m=>m[2]+'.');
+ const batch=selectBatch("alphabet-word-chinchilla,alphabet-word-delfin,alphabet-word-elefant,alphabet-word-fjaril,alphabet-word-giraff,alphabet-word-hund,alphabet-word-igelkott,alphabet-word-jaguar,alphabet-word-katt,alphabet-word-lejon,alphabet-word-mus,alphabet-word-noshorning,alphabet-word-orm,alphabet-word-pingvin,alphabet-word-quokka,alphabet-word-rav,alphabet-word-sal,alphabet-word-tiger,alphabet-word-uggla,alphabet-word-varg,alphabet-word-wombat,alphabet-word-xylofon,alphabet-word-yngel,alphabet-word-zebra,alphabet-word-al,alphabet-word-alg,alphabet-word-orn,alphabet-help-images");assert.equal(names.length,29);assert.equal(batch.length,28);assert.deepEqual(batch.slice(0,27).map(e=>e[1]),names.slice(2));
+ assert.ok(batch.every(e=>html.includes(e[1])));assert.equal(new Set(batch.map(e=>e[0])).size,28);
+ const fn=new Function(html.match(/function shuffleAlphabetPlates[^\n]+/)[0]+';return shuffleAlphabetPlates')();
+ const shuffled=fn(names,()=>0);assert.notDeepEqual(shuffled,names);assert.deepEqual([...shuffled].sort(),[...names].sort());assert.equal(names[0],'Apa.');
+ assert.ok(html.includes('alphabetDialogOrder=shuffleAlphabetPlates(alphabetApi.letterPlates)'));
+ assert.ok(html.includes("recordingFor('Bra! Bokstavsmonstret har hittat hem!')"));
 });

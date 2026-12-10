@@ -251,7 +251,35 @@ export const entries=Object.freeze([
  ["alphabet-select","Välj först ett bokstavsmonster."],
  ["alphabet-success","Bra! Bokstavsmonstret har hittat hem!"],
  ["alphabet-retry","Prova en annan platta. Lyssna på djuren igen!"],
- ["alphabet-save-error","Det gick inte att placera monstret just nu. Försök igen."]
+ ["alphabet-save-error","Det gick inte att placera monstret just nu. Försök igen."],
+ ["alphabet-word-chinchilla","Chinchilla."],
+ ["alphabet-word-delfin","Delfin."],
+ ["alphabet-word-elefant","Elefant."],
+ ["alphabet-word-fjaril","Fjäril."],
+ ["alphabet-word-giraff","Giraff."],
+ ["alphabet-word-hund","Hund."],
+ ["alphabet-word-igelkott","Igelkott."],
+ ["alphabet-word-jaguar","Jaguar."],
+ ["alphabet-word-katt","Katt."],
+ ["alphabet-word-lejon","Lejon."],
+ ["alphabet-word-mus","Mus."],
+ ["alphabet-word-noshorning","Noshörning."],
+ ["alphabet-word-orm","Orm."],
+ ["alphabet-word-pingvin","Pingvin."],
+ ["alphabet-word-quokka","Quokka."],
+ ["alphabet-word-rav","Räv."],
+ ["alphabet-word-sal","Säl."],
+ ["alphabet-word-tiger","Tiger."],
+ ["alphabet-word-uggla","Uggla."],
+ ["alphabet-word-varg","Varg."],
+ ["alphabet-word-wombat","Wombat."],
+ ["alphabet-word-xylofon","Xylofon."],
+ ["alphabet-word-yngel","Yngel."],
+ ["alphabet-word-zebra","Zebra."],
+ ["alphabet-word-al","Ål."],
+ ["alphabet-word-alg","Älg."],
+ ["alphabet-word-orn","Örn."],
+ ["alphabet-help-images","Välj ett bokstavsmonster. Lyssna på bilderna. Vilket ord börjar med bokstaven?"]
 ]
 ].map(Object.freeze));
 export function schoolRequest(id){
@@ -267,7 +295,7 @@ export function schoolBatchRequest(batch){
  return body;
 }
 // Keep historical IDs for artifact validation, but never regenerate obsolete lead-ins.
-export const retiredSchoolIds=Object.freeze(['plate-count','pearl-count','treasure-count','number-gap','guide-add-result','guide-subtract-result','guide-equal-count','guide-quantity-count','guide-number-sound']);
+export const retiredSchoolIds=Object.freeze(['plate-count','pearl-count','treasure-count','number-gap','guide-add-result','guide-subtract-result','guide-equal-count','guide-quantity-count','guide-number-sound','alphabet-help','alphabet-retry']);
 export function checkSources(...sources){
  for(const [id,line] of entries){if(/^letter-\d{2}$/.test(id)||retiredSchoolIds.includes(id))continue;if(!sources.some(s=>s.includes(line)))throw Error('School text changed: '+id);}
 }
