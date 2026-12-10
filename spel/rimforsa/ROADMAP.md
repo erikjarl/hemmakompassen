@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: HUD-STANNA-01 – stabil statusrad.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – 15 återvunna klipp integrerade.**
 
-**NÄSTA ROTATIONSPOSITION: TTS – återvinn 19 återstående fraser från sparad råinspelning, utan nytt API-anrop; följ CI.**
+**NÄSTA ROTATIONSPOSITION: Verifiera offlineåtervinning av fyra återstående fraser.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik] Monsterindex visar Björkdalen för Pruchi och kartdel för övriga vilda monster (9884dfe5), 15 isolerade snapshot-kontroller, mobilbrowserassertioner 7ad99da9; ny CI kvar. Lokal indexgenväg b33985e0; 216 isolerade knappvillkor, simulerad individuell fångst/följe/sparning/omladdning godkända. Permanent touch-/portal-/sparbrowserprov 2c2f000c, CI kvar. Oberoende start 48457042994 med individuell touchfångst, sex portaler och gästsparning/omladdning godkänd; served assets 48457030801 godkänd. Verkligt konto och visuell kontroll kvar.
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – HUD-STANNA-01: Stanna-knappen borttagen helt ur huvudkartans statusrad, inklusive dynamisk uppdatering och föråldrad ledtext (649838c8). Källgranskning efter återläsning på main: inga kvarvarande knappreferenser, pekpilar och tangentbord avbryter fortsatt gångrutt, separat avbryt i stor karta bevarad. Browserregression uppdaterad ada72f81; CI 48502951677 ännu ej slutförd, fysisk mobil ej testad. TTS: offline-CI 48500712508 godkänd; batch 48500815373 levererade råljud men delning gav 16 segment i stället för 19. Råfil och ordningslista sparade i artifact 16379557945; inga nya klipp integrerade, 201/220 kvar. Ingen ny Gemini-begäran eller betalplansändring. Inkorg: ny HUD-uppgift hanterad, tre övriga accepted. Nästa: återvinn sparat råljud offline med säker segmentkoppling, inte ny generering.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS: 15 nya klipp återvunna och integrerade i 707bd29 (48505155975); manifest verifierat 216/220 utan dubletter. Kvar math-plus, math-result, feedback-right, treasure-goal. Ny offlinekörning från exakt identifierade ljudgränser i sparat material (a933749f); inga Gemini-anrop. Inkorg 0 pending, 3 accepted. HUD oberoende speltest godkänt, bred UI underkänd. Nästa: verifiera ny återvinning och faktiska klipp på main.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
