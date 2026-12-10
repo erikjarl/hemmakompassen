@@ -216,6 +216,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/feedback-right.wav",
+    "text": "Rätt!",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/finish-3-surprise.wav",
     "text": "Bra jobbat! Du har klarat tre frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?",
     "reviewed": true
@@ -403,6 +408,16 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/lowercase.wav",
     "text": "Här är en stor bokstav. Hitta samma lilla bokstav.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/math-plus.wav",
+    "text": "Plus.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/math-result.wav",
+    "text": "Blir.",
     "reviewed": true
   },
   {
