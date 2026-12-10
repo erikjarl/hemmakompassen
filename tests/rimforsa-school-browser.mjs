@@ -195,7 +195,15 @@ async function completeMode(page,mode){
   const equation=await model.textContent();const parts=equation.match(/^(\d+) ([+−]) (\d+) = (\d+) 🔊$/);assert(parts);
   const [,a,op,b,total]=parts;assert.equal(op,mode==='add'?'+':'−');assert.equal(Number(total),mode==='add'?Number(a)+Number(b):Number(a)-Number(b));assert.equal(total,target);
   const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
-  await model.tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),a+(mode==='add'?' plus ':' minus ')+b+' är lika med '+total+'.');
+  const numberText=n=>installed.find(r=>r.file==='school-audio/number-'+n+'.wav')?.text;
+  const expected=[numberText(a),mode==='add'?'Plus.':'Minus.',numberText(b),'Blir.',numberText(total)];
+  assert(expected.every(Boolean),'All equation numbers must have approved recordings');
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await model.tap();
+  await page.waitForFunction(()=>window.__schoolSpeech.length>=5);
+  const spoken=await page.evaluate(()=>window.__schoolSpeech.slice(0,5));
+  assert.deepEqual(spoken.map(c=>c.text),expected);
+  for(const i of [0,2,4])assert.equal(spoken[i].source,'recording-stub');
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
  }else assert.equal(await page.locator('.arithmetic-model').count(),0);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')));
