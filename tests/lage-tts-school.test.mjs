@@ -96,10 +96,10 @@ test('Arithmetic step speech uses reusable clips and the actual remaining quanti
 
 
 test('Counting one apple uses correct Swedish singular and fixed reviewed-clip text',()=>{
- const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'))(window);
+ const window={};for(const file of ['skola-content.js','skola-audio.js'])new Function('window',readFileSync(new URL('../spel/rimforsa/'+file,import.meta.url),'utf8'))(window);
  const lines=new Map(entries);let one=0;for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
   const q=window.LageSchoolContent.question('count',level,()=>seed/100);
-  if(q.count===1){assert.equal(q.success,lines.get('count-one-correct'));assert.equal(q.guide,lines.get('count-one-guide')+' ... Ett.');one++;}else if(q.count===0){assert.equal(q.success,lines.get('count-zero-correct'));assert.equal(q.guide,lines.get('count-zero-guide')+' ... Noll.');}else assert.ok(q.success.includes(q.count+' äpplen'));
+  if(q.count===1){assert.equal(q.success,lines.get('count-one-correct'));assert.equal(q.guide,lines.get('count-one-guide')+' ... Ett.');one++;}else if(q.count===0){assert.equal(q.success,lines.get('count-zero-correct'));assert.equal(q.guide,lines.get('count-zero-guide')+' ... Noll.');}else {assert.deepEqual(window.LageSchoolAudio.speechSegments(q.success),['Ja! Antal äpplen:',q.count+'.']);assert.equal(window.LageSchoolAudio.recordingFor(q.count+'.'),'./school-audio/number-'+q.count+'.wav');}
  }assert.ok(one>0);
 });
 
@@ -114,7 +114,8 @@ test('Treasure and pearl collection reuse standalone number recordings without c
   for(const done of [false,true])assert.deepEqual(api.speechSegments(pearlSpeech(n,done)),[n+'.',...(done?['Simma hem till ubåten!']:[])]);
   assert.equal(api.recordingFor(n+'.'),'./school-audio/number-'+n+'.wav');
  }
- assert.equal((coin.match(/coinCountSpeech\(s\.picked\.length\)/g)||[]).length,2);
+ assert.equal((coin.match(/coinCountSpeech\(s\.picked\.length\)/g)||[]).length,3); // pick, undo and replay
+ assert.ok(coin.includes("$('countListen').addEventListener('click',()=>{if(s&&s.round<5)say(coinCountSpeech(s.picked.length));})"));
  assert.ok(pearl.includes('pearlCountSpeech(s.picked.length,full())'));
 });
 
