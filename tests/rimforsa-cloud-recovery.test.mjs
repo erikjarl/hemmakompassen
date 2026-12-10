@@ -179,3 +179,19 @@ test('Alphabet monsters speak once on approach, repeat on demand, follow and sav
  for(const letter of [a,b]){assert.equal(letter.mode,'collected');assert(ranch.canStand(letter.x,letter.y));assert.equal(JSON.parse(memory.get('rimforsa-monsters-'+letter.id+'-v1'))[letter.id],true);}
  assert(Math.hypot(a.x-b.x,a.y-b.y)>=72);const again=make();assert.equal(again['letter-a'].mode,'collected');assert.equal(again['letter-b'].mode,'collected');assert.equal(again.dudda.mode,'wild');
 });
+
+
+test('Alphabet animal plates reject wrong matches, persist correct matches and preserve old saves',()=>{
+ const window={},context={window,Image:class {}};
+ for(const name of ['monsters.js','ranch-world.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
+ const api=window.RimforsaMonsters,ranch=window.RimforsaRanchWorld,aKey='rimforsa-monsters-letter-a-v1',bKey='rimforsa-monsters-letter-b-v1',memory=new Map([[aKey,'{"letter-a":true}']]);
+ let reject=false;const storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>{if(reject)throw Error('blocked');memory.set(k,v);}};
+ const make=()=>api.create(storage,ranch.canStand,()=>.5,()=>[],()=>true,ranch.habitat),m=make();
+ assert.equal(m['letter-a'].alphabetPlaced,false);assert.equal(m['letter-b'].mode,'wild');assert.equal(m.placeLetter('letter-b','B'),'unavailable');assert.equal(m.placeLetter('dudda','A'),'unavailable');
+ assert.equal(m.placeLetter('letter-a','B'),'wrong');assert.equal(memory.get(aKey),'{"letter-a":true}');
+ reject=true;assert.equal(m.placeLetter('letter-a','A'),'save-error');assert.equal(m['letter-a'].alphabetPlaced,false);reject=false;
+ assert.equal(m.placeLetter('letter-a','A'),'placed');assert.equal(m.placeLetter('letter-a','A'),'already');assert.equal(JSON.parse(memory.get(aKey)).alphabetPlaced,true);
+ const next=make(),a=next['letter-a'];assert.equal(a.alphabetPlaced,true);assert.equal(a.mode,'collected');assert.equal(a.region,'ranch');assert.equal(next['letter-b'].mode,'wild');assert.equal(memory.has(bKey),false);
+ for(const plate of api.letterPlates)assert(ranch.canStand(plate.x,plate.y));assert(ranch.canStand(api.alphabetPen.x,api.alphabetPen.y));assert.equal(ranch.landmarks.alphabet.x,api.alphabetPen.x);
+ const pos=[a.x,a.y];for(let i=0;i<100;i++)next.update(.05,'ranch',500,500);assert.deepEqual([a.x,a.y],pos);
+});
