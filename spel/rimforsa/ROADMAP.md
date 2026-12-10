@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: BATCH-TTS – åtta tidigare återställda fraser verifierade och en ny sekvensankrad fras integrerad, 195/201.**
+**SENAST BEARBETAD HUVUDUPPGIFT: BATCH-TTS – fem sista riktade återställningar integrerade, 200/201.**
 
-**NÄSTA ROTATIONSPOSITION: BATCH-TTS – riktad diagnostik av sex kvarvarande fraser (2+1+3); ingen automatisk nygenerering.**
+**NÄSTA ROTATIONSPOSITION: BATCH-TTS – sista activity-compare: kontrollera färst/först med lokal omtranskribering eller enstaka ny generering inom fri kvot.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik]
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – BATCH-TTS: Föregående medium-omtranskribering av äldre batcher 48437860657 lyckades återställa åtta (monstermat-correct, bokstavsmagi-next, activity-letter, compare-most, activity-initial, finish-5, quantity-question, count-zero-correct), main 883476df, artifact 16349789075. Ny återanvändning av medium-ordtidsstämplar med sekvensankare (workflow 2dfd0494, run 48440128606, artifact 16352241459) räddade dessutom sequence-question (Vilket tal saknas?), main c04b9a03. Båda integrationerna: 21 tester godkända vardera. Manifest återläst 195/201, inklusive 101/101 tal, 28 bokstavsnamn, separat M-fonem samt saga 5/5. Sex kvar: activity-count och activity-compare (batch1, ASR-avvikelse), compare-least (batch2, osäker klippgräns), bokstavsskogen-intro och monsterpost-intro (batch3, ASR-avvikelse) samt skattjakt-intro (batch3, osäker klippgräns). Inkorg 0 pending, 3 accepted. Ingen provlyssning, nytt Gemini-anrop eller betalplansändring. Senaste webbpublicering ej verifierad; bred UI-suite 48440128622 röd, spelkontrakt ännu ej slutverifierat. Nästa: riktad diagnostik av sparade medium-ordtidsstämplar för de två gränsfallen och fyra avvikande transkriptionerna; ingen automatisk API-nygenerering.
+**Senaste avslutningsnotis:** 2026-12-10 – BATCH-TTS: Riktad diagnostik av sista sex fraser från sparade medium-ordtidsstämplar (workflow 9a900cde, run 48442349900) visade två exakta träffar med tidsförskjutna gränser och tre nära ASR-träffar med avgränsade stavnings-/böjningsvarianter. Fem klipp återställda vid uppmätta tysta gränser (activity-count, compare-least, bokstavsskogen-intro, monsterpost-intro, skattjakt-intro), workflow 229964ce, run 48442496489, artifact 16353335098; main 1cd1feb9, 21 integrationstester godkända. Manifest återläst 200/201, inklusive 101/101 tal, 28 bokstavsnamn, separat M-fonem samt saga 5/5. Tre klipp har små ASR-avvikelser som inte har provlyssnats. Endast activity-compare återstår; medium-ASR återger 'först' i stället för 'färst', semantiskt olik betydelse, så denna fras integrerades inte. Inkorg 0 pending, 3 accepted. Ingen ny Gemini-generering, ingen provlyssning, ingen betalplansändring. Senaste webbpublicering ej verifierad. Nästa: riktad lokal omtranskribering av activity-compare från batch1 (ca 81–87 s); om inte korrekt ord kan beläggas, behåll reservröst eller gör ett medvetet enstaka nytt Gemini-anrop inom fri kvot, aldrig automatiska omförsök.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
