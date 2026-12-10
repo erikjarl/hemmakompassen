@@ -327,11 +327,15 @@ async function highSequence(page){
   const stateBefore=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await model.tap();
-  await page.waitForFunction(()=>window.__schoolSpeech.length>=4);
+  const name=v=>['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][Number(v)];
+  const expected=[
+   ...(gapIndex>0?['Efter talet:',name(values[gapIndex-1]),'kommer talet:',name(target)]:[]),
+   ...(gapIndex<2?['Före talet:',name(values[gapIndex+1]),'kommer talet:',name(target)]:[]),
+   'Vi räknar i ordning:',...values.map(name)
+  ];
+  await page.waitForFunction(n=>window.__schoolSpeech.length>=n,expected.length);
   const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));
-  assert.deepEqual(spoken.slice(1),values.map(v=>['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][Number(v)]));
-  if(gapIndex>0)assert(spoken[0].includes('Efter '+values[gapIndex-1]+' kommer '+target));
-  if(gapIndex<2)assert(spoken[0].includes('Före '+values[gapIndex+1]+' kommer '+target));
+  assert.deepEqual(spoken,expected);
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),stateBefore);
   await page.locator('#repeat').tap();
   assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).startsWith('Ja!'));
