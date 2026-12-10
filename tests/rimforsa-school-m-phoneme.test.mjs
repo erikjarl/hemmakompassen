@@ -311,3 +311,13 @@ test('equality and comparison explanations use recorded basket counts and differ
  for(let n=0;n<=10;n++){const seg=speechSegments(runInNewContext(eq+';spoken',{n,message:'Förklaring.'}));for(const i of [2,4])assert.equal(recordingFor(seg[i]),number(n));}
  for(let left=0;left<=10;left++)for(let right=0;right<=10;right++)if(left!==right){const extra=Math.abs(left-right),seg=speechSegments(runInNewContext(cmp+';spoken',{left,right,extra,message:'Förklaring.'}));for(const [i,n] of [[2,left],[4,right],[6,extra]])assert.equal(recordingFor(seg[i]),number(n));}
 });
+
+test('five math guidance paths reuse recorded phrases and numbers',()=>{
+ const window={};runInNewContext(source,{window});runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});
+ const {recordingFor,speechSegments}=window.LageSchoolAudio;
+ let seed=1271;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(const mode of ['numberSound','equal','quantity','add','subtract'])for(let level=1;level<=3;level++)for(let i=0;i<100;i++){
+  const q=window.LageSchoolContent.question(mode,level,rng);if(mode==='quantity'&&q.count===0)continue;
+  for(const segment of speechSegments(q.guide))assert.ok(recordingFor(segment),mode+': '+segment);
+ }
+});
