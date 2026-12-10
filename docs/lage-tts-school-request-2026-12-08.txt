@@ -1,2 +1,2 @@
-2026-12-09: one real batch of the eleven previously ungenerated longer school phrases. Exclude all existing clips and both earlier phrase batches. Preserve raw audio and exact order; no pilot, manual listening, automatic retry or billing change.
-monstermat-intro,taltaget-intro,bokstavsmagi-intro,bokstavsskogen-intro,ljusparken-intro,monsterpost-intro,monsterraddning-intro,parldykarna-intro,skattjakt-intro,finish-3-surprise,finish-5-surprise
+2026-12-10: one final missing fixed school phrase; the archived ASR confused färst with först. Exactly one request, preserve original, no retry or billing change, integrate only technically validated new clip.
+activity-compare
