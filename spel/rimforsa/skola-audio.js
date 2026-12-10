@@ -36,6 +36,16 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/activity-initial.wav",
+    "text": "Första bokstaven. Lyssna på ordet och välj bokstaven det börjar med.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/activity-letter.wav",
+    "text": "Bokstäver. Lyssna och välj bokstaven du hör.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/activity-number-sound.wav",
     "text": "Lyssna på tal. Lyssna och välj rätt siffra.",
     "reviewed": true
@@ -86,6 +96,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/bokstavsmagi-next.wav",
+    "text": "Kristallen lyser! Välj nästa kristall.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/bokstavsskogen-finish.wav",
     "text": "Hurra! Alla magiska bokstäver är hemma!",
     "reviewed": true
@@ -111,6 +126,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/compare-most.wav",
+    "text": "Vilken korg har flest äpplen?",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/count-one-correct.wav",
     "text": "Ja! Ett äpple.",
     "reviewed": true
@@ -118,6 +138,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/count-one-guide.wav",
     "text": "Räkna ett äpple i taget. Det är ett äpple. Hitta siffran:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/count-zero-correct.wav",
+    "text": "Ja! Noll äpplen. Korgen är tom.",
     "reviewed": true
   },
   {
@@ -148,6 +173,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/finish-5-surprise.wav",
     "text": "Bra jobbat! Du har klarat fem frågor. Vill du spela igen, få en ny överraskning eller välja en annan övning?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/finish-5.wav",
+    "text": "Bra jobbat! Du har klarat fem frågor. Vill du spela igen eller välja en annan övning?",
     "reviewed": true
   },
   {
@@ -318,6 +348,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/lowercase.wav",
     "text": "Här är en stor bokstav. Hitta samma lilla bokstav.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/monstermat-correct.wav",
+    "text": "Mums! Tack! Precis rätt antal!",
     "reviewed": true
   },
   {
@@ -873,6 +908,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/quantity-intro.wav",
     "text": "Titta på siffran:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/quantity-question.wav",
+    "text": "Vilken korg har så många äpplen?",
     "reviewed": true
   },
   {
