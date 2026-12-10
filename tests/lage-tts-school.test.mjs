@@ -130,3 +130,10 @@ test('Number listening correct feedback is entirely prerecorded',()=>{
   assert.equal(segments[0],'Rätt!');assert.equal(segments.length,2);assert.ok(segments.every(s=>window.LageSchoolAudio.recordingFor(s)));
  }
 });
+
+test('Superseded guidance remains in the historical catalog but cannot be generated again',()=>{
+ const old=['guide-add-result','guide-subtract-result','guide-equal-count','guide-quantity-count','guide-number-sound'];
+ for(const id of old)assert.ok(entries.some(e=>e[0]===id));
+ assert.throws(()=>selectBatch(old.join(',')));
+ assert.deepEqual(selectBatch([...old,'guide-compare-right'].join(',')).map(e=>e[0]),['guide-compare-right']);
+});
