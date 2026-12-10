@@ -15,7 +15,16 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
  assert.deepEqual(seg('Fem äpplen. Hem till monster.'),['Fem äpplen. Hem till monster.']);
  assert.deepEqual(seg('Hej! ... ett ... två.'),['Hej!','ett','två.']);
  const clip=Buffer.from(source.match(/const M_CLIP='([^']+)'/)[1],'base64');
- assert.equal(clip.length,1088);
+ assert.equal(clip.toString('ascii',0,4),'RIFF');
+ assert.equal(clip.toString('ascii',8,12),'WAVE');
+ assert.equal(clip.readUInt32LE(24),24000);
+ assert.equal(clip.readUInt16LE(22),1);
+ assert.equal(clip.readUInt16LE(34),16);
+ assert.equal(clip.readUInt32LE(40),13440);
+ assert.equal(clip.length,13484);
+ assert.equal(clip.readInt16LE(44),0);
+ assert.equal(clip.readInt16LE(clip.length-2),0);
+ assert.match(source,/Isolated final \/m\/ from the saved Gemini/);
 });
 test('all letter games load the fixed audio module',()=>{
  for(const page of ['skola','skola-monstermat','skola-taltaget','skola-bokstavsmagi','skola-bokstavsskogen','skola-monsterpost','skola-ljusparken','skola-monsterraddning','skola-parldykarna','skola-skattjakt']){
