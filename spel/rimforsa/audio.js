@@ -823,7 +823,7 @@
   // Tal startas bara efter spelarens klick och med spelljudet aktiverat.
   // Samma repliker finns alltid kvar som text, även utan svensk systemröst.
   let speechToken=0,npcRecording=null,npcTimer=null,npcUtterance=null;
-  const npcRecordings=Object.freeze({});
+  const npcRecordings=Object.freeze({"Hej Lage! Jag är på väg till Hackelhallen. Vill du spela boll?":"npc-audio/maja-1.wav","Det finns guldmynt gömda längs stigarna. Har du hittat några?":"npc-audio/maja-2.wav","Jag såg ett troll borta vid den stora stenen!":"npc-audio/maja-3.wav","Hej! Jag tycker om att leka på förskolan.":"npc-audio/oliver-1.wav","Jag kan springa fort, men du har en bil!":"npc-audio/oliver-2.wav","Akta bajskorvarna så du inte tappar ett hjärta.":"npc-audio/oliver-3.wav","Hallå Lage! Jag ska handla på ICA.":"npc-audio/saga-1.wav","Jag undrar vilken glass som är godast, päron eller vanilj?":"npc-audio/saga-2.wav","Jag har hört att det finns ett båtäventyr på Åsunden.":"npc-audio/saga-3.wav"});
   const npcVoices={
     maja:{rate:1.00,pitch:1.24},
     oliver:{rate:.92,pitch:.91},
