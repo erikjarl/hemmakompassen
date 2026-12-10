@@ -822,43 +822,68 @@
   }
   // Tal startas bara efter spelarens klick och med spelljudet aktiverat.
   // Samma repliker finns alltid kvar som text, även utan svensk systemröst.
-  let speechToken=0;
+  let speechToken=0,npcRecording=null,npcTimer=null,npcUtterance=null;
+  const npcRecordings=Object.freeze({});
   const npcVoices={
     maja:{rate:1.00,pitch:1.24},
     oliver:{rate:.92,pitch:.91},
     saga:{rate:.95,pitch:1.12}
   };
   function speechMusicVolume(value){
-    if(master&&ctx&&enabled){
-      master.gain.setTargetAtTime(value,now(),.14);
-    }
+    if(master&&ctx&&enabled)master.gain.setTargetAtTime(value,now(),.14);
+  }
+  function clearNpcTimer(){if(npcTimer!==null){root.clearTimeout(npcTimer);npcTimer=null;}}
+  function clearNpcRecording(){
+    if(!npcRecording)return;
+    const a=npcRecording;npcRecording=null;
+    a.onplaying=a.onended=a.onerror=a.ontimeupdate=null;
+    try{a.pause();a.removeAttribute('src');a.load();}catch(_){}
   }
   function stopSpeech(){
-    speechToken++;
+    speechToken++;clearNpcTimer();clearNpcRecording();
+    if(npcUtterance){npcUtterance.onstart=npcUtterance.onend=npcUtterance.onerror=null;npcUtterance=null;}
     if(root.speechSynthesis&&typeof root.speechSynthesis.cancel==='function'){
       try{root.speechSynthesis.cancel();}catch(_){}
     }
-    // Ingen bakgrundsmusik får ligga kvar på nedskruvad nivå efter dialogen.
     speechMusicVolume(volume);
   }
   function speak(text,speaker){
-    if(!enabled||hidden||scene!=='land'||!ctx||ctx.state!=='running'||!root.speechSynthesis||!root.SpeechSynthesisUtterance)return false;
+    if(!enabled||hidden||scene!=='land'||!ctx||ctx.state!=='running')return false;
     const words=String(text||'').trim();
     if(!words)return false;
     stopSpeech();
     const token=speechToken,profile=npcVoices[speaker]||{rate:.91,pitch:1};
+    const active=()=>token===speechToken;
+    const finish=()=>{if(active()){clearNpcTimer();clearNpcRecording();npcUtterance=null;speechMusicVolume(volume);}};
+    const arm=(fn,ms)=>{clearNpcTimer();npcTimer=root.setTimeout(()=>{if(active())fn();},ms);};
+    function local(){
+      if(!active())return false;
+      clearNpcTimer();clearNpcRecording();
+      if(!root.speechSynthesis||!root.SpeechSynthesisUtterance){finish();return false;}
+      try{
+        const voices=typeof root.speechSynthesis.getVoices==='function'?root.speechSynthesis.getVoices():[];
+        const swedish=voices.find(v=>v.localService&&/^sv(?:-|_|$)/i.test(v.lang||''));
+        if(!swedish){finish();return false;}
+        const u=new root.SpeechSynthesisUtterance(words);npcUtterance=u;
+        u.lang=swedish.lang||'sv-SE';u.voice=swedish;u.rate=profile.rate;u.pitch=profile.pitch;u.volume=.9;
+        u.onstart=()=>{if(active()&&npcUtterance===u){speechMusicVolume(volume*.20);arm(stopSpeech,30000);}};
+        u.onend=u.onerror=()=>{if(active()&&npcUtterance===u)finish();};
+        arm(stopSpeech,10000);root.speechSynthesis.speak(u);return true;
+      }catch(_){finish();return false;}
+    }
+    const file=Object.hasOwn(npcRecordings,words)?npcRecordings[words]:null;
+    if(typeof file!=='string'||!/^npc-audio\/[a-z0-9-]+\.wav$/.test(file)||typeof root.Audio!=='function')return local();
     try{
-      const utterance=new root.SpeechSynthesisUtterance(words);
-      utterance.lang='sv-SE';utterance.rate=profile.rate;utterance.pitch=profile.pitch;utterance.volume=.9;
-      const voices=typeof root.speechSynthesis.getVoices==='function'?root.speechSynthesis.getVoices():[];
-      const swedish=voices.find(v=>/^sv(?:-|_)/i.test(v.lang));
-      if(swedish)utterance.voice=swedish;
-      utterance.onstart=()=>{if(token===speechToken)speechMusicVolume(volume*.20);};
-      const finish=()=>{if(token===speechToken)speechMusicVolume(volume);};
-      utterance.onend=finish;utterance.onerror=finish;
-      root.speechSynthesis.speak(utterance);
-      return true;
-    }catch(_){speechMusicVolume(volume);return false;}
+      const a=new root.Audio('./'+file);npcRecording=a;
+      const current=()=>active()&&npcRecording===a;
+      const fallback=()=>{if(current())local();};
+      let progress=0;
+      a.volume=.9;
+      a.onplaying=()=>{if(current())speechMusicVolume(volume*.20);};
+      a.ontimeupdate=()=>{if(current()&&a.currentTime>progress){progress=a.currentTime;arm(fallback,10000);}};
+      a.onended=()=>{if(current())finish();};a.onerror=fallback;
+      arm(fallback,10000);Promise.resolve(a.play()).catch(fallback);return true;
+    }catch(_){return local();}
   }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
   root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,stopSpeech,setVisible,status};
