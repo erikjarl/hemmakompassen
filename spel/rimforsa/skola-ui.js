@@ -117,7 +117,7 @@ rearrange.addEventListener('click',()=>{
  const message='Äpplena ligger på ett nytt sätt. Det är fortfarande '+fruitLabel(q.count)+'.';
  feedback.textContent='⭐ '+message;speakQuestion(message);
 });
-function numberTileSpeech(value){return value==='?'?'Här saknas ett tal.':String(value);}
+function numberTileSpeech(value){return value==='?'?'Vilket tal saknas?':String(value);}
 function updateNumberTile(tile,value){tile.textContent=value;tile.setAttribute('aria-label',value==='?'?'Lyssna: här saknas ett tal':'Lyssna på talet '+value);}
 function resetCount(){counted=0;countModel=false;for(const apple of objects.children){if(!apple.classList.contains('count-apple'))continue;apple.setAttribute('aria-label','Räkna ett äpple');apple.setAttribute('aria-pressed','false');apple.classList.remove('counted');delete apple.dataset.countHint;delete apple.dataset.tapCount;}}
 recount.addEventListener('click',()=>{if(!q||q.mode!=='count'||solved||!q.count)return;resetCount();speakQuestion('Räkna igen. Tryck på ett äpple i taget.');});
