@@ -210,7 +210,7 @@ function showNumberSoundModel(){
  if(q.count===0){const empty=emptyBasket();empty.dataset.countHint='0';group.append(empty);}
  model.append(group);
  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';model.append(speaker);
- model.addEventListener('click',()=>speak('Talet är: ... '+q.name+'.'));
+ model.addEventListener('click',()=>speak(String(q.target)));
  objects.setAttribute('role','group');objects.setAttribute('aria-label','Siffra och antal');objects.replaceChildren(model);
 }
 // A tappable model connects capital/lowercase shapes and the spoken example.
@@ -226,7 +226,7 @@ function showLetterModel(){
   example.append(first,document.createTextNode(q.word.slice(1)));model.append(example);
  }
  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');model.append(speaker);
- const message=q.mode==='initial'&&q.word?'Lyssna på ordet: ... '+q.word+'. ... Det börjar med bokstaven: ... '+q.target+'.':'Bokstaven: ... '+q.target+'. ... Stor och liten bokstav.';
+ const message=q.mode==='initial'&&q.word?'Lyssna på ordet: ... '+q.word+'. ... Det börjar med bokstaven: ... '+q.target+'.':q.target+'.';
  model.addEventListener('click',()=>speak(message));
  objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstavshjälp');objects.replaceChildren(model);
 }
