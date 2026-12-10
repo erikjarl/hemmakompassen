@@ -373,3 +373,17 @@ test('The same M recording plays when Web Audio is missing, denied or fails to s
   clips[0].onended();assert.equal(audio.isSpeaking(),false);assert.equal(timers.size,0);
  }
 });
+
+
+test('unique recorded wording tolerates capitalization and omitted punctuation without confusing distinct questions',()=>{
+ const window={};runInNewContext(source,{window});const {recordingFor}=window.LageSchoolAudio;
+ const a={text:'Lyssna noga!',file:'school-audio/one.wav',reviewed:true},b={text:'Lyssna noga?',file:'school-audio/two.wav',reviewed:true};
+ assert.equal(recordingFor('lyssna noga!',[a]),'./'+a.file);
+ assert.equal(recordingFor('Lyssna noga',[a]),'./'+a.file);
+ assert.equal(recordingFor('Lyssna noga?',[a]),null);
+ assert.equal(recordingFor('Lyssna noga',[a,b]),null);
+ assert.equal(recordingFor('Lyssna noga!',[a,b]),'./'+a.file);
+ assert.equal(recordingFor('Lyssna noga',[a,a]),null);
+ assert.equal(recordingFor('Lyssna noga',[{...a,reviewed:false}]),null);
+ assert.equal(recordingFor('M.'),null);assert.equal(recordingFor('Em.'),null);
+});

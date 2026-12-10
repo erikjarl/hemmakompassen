@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ALFABETSHAGE-01 – separat Gemini-baserat Em.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – robust återanvändning av inspelat tal.**
 
 **NÄSTA ROTATIONSPOSITION: ALFABETSHAGE-01 – återstående ljud och spritegrafik.**
 
@@ -62,7 +62,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – Sagans inspelade kapitel återanvänder samma ljudspelare efter första trycket. Endast faktisk uppspelningsprogress skjuter upp felvakten; vid avbrott erbjuds omförsök, enhetsröst eller tyst fortsättning. Två riktade uppspelningstester och syntaxkontroll godkända. M-fix v59 verifierad på den publika skolsidan. Inget nytt Gemini-anrop. Hörbar iPhone-kontroll av sagan kvar; inkorgens status oförändrad.
+**Senaste avslutningsnotis:** 2026-12-10 – Skolans inspelade tal återanvänds för entydigt identiska repliker med annan versalisering eller utelämnat sluttecken; uttryckliga fråge-/satsmarkeringar skiljs åt, M-fonem och Em-namn bevaras. 291 isolerade kontroller godkända; 86 befintliga repliker kan återanvändas utan sluttecken. Skola-audio v60 i samtliga berörda HTML-sidor, permanent regressionstest tillagt. Inget nytt Gemini-anrop. Fullstart/WebKit, fysisk hörbar kontroll och Pages kvar. Inkorg: tre accepterade, ett oklart väntande ärende; inga statusändringar.
 
 ## Kvar att göra – aktiv arbetskö (11)
 

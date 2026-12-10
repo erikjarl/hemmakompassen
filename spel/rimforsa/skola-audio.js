@@ -1451,7 +1451,19 @@ function recordingFor(text,records=approvedRecordings){
  const normalize=t=>typeof t==='string'?t.normalize('NFC').trim().replace(/\s+/gu,' '):null;
  const exact=records.filter(r=>normalize(r?.text)===normalize(text));
  const canonical=standaloneNumber(text)||standaloneLetter(text);
- const matches=exact.length?exact:canonical?records.filter(r=>r?.text===canonical):[];
+ let matches=exact.length?exact:canonical?records.filter(r=>r?.text===canonical):[];
+ // If wording is identical, reuse a unique recording despite capitalization or
+ // omitted final punctuation. Never conflate explicit question/statement marks.
+ if(!matches.length&&!canonical){
+  const cue=normalize(text).toLocaleLowerCase('sv-SE');
+  if(cue){
+   const hasFinal=/[.!?]$/u.test(cue);
+   matches=records.filter(r=>{
+    const candidate=normalize(r?.text)?.toLocaleLowerCase('sv-SE');
+    return candidate&&(candidate===cue||(!hasFinal&&candidate.replace(/[.!?]$/u,'')===cue));
+   });
+  }
+ }
  if(matches.length!==1)return null;
  const r=matches[0];
  return r.reviewed===true&&typeof r.file==='string'&&/^school-audio\/[a-z0-9-]+\.(?:wav|mp3|m4a|ogg)$/.test(r.file)?'./'+r.file:null;
