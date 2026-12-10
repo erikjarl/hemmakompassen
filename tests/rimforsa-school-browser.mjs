@@ -1000,6 +1000,11 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const divePath=(start,goal,blocked)=>{const queue=[[start]],seen=new Set([start]);while(queue.length){const p=queue.shift(),last=p.at(-1);if(last===goal)return p.slice(1);for(let n=0;n<20;n++){if(Math.abs(n%5-last%5)+Math.abs(Math.floor(n/5)-Math.floor(last/5))===1&&!blocked.includes(n)&&!seen.has(n)){seen.add(n);queue.push([...p,n]);}}}throw Error('Unreachable dive cell');};
   for(let i=0;i<5;i++){
    const target=Number(await page.locator('#goal').textContent());diveTargets.push(target);
+   for(const [id,n] of [['goalListen',target],['countListen',0]]){
+    await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#'+id).tap();
+    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]);
+   }
    assert.equal(await page.locator('#count').textContent(),'0');
    const blocked=await page.locator('#board .reef').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
    await page.locator('#hint').tap();
