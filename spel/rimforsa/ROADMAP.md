@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS – Skattjaktens ljudknappar och aktiv röstbatch.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS – Pärldykarnas ljudknappar.**
 
 **NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 19 aktiva fraser väntar på fri kvot.**
 
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Skattjakten har tryckbara mål- och påsantal med direkt befintlig talinspelning (b94ede05). 70 isolerade klick-/ljudkontroller godkända. Tre oanvända inledningsfraser undantas från ny generering och källgrind, historiska ID:n bevarade (dfdfb80c); källgrind mot 13 verkliga spelfiler godkänd, befintlig batch filtreras från 22 till 19 aktiva fraser. 201/220 aktiva skolklipp, saga/NPC oförändrade; permanenta tester 57534422/2c0ab655. Föregående start/WebKit 48481944576 godkänt, bred UI underkänd och assets avbruten. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. Inga Gemini-anrop, ingen ny kvotkontroll; nästa batch väntar på fri kvot. Nästa: verifiera ny CI och fortsätt accepterade ärenden.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS-KVALITET-01: Pärldykarna har tryckbara mål- och insamlade antal med direkt befintlig talinspelning (30cdc572), permanent browserregression 62f32275. 40 isolerade klick-/ljudkontroller och JS-syntax godkända. Föregående start/WebKit 48483911407 och assets 48483911528 godkända; bred UI 48483911401 underkänd. Ny CI/Pages kvar. Inkorg 0 pending, 3 accepted, inga statusändringar. 201/220 aktiva skolklipp; 19 fraser återstår. Inga Gemini-anrop före normal dygnskvotåterställning kl 09 svensk vintertid enligt tidigare dokumentation; ingen ny kvotkontroll eller automatisk omkörning. Nästa: verifiera ny CI och endast vid tillåten fri kvot en avgränsad batch.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
