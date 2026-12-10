@@ -57,7 +57,7 @@ test('interrupted local activation remains guarded across reload and failed retr
 
 test('legacy cloud snapshots restore every monster to the correct ranch home without leaking guest or other account data',()=>{
  const sources=Object.fromEntries(['save-storage.js','ranch-world.js','monsters.js'].map(name=>[name,fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8')]));
- const ids=['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken','slokis','siso','sistba','leegoo','pruchi'];
+ const ids=['dudda','robot','slobido','boba','humpvind','troll','dragon','brobroiljo','robot-macken','slokis','siso','sistba','leegoo','pruchi','letter-a','letter-b'];
  const key=id=>id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+id+'-v1';
  const account='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
  function store(){const m=new Map();return {get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};}
@@ -67,7 +67,7 @@ test('legacy cloud snapshots restore every monster to the correct ranch home wit
   const ranch=window.RimforsaRanchWorld;
   return {slot:window.RimforsaCloudSlot,ranch,monsters:()=>window.RimforsaMonsters.create(window.RimforsaSaveStorage,ranch.canStand,()=>.5,undefined,undefined,ranch.habitat)};
  }
- const sets=[[],...ids.map(id=>[id]),ids.filter((_,i)=>i%2===0),ids.filter(id=>id!=='pruchi'),ids];
+ const sets=[[],...ids.map(id=>[id]),ids.filter((_,i)=>i%2===0),ids.filter(id=>!id.startsWith('letter-')),ids.filter(id=>id!=='pruchi'),ids];
  const local=store();local.setItem(key('dudda'),JSON.stringify({dudda:true}));
  for(const captured of sets){
   const progress=Object.fromEntries(captured.map(id=>[key(id),JSON.stringify({[id]:true})]));
@@ -159,4 +159,23 @@ test('complete magical collections survive account snapshot transfer without lea
  b.slot.activate(other,0,{});b=boot(device,fresh);assert.equal(b.bag.collectedParts().length,0);assert(!b.bag.completedSet('frost-crown'));
  b.slot.activate(id,3,snap);b=boot(device,fresh);assert(b.bag.completedSet('frost-crown'));assert(b.bag.completedSet('forest-lantern'));
  a.slot.deactivate();a=boot(local,session);assert.equal(a.bag.collectedParts().length,1);assert(!a.bag.completedSet('lost-compass'));
+});
+
+
+test('Alphabet monsters speak once on approach, repeat on demand, follow and save independently',()=>{
+ const window={},context={window,Image:class {}};
+ for(const name of ['monsters.js','south-world.js','ranch-world.js'])vm.runInNewContext(readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
+ const api=window.RimforsaMonsters,ranch=window.RimforsaRanchWorld,south=window.RimforsaSouthWorld;
+ const memory=new Map(),storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
+ let region='south';const stand=(x,y)=>(region==='south'?south:ranch).canStand(x,y);const straight=(ax,ay,bx,by)=>{const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)));for(let i=0;i<=n;i++)if(!stand(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true;};
+ const make=()=>api.create(storage,stand,()=>.5,()=>[],straight,ranch.habitat),m=make(),a=m['letter-a'],b=m['letter-b'],encounter=api.letterEncounter(),heard=[];
+ const speak=(letter,automatic)=>{heard.push([letter,automatic]);return true;};const update=(x,y,t,playing=true,clear=true)=>encounter.update(m.all,'south',x,y,playing,()=>clear,t,speak);
+ assert.equal(update(a.x+40,a.y,0),null);assert.equal(update(a.x+20,a.y,900).id,a.id);update(a.x+20,a.y,2000);assert.equal(heard.length,1);
+ update(a.x+45,a.y,3000);update(a.x+20,a.y,4000);assert.equal(heard.length,1);assert(encounter.repeat(speak));assert.deepEqual(heard[1],['A',false]);
+ update(a.x+60,a.y,5000);update(a.x+20,a.y,6000);assert.equal(heard.length,3);assert.equal(update(b.x,b.y,7000,true,false),null);assert.equal(update(b.x,b.y,8000,false),null);assert.equal(heard.length,3);
+ assert.equal(update(b.x,b.y,9000).id,b.id);assert.deepEqual(heard.at(-1),['B',true]);
+ for(const letter of [a,b]){assert(south.canStand(letter.x,letter.y));assert(m.canHypnotize(letter.id,'south',letter.x+10,letter.y));assert(m.open(letter.id));for(let i=0;i<3;i++){m.game.elapsed=i+1;m.game.position=.5;m.strike();}assert.equal(letter.mode,'follow');}
+ region='ranch';const pen=m.pen;m.cross(region,pen.x,pen.y);for(let i=0;i<100;i++)m.update(.05,region,pen.x,pen.y);
+ for(const letter of [a,b]){assert.equal(letter.mode,'collected');assert(ranch.canStand(letter.x,letter.y));assert.equal(JSON.parse(memory.get('rimforsa-monsters-'+letter.id+'-v1'))[letter.id],true);}
+ assert(Math.hypot(a.x-b.x,a.y-b.y)>=72);const again=make();assert.equal(again['letter-a'].mode,'collected');assert.equal(again['letter-b'].mode,'collected');assert.equal(again.dudda.mode,'wild');
 });

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
 const source=readFileSync(new URL('../spel/rimforsa/audio.js',import.meta.url),'utf8');
 
-function audioFixture(){
+function audioFixture(extra={}){
  const clocks=new Map();
  let nextClock=1,starts=0;
  class Param{
@@ -34,7 +34,7 @@ function audioFixture(){
  }
  const window={AudioContext:FakeAudioContext,
    setInterval:(fn,delay)=>{let id=nextClock++;clocks.set(id,{fn,delay});return id;},
-   clearInterval:id=>clocks.delete(id)};
+   clearInterval:id=>clocks.delete(id),...extra};
  vm.runInNewContext(source,{window,Math});
  return {audio:window.RimforsaAudio,clocks,starts:()=>starts};
 }
@@ -222,4 +222,14 @@ test('Hypnosis sounds respect mute and hidden tabs',()=>{
  assert.equal(starts()-before,13);
  audio.setVisible(false);const hidden=starts();
  audio.hypnosisCue('won');assert.equal(starts(),hidden);audio.disable();
+});
+
+
+test('Letter names use existing local school audio, never interrupt automatically, and respect mute',()=>{
+ const clips=[],spoken=[];let counter=0;
+ class Clip{constructor(path){this.path=path;clips.push(this);}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+ const {audio}=audioFixture({Audio:Clip,setTimeout:()=>++counter,clearTimeout(){},SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},speechSynthesis:{speaking:false,getVoices:()=>[{localService:true,lang:'sv-SE'}],speak:u=>spoken.push(u),cancel(){}}});
+ assert.equal(audio.speakLetter('A',true),false);audio.enable();const letters='ABCDEFGHIJKLNOPQRSTUVWXYZÅÄÖ';
+ for(let i=0;i<letters.length;i++){assert(audio.speakLetter(letters[i],true));assert.equal(clips.at(-1).path,'./school-audio/letter-'+String(i+1).padStart(2,'0')+'.wav');assert.equal(audio.speakLetter('A',true),false);clips.at(-1).onended();}
+ assert(audio.speakLetter('M',true));assert.equal(spoken.at(-1).text,'Em.');spoken.at(-1).onend();assert.equal(audio.speakLetter('AA',true),false);audio.disable();assert.equal(audio.speakLetter('B',true),false);
 });
