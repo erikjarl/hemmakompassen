@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
-const source=html.slice(html.indexOf(' function powerMeterState'),html.indexOf(' function refreshQuickPowers'));
+const source=html.slice(html.indexOf(' function powerMeterState'),html.indexOf(' function frostWalkTarget'));
 const state=new Function(source+';return powerMeterState;')();
 test('Active meter empties and cooldown refills to ready',()=>{
  for(const rule of [{duration:12,cooldown:45},{duration:20,cooldown:60}]){
@@ -26,4 +26,21 @@ test('Locked powers never show meters; unlocked meter has accessible state',()=>
  wait=15;refresh();assert(node('frostProgress').value>50);
  found.clear();refresh();assert(node('powerMeters').hidden);
  assert.match(html,/#powerMeters\[hidden\]/);
+});
+
+test('Frost walking assistance uses the live target only while ready, distant and on foot',()=>{
+ const source=html.slice(html.indexOf(' function frostWalkTarget'),html.indexOf(" document.getElementById('walkFrost').addEventListener"));
+ assert.ok(source.includes('function walkToFrostTarget'));
+ for(const playing of [false,true])for(const unlocked of [false,true])for(const inCar of [false,true])for(const inHeli of [false,true])for(const cooldown of [0,5])for(const distance of [null,0,180,181,300])for(const routeOK of [false,true]){
+  const hint=distance===null?null:{id:'pruchi',name:'Pruchi',distance};
+  let routes=0,spoken=0;
+  const notice={textContent:''};
+  const run=new Function('bag','state','powers','region','monsters','worldIsPlaying','document','routeToWildMonster','audio',source+';return walkToFrostTarget()');
+  const result=run({completedSet:()=>unlocked},{inCar,inHeli},{cooldown:()=>cooldown,frostApproach:()=>hint},'bjorkdalen',{all:[],getMonster:id=>({id})},()=>playing,{getElementById:()=>notice},m=>{assert.equal(m.id,'pruchi');routes++;return routeOK;},{speak:()=>spoken++});
+  const allowed=playing&&unlocked&&!inCar&&!inHeli&&!cooldown&&distance!==null&&distance>180;
+  assert.equal(routes,Number(allowed));assert.equal(spoken,Number(allowed));assert.equal(result,allowed&&routeOK);
+  if(allowed)assert.match(notice.textContent,/Pruchi/);
+ }
+ assert.match(html,/id="walkFrost" type="button" hidden/);
+ assert.match(html,/frostWalk.hidden=!frostDestination/);
 });
