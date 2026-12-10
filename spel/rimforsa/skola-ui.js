@@ -226,7 +226,7 @@ function showLetterModel(){
   example.append(first,document.createTextNode(q.word.slice(1)));model.append(example);
  }
  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');model.append(speaker);
- const message=q.mode==='initial'&&q.word?'Lyssna på ordet: ... '+q.word+'. Det börjar med bokstaven: ... '+q.target+'.':'Bokstaven: ... '+q.target+'. Stor och liten bokstav.';
+ const message=q.mode==='initial'&&q.word?'Lyssna på ordet: ... '+q.word+'. ... Det börjar med bokstaven: ... '+q.target+'.':'Bokstaven: ... '+q.target+'. ... Stor och liten bokstav.';
  model.addEventListener('click',()=>speak(message));
  objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstavshjälp');objects.replaceChildren(model);
 }
@@ -311,7 +311,7 @@ function completeCountingModel(){
 // Explain the missing number using its immediate neighbours, after the answer.
 function showSequenceModel(){
  const values=q.display.map((n,i)=>i===q.gap?q.target:String(n)),before=values[q.gap-1],after=values[q.gap+1];
- const message=(before?'Efter '+before+' kommer '+q.target+'. ':'')+(after?'Före '+after+' kommer '+q.target+'. ':'')+'Vi räknar i ordning: ... '+values.join(' ... ')+'.';
+ const message=(before?'Efter talet: ... '+before+'. ... kommer talet: ... '+q.target+'. ... ':'')+(after?'Före talet: ... '+after+'. ... kommer talet: ... '+q.target+'. ... ':'')+'Vi räknar i ordning: ... '+values.join(' ... ')+'.';
  const model=document.createElement('button');model.type='button';model.className='sequence-model';model.setAttribute('aria-label','Lyssna: '+message);
  const line=document.createElement('span');line.className='sequence-model-line';line.setAttribute('aria-hidden','true');
  values.forEach((value,i)=>{

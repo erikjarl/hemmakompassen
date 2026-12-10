@@ -65,7 +65,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=prior,rng);
   const lowerCue=tier>=3&&rng()<.5;
   const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
-  return {mode,target:target.symbol,options,cue:lowerCue?target.symbol.toLocaleLowerCase('sv-SE'):target.symbol,lowerCue,visualPrompt:lowerCue?'Hitta den stora bokstaven!':'Hitta den lilla bokstaven!',prompt:(lowerCue?'Här är en liten bokstav. Hitta samma stora bokstav.':'Här är en stor bokstav. Hitta samma lilla bokstav.'),guide:'Stor och liten bokstav hör ihop. Bokstaven: ... '+target.symbol+'. Titta på paret och försök igen.',success:'Ja! Stor och liten bokstav: ... '+target.symbol+'.'};
+  return {mode,target:target.symbol,options,cue:lowerCue?target.symbol.toLocaleLowerCase('sv-SE'):target.symbol,lowerCue,visualPrompt:lowerCue?'Hitta den stora bokstaven!':'Hitta den lilla bokstaven!',prompt:(lowerCue?'Här är en liten bokstav. Hitta samma stora bokstav.':'Här är en stor bokstav. Hitta samma lilla bokstav.'),guide:'Stor och liten bokstav hör ihop. Bokstaven: ... '+target.symbol+'. ... Titta på paret och försök igen.',success:'Ja! Stor och liten bokstav: ... '+target.symbol+'.'};
  }
  if(mode==='initial'){
   const pool=initialAlphabet.slice(0,[3,5,8,16,24][tier-1]);
