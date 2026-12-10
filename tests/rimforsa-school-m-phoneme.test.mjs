@@ -277,3 +277,14 @@ test('quantity and comparison feedback reuse recorded numbers',()=>{
   if(mode==='compare'){assert.equal(recordingFor(g[1]),number(q.groups[0]));assert.equal(recordingFor(g[3]),number(q.groups[1]));assert.equal(recordingFor(g[4]),recordingFor(q.prompt));}else if(mode==='equal'){assert.equal(recordingFor(g[1]),number(q.count));assert.equal(recordingFor(v[1]),number(q.count));assert.equal(recordingFor(v[3]),number(q.count));}else{if(mode==='quantity')assert.equal(recordingFor(g[0]),'./school-audio/quantity-intro.wav');assert.equal(recordingFor(mode==='quantity'?g[1]:g.at(-1)),number(q.count));assert.equal(q.count<=1?recordingFor(q.success):recordingFor(v.at(-1)),q.count===0?'./school-audio/count-zero-correct.wav':q.count===1?'./school-audio/count-one-correct.wav':number(q.count));}
  }
 });
+
+
+test('letter adventures reuse recorded question and word prompts',()=>{
+ const window={};runInNewContext(source,{window});const {recordingFor,speechSegments}=window.LageSchoolAudio;
+ const page=n=>readFileSync(new URL('../spel/rimforsa/skola-'+n+'.html',import.meta.url),'utf8');const fn=(s,n)=>s.split('\n').find(x=>x.startsWith('function '+n+'('));
+ const names={A:'a',O:'o',M:'em',S:'ess',L:'ell'};for(const id of Object.keys(names)){
+ const task=()=>({id,target:id});const f=runInNewContext(fn(page('bokstavsskogen'),'question')+';question()', {task,letterSpeech:id=>names[id]+'.'});const m=runInNewContext(fn(page('bokstavsmagi'),'words')+';words()', {task,names});for(const line of [f,m]){const seg=speechSegments(line);assert.equal(recordingFor(seg[0]),'./school-audio/letter-question.wav');assert.ok(id==='M'?seg.includes('[[phoneme-m]]'):recordingFor(seg[1]));}}
+ const groups=[{letter:'A',name:'a'},{letter:'M',name:'em'},{letter:'S',name:'ess'},{letter:'B',name:'be'},{letter:'K',name:'kå'}],words={A:'apa',M:'morot',S:'sol',B:'boll',K:'katt'};
+ for(const g of groups)for(const t of groups){const q=runInNewContext(fn(page('monsterpost'),'compareInitial')+';compareInitial(word,t)',{groups,word:words[g.letter],t});assert.equal(q.matches,g.letter===t.letter);assert.equal(recordingFor(speechSegments(q.words)[0]),'./school-audio/initial-question-intro.wav');}
+ assert.equal(recordingFor('Kristallen lyser! Välj nästa kristall.'),'./school-audio/bokstavsmagi-next.wav');
+});
