@@ -8,6 +8,7 @@ test('M and em are a dedicated phoneme rather than ordinary synthesis',()=>{
  const seg=text=>Array.from(window.LageSchoolAudio.speechSegments(text));
  assert.deepEqual(seg('M.'),['[[phoneme-m]]']);
  assert.deepEqual(seg('m.'),['[[phoneme-m]]']);
+ assert.deepEqual(seg('Em.'),['[[phoneme-m]]']);
  assert.deepEqual(seg('Lyssna! ... m.'),['Lyssna!','[[phoneme-m]]']);
  assert.deepEqual(seg('mamma och måne'),['mamma och måne']);
  assert.deepEqual(seg('Bra! em som i måne.'),['Bra!','[[phoneme-m]]','som i måne.']);
@@ -216,7 +217,7 @@ test('zero-position media events cannot postpone a stalled recording fallback',(
 });
 
 test('all integrated recordings tolerate harmless whitespace and Unicode composition',()=>{
- const window={};runInNewContext(source,{window});const records=JSON.parse(source.match(/const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);/)[1]);assert.ok(records.length>=11);for(const r of records){for(const t of [r.text,' '+r.text+'\n',r.text.replace(/ /g,' \n '),r.text.normalize('NFD')])assert.equal(window.LageSchoolAudio.recordingFor(t),'./'+r.file);assert.equal(window.LageSchoolAudio.recordingFor(r.text,[r,r]),null);}
+ const window={};runInNewContext(source,{window});const records=JSON.parse(source.match(/const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);/)[1]);assert.ok(records.length>=11);for(const r of records){if(r.file==='school-audio/alphabet-m-name.wav'){assert.equal(window.LageSchoolAudio.alphabetNameRecording('M',records),'./'+r.file);continue;}for(const t of [r.text,' '+r.text+'\n',r.text.replace(/ /g,' \n '),r.text.normalize('NFD')])assert.equal(window.LageSchoolAudio.recordingFor(t),'./'+r.file);assert.equal(window.LageSchoolAudio.recordingFor(r.text,[r,r]),null);}
 });
 
 test('playing events without real progress cannot postpone the stalled-recording fallback',()=>{
@@ -340,4 +341,35 @@ test('Gemini-derived M letter name is separate from school phoneme',()=>{
  assert.equal(clip.toString('ascii',0,4),'RIFF');assert.equal(clip.readUInt32LE(24),24000);
  assert.equal(clip.readUInt16LE(22),1);assert.equal(clip.readUInt16LE(34),16);assert.equal(clip.readUInt32LE(40),24000);
  assert.equal(clip.length,24044);assert.equal(clip.readInt16LE(44),0);assert.equal(clip.readInt16LE(clip.length-2),0);
+});
+
+test('The same M recording plays when Web Audio is missing, denied or fails to start',async()=>{
+ for(const mode of ['unavailable','denied','decode','start','cancel']){
+  const clips=[],spoken=[],timers=new Map();let seq=0,resolveDecode;
+  class C {
+   constructor(){this.state=mode==='denied'?'suspended':'running';}
+   resume(){return Promise.reject(Error('denied'));}
+   decodeAudioData(){
+    if(mode==='cancel')return new Promise(resolve=>{resolveDecode=resolve;});
+    return mode==='decode'?Promise.reject(Error('decode')):Promise.resolve({});
+   }
+   createBufferSource(){return {connect(){},start(){throw Error('start');},stop(){}};}
+  }
+  const window={AudioContext:mode==='unavailable'?undefined:C,Audio:class{
+   constructor(path){this.path=path;clips.push(this);}
+   play(){return Promise.resolve();}pause(){this.paused=true;}removeAttribute(){}load(){}
+  },atob,SpeechSynthesisUtterance:class{},speechSynthesis:{speak:u=>spoken.push(u),getVoices:()=>[]},
+  setTimeout:(f,ms)=>{timers.set(++seq,{f,ms});return seq;},clearTimeout:id=>timers.delete(id)};
+  runInNewContext(source,{window});
+  const audio=window.LageSchoolAudio.create();
+  assert.equal(audio.say('M.'),true);
+  if(mode==='cancel'){audio.cancel();resolveDecode({});}
+  for(let i=0;i<12;i++)await Promise.resolve();
+  if(mode==='cancel'){assert.equal(clips.length,0);assert.equal(timers.size,0);continue;}
+  assert.equal(clips.length,1,mode);
+  assert.equal(clips[0].path,'data:audio/wav;base64,'+source.match(/const M_CLIP='([^']+)'/)[1]);
+  assert.equal(spoken.length,0);
+  assert.equal(audio.isSpeaking(),true);
+  clips[0].onended();assert.equal(audio.isSpeaking(),false);assert.equal(timers.size,0);
+ }
 });
