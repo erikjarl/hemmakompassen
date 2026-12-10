@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS/SKOLA – Bokstavsskogen, lyssna på bokstäver på avstånd.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS/SKOLA – Bokstavsmagin, repetera rätt bokstav efter löst uppgift.**
 
 **NÄSTA ROTATIONSPOSITION: Återanvänd inspelade segment utan API och verifiera ny CI/accepterade ärenden; 19 aktiva fraser väntar på fri kvot.**
 
@@ -60,7 +60,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-10 – TTS/SKOLA-01: Bokstavsskogen kan spela upp ljudet för en bokstav på avstånd utan att Lage flyttas; intilliggande rutor fungerar fortsatt som gångsteg och den aktuella bokstaven kan repeteras (5c642977). Återläst på main, källkontroll och 803 speglade tillståndsfall godkända; ny browser/Pages och hörbar kontroll kvar. Föregående ändrings start 48491963551 och assets 48491963523 godkända; bred UI 48491963514 stoppades i kontraktstester (53 fel totalt, bland annat odefinierad schysstaDecisionUnverified), separat game-contracts godkänt. Inkorg 0 pending, 3 accepted, inga statusändringar. 201/220 inspelade skolklipp enligt manifest, 19 återstår; inga nya Gemini-anrop. Nästa: verifiera ny CI och endast vid tillåten fri kvot en avgränsad batch.
+**Senaste avslutningsnotis:** 2026-12-10 – TTS/SKOLA-01: Bokstavsmagin låter barnet trycka på rätt bokstav och lyssna igen efter att kristallen tänts; lyssnaknappen repeterar också bokstavsljudet, utan ny poäng eller ändrad progression (bca534ef). Återläst på main, källkontroll och 100 speglade knapp-/tillståndsfall godkända; ny browser/Pages och hörbar kontroll kvar. Föregående start 48494100736 och assets 48494100705 godkända, bred UI 48494100671 underkänd. Inkorg 0 pending, 3 accepted, inga statusändringar. Enligt tidigare manifest 201/220 inspelade skolklipp, 19 återstår; klockan 08.29 före dokumenterad normal kvotåterställning, inga Gemini-anrop. Nästa: verifiera ny CI och endast vid tillåten fri kvot en avgränsad batch.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
