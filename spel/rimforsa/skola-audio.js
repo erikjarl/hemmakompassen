@@ -31,6 +31,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/activity-count.wav",
+    "text": "Räkna. Tryck på äpplena och välj hur många det är.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/activity-equal.wav",
     "text": "Lika många. Hitta korgen med lika många päron som det finns äpplen.",
     "reviewed": true
@@ -106,6 +111,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/bokstavsskogen-intro.wav",
+    "text": "Välkommen till bokstavsskogen! Lyssna på vilken bokstav trollkarlen söker. Gå fram till bokstaven och plocka upp den. Gå tillbaka till trollkarlen och lämna den.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/category-letters.wav",
     "text": "Bokstäver och ord. Här kan du lyssna på bokstäver och ord.",
     "reviewed": true
@@ -118,6 +128,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/compare-least-correct.wav",
     "text": "Ja! Den korgen har färst äpplen.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/compare-least.wav",
+    "text": "Vilken korg har färst äpplen?",
     "reviewed": true
   },
   {
@@ -368,6 +383,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/monsterpost-finish.wav",
     "text": "Hurra! Alla fem paket är framme! Tack för hjälpen!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/monsterpost-intro.wav",
+    "text": "Välkommen till monsterposten! Lyssna på bokstaven som monstret vill ha. Tryck på ett paket för att höra ordet. Välj paketet med rätt första bokstav och lämna posten.",
     "reviewed": true
   },
   {
@@ -938,6 +958,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/skattjakt-finish.wav",
     "text": "Hurra! Du hittade alla fem skatterna!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/skattjakt-intro.wav",
+    "text": "Välkommen till skattjakten! Lyssna på hur många guldmynt du behöver. Tryck på mynten för att lägga dem i påsen. När du har rätt antal kan du öppna kistan.",
     "reviewed": true
   },
   {
