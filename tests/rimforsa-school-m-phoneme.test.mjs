@@ -267,3 +267,13 @@ test('arithmetic questions reuse recorded numbers, steps and results',()=>{
   assert.equal(recordingFor(p[1]),'./school-audio/number-'+q.initial+'.wav');assert.equal(recordingFor(p[3]),'./school-audio/number-'+q.change+'.wav');assert.equal(recordingFor(p[4]),'./school-audio/'+mode+'-step.wav');assert.equal(recordingFor(g[1]),'./school-audio/number-'+q.total+'.wav');assert.ok(q.total<=1?recordingFor(q.success):recordingFor(speechSegments(q.success).at(-1)));
  }
 });
+
+
+test('quantity and comparison feedback reuse recorded numbers',()=>{
+ const window={};runInNewContext(source,{window});runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});
+ const {recordingFor,speechSegments}=window.LageSchoolAudio;let seed=7654321;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};const number=n=>'./school-audio/number-'+n+'.wav';
+ for(const mode of ['equal','quantity','compare','count'])for(let level=1;level<=3;level++)for(let i=0;i<200;i++){
+  const q=window.LageSchoolContent.question(mode,level,rng),g=speechSegments(q.guide),v=speechSegments(q.success);
+  if(mode==='compare'){assert.equal(recordingFor(g[1]),number(q.groups[0]));assert.equal(recordingFor(g[3]),number(q.groups[1]));assert.equal(recordingFor(g[4]),recordingFor(q.prompt));}else if(mode==='equal'){assert.equal(recordingFor(g[1]),number(q.count));assert.equal(recordingFor(v[1]),number(q.count));assert.equal(recordingFor(v[3]),number(q.count));}else{if(mode==='quantity')assert.equal(recordingFor(g[0]),'./school-audio/quantity-intro.wav');assert.equal(recordingFor(mode==='quantity'?g[1]:g.at(-1)),number(q.count));assert.equal(q.count<=1?recordingFor(q.success):recordingFor(v.at(-1)),q.count===0?'./school-audio/count-zero-correct.wav':q.count===1?'./school-audio/count-one-correct.wav':number(q.count));}
+ }
+});

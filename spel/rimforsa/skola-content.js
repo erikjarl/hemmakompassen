@@ -50,7 +50,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const target=choose(pool,previous,x=>x,x=>Number(x)===0||Number(x)>prior,rng),count=Number(target);
   const distractors=pool.filter(x=>x!==target).sort((a,b)=>Math.abs(Number(a)-count)-Math.abs(Number(b)-count)).slice(0,2);
   const options=shuffle([target,...distractors],rng),label=count===0?'inga äpplen och inga päron':count===1?'ett äpple och ett päron':count+' äpplen och '+count+' päron';
-  return {mode,target,options,count,visualPrompt:'Hitta lika många!',prompt:'Titta på äpplena. Vilken korg har lika många päron som det finns äpplen?',guide:count===0?'Äppelkorgen är tom. Hitta den tomma päronkorgen. Noll och noll är lika många.':'Räkna äpplena och päronen, ett i taget. Hitta korgen med lika många. Det ska vara '+label+'.',success:'Ja! '+label+'. Det är lika många!'};
+  return {mode,target,options,count,visualPrompt:'Hitta lika många!',prompt:'Titta på äpplena. Vilken korg har lika många päron som det finns äpplen?',guide:['Räkna äpplena och päronen, ett i taget. Antal äpplen:',count+'.','Hitta päronkorgen med samma antal.'].join(' ... '),success:['Ja! Antal äpplen:',count+'.','Antal päron:',count+'.','Det är lika många!'].join(' ... ')};
  }
  if(mode==='quantity'){
   const sizes=[3,5,10],max=sizes[tier-1],prior=tier>1?sizes[tier-2]:0;
@@ -58,7 +58,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const target=choose(pool,previous,x=>x,x=>Number(x)===0||Number(x)>prior,rng),count=Number(target);
   const distractors=pool.filter(x=>x!==target).sort((a,b)=>Math.abs(Number(a)-count)-Math.abs(Number(b)-count)).slice(0,2);
   const options=shuffle([target,...distractors],rng),label=count===0?'noll äpplen':count===1?'ett äpple':count+' äpplen';
-  return {mode,target,options,count,cue:target,visualPrompt:'Hitta rätt antal äpplen!',prompt:['Titta på siffran:',target+'.','Vilken korg har så många äpplen?'].join(' ... '),guide:count===0?'Noll betyder att det inte finns några äpplen. Välj den tomma korgen.':'Räkna äpplena i korgarna. Siffran '+target+' betyder '+label+'. Försök igen.',success:'Ja! '+label+'.'};
+  return {mode,target,options,count,cue:target,visualPrompt:'Hitta rätt antal äpplen!',prompt:['Titta på siffran:',target+'.','Vilken korg har så många äpplen?'].join(' ... '),guide:count===0?'Titta på siffran: ... Noll. ... Noll betyder att det inte finns några äpplen. Välj den tomma korgen.':['Titta på siffran:',target+'.','Räkna äpplena och välj korgen med det antalet.'].join(' ... '),success:count===0?'Ja! Noll äpplen. Korgen är tom.':count===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+target+'.'};
  }
  if(mode==='case'){
   const sizes=[3,5,8,16,29],pool=alphabet.slice(0,sizes[tier-1]),prior=tier>1?sizes[tier-2]:0;
@@ -80,7 +80,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
   const prior=tier>1?[3,5,10][tier-2]:0,pair=choose(pairs,previous,p=>p.a+':'+p.b,p=>Math.max(p.a,p.b)>prior,rng);
   const more=tier===1||rng()<.5,target=(more?pair.a>pair.b:pair.a<pair.b)?'left':'right';
   const word=more?'flest':'färst';
-  return {mode,target,key:pair.a+':'+pair.b,groups:[pair.a,pair.b],options:['left','right'],prompt:more?'Vilken korg har flest äpplen?':'Vilken korg har färst äpplen?',guide:'Här är '+pair.a+' äpplen, och där är '+pair.b+'. Välj korgen med '+word+' äpplen.',success:more?'Ja! Den korgen har flest äpplen.':'Ja! Den korgen har färst äpplen.'};
+  return {mode,target,key:pair.a+':'+pair.b,groups:[pair.a,pair.b],options:['left','right'],prompt:more?'Vilken korg har flest äpplen?':'Vilken korg har färst äpplen?',guide:['Antal äpplen i vänstra korgen:',pair.a+'.','Antal äpplen i högra korgen:',pair.b+'.',more?'Vilken korg har flest äpplen?':'Vilken korg har färst äpplen?'].join(' ... '),success:more?'Ja! Den korgen har flest äpplen.':'Ja! Den korgen har färst äpplen.'};
  }
  if(mode==='add'||mode==='subtract'){
   const max=[3,5,10][tier-1],pairs=[],add=mode==='add';
@@ -94,7 +94,7 @@ function question(mode,level=1,rng=Math.random,previous=null){
  const prior=tier>1?(mode==='count'?[3,5,10]:[3,5,8,16,29])[tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>mode==='count'?(Number(x.symbol)===0||Number(x.symbol)>prior):pool.indexOf(x)>=prior,rng);
  const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
  const count=mode==='count'?Number(target.symbol):0;
- return {mode,target:target.symbol,options,count,visualPrompt:mode==='letter'?'Lyssna! Vilken bokstav hör du?':undefined,prompt:mode==='count'?'Räkna äpplena. Vilken siffra visar hur många det är?':letterQuestionIntro+' ... '+target.symbol+'.',guide:mode==='count'?(count===0?'Korgen är tom. Noll betyder inga äpplen. Hitta siffran: ... Noll.':count===1?'Räkna ett äpple i taget. Det är ett äpple. Hitta siffran: ... Ett.':'Räkna ett äpple i taget. Det är '+count+' äpplen. Hitta siffran: ... '+count+'.'):'Titta här. Bokstaven: ... '+target.symbol+'. ... Hitta samma bokstav.',success:mode==='count'?(count===0?'Ja! Noll äpplen. Korgen är tom.':count===1?'Ja! Ett äpple.':'Ja! '+count+' äpplen.'):'Ja! Det är bokstaven: ... '+target.symbol+'.'};
+ return {mode,target:target.symbol,options,count,visualPrompt:mode==='letter'?'Lyssna! Vilken bokstav hör du?':undefined,prompt:mode==='count'?'Räkna äpplena. Vilken siffra visar hur många det är?':letterQuestionIntro+' ... '+target.symbol+'.',guide:mode==='count'?(count===0?'Korgen är tom. Noll betyder inga äpplen. Hitta siffran: ... Noll.':count===1?'Räkna ett äpple i taget. Det är ett äpple. Hitta siffran: ... Ett.':'Räkna ett äpple i taget. Det är '+count+' äpplen. Hitta siffran: ... '+count+'.'):'Titta här. Bokstaven: ... '+target.symbol+'. ... Hitta samma bokstav.',success:mode==='count'?(count===0?'Ja! Noll äpplen. Korgen är tom.':count===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+count+'.'):'Ja! Det är bokstaven: ... '+target.symbol+'.'};
 }
 root.LageSchoolContent={question};
 })(typeof window!=='undefined'?window:globalThis);
