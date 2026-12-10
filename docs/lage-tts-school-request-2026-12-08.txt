@@ -1,2 +1,5 @@
 2026-12-10: first actual API attempt after successful offline tests 48500712508; previous workflow stopped before API. One batch of 19 active missing public phrases only, preserve raw audio, no automatic retry or billing change.
 factory-build,factory-wake,factory-tens,factory-value,factory-ones,math-plus,math-result,feedback-right,feedback-good,factory-free,train-find,plate-fill,pearl-goal,pearl-collected,pearl-home,treasure-goal,treasure-open,treasure-bag,treasure-right
+
+2026-12-10: one new batch of 26 fixed public school guidance cues; preserve raw recording, no automatic retry or billing change.
+guide-count-correct,guide-count-step,guide-count-find,guide-math-initial,guide-add-many,guide-subtract-many,guide-add-result,guide-subtract-result,guide-compare-left,guide-compare-right,guide-equal-count,guide-equal-find,guide-equal-pears,guide-equal-success,guide-quantity-count,guide-sequence-order,guide-sequence-answer,guide-number-sound,guide-letter-look,guide-letter-match,guide-letter-success,guide-initial-answer,guide-initial-retry,guide-case-retry,guide-case-match,guide-case-success
