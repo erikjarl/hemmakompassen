@@ -91,6 +91,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/adventures-factory.wav",
+    "text": "Du kan också bygga tal och väcka robotar i Talfabriken. Tryck på högtalaren bredvid ett äventyr för att höra mer.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/adventures.wav",
     "text": "Välj ett äventyr! Du kan dyka efter pärlor, gå i bokstavsskogen, mata monster, åka tåg, leta skatter, rädda monster, trolla med bokstäver, dela ut post eller tända lyktor. Om du vill kan jag välja ett äventyr åt dig.",
     "reviewed": true
@@ -513,6 +518,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/lowercase.wav",
     "text": "Här är en stor bokstav. Hitta samma lilla bokstav.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/math-minus.wav",
+    "text": "Minus.",
     "reviewed": true
   },
   {
@@ -1143,6 +1153,21 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/resume.wav",
     "text": "Vill du fortsätta där du var? Tryck på pilen. Du kan också välja en annan övning.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/sequence-after.wav",
+    "text": "Efter talet:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/sequence-before.wav",
+    "text": "Före talet:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/sequence-comes.wav",
+    "text": "kommer talet:",
     "reviewed": true
   },
   {
