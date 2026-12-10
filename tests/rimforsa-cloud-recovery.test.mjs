@@ -164,7 +164,7 @@ test('complete magical collections survive account snapshot transfer without lea
 
 test('Alphabet monsters speak once on approach, repeat on demand, follow and save independently',()=>{
  const window={},context={window,Image:class {}};
- for(const name of ['monsters.js','south-world.js','ranch-world.js'])vm.runInNewContext(readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
+ for(const name of ['monsters.js','south-world.js','ranch-world.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
  const api=window.RimforsaMonsters,ranch=window.RimforsaRanchWorld,south=window.RimforsaSouthWorld;
  const memory=new Map(),storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
  let region='south';const stand=(x,y)=>(region==='south'?south:ranch).canStand(x,y);const straight=(ax,ay,bx,by)=>{const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)));for(let i=0;i<=n;i++)if(!stand(ax+(bx-ax)*i/n,ay+(by-ay)*i/n))return false;return true;};
