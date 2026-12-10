@@ -6,7 +6,7 @@ test('Fixed school lines and reusable vocabulary match real game text and approv
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8'),content=readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8');
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt','talfabriken'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
- checkSources(ui,content,audio,...mini);assert.equal(entries.length,223);assert.equal(new Set(entries.map(e=>e[0])).size,223);
+ checkSources(ui,content,audio,...mini);assert.equal(entries.length,249);assert.equal(new Set(entries.map(e=>e[0])).size,249);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -63,7 +63,7 @@ test('Number sequences reuse fixed instructions and number clips without reveali
  for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
   const q=window.LageSchoolContent.question('sequence',level,()=>seed/100);
   const segments=window.LageSchoolAudio.speechSegments(q.prompt);
-  assert.deepEqual(segments,['Titta på talraden.',...q.display.map(n=>n===null?'Här saknas ett tal.':n+'.'),'Vilket tal saknas?']);
+  assert.deepEqual(segments,['Titta på talraden.',...q.display.map(n=>n===null?'Vilket tal saknas?':n+'.'),...(q.gap===q.display.length-1?[]:['Vilket tal saknas?'])]);
   assert.ok(!segments.includes(q.target+'.'));
  }
 });
@@ -120,3 +120,13 @@ test('Treasure and pearl collection reuse standalone number recordings without c
 });
 
 test('Twenty-four reusable numbers use one ordered request',()=>{const batch=selectBatch(Array.from({length:24},(_,i)=>'number-'+(i+3)).join(','));const body=schoolBatchRequest(batch);assert.deepEqual(body.input[0].content[0].text.split('\n'),batch.map(e=>e[1]));assert.match(body.input[0].content[0].annotations[0].style,/two full seconds/);assert.equal(entries.find(e=>e[0]==='number-24')[1],'Tjugofyra.');assert.equal(entries.find(e=>e[0]==='number-100')[1],'Hundra.');assert.throws(()=>selectBatch(Array.from({length:31},(_,i)=>'number-'+i).join(',')));});
+
+
+test('Number listening correct feedback is entirely prerecorded',()=>{
+ const window={};for(const file of ['skola-content.js','skola-audio.js'])new Function('window',readFileSync(new URL('../spel/rimforsa/'+file,import.meta.url),'utf8'))(window);
+ for(let level=1;level<=3;level++)for(let seed=0;seed<100;seed++){
+  const q=window.LageSchoolContent.question('numberSound',level,()=>seed/100);
+  const segments=window.LageSchoolAudio.speechSegments(q.success);
+  assert.equal(segments[0],'Rätt!');assert.equal(segments.length,2);assert.ok(segments.every(s=>window.LageSchoolAudio.recordingFor(s)));
+ }
+});
