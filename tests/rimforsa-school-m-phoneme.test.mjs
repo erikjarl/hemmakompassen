@@ -307,9 +307,9 @@ test('letter and sequence models isolate recorded cues',()=>{
 
 
 test('equality and comparison explanations use recorded basket counts and difference',()=>{
- const window={};runInNewContext(source,{window});const {recordingFor,speechSegments}=window.LageSchoolAudio;const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const eq=ui.split('\n').find(x=>x.includes("const spoken=[message,'Antal äpplen:'"));const cmp=ui.split('\n').find(x=>x.includes("const spoken=[message,'Antal äpplen till vänster:'"));const number=n=>'./school-audio/number-'+n+'.wav';
- for(let n=0;n<=10;n++){const seg=speechSegments(runInNewContext(eq+';spoken',{n,message:'Förklaring.'}));for(const i of [2,4])assert.equal(recordingFor(seg[i]),number(n));}
- for(let left=0;left<=10;left++)for(let right=0;right<=10;right++)if(left!==right){const extra=Math.abs(left-right),seg=speechSegments(runInNewContext(cmp+';spoken',{left,right,extra,message:'Förklaring.'}));for(const [i,n] of [[2,left],[4,right],[6,extra]])assert.equal(recordingFor(seg[i]),number(n));}
+ const window={};runInNewContext(source,{window});const {recordingFor,speechSegments}=window.LageSchoolAudio;const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const eq=ui.split('\n').find(x=>x.includes("const spoken=['Antal äpplen i korgen:'"));const cmp=ui.split('\n').find(x=>x.includes("const spoken=['Antal äpplen i vänstra korgen:'"));const number=n=>'./school-audio/number-'+n+'.wav';
+ for(let n=0;n<=10;n++){const seg=speechSegments(runInNewContext(eq+';spoken',{n,message:'Förklaring.'}));for(const i of [1,3])assert.equal(recordingFor(seg[i]),number(n));}
+ for(let left=0;left<=10;left++)for(let right=0;right<=10;right++)if(left!==right){const extra=Math.abs(left-right),seg=speechSegments(runInNewContext(cmp+';spoken',{left,right,extra,message:'Förklaring.'}));for(const [i,n] of [[1,left],[3,right],[5,extra]])assert.equal(recordingFor(seg[i]),number(n));}
 });
 
 test('five math guidance paths reuse recorded phrases and numbers',()=>{
