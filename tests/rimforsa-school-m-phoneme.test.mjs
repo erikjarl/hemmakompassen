@@ -407,3 +407,19 @@ test('expired M watchdog cannot interrupt the next recorded number',async()=>{
  stale();assert.equal(clips.length,1);clips[0].onended();
  assert.equal(audio.isSpeaking(),false);assert.equal(timers.size,0);
 });
+
+test('Talfabriken robot repair uses recorded target and only incorrect place values',()=>{
+ const window={};runInNewContext(source,{window});const api=window.LageSchoolAudio;
+ const page=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
+ const code=page.slice(page.indexOf('function word('),page.indexOf('let digits='))+page.slice(page.indexOf('function repairAdvice('),page.indexOf('function render(){'));
+ const repair=runInNewContext(code+';repairSpeech');
+ const number=n=>'./school-audio/number-'+n+'.wav';
+ for(let t=10;t<100;t++)for(let d=0;d<100;d++){
+  if(t===d)continue;
+  const ds=[Math.floor(d/10),d%10],want=['./school-audio/factory-build.wav',number(t)];
+  if(ds[0]!==Math.floor(t/10))want.push('./school-audio/factory-tens.wav',number(Math.floor(t/10)));
+  if(ds[1]!==t%10)want.push('./school-audio/factory-ones.wav',number(t%10));
+  assert.deepEqual(Array.from(api.speechSegments(repair(ds,t)),x=>api.recordingFor(x)),want);
+ }
+ assert.ok(page.includes('speak(repairSpeech(digits,target()));'));
+});
