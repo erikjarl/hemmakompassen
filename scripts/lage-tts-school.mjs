@@ -292,7 +292,7 @@ export const entries=Object.freeze([
  ["phoneme-j","[[phoneme-j]]"],
  ["phoneme-r","[[phoneme-r]]"],
  ["phoneme-v","[[phoneme-v]]"],
- ...["b","d","p","t","g","k"].map(c=>["phoneme-"+c,"[[phoneme-"+c+"]]"])
+ ...["b","d","p","t","g","k","a","i","u","y"].map(c=>["phoneme-"+c,"[[phoneme-"+c+"]]"])
 ]
 ].map(Object.freeze));
 const phonemeCues=Object.freeze({
@@ -309,11 +309,18 @@ const phonemeCues=Object.freeze({
  'phoneme-p':['pppp','a single brief Swedish /p/ as in pil, not pe'],
  'phoneme-t':['tttt','a single brief Swedish /t/ as in tak, not te'],
  'phoneme-g':['gggg','a single brief hard Swedish /g/ as in gata, not ge or the soft j sound'],
- 'phoneme-k':['kkkk','a single brief hard Swedish /k/ as in katt, not kå or the soft tj sound']
+ 'phoneme-k':['kkkk','a single brief hard Swedish /k/ as in katt, not kå or the soft tj sound'],
+ 'phoneme-a':['aaaa','the short Swedish a vowel in katt'],
+ 'phoneme-i':['iiii','the short Swedish i vowel in fisk'],
+ 'phoneme-u':['uuuu','the short Swedish u vowel in hund'],
+ 'phoneme-y':['yyyy','the short Swedish y vowel in nyss']
 });
 function phonemeRequest(batch){
  const body=requestBody(),content=body.input[0].content[0];
  content.text=batch.map(([id])=>phonemeCues[id][0]).join('\n');
+ const vowels=batch.every(([id])=>/^phoneme-[aiuy]$/.test(id));
+ if(vowels){content.annotations[0].style+=' For Swedish early phonics, pronounce exactly one short Swedish vowel sound per line, in this order: '+batch.map(([id])=>phonemeCues[id][1]).join('; ')+'. Use the short vowel from the example, not the long alphabet name. The repeated letters are notation only. Do not speak the example words. Leave three full seconds of silence between sounds. No other speech or music.';return body;}
+ if(batch.some(([id])=>/^phoneme-[aiuy]$/.test(id)))throw Error('Do not mix vowels and consonants');
  const stops=batch.every(([id])=>/^phoneme-[bdgkpt]$/.test(id));
  if(stops){content.annotations[0].style+=' For Swedish early phonics, produce exactly one short natural consonant release per line, in this order: '+batch.map(([id])=>phonemeCues[id][1]).join('; ')+'. Do not repeat, stretch or add a vowel to a stop. The repeated letters are notation only. Leave three seconds of silence between releases. Never say letter names, words, instructions, or music.';return body;}
  if(batch.some(([id])=>/^phoneme-[bdgkpt]$/.test(id)))throw Error('Do not mix stop and sustained sounds');
