@@ -283,15 +283,34 @@ export const entries=Object.freeze([
  ["alphabet-escape-clue","Bokstavsmonstret är ute på äventyr! Leta i Södra skogen vid Helvetets portar. Hypnotisera det igen och ta det hem till Monsterranchen."],
  ["bokstavsskogen-find","Gå fram till den bokstaven och plocka upp den. Lämna den hos trollkarlen."],
  ["bokstavsmagi-retry","Prova igen. Lyssna på bokstaven:"],
- ["bokstavsmagi-highlight","Titta på den lysande bokstaven."]
+ ["bokstavsmagi-highlight","Titta på den lysande bokstaven."],
+ ["phoneme-f","[[phoneme-f]]"],
+ ["phoneme-l","[[phoneme-l]]"],
+ ["phoneme-n","[[phoneme-n]]"],
+ ["phoneme-s","[[phoneme-s]]"]
 ]
 ].map(Object.freeze));
+const phonemeCues=Object.freeze({
+ 'phoneme-f':['ffff','/f/ as at the beginning of Swedish fisk'],
+ 'phoneme-l':['llll','/l/ as at the beginning of Swedish lejon'],
+ 'phoneme-n':['nnnn','/n/ as at the beginning of Swedish nos'],
+ 'phoneme-s':['ssss','/s/ as at the beginning of Swedish säl']
+});
+function phonemeRequest(batch){
+ const body=requestBody(),content=body.input[0].content[0];
+ content.text=batch.map(([id])=>phonemeCues[id][0]).join('\n');
+ content.annotations[0].style+=' For Swedish early phonics, pronounce ONLY the sustained consonant sounds, never the letter names. In this exact order: '+batch.map(([id])=>phonemeCues[id][1]).join('; ')+'. Each sound lasts about half a second. No vowels before or after a consonant. Never say the example words or the instructions. Leave two full seconds of silence between sounds. No other speech, music or effects.';
+ return body;
+}
 export function schoolRequest(id){
  const entry=entries.find(e=>e[0]===id);if(!entry)throw Error('Unknown fixed instruction');
+ if(Object.hasOwn(phonemeCues,id))return phonemeRequest([entry]);
  const body=requestBody();body.input[0].content[0].text=entry[1];return body;
 }
 export function schoolBatchRequest(batch){
  if(!Array.isArray(batch)||!batch.length||batch.length>30||batch.some(([id,line])=>!entries.some(e=>e[0]===id&&e[1]===line)))throw Error('Invalid fixed batch');
+ const sounds=batch.filter(([id])=>Object.hasOwn(phonemeCues,id));
+ if(sounds.length){if(sounds.length!==batch.length)throw Error('Do not mix phonemes and spoken phrases');return phonemeRequest(batch);}
  if(batch.length===1)return schoolRequest(batch[0][0]);
  const body=requestBody(),content=body.input[0].content[0];
  content.text=batch.map(e=>e[1]).join('\n');
