@@ -1321,6 +1321,26 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/phoneme-f.wav",
+    "text": "[[phoneme-f]]",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/phoneme-l.wav",
+    "text": "[[phoneme-l]]",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/phoneme-n.wav",
+    "text": "[[phoneme-n]]",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/phoneme-s.wav",
+    "text": "[[phoneme-s]]",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/plate-fill.wav",
     "text": "Lägg maten på tallriken.",
     "reviewed": true
