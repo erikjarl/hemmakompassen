@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ALFABETSHAGE-01 – uppläst omprov med bokstavsrepetition.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – inspelade robotledtrådar.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-01/TTS-KVALITET-01 – återstående fasta ljud.**
+**NÄSTA ROTATIONSPOSITION: ALFABETSHAGE-01 – spelbarhet och återstående ljud.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik] Monsterindex visar Björkdalen för Pruchi och kartdel för övriga vilda monster (9884dfe5), 15 isolerade snapshot-kontroller, mobilbrowserassertioner 7ad99da9; ny CI kvar. Lokal indexgenväg b33985e0; 216 isolerade knappvillkor, simulerad individuell fångst/följe/sparning/omladdning godkända. Permanent touch-/portal-/sparbrowserprov 2c2f000c, CI kvar. Oberoende start 48457042994 med individuell touchfångst, sex portaler och gästsparning/omladdning godkänd; served assets 48457030801 godkänd. Verkligt konto och visuell kontroll kvar.
@@ -62,7 +62,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-11 – ALFABETSHAGE-01: vid fel bildval läses valt bildord och vägledning upp, sedan repeteras det sökta bokstavsnamnet utan att avslöja rätt bild; stopp om dialogen stängs eller annat monster väljs. Kod 08bce4d1, permanent regression 42521f0f, 145 isolerade sekvensprov för alla 29 bokstäver och sju inline-syntaxkontroller godkända. Föregående M-fix oberoende start 48737718747 success, bred UI 48737718826 failure, assets avbruten. Råbatch 16422733447 finns kvar; tidigare återvinning av Chinchilla/Giraff/Varg otillräcklig, reservröst bevarad. Inga nya Gemini-anrop, inga nya inspelningar eller kartbilder. Inkorg ett otydligt pending och tre accepted, inga statusändringar. Ny browser/Pages och hörbar fysisk kontroll kvar.
+**Senaste avslutningsnotis:** 2026-12-11 – Talfabriken: inspelade ledtrådar för felaktiga tiotal och ental samt uppdragsstart. Kod 02a6b412, regression 2891307f. 8910 kombinationer med faktiska svenska talord verifierade. Föregående speltester 246/246 godkända. Bred CI stoppad utanför spelet. Inkorg oförändrad. Inga nya Gemini-anrop eller kartbilder. Ny publicering och fysisk ljudkontroll kvar.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
