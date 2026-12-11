@@ -418,6 +418,17 @@
     tone(783.99,t+.06,.13,.04,'square');
     tone(130.81,t+.12,.22,.04,'triangle');
   }
+  // Kopp's warning and splash are independent of whether the attack hits.
+  function coffeeAttack(kind){
+    if(!enabled||!ctx||hidden||ctx.state!=='running'||scene!=='land')return;
+    const t=now()+.01;
+    if(kind==='charge'){
+      [220,294,370,494].forEach((f,i)=>tone(f,t+i*.12,.105,.032,'sine'));
+    }else if(kind==='wave'){
+      [520,350,230].forEach((f,i)=>tone(f,t+i*.045,.095,.044-i*.009,'triangle'));
+      tone(130,t+.07,.16,.026,'sine');
+    }
+  }
   function coin(){
     if(!enabled||!ctx||hidden)return;
     const t=now()+.01;
@@ -900,5 +911,5 @@
     return speak(letter==='M'?'Em.':(names[letter]||letter)+'.','letter',file,onComplete);
   }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
-  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
+  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coffeeAttack,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
 })(window);

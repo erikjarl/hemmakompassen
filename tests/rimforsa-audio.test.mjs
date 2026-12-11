@@ -347,3 +347,22 @@ test('Alphabet narration continues exactly once after failed recording or local 
   assert.equal(timers.size,0,mode);audio.disable();
  }
 });
+
+test('Kopp attack sounds respect sound settings and trigger only at pose transitions',()=>{
+ const {audio,starts}=audioFixture();
+ let n=starts();audio.coffeeAttack('charge');assert.equal(starts(),n);
+ audio.enable();n=starts();audio.coffeeAttack('charge');assert.equal(starts()-n,4);
+ n=starts();audio.coffeeAttack('wave');assert.equal(starts()-n,4);
+ n=starts();audio.coffeeAttack('unknown');assert.equal(starts(),n);
+ audio.setVisible(false);n=starts();audio.coffeeAttack('charge');audio.coffeeAttack('wave');assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();audio.coffeeAttack('wave');assert.equal(starts(),n);
+ audio.disable();n=starts();audio.coffeeAttack('wave');assert.equal(starts(),n);
+ const body=html.slice(html.indexOf('function checkKoppAttackSound('),html.indexOf('function checkNewMonsterAttack('));
+ const cues=[],m={ready:true,mode:'wild',region:'bjorkdalen',x:10,y:10,pose:'idle'},state={x:20,y:10};
+ const c={monsters:{kopp:m},state,region:'bjorkdalen',worldIsPlaying:()=>true,audio:{coffeeAttack:k=>cues.push(k)}};
+ const check=vm.runInNewContext(body+';checkKoppAttackSound',c);
+ m.pose='coffee-charge';check('idle');check('coffee-charge');m.pose='coffee-wave';check('coffee-charge');check('coffee-wave');
+ assert.deepEqual(cues,['charge','wave']);
+ c.region='ranch';check('idle');c.region='bjorkdalen';m.mode='follow';check('idle');m.mode='wild';state.x=500;check('idle');state.x=20;c.worldIsPlaying=()=>false;check('idle');assert.deepEqual(cues,['charge','wave']);
+ assert.ok(html.includes('const koppPoseBefore=monsters.kopp.pose;'));assert.ok(html.includes('checkKoppAttackSound(koppPoseBefore);'));
+});

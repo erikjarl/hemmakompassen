@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – kontextord för C/G/K/Q/X.**
+**SENAST BEARBETAD HUVUDUPPGIFT: LJUD-03 – Kopp har eget varnings- och attackljud.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-01 – kvarvarande kontextstyrd fonetik eller ny genomförbar G/K-metod.**
+**NÄSTA ROTATIONSPOSITION: START-SAGA-01 – egna sagoscener, eller SKOLA-01 om ny säker G/K-metod finns.**
 
 
 
@@ -57,7 +57,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-11 – SKOLA-01: C/G/K/Q/X får nu konkreta inspelade exempelord (chinchilla, giraff, katt, quokka, xylofon) i vägledning och korrekt återkoppling, samt bildord i tryckbar bokstavsmodell. Bokstavsnamn för dessa kvar i frågan; inga påhittade entydiga fonem. Alla fem ord återanvänder verifierade befintliga WAV-uppslag. G/K-råbatchens tidigare tvetydiga pauser kvarstår; ingen ny integrering eller Gemini-begäran. Övriga övningar oförändrade. Cache content v37/UI v62, permanent regression. Inkorg ett otydligt pending, inga accepted. Ny browser/ljud/Pages ännu ej verifierade. Nästa: ny säker G/K-metod eller nästa öppna huvuduppgift.
+**Senaste avslutningsnotis:** 2026-12-11 – LJUD-03: Kopp har två egna syntetiserade ljudeffekter, bubblande förvarning och kaffeattackens skvätt. Spelas en gång vid respektive poseövergång i Björkdalen, även vid undvikande; inga ändringar i träfflogik, sparning eller hypnos. Ljudknapp, dold flik och körande ljudkontext respekteras. Cache audio v64, permanent regressionsprov för övergångar och ljudskydd. Inkorg ett otydligt pending, inga accepted. G/K-råbatch fortfarande tvetydig, ingen ny integrering eller Gemini-begäran. Ny browser/ljud/Pages ännu ej verifierade. Nästa START-SAGA-01 eller ny säker G/K-metod.
 
 ## Övriga kvarvarande punkter (totalt 9 aktiva inklusive ovanstående)
 
@@ -66,7 +66,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 - [ ] **START-SAGA-01 – Egna filmiska sagoscener.** Intro, fem kapitel, hypnosövning, hoppa över, paus/repris, tystläge, lokal kontospecifik flagga och fem förinspelade WAV-kapitel är implementerade. Samtliga fem filer och manifest återlästa på main 2026-12-11; användarens röstönskemål är uppfyllt på implementationsnivå. Kvar: egna berättelseillustrationer för scenerna i stället för återanvända kartbilder (nu rimforsa-karta.webp, helvetets-portar.png, skogsvagen.png, ranchen.png); hypnosövningen bevaras. Ingen obligatorisk hörbar förhandsgranskning.
 
-- [ ] **LJUD-03 – Kvarvarande ljudluckor.** Adaptiv monstermusik, skadeblinkning, hypnos-/hemkomstljud, kraftljud, steg, terrängvariation, hopp/landning och badspelets slutljud redan implementerade. Kvar: inventera saknade unika monster-/attack-/fordons-/miljö- och minispelshändelser, fyll endast verkliga ljudluckor och kontrollera gemensam musik-/effekt-/talstyrning. Långsiktig lägre prioritet.
+- [ ] **LJUD-03 – Kvarvarande ljudluckor.** Adaptiv monstermusik, skadeblinkning, hypnos-/hemkomstljud, kraftljud, steg, terrängvariation, hopp/landning och badspelets slutljud redan implementerade. Kopp har nu egna förvarnings- och skvättljud kopplade till poseövergångar, även vid missad attack (48 ljudskyddsprov, 432 övergångsprov). Kvar: inventera saknade unika monster-/attack-/fordons-/miljö- och minispelshändelser, fyll endast verkliga ljudluckor och kontrollera gemensam musik-/effekt-/talstyrning. Långsiktig lägre prioritet.
 
 - [ ] **KARTBILD-ALLA-01 – Återstående uttryckligt beställd kartbildsgranskning.** Samtliga 16 befintliga originalbilder är integrerade; ingen ny generering av dem. Kvar: konkret visuell överensstämmelse mellan bild och spelgeometri för Rävängen, Granmyren, Vassjön, Mossdalen, Älvängen, Silverdalen och Kisa enligt tidigare dokumenterat behov. Tallheden och Ängsbacken hanteras i sina separata originalbildspunkter. Nya kartor byggs söderut från Kisa när högre prioriterade ärenden medger det.
   - Inventering 2026-12-06: 16 världar. Helbild laddas redan i Rimforsa (`rimforsa-karta.webp`), Ulrika (`ulrika-karta.webp`), Södra skogen (`helvetets-portar.png`), Ängsbacken (`angsbacken-original.png`) och Tallheden (`tallheden-original.png`). Saknar aktiv bildgenererad helbild (befintliga SVG-alternativ bevaras): `ranch` → `ranchen.png`, `skogsvagen` → `skogsvagen.png`, `bjorkdalen` → `bjorkdalen.png`, `ravangen` → `ravangen.png`, `granmyren` → `granmyren.png`, `vassjon` → `vassjon.png`, `mossdalen` → `mossdalen.png`, `alvangen` → `alvangen.png`, `silverdalen` → `silverdalen.png`, `kopparskogen` → `kopparskogen.png`, `kisa` → befintlig biblioteksbild `kisa-karta-v2.png` (geografisk kontroll och överföring sist; ej nygenerera i onödan). Samtliga GitHub-målfiler direkt i `spel/rimforsa/`. Första bild: `ranch` / `spel/rimforsa/ranchen.png`, status UPPLADDAD OCH ANSLUTEN I SPELKOD (fullspel/visuell verifiering kvar), exakt `/ranchen.png` (1448×1086, 3590586 byte), verifierad i filbiblioteket; skapa inte en ny ranchbild. Fyra stora hagar, central sydlig väg, tre byggnader, damm i sydost; befintlig funktionell geometri som referens.
