@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=67"></script>
+<script src="./audio.js?v=68"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -1941,6 +1941,18 @@ function checkSlokisAttackSound(previousPose){
  const m=monsters.slokis;
  if(region!=='angsbacken'||!m?.ready||m.region!==region||m.mode!=='wild'||!worldIsPlaying()||m.pose===previousPose||Math.hypot(m.x-state.x,m.y-state.y)>180)return;
  if(['dream-charge','dream-wave','poison-charge','poison-wave'].includes(m.pose))audio.slokisAttack?.(m.pose);
+}
+function checkElectricAttackSound(previousPose){
+ const m=monsters.brobroiljo;
+ if(region!=='south'||!m?.ready||m.region!==region||m.mode!=='wild'||!worldIsPlaying()||m.pose===previousPose||Math.hypot(m.x-state.x,m.y-state.y)>180)return;
+ if(m.pose==='electric-charge')audio.electricAttack?.('charge');
+ else if(m.pose==='electric-strike')audio.electricAttack?.('strike');
+}
+function checkHostileCoinAttackSound(previousPose){
+ const m=monsters.sistba;
+ if(region!=='bjorkdalen'||!m?.ready||m.region!==region||m.mode!=='wild'||!worldIsPlaying()||m.pose===previousPose||Math.hypot(m.x-state.x,m.y-state.y)>180)return;
+ if(m.pose==='coin-charge')audio.hostileCoinAttack?.('charge');
+ else if(m.pose==='coin-wave')audio.hostileCoinAttack?.('wave');
 }
 function checkNewMonsterAttack(){
  const slokis=monsters.takeSlokisAttack(),siso=monsters.takeSisoAttack(),leegoo=monsters.takeLeegooAttack(),coffee=monsters.takeKoppAttack(),impact=region==='angsbacken'?slokis:region==='kisa'?siso:region==='tallheden'?leegoo:region==='bjorkdalen'?coffee:false;
@@ -3672,11 +3684,15 @@ function tick(now){
    const leegooPoseBefore=monsters.leegoo.pose;
    const sisoPoseBefore=monsters.siso.pose;
    const slokisPoseBefore=monsters.slokis.pose;
+   const electricPoseBefore=monsters.brobroiljo.pose;
+   const hostileCoinPoseBefore=monsters.sistba.pose;
    if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli,(m,r)=>powers.frozen(m,r))){audio.hypnosisCue?.('home');message.textContent=monsters.lastCollected+' är nu hemma! Bokstavsmonster väntar i Alfabetshagen.';coinNoticeUntil=performance.now()+3500;}else if(region==='ranch'&&!state.inCar&&!state.inHeli&&monsters.inPen(state.x,state.y)&&monsters.all.some(m=>m.mode==='follow'&&m.region===region&&m.saveBlocked)){message.textContent='Kunde inte spara monstret ännu. Stanna i hagen så försöker vi igen.';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
    checkKoppAttackSound(koppPoseBefore);
    checkLeegooAttackSound(leegooPoseBefore);
    checkSisoAttackSound(sisoPoseBefore);
    checkSlokisAttackSound(slokisPoseBefore);
+   checkElectricAttackSound(electricPoseBefore);
+   checkHostileCoinAttackSound(hostileCoinPoseBefore);
    if(region==='south'||region==='rimforsa')checkRobotAttack();if(region==='south')checkBrobroiljoAttack();checkNewMonsterAttack();checkSistbaAttack();
   }
   // Bajskorvar får inte ta hjärtan medan huvudkartan är pausad bakom
