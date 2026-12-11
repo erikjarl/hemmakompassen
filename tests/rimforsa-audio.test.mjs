@@ -366,3 +366,26 @@ test('Kopp attack sounds respect sound settings and trigger only at pose transit
  c.region='ranch';check('idle');c.region='bjorkdalen';m.mode='follow';check('idle');m.mode='wild';state.x=500;check('idle');state.x=20;c.worldIsPlaying=()=>false;check('idle');assert.deepEqual(cues,['charge','wave']);
  assert.ok(html.includes('const koppPoseBefore=monsters.kopp.pose;'));assert.ok(html.includes('checkKoppAttackSound(koppPoseBefore);'));
 });
+
+
+test('Leegoo and Siso attack sounds respect visibility and scene, and play once per pose transition',()=>{
+ const {audio,starts}=audioFixture();
+ const specs=[{id:'leegoo',region:'tallheden',fn:'stampAttack',check:'checkLeegooAttackSound',first:'stamp-charge',second:'stamp-impact',end:'impact',count:3},{id:'siso',region:'kisa',fn:'hornAttack',check:'checkSisoAttackSound',first:'horn-charge',second:'horn-dash',end:'dash',count:4}];
+ for(const spec of specs){
+  let n=starts();audio[spec.fn]('charge');assert.equal(starts(),n);
+  audio.enable();n=starts();audio[spec.fn]('charge');assert.equal(starts()-n,3);
+  n=starts();audio[spec.fn](spec.end);assert.equal(starts()-n,spec.count);
+  n=starts();audio[spec.fn]('unknown');assert.equal(starts(),n);
+  audio.setVisible(false);n=starts();audio[spec.fn]('charge');assert.equal(starts(),n);
+  audio.setVisible(true);audio.setScene('boat');n=starts();audio[spec.fn](spec.end);assert.equal(starts(),n);
+  audio.setScene('land');audio.disable();
+  const body=html.slice(html.indexOf('function '+spec.check+'('),html.indexOf('function checkNewMonsterAttack('));
+  const cues=[],m={ready:true,mode:'wild',region:spec.region,x:10,y:10,pose:'idle'},state={x:20,y:10};
+  const c={monsters:{[spec.id]:m},state,region:spec.region,worldIsPlaying:()=>true,audio:{[spec.fn]:k=>cues.push(k)}};
+  const check=vm.runInNewContext(body+';'+spec.check,c);
+  m.pose=spec.first;check('idle');check(spec.first);m.pose=spec.second;check(spec.first);check(spec.second);
+  assert.deepEqual(cues,['charge',spec.end]);
+  c.region='ranch';check('idle');c.region=spec.region;m.mode='follow';check('idle');m.mode='wild';state.x=500;check('idle');state.x=20;c.worldIsPlaying=()=>false;check('idle');assert.deepEqual(cues,['charge',spec.end]);
+  assert.ok(html.includes('const '+spec.id+'PoseBefore=monsters.'+spec.id+'.pose;'));assert.ok(html.includes(spec.check+'('+spec.id+'PoseBefore);'));
+ }
+});
