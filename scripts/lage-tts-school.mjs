@@ -291,7 +291,8 @@ export const entries=Object.freeze([
  ["phoneme-h","[[phoneme-h]]"],
  ["phoneme-j","[[phoneme-j]]"],
  ["phoneme-r","[[phoneme-r]]"],
- ["phoneme-v","[[phoneme-v]]"]
+ ["phoneme-v","[[phoneme-v]]"],
+ ...["b","d","p","t"].map(c=>["phoneme-"+c,"[[phoneme-"+c+"]]"])
 ]
 ].map(Object.freeze));
 const phonemeCues=Object.freeze({
@@ -302,11 +303,18 @@ const phonemeCues=Object.freeze({
  'phoneme-h':['hhhh','/h/ as at the beginning of Swedish hund, a soft audible breath'],
  'phoneme-j':['jjjj','/j/ as at the beginning of Swedish jaguar, never English j'],
  'phoneme-r':['rrrr','/r/ as at the beginning of Swedish räv, a natural Swedish r'],
- 'phoneme-v':['vvvv','/v/ as at the beginning of Swedish varg']
+ 'phoneme-v':['vvvv','/v/ as at the beginning of Swedish varg'],
+ 'phoneme-b':['bbbb','a single brief Swedish /b/ as in boll, not be'],
+ 'phoneme-d':['dddd','a single brief Swedish /d/ as in dörr, not de'],
+ 'phoneme-p':['pppp','a single brief Swedish /p/ as in pil, not pe'],
+ 'phoneme-t':['tttt','a single brief Swedish /t/ as in tak, not te']
 });
 function phonemeRequest(batch){
  const body=requestBody(),content=body.input[0].content[0];
  content.text=batch.map(([id])=>phonemeCues[id][0]).join('\n');
+ const stops=batch.every(([id])=>/^phoneme-[bdpt]$/.test(id));
+ if(stops){content.annotations[0].style+=' For Swedish early phonics, produce exactly one short natural consonant release per line, in this order: '+batch.map(([id])=>phonemeCues[id][1]).join('; ')+'. Do not repeat, stretch or add a vowel to a stop. The repeated letters are notation only. Leave three seconds of silence between releases. Never say letter names, words, instructions, or music.';return body;}
+ if(batch.some(([id])=>/^phoneme-[bdpt]$/.test(id)))throw Error('Do not mix stop and sustained sounds');
  content.annotations[0].style+=' For Swedish early phonics, pronounce ONLY the sustained consonant sounds, never the letter names. In this exact order: '+batch.map(([id])=>phonemeCues[id][1]).join('; ')+'. Each sound lasts about half a second. No vowels before or after a consonant. Never say the example words or the instructions. Leave two full seconds of silence between sounds. No other speech, music or effects.';
  return body;
 }
