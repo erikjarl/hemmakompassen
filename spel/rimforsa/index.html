@@ -923,6 +923,7 @@ let homeTreasureBalance=0;
   if(!target)return false;
   const notice=document.getElementById('quickPowerNotice');
   const ok=routeToWildMonster(monsters.getMonster(target.id));
+  if(ok&&bobaRoute)bobaRoute.frostApproach=true;
   notice.textContent=ok?'Lage går mot '+target.name+'. Tryck på Frostkronan när monstret är nära.':'Ingen gångväg hittades till '+target.name+'. Följ pilen och försök från en annan plats.';
   audio.speak?.(notice.textContent,'tracking');
   return ok;
@@ -3930,6 +3931,17 @@ function refreshBobaRoute(now){
  const b=id==='boba'?npcSystem.boba?.p:m;
  const targetRegion=m?.region;
  if(region!==targetRegion||!b?.ready||m?.mode!=='wild'){clearPath();return;}
+ if(bobaRoute.frostApproach){
+  if(!bag.completedSet('frost-crown')||powers.cooldown('frost-crown')){clearPath();return;}
+  const target=powers.frostTarget(region,state,monsters.all);
+  if(target){
+   clearPath();
+   const feedback=target.name+' är inom räckhåll! Tryck på Frostkronan för att frysa monstret.';
+   document.getElementById('quickPowerNotice').textContent=feedback;
+   message.textContent=feedback;coinNoticeUntil=performance.now()+3500;
+   audio.speak?.(feedback,'tracking');return;
+  }
+ }
  if(id==='dragon'){
   if(dragon.isAway()){clearPath();return;}
   if(monsters.canHypnotize('dragon',region,state.x,state.y)){clearPath();coinNoticeUntil=0;updateMessage();return;}
