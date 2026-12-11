@@ -11,6 +11,8 @@ const initialWords={"A":["apa","anka","arm"],"O":["ost","orm","oliv"],"M":["mus"
 // Local pictograms support the spoken word, without revealing its spelling.
 const initialPictures={"apa":"🐒","anka":"🦆","arm":"💪","ost":"🧀","orm":"🐍","oliv":"🫒","mus":"🐭","måne":"🌙","morot":"🥕","sol":"☀️","säl":"🦭","socka":"🧦","lampa":"💡","löv":"🍃","låda":"📦","ek":"🌳","eld":"🔥","ekorre":"🐿️","is":"🧊","igelkott":"🦔","isbjörn":"🐻‍❄️","ros":"🌹","räv":"🦊","ring":"💍","boll":"⚽","bil":"🚗","banan":"🍌","tåg":"🚂","tand":"🦷","tårta":"🎂","nos":"👃","nalle":"🧸","nöt":"🌰","uggla":"🦉","ugn":"♨️","ull":"🧶","fisk":"🐟","får":"🐑","fot":"🦶","ko":"🐄","katt":"🐈","kaka":"🍪","docka":"🪆","dörr":"🚪","drake":"🐉","gris":"🐖","groda":"🐸","gitarr":"🎸","hus":"🏠","hund":"🐕","hatt":"🎩","åsna":"🫏","åska":"⛈️","åker":"🌾","äpple":"🍎","älg":"🫎","ägg":"🥚","öra":"👂","öga":"👁️","ödla":"🦎","pil":"🏹","päron":"🍐","penna":"✏️","val":"🐋","varg":"🐺","vante":"🧤","jord":"🌍","juice":"🧃","jacka":"🧥","yxa":"🪓","yoghurt":"🥣","yngel":"🐟"};
 const initialAlphabet=alphabet.filter(letter=>Object.hasOwn(initialWords,letter.symbol));
+// Whole-word support when no unambiguous standalone recording is available.
+const soundExamples=Object.freeze({C:{word:'chinchilla',picture:'🐭'},G:{word:'giraff',picture:'🦒'},K:{word:'katt',picture:'🐈'},Q:{word:'quokka',picture:'🦘'},X:{word:'xylofon',picture:'🎵'}});
 const shuffle=(items,rng)=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 // At higher levels, practice newly unlocked items more often while retaining review.
 function choose(pool,previous,key,isNew,rng){
@@ -97,7 +99,9 @@ function question(mode,level=1,rng=Math.random,previous=null){
  const distractors=pool.filter(x=>x.symbol!==target.symbol&&(mode!=='letter'||soundGroup(x.symbol)!==soundGroup(target.symbol)));
  const options=shuffle([target,...shuffle(distractors,rng).slice(0,2)],rng).map(x=>x.symbol);
  const count=mode==='count'?Number(target.symbol):0;
- return {mode,target:target.symbol,options,count,visualPrompt:mode==='letter'?'Lyssna! Vilken bokstav hör du?':undefined,prompt:mode==='count'?'Räkna äpplena. Vilken siffra visar hur många det är?':letterQuestionIntro+' ... '+target.symbol+'.',guide:mode==='count'?(count===0?'Korgen är tom. Noll betyder inga äpplen. Hitta siffran: ... Noll.':count===1?'Räkna ett äpple i taget. Det är ett äpple. Hitta siffran: ... Ett.':['Räkna ett äpple i taget. Antal äpplen:',count+'.','Hitta siffran:',count+'.'].join(' ... ')):'Titta här. Bokstaven: ... '+target.symbol+'. ... Hitta samma bokstav.',success:mode==='count'?(count===0?'Ja! Noll äpplen. Korgen är tom.':count===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+count+'.'):'Ja! Det är bokstaven: ... '+target.symbol+'.'};
+ const example=mode==='letter'&&Object.hasOwn(soundExamples,target.symbol)?soundExamples[target.symbol]:null;
+ const exampleCue=example?' ... Lyssna på ordet: ... '+example.word+'.':'';
+ return {mode,target:target.symbol,options,count,...(example||{}),visualPrompt:mode==='letter'?'Lyssna! Vilken bokstav hör du?':undefined,prompt:mode==='count'?'Räkna äpplena. Vilken siffra visar hur många det är?':letterQuestionIntro+' ... '+target.symbol+'.',guide:mode==='count'?(count===0?'Korgen är tom. Noll betyder inga äpplen. Hitta siffran: ... Noll.':count===1?'Räkna ett äpple i taget. Det är ett äpple. Hitta siffran: ... Ett.':['Räkna ett äpple i taget. Antal äpplen:',count+'.','Hitta siffran:',count+'.'].join(' ... ')):'Titta här. Bokstaven: ... '+target.symbol+'.'+exampleCue+' ... Hitta samma bokstav.',success:mode==='count'?(count===0?'Ja! Noll äpplen. Korgen är tom.':count===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+count+'.'):'Ja! Det är bokstaven: ... '+target.symbol+'.'+exampleCue};
 }
 root.LageSchoolContent={question};
 })(typeof window!=='undefined'?window:globalThis);

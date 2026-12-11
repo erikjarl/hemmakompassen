@@ -219,14 +219,14 @@ function showLetterModel(){
  const model=document.createElement('button');model.type='button';model.className='letter-model';
  model.setAttribute('aria-label','Lyssna på bokstaven '+q.target+(q.word?', i ordet '+q.word:''));
  const shapes=document.createElement('span');shapes.className='letter-shapes';shapes.textContent=q.target+' '+q.target.toLocaleLowerCase('sv-SE');model.append(shapes);
- if(q.mode==='initial'&&q.word){
+ if((q.mode==='initial'||q.mode==='letter')&&q.word){
   if(q.picture){const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent=q.picture;glyph.setAttribute('aria-hidden','true');model.append(glyph);}
   const example=document.createElement('span');example.className='letter-example';
   const first=document.createElement('strong');first.textContent=q.word[0].toLocaleUpperCase('sv-SE');
   example.append(first,document.createTextNode(q.word.slice(1)));model.append(example);
  }
  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');model.append(speaker);
- const message=q.mode==='initial'&&q.word?'Lyssna på ordet: ... '+q.word+'. ... Det börjar med bokstaven: ... '+q.target+'.':q.target+'.';
+ const message=(q.mode==='initial'||q.mode==='letter')&&q.word?'Lyssna på ordet: ... '+q.word+'. ... Det börjar med bokstaven: ... '+q.target+'.':q.target+'.';
  model.addEventListener('click',()=>speak(message));
  objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstavshjälp');objects.replaceChildren(model);
 }

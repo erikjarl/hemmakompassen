@@ -310,7 +310,7 @@ test('adventure menu uses existing recorded introductions for nine adventures',(
 
 test('letter and sequence models isolate recorded cues',()=>{
  const window={};runInNewContext(source,{window});runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});const {recordingFor,speechSegments}=window.LageSchoolAudio;
- const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const letterLine=ui.split('\n').find(x=>x.includes("const message=q.mode==='initial'"));const seqLine=ui.split('\n').find(x=>x.includes('const message=(before?'));const cue=(text,id)=>id==='M'?speechSegments(text).includes('[[phoneme-m]]'):speechSegments(text).some(x=>x===id+'.'&&recordingFor(x));let seed=123456;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const letterLine=ui.split('\n').find(x=>x.includes("const message=(q.mode==='initial'||q.mode==='letter')"));const seqLine=ui.split('\n').find(x=>x.includes('const message=(before?'));const cue=(text,id)=>id==='M'?speechSegments(text).includes('[[phoneme-m]]'):speechSegments(text).some(x=>x===id+'.'&&recordingFor(x));let seed=123456;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  for(const mode of ['case','initial'])for(let level=1;level<=5;level++)for(let i=0;i<100;i++){const q=window.LageSchoolContent.question(mode,level,rng),spoken=runInNewContext(letterLine+';message',{q});assert.ok(cue(spoken,q.target));if(mode==='case')assert.ok(cue(q.guide,q.target));else assert.equal(recordingFor(speechSegments(spoken)[0]),'./school-audio/initial-question-intro.wav');}
  for(let level=1;level<=3;level++)for(let i=0;i<100;i++){const q=window.LageSchoolContent.question('sequence',level,rng),values=q.display.map((n,j)=>j===q.gap?q.target:String(n)),before=values[q.gap-1],after=values[q.gap+1],seg=speechSegments(runInNewContext(seqLine+';message',{q,values,before,after}));for(const n of values)assert.ok(seg.some(x=>recordingFor(x)==='./school-audio/number-'+n+'.wav'));assert.equal(seg.filter(x=>recordingFor(x)==='./school-audio/number-'+q.target+'.wav').length,1+Number(!!before)+Number(!!after));}
 });
@@ -465,4 +465,13 @@ test('Sound questions never pit V against W or S against Z',()=>{
   assert.equal(q.options.length,3);assert.equal(new Set(q.options).size,3);assert.ok(q.options.includes(q.target));assert.equal(q.options.filter(s=>group(s)===group(q.target)).length,1);
  }
  assert.equal(seen.size,29);
+});
+
+
+test('Context-dependent letters reuse recorded whole-word help without changing the question',()=>{
+ const window={};runInNewContext(source,{window});runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});
+ const examples={C:'chinchilla',G:'giraff',K:'katt',Q:'quokka',X:'xylofon'},api=window.LageSchoolAudio,seen=new Set();let seed=12345678;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const modelLine=ui.split('\n').find(x=>x.includes("const message=(q.mode==='initial'||q.mode==='letter')"));assert.ok(modelLine);
+ for(let i=0;i<5000;i++){const q=window.LageSchoolContent.question('letter',5,rng),word=examples[q.target];if(!word){assert.equal(q.word,undefined);continue;}seen.add(q.target);assert.equal(q.word,word);assert.ok(q.picture);assert.ok(!q.prompt.includes(word));assert.equal(api.phonemeRecording(q.target+'.'),null);const path=api.recordingFor(word+'.');assert.ok(path);for(const line of [q.guide,q.success,runInNewContext(modelLine+';message',{q})])assert.ok(api.speechSegments(line).some(x=>api.recordingFor(x)===path));}
+ assert.equal(seen.size,5);
 });
