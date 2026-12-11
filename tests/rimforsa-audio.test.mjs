@@ -287,3 +287,19 @@ test('Letter recordings recover from real stalls and ignore obsolete watchdogs',
  audio.stopSpeech();stale();old.fn();assert.equal(timers.size,0);assert.equal(spoken.length,1);
  audio.disable();
 });
+
+test('Wrong alphabet match repeats the target letter without revealing its picture',()=>{
+ const source=html.slice(html.indexOf('function playAlphabetRetry('),html.indexOf('function alphabetSay(words)'));
+ const retry=new Function(source+';return playAlphabetRetry')();
+ for(const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ')for(const mode of ['success','word-unavailable','guide-unavailable','closed','changed']){
+  let valid=true;const calls=[],pending=[];
+  const engine={speak(text,speaker,file,cb){calls.push(text);if(mode==='word-unavailable'&&text==='Apa.'||mode==='guide-unavailable'&&text!=='Apa.')return false;pending.push(cb);return true;},speakLetter(value){calls.push(value);return true;}};
+  retry(engine,letter,'Apa.',()=>valid);
+  if(mode==='closed')valid=false;
+  if(pending.length)pending.shift()();
+  if(mode==='changed')valid=false;
+  while(pending.length)pending.shift()();
+  assert.deepEqual(calls,mode==='closed'?['Apa.']:mode==='changed'?['Apa.','Titta på bokstaven och försök igen.']:['Apa.','Titta på bokstaven och försök igen.',letter]);
+ }
+ assert.ok(html.includes('()=>alphabetDialog.open&&alphabetSelected===selectedId'));
+});
