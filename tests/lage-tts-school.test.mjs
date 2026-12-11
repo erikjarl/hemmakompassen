@@ -7,8 +7,8 @@ test('Fixed school lines and reusable vocabulary match real game text and approv
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt','talfabriken'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
  const land=['index.html','audio.js'].map(name=>readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'));
- checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,298);assert.equal(new Set(entries.map(e=>e[0])).size,298);
- for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
+ checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,302);assert.equal(new Set(entries.map(e=>e[0])).size,302);
+ for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,id.startsWith('phoneme-')?id.at(-1).repeat(4):line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
 
@@ -183,4 +183,12 @@ test('The remaining alphabet plate words and fixed guidance are a distinct expli
  const ids=['alphabet-word-chinchilla','alphabet-word-giraff','alphabet-word-varg','alphabet-escape-clue','bokstavsskogen-find','bokstavsmagi-retry','bokstavsmagi-highlight'];
  const batch=selectBatch(ids.join(','));assert.deepEqual(batch.map(e=>e[0]),ids);assert.deepEqual(batch.slice(0,3).map(e=>e[1]),['Chinchilla.','Giraff.','Varg.']);
  const body=schoolBatchRequest(batch);assert.equal(body.input[0].content[0].text,batch.map(e=>e[1]).join('\n'));
+});
+
+
+test('Sustained consonant batch has distinct sound cues, no mixed spoken lines',()=>{
+ const batch=selectBatch('phoneme-f,phoneme-l,phoneme-n,phoneme-s');
+ const content=schoolBatchRequest(batch).input[0].content[0];
+ assert.equal(content.text,'ffff\nllll\nnnnn\nssss');assert.match(content.annotations[0].style,/never the letter names/);assert.match(content.annotations[0].style,/No vowels before or after/);
+ assert.throws(()=>schoolBatchRequest(selectBatch('phoneme-f,alphabet-word-varg')));
 });
