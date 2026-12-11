@@ -279,7 +279,11 @@ export const entries=Object.freeze([
  ["alphabet-word-al","Ål."],
  ["alphabet-word-alg","Älg."],
  ["alphabet-word-orn","Örn."],
- ["alphabet-help-images","Välj ett bokstavsmonster. Lyssna på bilderna. Vilket ord börjar med bokstaven?"]
+ ["alphabet-help-images","Välj ett bokstavsmonster. Lyssna på bilderna. Vilket ord börjar med bokstaven?"],
+ ["alphabet-escape-clue","Bokstavsmonstret är ute på äventyr! Leta i Södra skogen vid Helvetets portar. Hypnotisera det igen och ta det hem till Monsterranchen."],
+ ["bokstavsskogen-find","Gå fram till den bokstaven och plocka upp den. Lämna den hos trollkarlen."],
+ ["bokstavsmagi-retry","Prova igen. Lyssna på bokstaven:"],
+ ["bokstavsmagi-highlight","Titta på den lysande bokstaven."]
 ]
 ].map(Object.freeze));
 export function schoolRequest(id){
