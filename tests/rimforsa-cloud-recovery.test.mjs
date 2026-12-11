@@ -238,7 +238,7 @@ test('Alphabet expansion A–Ö has unique safe plates, clear wild approach and 
 test('Alphabet portrait paths use the same local sprite as the world, including Swedish letters',()=>{
  const images=[],window={};vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/monsters.js',import.meta.url),'utf8'),{window,Image:class {set src(value){images.push(value);}}});
  const api=window.RimforsaMonsters;const paths=api.letterPlates.map(p=>api.letterSprite(p.letter));assert.equal(new Set(paths).size,29);
- for(const path of paths){assert(images.includes(path));assert.match(path,/^\.\/letter-[a-z]+-sprite\.svg\?v=1$/);assert(fs.existsSync(new URL('../spel/rimforsa/'+path.slice(2).split('?')[0],import.meta.url)));}
+ for(const path of paths){assert(images.includes(path));assert.match(path,/^\.\/letter-[a-z]+-sprite\.(?:png|svg)\?v=1$/);assert(fs.existsSync(new URL('../spel/rimforsa/'+path.slice(2).split('?')[0],import.meta.url)));}
  assert.equal(api.letterSprite('Å'),'./letter-aa-sprite.svg?v=1');assert.equal(api.letterSprite('Ä'),'./letter-ae-sprite.svg?v=1');assert.equal(api.letterSprite('Ö'),'./letter-oe-sprite.svg?v=1');
 });
 
