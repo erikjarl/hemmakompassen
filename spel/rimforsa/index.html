@@ -741,7 +741,8 @@ let homeTreasureBalance=0;
  const powers=window.RimforsaInventory.createPowers();
  const tracker=window.RimforsaInventory.createHintTracker(),trackingHint=document.getElementById('trackingHint'),trackingText=document.getElementById('trackingText'),trackingArrow=document.getElementById('trackingArrow'),trackingProximity=document.getElementById('trackingProximity');
  let lastTrackingUpdate=0;
- let currentTrackingSpeech='';
+ let currentTrackingSpeech='',trackingOwnsRoute=false;
+ function stopTrackingRoute(){if(!trackingOwnsRoute)return false;clearPath();return true;}
  function refreshTracking(){
   const target=tracker.target(),kind=target?.kind;
   const found=kind?new Set(bag.collectedParts()):null;
@@ -773,7 +774,7 @@ let homeTreasureBalance=0;
   const kind=tracker.kind();if(!kind||!worldIsPlaying()||!bag.completedSet(kind))return;
   const hint=tracker.next(region,state,monsters.all,new Set(bag.collectedParts()),true);
   if(!hint)return;
-  document.getElementById('quickPowerNotice').textContent='';audio.collectionPower?.(kind);refreshTracking();
+  stopTrackingRoute();document.getElementById('quickPowerNotice').textContent='';audio.collectionPower?.(kind);refreshTracking();
  });
  document.getElementById('listenTracking').addEventListener('click',()=>{
   if(!worldIsPlaying())return;refreshTracking();if(!currentTrackingSpeech)return;
@@ -788,10 +789,10 @@ let homeTreasureBalance=0;
   const notice=document.getElementById('quickPowerNotice');
   const ok=kind==='lost-compass'?routeToWildMonster(monsters.getMonster(target.id)):routeFromMap(target.x,target.y);
   if(!ok){notice.textContent='Ingen gångväg hittades till '+target.name+'. Följ pilen och försök från en annan plats.';audio.speak?.(notice.textContent,'tracking');return false;}
-  notice.textContent='Lage går mot '+target.name+'.';audio.speak?.(notice.textContent,'tracking');return true;
+  trackingOwnsRoute=true;notice.textContent='Lage går mot '+target.name+'.';audio.speak?.(notice.textContent,'tracking');return true;
  }
  document.getElementById('walkTracking').addEventListener('click',walkToTrackingTarget);
- document.getElementById('stopTracking').addEventListener('click',()=>{tracker.clear();document.getElementById('quickPowerNotice').textContent='';refreshTracking();});
+ document.getElementById('stopTracking').addEventListener('click',()=>{stopTrackingRoute();tracker.clear();document.getElementById('quickPowerNotice').textContent='';refreshTracking();});
  const bagOverlay=document.getElementById('bagOverlay'),bagList=document.getElementById('bagList'),bagCount=document.getElementById('bagCount'),bagStatus=document.getElementById('bagStatus');
  function useReserve(target){
   if(![carFuel,boatFuel,heliFuel].includes(target)||target.snapshot().level>=100)return false;
@@ -858,7 +859,7 @@ let homeTreasureBalance=0;
   if(!['lost-compass','moon-stone'].includes(id)||!bag.completedSet(id))return '';
   const compass=id==='lost-compass';
   const hint=compass?window.RimforsaInventory.monsterHint(region,state,monsters.all):window.RimforsaInventory.missingPartHint(region,state,new Set(bag.collectedParts()));
-  tracker.select(id,region,hint);refreshTracking();
+  stopTrackingRoute();tracker.select(id,region,hint);refreshTracking();
   if(hint){audio.collectionPower?.(id);return hint.name+': '+hint.direction+(hint.distance<=24?'!':' – '+hint.range+'.');}
   if(compass){
    const choices=window.RimforsaInventory.monsterRegions(region,monsters.all,ranch.worldNames);
@@ -2194,7 +2195,7 @@ function drawPoops(){
 // Högst en omplanering per vald gångrutt, så ett omöjligt mål inte
 // orsakar oändliga A*-försök vid en blockerad vägkant.
 let routeRetriesLeft=0,bobaRoute=null,penReturnRoute=false,mapPortalRoute=null,ranchVisitId=null;
- function clearPath(){state.path=[];routeRetriesLeft=0;bobaRoute=null;penReturnRoute=false;mapPortalRoute=null;ranchVisitId=null;}
+ function clearPath(){trackingOwnsRoute=false;state.path=[];routeRetriesLeft=0;bobaRoute=null;penReturnRoute=false;mapPortalRoute=null;ranchVisitId=null;}
 function nearHeli(){return heliRegion===region&&!state.inCar&&!state.inHeli&&Math.hypot(state.x-helicopter.position.x,state.y-helicopter.position.y)<65;}
 function enterHeli(){cancelJump();if(heliFuel.snapshot().level<=0){message.textContent=bag.has('reservdunk')?'Helikoptern har tom tank. Öppna väskan och använd en reservdunk.':'Helikoptern har tom tank. Tanka på macken för 7 spelmynt.';if(audio.fuelEmpty)audio.fuelEmpty();return;}stop();state.inHeli=true;helicopter.setAirborne(true);audio.setHeliActive?.(true);state.x=helicopter.position.x;state.y=helicopter.position.y;state.nearKey=null;updateMessage();}
 function landHeli(emergency=false){if(heliCrashTime>0&&!emergency)return;if(region!=='rimforsa'&&!emergency&&!canStand(state.x,state.y)){message.textContent='Flyg till gångbar mark innan du landar!';return;}heliCrashTime=0;const exit=nearbyExit();if(!exit&&!emergency){message.textContent='Flyg till gångbar mark innan du landar!';return;}stop();state.inHeli=false;helicopter.setAirborne(false);audio.setHeliActive?.(false);if(exit){state.x=exit.x;state.y=exit.y;helicopter.position.x=exit.x;helicopter.position.y=exit.y;}else{helicopter.reset();state.x=360;state.y=335;}state.nearKey=null;coinNoticeUntil=0;updateMessage();}
@@ -2202,7 +2203,7 @@ function nearCar(){return carRegion===region&&!state.inCar&&Math.hypot(state.x-c
 function enterCar(){cancelJump();
  if(carFuel.snapshot().level<=0){message.textContent=bag.has('reservdunk')?'Bilen har tom tank! Öppna väskan och använd en reservdunk.':"Bilen har tom tank! Gå till Bensinmacken och tanka först.";if(audio.fuelEmpty)audio.fuelEmpty();return false;}
  if(!carDrive.ready()){message.textContent='Laddar vattenkartan till bilen…';return false;}
- state.inCar=true;state.x=carPos.x;state.y=carPos.y;state.path=[];state.nearKey=null;
+ state.inCar=true;state.x=carPos.x;state.y=carPos.y;clearPath();state.nearKey=null;
  audio.setCarActive(true);audio.setCarSpeed(0);if(audio.carEnter)audio.carEnter();updateMessage();return true;
 }
 function nearbyExit(){
