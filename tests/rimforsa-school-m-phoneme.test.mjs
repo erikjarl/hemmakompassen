@@ -387,3 +387,23 @@ test('unique recorded wording tolerates capitalization and omitted punctuation w
  assert.equal(recordingFor('Lyssna noga',[{...a,reviewed:false}]),null);
  assert.equal(recordingFor('M.'),null);assert.equal(recordingFor('Em.'),null);
 });
+
+test('expired M watchdog cannot interrupt the next recorded number',async()=>{
+ const timers=new Map(),clips=[],sources=[];let id=0;
+ class C{constructor(){this.state='running';}decodeAudioData(){return Promise.resolve({});}
+  createBufferSource(){const src={connect(){},start(){},stop(){}};sources.push(src);return src;}}
+ class A{constructor(path){this.path=path;clips.push(this);}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+ const window={AudioContext:C,Audio:A,atob,speechSynthesis:{getVoices:()=>[]},
+  setTimeout:(fn,ms)=>{timers.set(++id,{fn,ms});return id;},clearTimeout:i=>timers.delete(i)};
+ runInNewContext(source,{window});
+ const audio=window.LageSchoolAudio.create();
+ assert.equal(audio.say('M. ... 2.'),true);
+ const stale=[...timers.values()][0].fn;
+ for(let i=0;i<12;i++)await Promise.resolve();
+ assert.equal(sources.length,1);sources[0].onended();stale();
+ assert.equal(clips.length,0);
+ const next=[...timers.values()].find(x=>x.ms===500);assert.ok(next);next.fn();
+ assert.equal(clips.length,1);assert.equal(clips[0].path,'./school-audio/number-2.wav');
+ stale();assert.equal(clips.length,1);clips[0].onended();
+ assert.equal(audio.isSpeaking(),false);assert.equal(timers.size,0);
+});
