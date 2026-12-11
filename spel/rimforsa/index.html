@@ -1243,7 +1243,8 @@ function playEscapeClue(engine,letter,isCurrent){
  return started||continueClue();
 }
 function alphabetEscapeSpeech(m,dialogMode=false){
- const current=()=>escapedLetter()===m&&(dialogMode?alphabetDialog.open:!alphabetDialog.open&&worldIsPlaying());
+ const clueRegion=region;
+ const current=()=>region===clueRegion&&escapedLetter()===m&&(dialogMode?alphabetDialog.open:!alphabetDialog.open&&worldIsPlaying());
  const played=playEscapeClue(audio,m.letter,current);
  if(!played&&dialogMode&&alphabetDialog.open)alphabetStatus.textContent='Ljudet är inte tillgängligt just nu. Slå på ljudet eller be en vuxen hjälpa till.';
  return played;
