@@ -33,16 +33,16 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS/SKOLA-01/ALFABETSHAGE-01 – sju saknade röstklipp i avgränsad batch.**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – alla aktiva fasta röstposter integrerade.**
 
-**NÄSTA ROTATIONSPOSITION: TTS-KVALITET-01 – kontrollera batch 48796123279 innan eventuellt nytt röstjobb; inga automatiska omförsök.**
-
-
+**NÄSTA ROTATIONSPOSITION: SKOLA-01 – inventera faktiskt kvarvarande fonem; ALFABETSHAGE-01 – återstående bildgrafik. Fast röstkatalog 287/287 klar, inga dubbletter.**
 
 
-- [ ] **SKOLA-01 – Läräventyrets kvarvarande konkreta delar.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Skolbrowser Chromium/WebKit 47931222204 och meny 48106146402 godkända. Kvar: slutför den uttryckligen beställda förgenererade röstbanken för fasta fraser och fonetiska bokstavsljud; samtliga tal 0–100 finns redan inspelade (101/101 manifestuppslag verifierade 2026-12-11), liksom 29/29 bokstavsnamn; återanvänd råbatcher och undvik nya anrop vid kvotfel. M-fonem har ersatts med Gemini-klipp, men tidigare rapporterat uttalsproblem är inte hörbart omverifierat; öppna ny koduppgift endast vid konkret fel. TTS-KVALITET-01 samordnas här och med alfabetshagens tre saknade djurord. Bokstavsmagins fem positiva återkopplingar har nu återanvändbara inspelade segment (d6da06cf). Inga extra frivilliga förbättringar av redan fungerande skolspel före röstarbetet.
 
-- [ ] **ALFABETSHAGE-01 – Kvarvarande ljud och grafik.** Alla 29 bokstavsmonster, hypnos/följning, sparning, rymning/återfångst, separat större alfabetshage och gångmatchning utan knapp är implementerade (etapp 30 7734efb2; 899 positionskontroller). Kvar: inspelade djurord Chinchilla, Giraff och Varg (26/29 finns), återstående fasta hagefraser och efterfrågade bildgenererade bokstavsmonster-sprites där de saknas. Ingen ny matchningsfunktion utan faktiskt fel. Rymningsledtråd återanvänder inspelat bokstavsnamn (ef27a311), 145 isolerade kontroller. Testfixturer rättade; föregående spelstart och 253 spelkontrakt godkända. Ny avgränsad sjuröstersbatch 48796123279 startad; resultat ännu ej verifierat.
+
+- [ ] **SKOLA-01 – Kvarvarande fonetiska bokstavsljud.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Fast röstkatalog 287/287, 101/101 tal och 29/29 bokstavsnamn verifierade 2026-12-11. Separat inspelat M-fonem finns; tidigare rapporterat uttal ej omlyssnat. Inventera endast verkligt saknade fonem enligt ägarens uttryckliga önskemål; inga nya omotiverade skolspel eller regenerering av färdiga fasta klipp.
+
+- [ ] **ALFABETSHAGE-01 – Kvarvarande bokstavsmonstergrafik.** Alla 29 bokstavsmonster, hypnos/följning, sparning, rymning/återfångst, separat alfabetshage och gångmatchning är implementerade. Samtliga 29 djur-/bildord och bokstavsnamn är nu inspelade och integrerade; sju nya klipp i 48796123279 inklusive rymningsledtråd. Kvar: efterfrågade bildgenererade bokstavsmonster-sprites där de saknas. Inga nya matchningsfunktioner utan konkret fel.
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
@@ -58,7 +58,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-11 – TTS/SKOLA-01/ALFABETSHAGE-01: fyra fasta saknade repliker (rymningsledtråd, skogsuppdrag, två magiledtrådar) katalogiserade på main df109def; 298 unika katalog-ID och källkontroll av samtliga aktiva texter godkända, sju nya batch-ID utan manifestöverlapp. Regression 11826078. En enda avgränsad batch beställd bc243f6d med Chinchilla/Giraff/Varg och fyra repliker; GitHub Actions 48796123279 startad, ljudresultat/API-kvot ej ännu verifierade. Inga automatiska omförsök eller betalplansändring. Föregående start 48793131600, assets 48793131877 och game-contracts 253/253 godkända, bred visual underkänd. Inkorg: ett otydligt pending, inga accepterade. Nästa: läs batchresultat och bevara råfil; markera inte klipp färdiga förrän integration återlästs.
+**Senaste avslutningsnotis:** 2026-12-11 – TTS/SKOLA-01/ALFABETSHAGE-01: batch 48796123279 slutförd success; sju nya WAV integrerade på main, samtliga återlästa med Git-blob och fungerande manifestuppslag. 287/287 aktiva fasta katalogposter (288 manifestposter inklusive en historisk), 101/101 tal, 29/29 bokstavsnamn, 29/29 djur-/bildord, fem sagokapitel sedan tidigare. Rymningsledtråd, skogsuppdrag och två magirepliker ingår. Ett API-anrop, råartifact 16526554887 bevarad; inga omförsök eller betalplansändring. Ingen provlyssning enligt ägarens instruktion. Katalog df109def, regression 11826078, beställning bc243f6d. Föregående start 48793131600, assets 48793131877 och game-contracts 253/253 godkända, bred visual underkänd; ny publicering av ljudfilerna ej slutverifierad. Inkorg: ett otydligt pending, inga accepterade. Nästa: kvarvarande uttryckliga bokstavsljud eller grafik, inte regenerering av färdiga katalogposter.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
