@@ -192,7 +192,7 @@ test('Alphabet animal plates reject wrong matches, persist correct matches and p
  reject=true;assert.equal(m.placeLetter('letter-a','A'),'save-error');assert.equal(m['letter-a'].alphabetPlaced,false);reject=false;
  assert.equal(m.placeLetter('letter-a','A'),'placed');assert.equal(m.placeLetter('letter-a','A'),'already');assert.equal(JSON.parse(memory.get(aKey)).alphabetPlaced,true);
  const next=make(),a=next['letter-a'];assert.equal(a.alphabetPlaced,true);assert.equal(a.mode,'collected');assert.equal(a.region,'ranch');assert.equal(next['letter-b'].mode,'wild');assert.equal(memory.has(bKey),false);
- for(const plate of api.letterPlates)assert(ranch.canStand(plate.x,plate.y));assert(ranch.canStand(api.alphabetPen.x,api.alphabetPen.y));assert.equal(ranch.landmarks.alphabet.x,api.alphabetPen.x);
+ for(const plate of api.letterPlates)assert(ranch.canStand(plate.x,plate.y));assert(ranch.canStand(api.alphabetPen.x,api.alphabetPen.y));assert.equal(ranch.landmarks.alphabet.x,ranch.alphabetWorld.target('ranch').x);
  const pos=[a.x,a.y];for(let i=0;i<100;i++)next.update(.05,'ranch',500,500);assert.deepEqual([a.x,a.y],pos);
 });
 
@@ -248,4 +248,42 @@ test('Every alphabet monster has a bounded individual animation and a still redu
  const api=window.RimforsaMonsters,kinds=new Set();for(const p of api.letterPlates){const still=api.letterMotion(p.letter,9,3,true,true);assert.equal(still.bob,0);assert.equal(still.dx,0);assert.equal(still.sx,1);assert.equal(still.sy,1);assert.equal(still.angle,0);kinds.add(still.kind);
  for(let i=0;i<60;i++)for(const moving of [false,true]){const a=api.letterMotion(p.letter,i/10,i/7,moving);assert(Object.values(a).slice(1).every(Number.isFinite));assert(Math.abs(a.dx)<=3&&a.bob>=0&&a.bob<=10);assert(a.sx>=.9&&a.sx<=1.1&&a.sy>=.9&&a.sy<=1.1&&Math.abs(a.angle)<=.1);}}
  assert.equal(kinds.size,8);assert.notDeepEqual(api.letterMotion('A',1,0),api.letterMotion('B',1,0));
+});
+
+test('Separate alphabet garden keeps all 29 saved letters, has spaced walkable plates and a return portal',()=>{
+ const window={},context={window,Image:class {}};
+ for(const name of ['monsters.js','ranch-world.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
+ const api=window.RimforsaMonsters,ranch=window.RimforsaRanchWorld,g=ranch.alphabetWorld;
+ const key=id=>'rimforsa-monsters-'+id+'-v1',memory=new Map([['rimforsa-monsters-v1','{"dudda":true}']]);
+ for(const p of api.letterPlates){const id=api.letterId(p.letter);memory.set(key(id),JSON.stringify({[id]:true}));}
+ const storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},make=()=>api.create(storage,g.canStand,()=>.5,()=>[],()=>true,{...ranch.habitat,alphabetWorld:g});
+ let game=make();assert.equal(game.dudda.region,'ranch');
+ for(let i=0;i<29;i++){
+  const p=api.letterPlates[i],id=api.letterId(p.letter),m=game.getMonster(id),waiting=g.waiting(i),plate=g.plate(i);
+  assert.equal(m.region,'alphabet');assert.equal(m.mode,'collected');assert.equal(m.x,waiting.x);assert.equal(m.y,waiting.y);
+  assert.ok(g.canStand(plate.x,plate.y));assert.ok(g.canStand(waiting.x,waiting.y));
+  for(let j=0;j<i;j++){const q=g.plate(j);assert.ok(Math.hypot(q.x-plate.x,q.y-plate.y)>=120);}
+  assert.equal(game.placeLetter(id,api.letterPlates[(i+1)%29].letter),'wrong');
+  assert.equal(game.placeLetter(id,p.letter),'placed');assert.equal(m.x,plate.x);assert.equal(m.y,plate.y);
+  assert.ok(JSON.parse(memory.get(key(id))).alphabetPlaced);
+ }
+ game=make();for(let i=0;i<29;i++){const m=game.getMonster(api.letterId(api.letterPlates[i].letter));assert.equal(m.region,'alphabet');assert.ok(m.alphabetPlaced);assert.equal(m.x,g.plate(i).x);assert.equal(m.y,g.plate(i).y);}
+ assert.equal(g.nextWaiting(game.all),null);assert.equal(game.checkLetterEscape(Date.now()+3600000).region,'south');assert.equal(game.all.filter(m=>m.alphabetEscaped).length,1);
+ const enter=g.crossing('ranch',1424,510,1),exit=g.crossing('alphabet',24,980,-1);
+ assert.equal(enter.region,'alphabet');assert.ok(g.canStand(enter.x,enter.y));assert.equal(exit.region,'ranch');assert.ok(ranch.canStand(exit.x,exit.y));
+ assert.equal(g.crossing('ranch',1424,510,1,true),null);assert.equal(g.crossing('alphabet',24,980,1),null);
+});
+
+test('Walking to an animal picture matches without a button, with one response per approach',()=>{
+ const window={},context={window,Image:class {}};
+ for(const name of ['monsters.js','ranch-world.js'])vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'),context);
+ const api=window.RimforsaMonsters,ranch=window.RimforsaRanchWorld,g=ranch.alphabetWorld,memory=new Map([['rimforsa-monsters-letter-a-v1','{"letter-a":true}'],['rimforsa-monsters-letter-b-v1','{"letter-b":true}']]);
+ const model=api.create({getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},g.canStand,()=>.5,()=>[],()=>true,{...ranch.habitat,alphabetWorld:g});
+ const html=fs.readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8'),program=html.slice(html.indexOf('const gardenPlates='),html.indexOf('function alphabetSay(words)'));
+ const calls=[],state={x:62,y:980,dir:'right'},message={textContent:''},audio={speakLetter:l=>(calls.push(l),true),coin(){},victory(){}};
+ const env=new Function('alphabetApi','alphabetWorld','monsters','state','message','audio','alphabetAnimalSpeech','playAlphabetRetry','playAlphabetMatch','alphabetSay','W','H','let region="alphabet",jumpTime=0,coinNoticeUntil=0;'+program+';return {step:updateAlphabetGarden,setRegion:r=>region=r,setJump:j=>jumpTime=j,active:()=>gardenActive?.letter}')(api,g,model,state,message,audio,{},()=>calls.push('retry'),()=>calls.push('success'),()=>calls.push('word'),1448,1086);
+ env.step(1000,.05,true);assert.equal(env.active(),'A');Object.assign(state,g.plate(1));env.step(1100,.05,true);assert.equal(model['letter-a'].alphabetPlaced,false);assert.ok(calls.includes('retry'));
+ const n=calls.length;env.step(1200,.05,true);assert.equal(calls.length,n);Object.assign(state,g.plate(0));env.setJump(1);env.step(1300,.05,true);assert.equal(model['letter-a'].alphabetPlaced,false);
+ env.setJump(0);env.step(1400,.05,true);assert.ok(model['letter-a'].alphabetPlaced);assert.equal(env.active(),undefined);env.step(4500,.05,true);assert.equal(env.active(),'B');Object.assign(state,g.plate(1));env.step(4600,.05,true);assert.ok(model['letter-b'].alphabetPlaced);
+ assert.deepEqual(calls,['A','retry','success','B','success']);
 });
