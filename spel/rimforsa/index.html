@@ -1155,6 +1155,13 @@ function refreshGardenMission(){
  const progress=home+"/"+gardenPlates.length+" hemma";
  for(const [el,value] of [[gardenMissionLetter,letter],[gardenMissionText,prompt],[gardenMissionProgress,progress]])if(el.textContent!==value)el.textContent=value;
 }
+function paintGardenCompanion(g,active,current,camX,camY,w,h){
+ if(current!=='alphabet'||!active||active.region!==current||active.mode!=='collected'||active.alphabetPlaced)return false;
+ const x=Math.round(active.x-camX+w/2),y=Math.round(active.y-camY+h/2);
+ if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>w||y<0||y>h+50)return false;
+ // A stationary pointer above the active monster, never above the answer tile.
+ g.save();g.fillStyle='#ffe18a';g.strokeStyle='#49341d';g.lineWidth=2;g.beginPath();g.moveTo(x-9,y-61);g.lineTo(x+9,y-61);g.lineTo(x,y-51);g.closePath();g.fill();g.stroke();g.restore();return true;
+}
 function gardenWaitingPosition(m){const i=gardenPlates.findIndex(p=>p.letter===m.letter);if(i>=0)Object.assign(m,alphabetWorld.waiting(i));}
 function updateAlphabetGarden(now,dt,playing){
  if(region!=='alphabet'){if(gardenActive&&!gardenActive.alphabetPlaced)gardenWaitingPosition(gardenActive);if(gardenWasHere)gardenCelebration++;gardenActive=null;gardenLastPlate=null;gardenNextAt=0;gardenWasHere=false;return;}
@@ -3410,6 +3417,7 @@ leaveDarkForestButton.addEventListener('click',()=>{
    if(state.inCar)drawLayer('car',()=>carDrive.draw(ctx,state.x-state.camX+w/2,state.y-state.camY+h/2,state.dir,true));
    else{if(carRegion===region)drawLayer('parked car',()=>carDrive.draw(ctx,carPos.x-state.camX+w/2,carPos.y-state.camY+h/2,parkedCarDir,false));if(!state.inHeli)drawLayer('player',drawPlayer);}
    drawLayer('monsters',()=>window.RimforsaMonsters.draw(ctx,monsters,region,state.camX,state.camY,w,h,state.inCar||state.inHeli));drawLayer('captured NPCs',()=>drawCapturedNpcs(ctx,w,h));drawLayer('frozen monster marker',drawFrozenMarkers);
+   if(region==='alphabet')drawLayer('alphabet companion pointer',()=>paintGardenCompanion(ctx,gardenActive,region,state.camX,state.camY,w,h));
    if(dark)drawLayer('darkness',()=>window.RimforsaDarkness.paintDark(ctx,w,h,state.x-state.camX+w/2,state.y-state.camY+h/2-14,lit,85));
    drawLayer('minimap',()=>drawMap(mc,mini.width,mini.height));return;
   }
@@ -3628,6 +3636,8 @@ function tick(now){
  refreshGardenMission();
  const letterTarget=letterEncounter.update(monsters.all,region,state.x,state.y,worldPlaying&&region!=='alphabet'&&!state.inCar&&!state.inHeli,canWalkStraight,performance.now(),(letter,automatic)=>audio.speakLetter?.(letter,automatic));
  letterListen.hidden=!(letterTarget||worldPlaying&&region==='alphabet'&&gardenActive);
+ const listenLetter=region==='alphabet'?gardenActive?.letter:letterTarget?.letter;
+ const listenLabel=listenLetter?'🔊 '+listenLetter:'🔊 Lyssna';if(letterListen.textContent!==listenLabel){letterListen.textContent=listenLabel;letterListen.setAttribute('aria-label',listenLetter?'Lyssna på bokstaven '+listenLetter:'Lyssna på bokstavsmonstret');}
  alphabetOpen.hidden=true;
  alphabetEscapeHint.hidden=!(worldPlaying&&escapedLetter());
  const escapedTarget=escapedLetter(),escapeLeg=currentEscapeLeg(escapedTarget,worldPlaying);alphabetEscapeRoute.hidden=!escapeLeg;if(escapeLeg){const label=escapeLeg==='monster'?'👣 Gå till '+escapedTarget.letter:'👣 Mot '+ranch.worldNames[escapeLeg]+' – '+escapedTarget.letter;if(alphabetEscapeRoute.textContent!==label)alphabetEscapeRoute.textContent=label;}
