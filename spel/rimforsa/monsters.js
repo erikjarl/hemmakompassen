@@ -4,7 +4,7 @@ const LETTER_ESCAPE_MIN=30*60*1000,LETTER_ESCAPE_JITTER=15*60*1000;
 const ALPHABET_PEN=Object.freeze({x:1104,y:1018,w:620,h:224});
 const letterSlug=letter=>({Å:'aa',Ä:'ae',Ö:'oe'}[letter]||letter.toLowerCase());
 const letterId=letter=>'letter-'+letterSlug(letter);
-const generatedLetterArt=new Set('ABCDEFGHIJKLMNOPQRSTUVWX');
+const generatedLetterArt=new Set('ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ');
 const letterFallback=letter=>'./'+letterId(letter)+'-sprite.svg?v=1';
 const letterSprite=letter=>generatedLetterArt.has(letter)?'./'+letterId(letter)+'-sprite.png?v=1':letterFallback(letter);
 function setLetterSprite(img,letter){
