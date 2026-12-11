@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: ALFABETSHAGE-01 – direktstart vid ett väntande monster.**
+**SENAST BEARBETAD HUVUDUPPGIFT: ALFABETSHAGE-01 – separat gångbar värld.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-01/TTS-KVALITET-01 – återstående fasta repliker.**
+**NÄSTA ROTATIONSPOSITION: ALFABETSHAGE-01 – browser/mobil och sparverifiering.**
 
 
 - [ ] **MONSTER-PRUCHI-01 – Pruchi** (inkorg bdaefbdc-e4fa-4a37-b1c0-98ff67d450e0). Vitt verktygsinspirerat passivt monster med stor mun och metalltänder. Implementerat i Björkdalen, egen sprite, kartrutt, klickbara namngivna monstermarkörer, hypnos, följe och ranchsparning. Kvar: faktisk browser/Pages, visuell kontroll och kontosparning; ingen attack efterfrågad. [SNES-grafik] Monsterindex visar Björkdalen för Pruchi och kartdel för övriga vilda monster (9884dfe5), 15 isolerade snapshot-kontroller, mobilbrowserassertioner 7ad99da9; ny CI kvar. Lokal indexgenväg b33985e0; 216 isolerade knappvillkor, simulerad individuell fångst/följe/sparning/omladdning godkända. Permanent touch-/portal-/sparbrowserprov 2c2f000c, CI kvar. Oberoende start 48457042994 med individuell touchfångst, sex portaler och gästsparning/omladdning godkänd; served assets 48457030801 godkänd. Verkligt konto och visuell kontroll kvar.
@@ -62,7 +62,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-11 – Alfabetshagen väljer automatiskt ett ensamt väntande bokstavsmonster vid öppning, visar bildalternativen och läser bokstavsnamnet. Vid flera väntande väljer spelaren själv. Kod f54d2155, regression b98e144b; 2523 isolerade urvalskontroller och sju syntaxkontroller godkända. Föregående Talfabriken 02a6b412/2891307f: 8910 kombinationer, game-contracts 247/247, oberoende start och assets godkända, bred UI underkänd. Inkorg oförändrad. Inga nya Gemini-anrop, ljud eller kartbilder. Ny CI/Pages och fysisk ljudkontroll kvar.
+**Senaste avslutningsnotis:** 2026-12-11 – Ägarfeedback: egen alfabetshage (1448×1086) öster om ranchen ersätter den överlappande hagen. ABC-portal, 29 stora bildplattor, automatisk följeslagare och gångmatchning. Sparnycklar bevarade. Kod ebffeff2, regression a3de1f23. 406 avståndskontroller, 185 isolerade spar-/matchningskontroller och syntax godkända. Ny browser/Pages och fysisk kontroll kvar. Kodritad grafik, inga nya Gemini-anrop.
 
 ## Kvar att göra – aktiv arbetskö (11)
 
