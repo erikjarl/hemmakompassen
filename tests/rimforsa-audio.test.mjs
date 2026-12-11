@@ -389,3 +389,21 @@ test('Leegoo and Siso attack sounds respect visibility and scene, and play once 
   assert.ok(html.includes('const '+spec.id+'PoseBefore=monsters.'+spec.id+'.pose;'));assert.ok(html.includes(spec.check+'('+spec.id+'PoseBefore);'));
  }
 });
+
+
+test('Slokis distinguishes dream and poison attack cues with one cue per visible transition',()=>{
+ const {audio,starts}=audioFixture();
+ const phases=['dream-charge','dream-wave','poison-charge','poison-wave'];
+ let n=starts();for(const kind of phases)audio.slokisAttack(kind);assert.equal(starts(),n);
+ audio.enable();for(const kind of phases){n=starts();audio.slokisAttack(kind);assert.equal(starts()-n,kind==='poison-wave'?4:3);}
+ n=starts();audio.slokisAttack('unknown');assert.equal(starts(),n);
+ audio.setVisible(false);n=starts();for(const kind of phases)audio.slokisAttack(kind);assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();for(const kind of phases)audio.slokisAttack(kind);assert.equal(starts(),n);audio.disable();
+ const body=html.slice(html.indexOf('function checkSlokisAttackSound('),html.indexOf('function checkNewMonsterAttack('));
+ const cues=[],m={ready:true,mode:'wild',region:'angsbacken',x:10,y:10,pose:'idle'},state={x:20,y:10};
+ const c={monsters:{slokis:m},state,region:'angsbacken',worldIsPlaying:()=>true,audio:{slokisAttack:k=>cues.push(k)}};
+ const check=vm.runInNewContext(body+';checkSlokisAttackSound',c);
+ let previous='idle';for(const kind of phases){m.pose=kind;check(previous);check(kind);previous=kind;}assert.deepEqual(cues,phases);
+ c.region='ranch';check('idle');c.region='angsbacken';m.mode='follow';check('idle');m.mode='wild';state.x=500;check('idle');state.x=20;c.worldIsPlaying=()=>false;check('idle');assert.deepEqual(cues,phases);
+ assert.ok(html.includes('const slokisPoseBefore=monsters.slokis.pose;'));assert.ok(html.includes('checkSlokisAttackSound(slokisPoseBefore);'));
+});
