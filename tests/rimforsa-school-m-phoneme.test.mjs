@@ -402,7 +402,7 @@ test('expired M watchdog cannot interrupt the next recorded number',async()=>{
  for(let i=0;i<12;i++)await Promise.resolve();
  assert.equal(sources.length,1);sources[0].onended();stale();
  assert.equal(clips.length,0);
- const next=[...timers.values()].find(x=>x.ms===500);assert.ok(next);next.fn();
+ const next=[...timers.entries()].find(([,x])=>x.ms===500);assert.ok(next);timers.delete(next[0]);next[1].fn();
  assert.equal(clips.length,1);assert.equal(clips[0].path,'./school-audio/number-2.wav');
  stale();assert.equal(clips.length,1);clips[0].onended();
  assert.equal(audio.isSpeaking(),false);assert.equal(timers.size,0);
