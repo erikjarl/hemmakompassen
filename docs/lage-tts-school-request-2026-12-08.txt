@@ -18,3 +18,6 @@ alphabet-m-name,alphabet-apa,alphabet-bjorn,alphabet-help,alphabet-select,alphab
 
 # 2026-12-10: 27 never-requested alphabet plate words + new image-based help, one explicit API request; no retry. Previously attempted Em/Apa/Björn excluded.
 alphabet-word-chinchilla,alphabet-word-delfin,alphabet-word-elefant,alphabet-word-fjaril,alphabet-word-giraff,alphabet-word-hund,alphabet-word-igelkott,alphabet-word-jaguar,alphabet-word-katt,alphabet-word-lejon,alphabet-word-mus,alphabet-word-noshorning,alphabet-word-orm,alphabet-word-pingvin,alphabet-word-quokka,alphabet-word-rav,alphabet-word-sal,alphabet-word-tiger,alphabet-word-uggla,alphabet-word-varg,alphabet-word-wombat,alphabet-word-xylofon,alphabet-word-yngel,alphabet-word-zebra,alphabet-word-al,alphabet-word-alg,alphabet-word-orn,alphabet-help-images
+
+# 2026-12-11: distinct seven-line batch after prior raw-recovery passes exhausted; three unresolved animal words and four new fixed guidance phrases. One request only, no automatic retry or billing change.
+alphabet-word-chinchilla,alphabet-word-giraff,alphabet-word-varg,alphabet-escape-clue,bokstavsskogen-find,bokstavsmagi-retry,bokstavsmagi-highlight
