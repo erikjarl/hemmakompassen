@@ -29,3 +29,4 @@ phoneme-f,phoneme-l,phoneme-n,phoneme-s
 phoneme-h,phoneme-j,phoneme-r,phoneme-v
 # Preflight count corrected; prior run skipped API.
 phoneme-b,phoneme-d,phoneme-p,phoneme-t
+phoneme-g,phoneme-k
