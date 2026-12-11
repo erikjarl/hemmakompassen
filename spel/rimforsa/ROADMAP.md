@@ -33,14 +33,14 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – F/L/N/S-fonem genererade, offlineintegration påbörjad.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – F/L/N/S-fonem integrerade och verifierade.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-01 – verifiera sparad fonemintegration 48799456493, sedan kvarvarande bokstavsljud eller ALFABETSHAGE-01 grafik.**
-
-
+**NÄSTA ROTATIONSPOSITION: SKOLA-01 – återstående lämpliga fonem; ALFABETSHAGE-01 – kvarvarande grafik. F/L/M/N/S finns, inga omgenereringar.**
 
 
-- [ ] **SKOLA-01 – Kvarvarande fonetiska bokstavsljud.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Fast röstkatalog 287/287, 101/101 tal och 29/29 bokstavsnamn verifierade 2026-12-11. Separat inspelat M-fonem finns; tidigare rapporterat uttal ej omlyssnat. F/L/N/S genererade i batch 48798746435 och sparade i artifact 16528896882; offlineintegration 48799456493 ännu ej slutverifierad. Inventera endast verkligt saknade fonem enligt ägarens uttryckliga önskemål; inga nya omotiverade skolspel eller regenerering av färdiga fasta klipp.
+
+
+- [ ] **SKOLA-01 – Kvarvarande fonetiska bokstavsljud.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Aktiv röstkatalog 291/291, 101/101 tal och 29/29 bokstavsnamn verifierade 2026-12-11. Separat inspelat M-fonem finns; tidigare rapporterat uttal ej omlyssnat. F/L/N/S genererade och offlineintegrerade på main eb598f4 (48799456493 success, 34/34 tester). Samtliga fyra WAV och skilda namn-/fonemuppslag återlästa. Inga nya omgenereringar av dessa fem fonem inklusive M. Inventera endast verkligt saknade fonem enligt ägarens uttryckliga önskemål; inga nya omotiverade skolspel eller regenerering av färdiga fasta klipp.
 
 - [ ] **ALFABETSHAGE-01 – Kvarvarande bokstavsmonstergrafik.** Alla 29 bokstavsmonster, hypnos/följning, sparning, rymning/återfångst, separat alfabetshage och gångmatchning är implementerade. Samtliga 29 djur-/bildord och bokstavsnamn är nu inspelade och integrerade; sju nya klipp i 48796123279 inklusive rymningsledtråd. Kvar: efterfrågade bildgenererade bokstavsmonster-sprites där de saknas. Inga nya matchningsfunktioner utan konkret fel.
 
@@ -58,7 +58,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-11 – TTS/SKOLA-01: separat uppslag för F/L/N/S-fonem i skolans ljudmotor, bokstavsnamn i alfabetshagen oförändrade, M-fonem bevarat. Kod 3ae476e6, katalog 53fbd94a, kort-WAV-gräns 540abc24, regressioner 44fad928/aa62ea00. 40 isolerade uppslagskontroller, 302 unika katalog-ID och källkontroll godkända. Batch 48798746435: 58 förtester godkända, ett Gemini-anrop gav fyra tekniskt validerade WAV; råartifact 16528896882 bevarad. Integration stoppad före push av gammal S-namnsassertion, rättad 7206e3e3. Offlineintegration av samma sparade klipp beställd b616d4da, körning 48799456493, resultat ännu ej verifierat; ingen ny API-begäran eller betalplansändring. Föregående spelstart 48796652425 och 254/254 spelkontrakt godkända, bred visual underkänd. Inkorg oförändrad (ett otydligt pending). Nästa: verifiera offlineintegrationen, därefter kvarvarande fonem; ingen provlyssning.
+**Senaste avslutningsnotis:** 2026-12-11 – TTS/SKOLA-01: F/L/N/S-fonem genererade i ett Gemini-anrop, separata från bokstavsnamn; M-fonem bevarat. Kod 3ae476e6, katalog 53fbd94a, kort-WAV 540abc24, regressioner 44fad928/aa62ea00. 40 isolerade kontroller, 58 förtester godkända. Batch 48798746435 producerade fyra tekniskt validerade WAV, men gammal S-namnsassertion stoppade push; rättad 7206e3e3. Sparad artifact 16528896882 offlineintegrerad via b616d4da / run 48799456493 success, 34/34 tester, main eb598f4. Fyra WAV återlästa och separata fonem-/namnuppslag verifierade. 291 aktiva katalogposter, 292 manifestposter inklusive en historisk, plus separat M-fonem. Ingen provlyssning, inga ytterligare API-anrop eller betalplansändring. Föregående spelstart 48796652425 och 254/254 spelkontrakt godkända, bred visual underkänd; ny Pages-publicering ej verifierad. Inkorg oförändrad. Nästa: återstående lämpliga fonem eller grafik, inte regenerera F/L/M/N/S.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
