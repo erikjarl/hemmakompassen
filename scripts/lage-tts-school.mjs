@@ -287,14 +287,22 @@ export const entries=Object.freeze([
  ["phoneme-f","[[phoneme-f]]"],
  ["phoneme-l","[[phoneme-l]]"],
  ["phoneme-n","[[phoneme-n]]"],
- ["phoneme-s","[[phoneme-s]]"]
+ ["phoneme-s","[[phoneme-s]]"],
+ ["phoneme-h","[[phoneme-h]]"],
+ ["phoneme-j","[[phoneme-j]]"],
+ ["phoneme-r","[[phoneme-r]]"],
+ ["phoneme-v","[[phoneme-v]]"]
 ]
 ].map(Object.freeze));
 const phonemeCues=Object.freeze({
  'phoneme-f':['ffff','/f/ as at the beginning of Swedish fisk'],
  'phoneme-l':['llll','/l/ as at the beginning of Swedish lejon'],
  'phoneme-n':['nnnn','/n/ as at the beginning of Swedish nos'],
- 'phoneme-s':['ssss','/s/ as at the beginning of Swedish säl']
+ 'phoneme-s':['ssss','/s/ as at the beginning of Swedish säl'],
+ 'phoneme-h':['hhhh','/h/ as at the beginning of Swedish hund, a soft audible breath'],
+ 'phoneme-j':['jjjj','/j/ as at the beginning of Swedish jaguar, never English j'],
+ 'phoneme-r':['rrrr','/r/ as at the beginning of Swedish räv, a natural Swedish r'],
+ 'phoneme-v':['vvvv','/v/ as at the beginning of Swedish varg']
 });
 function phonemeRequest(batch){
  const body=requestBody(),content=body.input[0].content[0];
