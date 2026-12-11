@@ -287,3 +287,10 @@ test('Walking to an animal picture matches without a button, with one response p
  env.setJump(0);env.step(1400,.05,true);assert.ok(model['letter-a'].alphabetPlaced);assert.equal(env.active(),undefined);env.step(4500,.05,true);assert.equal(env.active(),'B');Object.assign(state,g.plate(1));env.step(4600,.05,true);assert.ok(model['letter-b'].alphabetPlaced);
  assert.deepEqual(calls,['A','retry','success','B','success']);
 });
+
+test('Alphabet garden matches the entire visible inner picture tile without spillover',()=>{
+ const window={},context={window};
+ vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/ranch-world.js',import.meta.url),'utf8'),context);
+ const g=window.RimforsaRanchWorld.alphabetWorld,plates=Array.from({length:29},(_,i)=>({id:i,...g.plate(i)}));
+ for(const p of plates){for(const x of [-50,-25,0,25,50])for(const y of [-46,-23,0,23,46])assert.equal(g.nearest(plates,p.x+x,p.y+y),p);for(const [x,y] of [[-51,0],[51,0],[0,-47],[0,47],[51,47],[-51,-47]])assert.equal(g.nearest(plates,p.x+x,p.y+y),null);}
+});
