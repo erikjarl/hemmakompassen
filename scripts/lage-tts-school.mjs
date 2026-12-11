@@ -292,7 +292,7 @@ export const entries=Object.freeze([
  ["phoneme-j","[[phoneme-j]]"],
  ["phoneme-r","[[phoneme-r]]"],
  ["phoneme-v","[[phoneme-v]]"],
- ...["b","d","p","t"].map(c=>["phoneme-"+c,"[[phoneme-"+c+"]]"])
+ ...["b","d","p","t","g","k"].map(c=>["phoneme-"+c,"[[phoneme-"+c+"]]"])
 ]
 ].map(Object.freeze));
 const phonemeCues=Object.freeze({
@@ -307,14 +307,16 @@ const phonemeCues=Object.freeze({
  'phoneme-b':['bbbb','a single brief Swedish /b/ as in boll, not be'],
  'phoneme-d':['dddd','a single brief Swedish /d/ as in dörr, not de'],
  'phoneme-p':['pppp','a single brief Swedish /p/ as in pil, not pe'],
- 'phoneme-t':['tttt','a single brief Swedish /t/ as in tak, not te']
+ 'phoneme-t':['tttt','a single brief Swedish /t/ as in tak, not te'],
+ 'phoneme-g':['gggg','a single brief hard Swedish /g/ as in gata, not ge or the soft j sound'],
+ 'phoneme-k':['kkkk','a single brief hard Swedish /k/ as in katt, not kå or the soft tj sound']
 });
 function phonemeRequest(batch){
  const body=requestBody(),content=body.input[0].content[0];
  content.text=batch.map(([id])=>phonemeCues[id][0]).join('\n');
- const stops=batch.every(([id])=>/^phoneme-[bdpt]$/.test(id));
+ const stops=batch.every(([id])=>/^phoneme-[bdgkpt]$/.test(id));
  if(stops){content.annotations[0].style+=' For Swedish early phonics, produce exactly one short natural consonant release per line, in this order: '+batch.map(([id])=>phonemeCues[id][1]).join('; ')+'. Do not repeat, stretch or add a vowel to a stop. The repeated letters are notation only. Leave three seconds of silence between releases. Never say letter names, words, instructions, or music.';return body;}
- if(batch.some(([id])=>/^phoneme-[bdpt]$/.test(id)))throw Error('Do not mix stop and sustained sounds');
+ if(batch.some(([id])=>/^phoneme-[bdgkpt]$/.test(id)))throw Error('Do not mix stop and sustained sounds');
  content.annotations[0].style+=' For Swedish early phonics, pronounce ONLY the sustained consonant sounds, never the letter names. In this exact order: '+batch.map(([id])=>phonemeCues[id][1]).join('; ')+'. Each sound lasts about half a second. No vowels before or after a consonant. Never say the example words or the instructions. Leave two full seconds of silence between sounds. No other speech, music or effects.';
  return body;
 }
