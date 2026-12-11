@@ -33,12 +33,14 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – H/J/R/V räddade och integrerade.**
+**SENAST BEARBETAD HUVUDUPPGIFT: MONSTER-KOPP-01 – ny kaffekopp och kaffeattack.**
 
 **NÄSTA ROTATIONSPOSITION: ALFABETSHAGE-01 – nästa saknade bildgrupp S–X eller SKOLA-01 kontextstyrd fonetik. A–R bildsprites klara, 22 separata språkljud och W/Z-alias klara.**
 
 
 
+
+- [ ] **MONSTER-KOPP-01 – Kopp (inkorg e9841b38-0ca4-4bfc-b97b-c1ee8dcc6550).** Svart muggmonster med egen pixel-SVG, kaffeattack med varning och träff, placerat på gångbar mark i Björkdalen; generell hypnos/följning/ranch och separat sparning. Kvar: verifiera helhetsflöde, molnsparning och aktuell publicering innan inkorgens status blir done.
 
 - [ ] **SKOLA-01 – Kvarvarande fonetiska bokstavsljud.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Aktiv röstkatalog 308/308, 101/101 tal och 29/29 bokstavsnamn verifierade 2026-12-11. Separat inspelat M-fonem finns; tidigare rapporterat uttal ej omlyssnat. F/L/N/S genererade och offlineintegrerade på main eb598f4 (48799456493 success, 34/34 tester). Samtliga fyra WAV och skilda namn-/fonemuppslag återlästa. Inga nya omgenereringar av dessa fem fonem inklusive M. H/J/R/V återvunna offline från artifact 16529402689, main 931a90b (run 48806318462 success, 34/34 tester). Samtliga fyra WAV och åtskilda uppslag verifierade; nio separata fonem F/H/J/L/M/N/R/S/V finns. Ingen omgenerering. B/D/P/T integrerade ce4b065, run 48809753069 success, 60/60 och 34/34 tester, samtliga fyra WAV återlästa. Totalt 13 separata fonem; ingen omgenerering. G/K förberedda, 60/60 förtester, batch 48812028437 gav tre segment för två; sparad råfil 16537552452, ingen integration eller retry. Offlineåtervinning G/K avvisad 48814814472 (två likvärdiga pauser), bevarad råfil, ingen retry. A/I/U/Y integrerade 53401ac, run 48815208176 success, 61/61 och 34/34 tester, fyra WAV återlästa. Totalt 17 separata fonem, inga omgenereringar. E/O/Å/Ä/Ö integrerade 314924e, run 48817785137 success, 62/62 och 34/34 tester, fem WAV återlästa. Totalt 22 separata språkljud, alla nio korta vokaler integrerade. W/Z återanvänder V/S (127aaf1/f732753, 256/256 speltester), 24/29 bokstäver med fonemuppslag, 22 separata inspelningar. Kvar C/Q/X kontextberoende, G/K endast vid ny genomförbar metod; behåll bokstavsnamn när inget entydigt ljud finns. Inventera endast verkligt saknade fonem enligt ägarens uttryckliga önskemål; inga nya omotiverade skolspel eller regenerering av färdiga fasta klipp.
 
@@ -58,9 +60,9 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-11 – ALFABETSHAGE-01: M–R bildgenererade och integrerade main 811a97e, original /alphabet-monsters-mr.png (1536×1024 RGBA, file_00000000524c8210a7cd86786608b033, 2704454 byte) i bibliotek. Sex beskurna 48×48 transparenta palett-PNG `letter-m-sprite.png` … `letter-r-sprite.png`, förhandsgranskade i spelstorlek; Git blob-SHA återlästa och matchar lokala filer. monsters.js v53 laddar A–R (18/29), SVG-reserv kvar. Ingen ändring av hypnos eller geometri. Föregående G–L verifierad 257/257 spelkontrakt (48827272646) och fullständigt start/skol/WebKit-test 48827272980 success, inklusive touch, ljudklocka, återhämtning och sparat ljudval. Nya Pages 48830133871, spelkontrakt 48830134018, start/WebKit 48830133839 pågår vid notering. Bred visual tidigare röd. Inkorg oförändrad (otydligt pending). Nästa saknade bildgrupp S–X, generera inte om A–R; 11 återstår.
+**Senaste avslutningsnotis:** 2026-12-11 – MONSTER-KOPP-01: nytt svart koppmonster i Björkdalen (680,930), med förvarnad riktad kaffeattack, hypnos, följe, ranch och separat sparnyckel. Egen detaljritad pixel-SVG utan privat foto. Syntaxkontroll av monsters.js, save-storage.js och index-script samt isolerad attack- och spawnkontroll godkända. Full browser/Pages och molnsparning ännu ej verifierade; uppgiften kvar öppen. Bokstavssprites S–X nästa efter inkorgsprioritet.
 
-## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
+## Övriga kvarvarande punkter (totalt 11 aktiva inklusive ovanstående)
 
 
 
