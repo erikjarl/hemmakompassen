@@ -3224,8 +3224,14 @@ function drawPlayer(){const x=Math.round(state.x-state.camX+canvas.width/2),y=Ma
 function isDetailedMapMonsterVisible(m,W,H){
  return !!m?.ready&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<=W&&m.y<=H&&['wild','follow'].includes(m.mode);
 }
+function alphabetMapTap(plates,x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+ if(x>=0&&x<=152&&y>=912&&y<=1010)return {portal:true};
+ const plate=plates.find(p=>Math.abs(p.x-x)<=54&&y>=p.y-48&&y<=p.y+52);
+ return plate?{x:plate.x,y:plate.y}:null;
+}
 function detailedMapLegend(current,all,W,H){
- if(current==='alphabet')return '🟥 Lage · 🟨 Matchade djurplattor: '+all.filter(m=>m.letter&&m.region==='alphabet'&&m.alphabetPlaced&&m.mode==='collected').length+'/29 · Gå västerut vid skylten för att återvända.';
+ if(current==='alphabet')return '🟥 Lage · 🟨 Matchade djurplattor: '+all.filter(m=>m.letter&&m.region==='alphabet'&&m.alphabetPlaced&&m.mode==='collected').length+'/29 · Tryck på ett djur för att gå dit, eller på ranchskylten för att återvända.';
  if(current==='ranch')return '🟥 Lage · 🟡 Hagar och platser · 🟦 Tryck på ett hemma-monster: '+all.filter(m=>m.region==='ranch'&&m.mode==='collected').length+' · 🔶 Följer dig: '+all.filter(m=>m.region==='ranch'&&m.mode==='follow').length;
  if(!['angsbacken','tallheden','bjorkdalen','kisa','sodraskogsbygden','vinterbygden','bilvarlden','sjolandet'].includes(current))return '';
  const visible=all.filter(m=>m.region===current&&isDetailedMapMonsterVisible(m,W,H));
@@ -4105,7 +4111,7 @@ function chooseMapPoint(ev){
   if(resident){visitRanchResident(resident.id);return;}
   wc.save();wc.font='bold 17px sans-serif';const p=ranch.pickLandmark(x/W*whole.width,y/H*whole.height,whole.width,whole.height,ranch.counts(monsters.all),label=>wc.measureText(label).width);wc.restore();if(p){if(p===ranch.landmarks.alphabet)beginMapPortalRoute(alphabetWorld.target(region));else routeFromMap(p.x,p.y);return;}
  }
- if(region==='alphabet'){if(Math.hypot(x-24,y-980)<85)beginMapPortalRoute(alphabetWorld.target(region));else routeFromMap(x,y);return;}
+ if(region==='alphabet'){const target=alphabetMapTap(gardenPlates,x,y);if(target?.portal)beginMapPortalRoute(alphabetWorld.target(region));else routeFromMap(target?.x??x,target?.y??y);return;}
  if(extendedSouthWorlds[region]){
    const sx=rect.width/W,sy=rect.height/H,local=extendedSouthWorlds[region];const exit=southernExitMarkerTarget(region,local,x,y,sx,sy);if(exit){beginMapPortalRoute(exit);return;}let best=18,target=null;
    for(const p of Object.values(local.landmarks)){if(p===local.landmarks.northRoad||!local.canStand(p.x,p.y))continue;const d=Math.hypot((p.x-x)*sx,(p.y-y)*sy);if(d<best){best=d;target={landmark:p};}}
