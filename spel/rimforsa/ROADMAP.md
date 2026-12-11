@@ -33,16 +33,16 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: Listrevision (ingen ny spelkod).**
+**SENAST BEARBETAD HUVUDUPPGIFT: TTS/ALFABETSHAGE-01 – återanvändning av inspelat bokstavsnamn i rymningsledtråd.**
 
 **NÄSTA ROTATIONSPOSITION: TTS-KVALITET-01 / SKOLA-01 / ALFABETSHAGE-01 – återstående inspelade röster först.**
 
 
 
 
-- [ ] **SKOLA-01 – Läräventyrets kvarvarande konkreta delar.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Skolbrowser Chromium/WebKit 47931222204 och meny 48106146402 godkända. Kvar: slutför den uttryckligen beställda förgenererade röstbanken för fasta fraser, tal 0–100 och fonetiska bokstavsljud; återanvänd råbatcher och undvik nya anrop vid kvotfel. M-fonem har ersatts med Gemini-klipp, men tidigare rapporterat uttalsproblem är inte hörbart omverifierat; öppna ny koduppgift endast vid konkret fel. TTS-KVALITET-01 samordnas här och med alfabetshagens tre saknade djurord. Inga extra frivilliga förbättringar av redan fungerande skolspel före röstarbetet.
+- [ ] **SKOLA-01 – Läräventyrets kvarvarande konkreta delar.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Skolbrowser Chromium/WebKit 47931222204 och meny 48106146402 godkända. Kvar: slutför den uttryckligen beställda förgenererade röstbanken för fasta fraser och fonetiska bokstavsljud; samtliga tal 0–100 finns redan inspelade (101/101 manifestuppslag verifierade 2026-12-11), liksom 29/29 bokstavsnamn; återanvänd råbatcher och undvik nya anrop vid kvotfel. M-fonem har ersatts med Gemini-klipp, men tidigare rapporterat uttalsproblem är inte hörbart omverifierat; öppna ny koduppgift endast vid konkret fel. TTS-KVALITET-01 samordnas här och med alfabetshagens tre saknade djurord. Inga extra frivilliga förbättringar av redan fungerande skolspel före röstarbetet.
 
-- [ ] **ALFABETSHAGE-01 – Kvarvarande ljud och grafik.** Alla 29 bokstavsmonster, hypnos/följning, sparning, rymning/återfångst, separat större alfabetshage och gångmatchning utan knapp är implementerade (etapp 30 7734efb2; 899 positionskontroller). Kvar: inspelade djurord Chinchilla, Giraff och Varg (26/29 finns), återstående fasta hagefraser och efterfrågade bildgenererade bokstavsmonster-sprites där de saknas. Ingen ny matchningsfunktion utan faktiskt fel. Testfixturen gardenAnimalListen.addEventListener saknas i senaste CI 48788288244/48788287982; rätta fixtur och verifiera separat.
+- [ ] **ALFABETSHAGE-01 – Kvarvarande ljud och grafik.** Alla 29 bokstavsmonster, hypnos/följning, sparning, rymning/återfångst, separat större alfabetshage och gångmatchning utan knapp är implementerade (etapp 30 7734efb2; 899 positionskontroller). Kvar: inspelade djurord Chinchilla, Giraff och Varg (26/29 finns), återstående fasta hagefraser och efterfrågade bildgenererade bokstavsmonster-sprites där de saknas. Ingen ny matchningsfunktion utan faktiskt fel. Rymningsledtråd återanvänder inspelat bokstavsnamn (ef27a311), 145 isolerade kontroller. Testfixturer rättade; ny CI kvar.
 
 Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotation startar om när nya uppgifter godkänts. Ingen rotation vid tom kö; inga återkallade uppgifter återinförs utan ny beställning.
 
@@ -58,7 +58,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-11 – Listrevision på ägarens begäran: 9 färdigimplementerade uppgifter arkiverade (Pruchi, föremålskrafter, två söderkartor, laddningsskärm, ranch och tre gamla kartförfiningar). 10 aktiva punkter återstår inklusive tre återkommande mål. Alla 16 originalbilder integrerade, alla fem sagokapitel har WAV. Gamla test-/kvalitetsnoteringar hålls separat. Senaste CI 48788288244/48788287982 föll på saknade testfixturer gardenAnimalListen.addEventListener och bobaRoute; bred HK-UI också separat Schyssta-listan-fixtur. Assets 48788288034 godkänd. Ingen ny spelkod i denna listrevision. Nästa prioritet förgenererat tal, sedan konkret kvarvarande arbete.
+**Senaste avslutningsnotis:** 2026-12-11 – TTS/ALFABETSHAGE-01: förrymda bokstavsmonster får sitt inspelade bokstavsnamn (inklusive Em) uppläst separat före den dynamiska ledtråden, med spärr mot gamla callbacks vid avfärd/stängning. Kod ef27a311; 145 isolerade kontroller och 7 inline-syntaxkontroller godkända; permanent regression a12e8ec2. Två gamla testfixturer rättade 9de31bf1/8cf45266, ny CI ej slutverifierad. Manifestet verifierar samtliga 101 tal och 29 bokstavsnamn; 26/29 djurord, Chinchilla/Giraff/Varg saknas. Ingen ny ljudfil eller API-begäran, dynamisk ledtråd använder reservröst. Inkorg: ett otydligt pending, inga accepterade, oförändrad. Nästa: återstående säkert återvinningsbara ljud/fasta fraser.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
