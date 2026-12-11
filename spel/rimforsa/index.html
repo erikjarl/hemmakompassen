@@ -1362,6 +1362,16 @@ let monsterIndexSignature='',lastMonsterIndexRefresh=-Infinity,indexVisitPending
 function canGoRanchFromIndex(current,route){return current!=='ranch'&&Array.isArray(route)&&route.length>=2&&route[0]===current&&route[route.length-1]==='ranch';}
 function canVisitFromMonsterIndex(current,m,route=[]){return (current==='ranch'||canGoRanchFromIndex(current,route))&&m?.region==='ranch'&&m.ready===true&&m.mode==='collected';}
 function canHuntFromMonsterIndex(current,m){return current!=='boat'&&m?.region===current&&m.ready===true&&m.mode==='wild'&&!m.external&&Number.isFinite(m.x)&&Number.isFinite(m.y);}
+function monsterWorldRoute(current,destination,routeToRanch){
+ if(current===destination)return [];
+ const from=routeToRanch(current),to=routeToRanch(destination);
+ if(!from.length||!to.length)return [];
+ const join=from.find(id=>to.includes(id));if(!join)return [];
+ return [...from.slice(0,from.indexOf(join)+1),...to.slice(0,to.indexOf(join)).reverse()];
+}
+function canGuideRemoteMonster(current,m,routeToRanch){
+ return !!(m?.ready&&m.mode==='wild'&&!m.external&&m.region!==current&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&monsterWorldRoute(current,m.region,routeToRanch).length>1);
+}
 function ranchResidentField(m,fields){
  if(m?.region!=='ranch'||m.mode!=='collected'||!Number.isFinite(m.x)||!Number.isFinite(m.y))return -1;
  return fields.findIndex(([l,t,r,b])=>m.x>l&&m.x<r&&m.y>t&&m.y<b);
@@ -1414,7 +1424,7 @@ function refreshMonsterIndex(){
  ranchShortcut.hidden=!showRanchShortcut;ranchShortcut.style.display=showRanchShortcut?'inline-block':'none';
  refreshMonsterIndexPenFilters(snapshot);
  const filter=document.getElementById('monsterIndexFilter').value;
- const visible=filterMonsterIndex(snapshot.rows,filter),visitIds=visible.filter(row=>canVisitFromMonsterIndex(region,monsters.getMonster(row.id),ranch.routeToRanch(region))).map(row=>row.id),huntIds=visible.filter(row=>canHuntFromMonsterIndex(region,monsters.getMonster(row.id))).map(row=>row.id),signature=JSON.stringify([snapshot.rows,filter,visitIds,huntIds,region]);
+ const visible=filterMonsterIndex(snapshot.rows,filter),visitIds=visible.filter(row=>canVisitFromMonsterIndex(region,monsters.getMonster(row.id),ranch.routeToRanch(region))).map(row=>row.id),huntIds=visible.filter(row=>canHuntFromMonsterIndex(region,monsters.getMonster(row.id))).map(row=>row.id),guideIds=visible.filter(row=>canGuideRemoteMonster(region,monsters.getMonster(row.id),ranch.routeToRanch)).map(row=>row.id),signature=JSON.stringify([snapshot.rows,filter,visitIds,huntIds,guideIds,region]);
  const list=document.getElementById('monsterIndexList');
  if(signature!==monsterIndexSignature){
   monsterIndexSignature=signature;
@@ -1429,10 +1439,10 @@ function refreshMonsterIndex(){
    name.textContent=row.name;status.textContent=row.mode==='collected'?(row.fieldLabel?'Hemma · '+row.fieldLabel:'Hemma på Monsterranchen'):row.mode==='follow'?'Följer Lage':(row.escaped?'På äventyr – hitta igen':'Inte fångat')+(row.location?' · '+row.location:'');
    li.append(canvas,name,status);
    if(row.letter){const listen=document.createElement('button');listen.type='button';listen.className='smallBtn';listen.textContent='🔊 '+row.letter;listen.style.cssText='min-height:44px;margin-top:6px;max-width:100%';listen.setAttribute('aria-label','Lyssna på '+row.letter);listen.addEventListener('click',()=>{if(monsterIndexDialog.open&&audio.speakLetter?.(row.letter,false)!==true)status.textContent='Ljudet är inte tillgängligt just nu.';});li.append(listen);}
-   if(visitIds.includes(row.id)||huntIds.includes(row.id)){
-    const hunt=huntIds.includes(row.id);
-    const visit=document.createElement('button');visit.type='button';visit.className='smallBtn';visit.textContent=hunt?'Gå till monstret':region==='ranch'?'Gå dit':'Besök';visit.style.cssText='min-height:44px;margin-top:6px;max-width:100%;white-space:normal';visit.setAttribute('aria-label','Gå till '+row.name);
-    visit.addEventListener('click',()=>{if(!monsterIndexDialog.open||!(hunt?canHuntFromMonsterIndex(region,monsters.getMonster(row.id)):canVisitFromMonsterIndex(region,monsters.getMonster(row.id),ranch.routeToRanch(region))))return;indexVisitPending=row.id;monsterIndexDialog.close();});li.append(visit);
+   if(visitIds.includes(row.id)||huntIds.includes(row.id)||guideIds.includes(row.id)){
+    const hunt=huntIds.includes(row.id),guide=guideIds.includes(row.id);
+    const visit=document.createElement('button');visit.type='button';visit.className='smallBtn';visit.textContent=hunt?'Gå till monstret':guide?'Visa vägen':region==='ranch'?'Gå dit':'Besök';visit.style.cssText='min-height:44px;margin-top:6px;max-width:100%;white-space:normal';visit.setAttribute('aria-label','Gå till '+row.name);
+    visit.addEventListener('click',()=>{if(!monsterIndexDialog.open||!(hunt?canHuntFromMonsterIndex(region,monsters.getMonster(row.id)):guide?canGuideRemoteMonster(region,monsters.getMonster(row.id),ranch.routeToRanch):canVisitFromMonsterIndex(region,monsters.getMonster(row.id),ranch.routeToRanch(region))))return;indexVisitPending=row.id;monsterIndexDialog.close();});li.append(visit);
    }
    list.append(li);
   }
@@ -1449,6 +1459,12 @@ monsterIndexDialog.addEventListener('close',()=>{
  // Close is asynchronous. Start the new route only after the normal stop.
  if(visit&&worldIsPlaying()&&canVisitFromMonsterIndex(region,monsters.getMonster(visit),ranch.routeToRanch(region))){openMap();if(region==='ranch')visitRanchResident(visit);else continueRanchJourney(visit);}
  else if(visit&&worldIsPlaying()&&canHuntFromMonsterIndex(region,monsters.getMonster(visit))){openMap();routeToWildMonster(monsters.getMonster(visit));}
+ else if(visit&&worldIsPlaying()&&canGuideRemoteMonster(region,monsters.getMonster(visit),ranch.routeToRanch)){
+  const m=monsters.getMonster(visit),journey=monsterWorldRoute(region,m.region,ranch.routeToRanch);
+  openMap();
+  const clue='Vägen till '+m.name+': '+journey.map(id=>ranch.worldNames[id]||id).join(' → ')+'. Nästa karta: '+ranch.worldNames[journey[1]]+'.';
+  document.getElementById('mapRouteHint').textContent=clue;audio.speak?.(clue,'tracking');
+ }
  else if(goRanch&&worldIsPlaying()&&canGoRanchFromIndex(region,ranch.routeToRanch(region))){openMap();beginMapPortalRoute(region==='rimforsa'?ranch.target(region):returnPortalTarget(),true);}
 });
 
