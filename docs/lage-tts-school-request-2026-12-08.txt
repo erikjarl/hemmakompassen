@@ -21,3 +21,6 @@ alphabet-word-chinchilla,alphabet-word-delfin,alphabet-word-elefant,alphabet-wor
 
 # 2026-12-11: distinct seven-line batch after prior raw-recovery passes exhausted; three unresolved animal words and four new fixed guidance phrases. One request only, no automatic retry or billing change.
 alphabet-word-chinchilla,alphabet-word-giraff,alphabet-word-varg,alphabet-escape-clue,bokstavsskogen-find,bokstavsmagi-retry,bokstavsmagi-highlight
+
+# 2026-12-11: first distinct sustained Swedish consonant batch; existing letter names and embedded m sound preserved. One request only, no automatic retry or billing change.
+phoneme-f,phoneme-l,phoneme-n,phoneme-s
