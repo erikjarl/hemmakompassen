@@ -124,6 +124,7 @@ function paintArt(g){
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(artworkSource(),0,0,W,H);return;}if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
 function marker(g,w,h,full,region){const returning=region==='ranch',x=(returning?roadX:entryX)/W*w,y=returning?h-9:9;g.save();g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y+(returning?6:-6));g.lineTo(x-6,y+(returning?-6:6));g.lineTo(x+6,y+(returning?-6:6));g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.strokeStyle='#183b30';g.lineWidth=3;g.strokeText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));g.fillText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));}g.restore();}
 // Separate walk-only alphabet garden. All coordinates use the ordinary world size.
+const gardenArt={};if(typeof root.Image==='function')for(const [letter,name] of Object.entries({C:'chinchilla',Q:'quokka',W:'wombat',X:'xylofon',Y:'yngel',Å:'al'})){const img=new root.Image();img.src='./alphabet-'+name+'.svg?v=1';gardenArt[letter]=img;}
 const alphabetWorld=Object.freeze({
  region:'alphabet',
  canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&y>=8&&x<W-8&&y<H-8;},
@@ -146,7 +147,7 @@ const alphabetWorld=Object.freeze({
   g.fillStyle='#dfc69a';g.fillRect(0,952,148,56);g.fillRect(110,90,42,920);for(let r=0;r<5;r++)g.fillRect(132,140+r*160-12,1120,24);
   g.fillStyle='#6f5438';g.fillRect(40,920,112,25);g.fillStyle='#fff3c8';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('← Ranchen',96,937);
   g.fillStyle='#3d6c48';g.fillRect(164,852,1222,155);g.fillStyle='#b9d591';g.fillRect(169,857,1212,145);g.fillStyle='#31533b';g.font='bold 19px sans-serif';g.fillText('Bokstavsmonstrens väntäng',775,878);
-  for(const p of plates){const occupied=all.some(m=>m.letter===p.letter&&m.mode==='collected'&&m.alphabetPlaced&&m.region==='alphabet');g.fillStyle='#56774c';g.fillRect(p.x-54,p.y-48,108,100);g.fillStyle=occupied?'#e4bc57':'#d7e8d0';g.fillRect(p.x-50,p.y-46,100,92);g.fillStyle=occupied?'#f7dc8d':'#edf5e6';g.fillRect(p.x-45,p.y-41,90,82);g.fillStyle='#294536';g.font='48px sans-serif';g.textBaseline='middle';g.fillText(p.picture,p.x,p.y-5);g.font='bold 12px sans-serif';g.fillText(p.animal,p.x,p.y+31);if(occupied){g.font='bold 17px sans-serif';g.fillText('✓',p.x+38,p.y-29);}}
+  for(const p of plates){const occupied=all.some(m=>m.letter===p.letter&&m.mode==='collected'&&m.alphabetPlaced&&m.region==='alphabet');g.fillStyle='#56774c';g.fillRect(p.x-54,p.y-48,108,100);g.fillStyle=occupied?'#e4bc57':'#d7e8d0';g.fillRect(p.x-50,p.y-46,100,92);g.fillStyle=occupied?'#f7dc8d':'#edf5e6';g.fillRect(p.x-45,p.y-41,90,82);g.fillStyle='#294536';g.font='48px sans-serif';g.textBaseline='middle';const art=gardenArt[p.letter];if(art?.complete&&art.naturalWidth)g.drawImage(art,p.x-27,p.y-33,54,54);else g.fillText(p.picture,p.x,p.y-5);g.font='bold 12px sans-serif';g.fillText(p.animal,p.x,p.y+31);if(occupied){g.font='bold 17px sans-serif';g.fillText('✓',p.x+38,p.y-29);}}
   g.restore();
  }
 });
