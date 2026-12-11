@@ -73,7 +73,8 @@ async function completeMode(page,mode){
   const first=calls[0],second=calls[1];
   assert(second.at-first.at>=490,'Expected explicit speech pause');
   assert.equal(await page.locator('#prompt').textContent(),mode==='letter'?'Lyssna! Vilken bokstav hör du?':'Lyssna! Vilken bokstav kommer först?');
-  target=second.text[0].toUpperCase();
+  const soundId=second.text.match(/^\[\[phoneme-([a-z]+)\]\]$/)?.[1];
+  target=soundId?(({aa:'Å',ae:'Ä',oe:'Ö'})[soundId]||soundId.toUpperCase()):second.text[0].toUpperCase();
   if(mode==='letter'){
    const ear=page.locator('.letter-listen');assert(await ear.isVisible());assert.equal(await ear.evaluate(el=>el.tagName),'BUTTON');
    await page.evaluate(()=>window.__schoolSpeech.length=0);await ear.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
@@ -632,7 +633,7 @@ async function positiveLetterFeedback(page){
   assert.equal(JSON.parse(saved)[mode].streak,1);
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await model.tap();await page.waitForFunction(n=>window.__schoolSpeech.length>=n,mode==='initial'?2:1);
-  if(mode!=='initial')assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),'A.');
+  if(mode!=='initial')assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),'[[phoneme-a]]');
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
   await page.locator('#next').tap();assert.equal(await page.locator('.letter-model').count(),0);
  }
