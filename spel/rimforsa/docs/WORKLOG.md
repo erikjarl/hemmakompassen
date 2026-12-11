@@ -2860,3 +2860,6 @@ Tidigare etapper bevaras här som referens, inte aktiva uppgifter:
 
 
 - 2026-12-11 – TTS/ALFABETSHAGE-01: inspelat bokstavsnamn före rymningsledtråd, ef27a311/3a0e0fe7, 145 isolerade kontroller och 7 syntaxkontroller. Regression a12e8ec2, två testfixturer rättade 9de31bf1/8cf45266. Manifest 101/101 tal och 29/29 bokstavsnamn, 26/29 djurord. Ingen ny ljudfil/API-begäran, dynamisk text använder reservröst. Inkorg oförändrad. Full CI/Pages kvar.
+
+
+- 2026-12-11 – TTS/SKOLA-01: Bokstavsmagins positiva återkoppling för A/O/M/S/L använder nu fem redan inspelade djurord (apa, orm, mus, säl, lejon), separerad inspelad instruktion och bokstavsljud (M-fonem bevarat). Kod d6da06cf, 25 isolerade segmentkontroller och inline-syntax godkända; permanent regression 92d633e9. Föregående game-contracts 48791539267: 253 godkända, 0 fel; bred visual underkänd, assets 48791539275 godkända, oberoende start ännu ej verifierad. Inkorg: ett otydligt pending, inga accepterade. Ingen ny ljudfil/API-begäran; de tre saknade djurorden kvar. Nästa: återstående säkert återvinningsbara ljud/fasta fraser.
