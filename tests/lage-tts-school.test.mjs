@@ -197,3 +197,8 @@ test('Sustained consonant batch has distinct sound cues, no mixed spoken lines',
 test('Second consonant batch explicitly requests Swedish H J R V in order',()=>{
  const batch=selectBatch('phoneme-h,phoneme-j,phoneme-r,phoneme-v');const cue=schoolBatchRequest(batch).input[0].content[0];assert.equal(cue.text,'hhhh\njjjj\nrrrr\nvvvv');assert.match(cue.annotations[0].style,/never English j/);assert.match(cue.annotations[0].style,/No vowels before or after/);
 });
+
+
+test('Stop consonants request single releases and reject mixed batches',()=>{
+ const batch=selectBatch('phoneme-b,phoneme-d,phoneme-p,phoneme-t');const cue=schoolBatchRequest(batch).input[0].content[0];assert.equal(cue.text,'bbbb\ndddd\npppp\ntttt');assert.match(cue.annotations[0].style,/exactly one short natural consonant release/);assert.match(cue.annotations[0].style,/three seconds of silence/);assert.throws(()=>schoolBatchRequest(selectBatch('phoneme-b,phoneme-f')));
+});
