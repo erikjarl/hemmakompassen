@@ -171,6 +171,11 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(!powerCooldown&&spec.id==='leegoo'&&!riding&&distance<=55&&safeSegment(dudda.x,dudda.y,x,y)){
    wildGoal=null;dudda.attackTarget={x:dudda.x,y:dudda.y};pose('stamp-charge');return;
   }
+  if(dudda.pose==='coffee-charge'){
+   if(dudda.poseTime>=.75){const t=dudda.attackTarget;landedAttack=!!t&&!riding&&Math.hypot(x-t.x,y-t.y)<=27&&safeSegment(dudda.x,dudda.y,x,y)?'coffee':false;pose('coffee-wave');}return;
+  }
+  if(dudda.pose==='coffee-wave'){if(dudda.poseTime>=.48){dudda.attackTarget=null;pose('idle');powerCooldown=4.5;}return;}
+  if(!powerCooldown&&spec.id==='kopp'&&!riding&&distance>18&&distance<95&&safeSegment(dudda.x,dudda.y,x,y)){wildGoal=null;dudda.attackTarget={x,y};const dx=x-dudda.x,dy=y-dudda.y;dudda.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');pose('coffee-charge');return;}
   if(dudda.pose==='coin-charge'){
    if(dudda.poseTime>=.75){const t=dudda.attackTarget;landedAttack=!!t&&!riding&&Math.hypot(x-t.x,y-t.y)<=27&&safeSegment(dudda.x,dudda.y,x,y)?'coin':false;pose('coin-wave');}return;
   }
@@ -326,6 +331,7 @@ const MONSTER_SPECS=Object.freeze([
  {id:'sistba',name:'Sistba',x:1250,y:930,worldCoordinates:true,region:'bjorkdalen',penOffset:-62,penY:30},
  {id:'leegoo',name:'Leegoomonster',x:600,y:751,worldCoordinates:true,region:'tallheden',penOffset:62,penY:30},
  {id:'pruchi',name:'Pruchi',x:580,y:940,worldCoordinates:true,region:'bjorkdalen',penOffset:0,penY:34},
+ {id:'kopp',name:'Kopp',x:680,y:930,worldCoordinates:true,region:'bjorkdalen',penOffset:42,penY:34},
  {id:'letter-a',name:'A',letter:'A',x:1200,y:240,worldCoordinates:true,region:'south',penOffset:-20},
  {id:'letter-b',name:'B',letter:'B',x:1010,y:350,worldCoordinates:true,region:'south',penOffset:20},
  {id:'letter-c',name:'C',letter:'C',x:1311,y:125,worldCoordinates:true,region:'south',penOffset:20},
@@ -375,7 +381,7 @@ function makeCollection(storage,canStand,random,findRoute,straight,habitat=null)
  canHypnotize:(id,...args)=>!!byId(id)?.near(...args),
  nearby:(...args)=>systems.filter(s=>s.near(...args)).sort((a,b)=>Math.hypot(a.dudda.x-args[1],a.dudda.y-args[2])-Math.hypot(b.dudda.x-args[1],b.dudda.y-args[2]))[0]?.dudda,
  open(id='dudda'){if(current.game.active)return false;const next=byId(id);if(!next||!next.dudda.ready)return false;current=next;return current.open();},
- advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>{const original=b.takeAttack(),second=byId('robot-macken').takeAttack();return original||second;},takeBrobroiljoAttack:()=>byId('brobroiljo').takeAttack(),takeSlokisAttack:()=>byId('slokis').takeAttack(),takeSisoAttack:()=>byId('siso').takeAttack(),takeSistbaAttack:()=>byId('sistba').takeAttack(),takeLeegooAttack:()=>byId('leegoo').takeAttack(),
+ advance:dt=>current.advance(dt),strike:()=>current.strike(),close:()=>current.close(),inPen:a.inPen,takeRobotAttack:()=>{const original=b.takeAttack(),second=byId('robot-macken').takeAttack();return original||second;},takeBrobroiljoAttack:()=>byId('brobroiljo').takeAttack(),takeSlokisAttack:()=>byId('slokis').takeAttack(),takeSisoAttack:()=>byId('siso').takeAttack(),takeSistbaAttack:()=>byId('sistba').takeAttack(),takeLeegooAttack:()=>byId('leegoo').takeAttack(),takeKoppAttack:()=>byId('kopp').takeAttack(),
  cross:(...args)=>systems.filter(s=>s.dudda.region!=='boat').forEach(s=>s.cross(...args)),
  reset:()=>{systems.forEach(s=>s.reset());current=a;},
  update(dt,region,x,y,riding=false,isFrozen=()=>false){let rank=0;const found=[];for(const s of systems){const m=s.dudda;const gap=m.mode==='follow'&&m.region===region?28+30*rank++:28;if(s.update(dt,region,x,y,riding,gap,isFrozen(m,region)))found.push(s);}lastCollected=found.map(s=>s.dudda.name).join(' och ');return found.length>0;}
@@ -405,6 +411,19 @@ function drawLeegoo(ctx,d,camX,camY,w,h){
  if(leegooArt.complete&&leegooArt.naturalWidth===72){ctx.save();ctx.translate(x,y-lift);ctx.scale(d.dir==='left'?-1:1,1);ctx.drawImage(leegooArt,-31,-62,62,62);ctx.restore();}
  ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#143125';ctx.strokeText(d.name,x,y-67-lift);ctx.fillStyle='#ffe07a';ctx.fillText(d.name,x,y-67-lift);
  if(charge){ctx.font='bold 15px sans-serif';ctx.fillText('!',x,y-80-lift);}ctx.restore();
+}
+const koppArt=new Image();koppArt.src='./kopp-sprite.svg?v=1';
+function drawKopp(ctx,d,camX,camY,w,h){
+ const x=Math.round(d.x-camX+w/2),y=Math.round(d.y-camY+h/2);if(x<-125||x>w+125||y<-125||y>h+125)return;
+ const charge=d.pose==='coffee-charge',wave=d.pose==='coffee-wave',t=d.poseTime||0,bob=d.moving?Math.round(4*Math.abs(Math.sin(d.phase*Math.PI))):Math.round(Math.sin(d.clock*3));
+ const target=d.attackTarget,tx=target?target.x-camX+w/2:x,ty=target?target.y-camY+h/2:y;
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ ctx.fillStyle='#15352666';ctx.beginPath();ctx.ellipse(x,y-2,18,5,0,0,Math.PI*2);ctx.fill();
+ if(charge&&target){ctx.strokeStyle='#e7b66b';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(tx,ty,24,17,0,0,Math.PI*2);ctx.stroke();}
+ if(koppArt.complete&&koppArt.naturalWidth===72)ctx.drawImage(koppArt,x-30,y-56-bob,60,56);
+ else{ctx.fillStyle='#25242a';ctx.fillRect(x-13,y-36-bob,26,30);ctx.fillStyle='#fff0c3';ctx.fillRect(x-8,y-25-bob,4,5);ctx.fillRect(x+4,y-25-bob,4,5);}
+ if(wave&&target){const progress=Math.min(1,t/.3);for(let i=0;i<12;i++){const q=Math.max(0,progress-i*.045);const px=x+(tx-x)*q,py=y-40-bob+(ty-y+40+bob)*q-19*Math.sin(Math.PI*q);ctx.fillStyle=i%3===0?'#e4ad70':'#78431e';ctx.fillRect(Math.round(px+(i%3-1)*3),Math.round(py),5,4);}ctx.fillStyle='#a36832';for(let i=0;i<7;i++){const a=i*Math.PI*2/7,r=6+20*progress;ctx.fillRect(Math.round(tx+Math.cos(a)*r),Math.round(ty+Math.sin(a)*r*.6),4,3);}}
+ ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#143125';ctx.strokeText(d.name,x,y-60-bob);ctx.fillStyle='#ffe2ad';ctx.fillText(d.name,x,y-60-bob);if(charge){ctx.font='bold 15px sans-serif';ctx.fillText('!',x,y-74-bob);}ctx.restore();
 }
 const pruchiArt=new Image();pruchiArt.src='./pruchi-sprite.svg?v=1';
 function drawPruchi(ctx,d,camX,camY,w,h){
@@ -528,6 +547,7 @@ function drawOne(ctx,d,region,camX,camY,w,h,riding){
  if(d.letter){drawLetter(ctx,d,camX,camY,w,h);return;}
  if(d.id==='slobido'){drawSlobido(ctx,d,camX,camY,w,h);return;}
  if(d.id==='brobroiljo'){drawBrobroiljo(ctx,d,camX,camY,w,h);return;}
+ if(d.id==='kopp'){drawKopp(ctx,d,camX,camY,w,h);return;}
  if(d.id==='pruchi'){drawPruchi(ctx,d,camX,camY,w,h);return;}
  if(d.id==='leegoo'){drawLeegoo(ctx,d,camX,camY,w,h);return;}
  if(d.id==='slokis'||d.id==='siso'||d.id==='sistba'){drawNewMonster(ctx,d,camX,camY,w,h);return;}
