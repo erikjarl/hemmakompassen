@@ -303,3 +303,17 @@ test('Wrong alphabet match repeats the target letter without revealing its pictu
  }
  assert.ok(html.includes('()=>alphabetDialog.open&&alphabetSelected===selectedId'));
 });
+
+test('Alphabet opening selects only a sole unplaced ranch resident',()=>{
+ const source=html.match(/function soleWaitingAlphabetMonster\(all\)\{[^\n]+\}/)[0];
+ const select=new Function(source+';return soleWaitingAlphabetMonster')();
+ const letters=Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ',letter=>({id:letter,letter,mode:'collected',region:'ranch',alphabetPlaced:false}));
+ for(const target of letters)for(const distractor of letters){
+  const others=[{...distractor,mode:'wild'},{...distractor,mode:'follow'},{...distractor,alphabetPlaced:true},{...distractor,region:'south'},{id:'x',mode:'collected',region:'ranch'}];
+  assert.equal(select([target,...others]),target);
+  assert.equal(select(others),null);
+  assert.equal(select([target,{...distractor}]),null);
+ }
+ assert.ok(html.includes('alphabetSelected=only?.id??null'));
+ assert.ok(html.includes('alphabetSayLetter(only.letter)'));
+});
