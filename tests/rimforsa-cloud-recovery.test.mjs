@@ -294,3 +294,20 @@ test('Alphabet garden matches the entire visible inner picture tile without spil
  const g=window.RimforsaRanchWorld.alphabetWorld,plates=Array.from({length:29},(_,i)=>({id:i,...g.plate(i)}));
  for(const p of plates){for(const x of [-50,-25,0,25,50])for(const y of [-46,-23,0,23,46])assert.equal(g.nearest(plates,p.x+x,p.y+y),p);for(const [x,y] of [[-51,0],[51,0],[0,-47],[0,47],[51,47],[-51,-47]])assert.equal(g.nearest(plates,p.x+x,p.y+y),null);}
 });
+
+
+test('Escaped letter clues use the recorded letter name and cancel stale continuation',()=>{
+ const html=fs.readFileSync(new URL('../spel/rimforsa/index.html',import.meta.url),'utf8');
+ const source=html.slice(html.indexOf('function playEscapeClue'),html.indexOf('function alphabetEscapeSpeech'));
+ const play=new Function(source+';return playEscapeClue;')();
+ for(const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ')for(const mode of ['success','noLetter','cancel','doubleCallback','noAudio']){
+  let callback,current=true;const calls=[];
+  const engine={speakLetter(l,a,c){calls.push(['letter',l]);callback=c;return !['noLetter','noAudio'].includes(mode);},speak(t){calls.push(['clue',t]);return mode!=='noAudio';}};
+  const started=play(engine,letter,()=>current);
+  if(mode==='cancel')current=false;
+  if(['success','cancel','doubleCallback'].includes(mode))callback();
+  if(mode==='doubleCallback')callback();
+  assert.equal(calls.filter(x=>x[0]==='clue').length,mode==='cancel'?0:1);
+  assert.deepEqual(calls[0],['letter',letter]);assert.equal(started,mode!=='noAudio');
+ }
+});
