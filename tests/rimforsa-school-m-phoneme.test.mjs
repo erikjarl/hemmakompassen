@@ -263,7 +263,7 @@ test('letter cue segments use recordings before device synthesis and keep origin
  runInNewContext(source,{window});const audio=window.LageSchoolAudio.create();
  audio.say('Lyssna! ... ess.');assert.equal(spoken.at(-1).text,'Lyssna!');
  spoken.at(-1).onend();const [id,t]=[...timers.entries()].find(([id,t])=>t.ms===500);timers.delete(id);t.fn();
- assert.equal(played.at(-1).path,window.LageSchoolAudio.recordingFor('S.'));
+ assert.equal(played.at(-1).path,window.LageSchoolAudio.phonemeRecording('S.')||window.LageSchoolAudio.recordingFor('S.'));
  assert.equal(spoken.length,1);played.at(-1).onerror();assert.equal(spoken.at(-1).text,'ess.');
  spoken.at(-1).onend();assert.equal(audio.isSpeaking(),false);
 });
