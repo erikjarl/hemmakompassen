@@ -308,7 +308,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./forest-world.js?v=18"></script>
 <script src="./meadow-world.js?v=24"></script>
 <script src="./heath-world.js?v=19"></script>
-<script src="./ranch-world.js?v=18"></script>
+<script src="./ranch-world.js?v=19"></script>
 <script src="./birch-world.js?v=4"></script>
 <script src="./fox-world.js?v=4"></script>
 <script src="./gran-art-geometry.js?v=1"></script>
@@ -1115,7 +1115,7 @@ let homeTreasureBalance=0;
 const WALK_FOOT_SAMPLES=[[0,0],[0,-1]];
 const monsters=window.RimforsaMonsters.create(gameStorage,canStand,Math.random,(from,to)=>pathTo(to.x,to.y,false,from),canWalkStraight,{...ranch.habitat,alphabetWorld});
 const letterEncounter=window.RimforsaMonsters.letterEncounter(),letterListen=document.getElementById('letterListen');
-letterListen.addEventListener('click',()=>{if(worldIsPlaying()&&!state.inCar&&!state.inHeli)letterEncounter.repeat((letter,automatic)=>audio.speakLetter?.(letter,automatic));});
+letterListen.addEventListener('click',()=>{if(!worldIsPlaying()||state.inCar||state.inHeli)return;if(region==='alphabet'&&gardenActive){audio.speakLetter?.(gardenActive.letter,false);return;}letterEncounter.repeat((letter,automatic)=>audio.speakLetter?.(letter,automatic));});
 const alphabetApi=window.RimforsaMonsters,alphabetOpen=document.getElementById('alphabetOpen'),alphabetDialog=document.createElement('dialog');
 alphabetDialog.id='alphabetDialog';alphabetDialog.setAttribute('aria-labelledby','alphabetTitle');alphabetDialog.style.cssText='width:min(92vw,480px);max-height:88dvh;overflow:auto;background:#243e38;color:#fff4d2;border:3px solid #e4c78b;border-radius:16px;padding:14px;box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;';
 alphabetDialog.innerHTML='<h2 id="alphabetTitle" style="margin:0 0 8px">🐾 Alfabetshagen</h2><p id="alphabetCount" style="margin:6px 0"></p><button id="alphabetHelp" type="button" class="smallBtn" style="min-height:44px">🔊 Så gör du</button><button id="alphabetChoiceMode" type="button" class="smallBtn" aria-pressed="true" style="min-height:44px;margin-left:6px">🗺️ Alla bilder</button><button id="alphabetEscapeHelp" type="button" class="smallBtn" hidden style="min-height:44px;width:100%;margin-top:8px">🔎 🔊 Förrymt bokstavsmonster</button><p id="alphabetStatus" role="status" aria-live="polite" style="min-height:40px;margin:6px 0"></p><div id="alphabetLetters" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div><button id="alphabetRepeatLetter" type="button" class="smallBtn" hidden style="min-height:48px;width:100%;margin-bottom:8px;font-size:22px">🔊</button><div id="alphabetPlates" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><button id="alphabetClose" type="button" class="smallBtn" style="min-height:44px;margin-top:12px;width:100%">Tillbaka ✕</button>';
@@ -1337,7 +1337,7 @@ function ranchFieldLabel(field,landmarks){
  return field<0?'':Object.values(landmarks).find(p=>p.field===field)?.label||'Hage '+(field+1);
 }
 function monsterIndexSnapshot(all,fields=[],landmarks={},worldNames={}){
- const rows=all.map(m=>{const field=ranchResidentField(m,fields),mode=m.mode==='collected'?'collected':m.mode==='follow'?'follow':'wild';const location=mode==='wild'?(m.region==='boat'?'Åsunden – båtäventyret':Object.hasOwn(worldNames,m.region)?worldNames[m.region]:''):'';return {id:m.id,name:m.name,letter:m.letter||null,alphabetPlaced:!!m.alphabetPlaced,mode,field,fieldLabel:m.alphabetPlaced?'Alfabetshagen':ranchFieldLabel(field,landmarks),escaped:!!m.alphabetEscaped,location};});
+ const rows=all.map(m=>{const field=ranchResidentField(m,fields),mode=m.mode==='collected'?'collected':m.mode==='follow'?'follow':'wild';const location=mode==='wild'?(m.region==='boat'?'Åsunden – båtäventyret':Object.hasOwn(worldNames,m.region)?worldNames[m.region]:''):'';return {id:m.id,name:m.name,letter:m.letter||null,alphabetPlaced:!!m.alphabetPlaced,mode,field,fieldLabel:m.letter&&m.region==='alphabet'?'Alfabetshagen':m.alphabetPlaced?'Alfabetshagen':ranchFieldLabel(field,landmarks),escaped:!!m.alphabetEscaped,location};});
  return {rows,home:rows.filter(m=>m.mode==='collected').length,following:rows.filter(m=>m.mode==='follow').length,total:rows.length};
 }
 function alphabetIndexStatus(rows){const letters=rows.filter(m=>m.letter);return {total:letters.length,matched:letters.filter(m=>m.alphabetPlaced).length,home:letters.filter(m=>m.mode==='collected'&&m.alphabetPlaced).length,waiting:letters.filter(m=>m.mode==='collected'&&!m.alphabetPlaced).length,wild:letters.filter(m=>m.mode==='wild').length,following:letters.filter(m=>m.mode==='follow').length};}
@@ -3213,6 +3213,7 @@ function isDetailedMapMonsterVisible(m,W,H){
  return !!m?.ready&&Number.isFinite(m.x)&&Number.isFinite(m.y)&&m.x>=0&&m.y>=0&&m.x<=W&&m.y<=H&&['wild','follow'].includes(m.mode);
 }
 function detailedMapLegend(current,all,W,H){
+ if(current==='alphabet')return '🟥 Lage · 🟨 Matchade djurplattor: '+all.filter(m=>m.letter&&m.region==='alphabet'&&m.alphabetPlaced&&m.mode==='collected').length+'/29 · Gå västerut vid skylten för att återvända.';
  if(current==='ranch')return '🟥 Lage · 🟡 Hagar och platser · 🟦 Tryck på ett hemma-monster: '+all.filter(m=>m.region==='ranch'&&m.mode==='collected').length+' · 🔶 Följer dig: '+all.filter(m=>m.region==='ranch'&&m.mode==='follow').length;
  if(!['angsbacken','tallheden','bjorkdalen','kisa','sodraskogsbygden','vinterbygden','bilvarlden','sjolandet'].includes(current))return '';
  const visible=all.filter(m=>m.region===current&&isDetailedMapMonsterVisible(m,W,H));
@@ -3558,7 +3559,7 @@ function tick(now){
   }
    if(crossSouthPortal(dy,dx)||finishMapPortalRoute()){previousHeli=null;updateFootsteps(0,false);}
    findMapPart();
-   if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli,(m,r)=>powers.frozen(m,r))){audio.hypnosisCue?.('home');message.textContent=monsters.lastCollected+' är nu hemma i Monsterranchen!';coinNoticeUntil=performance.now()+3500;}else if(region==='ranch'&&!state.inCar&&!state.inHeli&&monsters.inPen(state.x,state.y)&&monsters.all.some(m=>m.mode==='follow'&&m.region===region&&m.saveBlocked)){message.textContent='Kunde inte spara monstret ännu. Stanna i hagen så försöker vi igen.';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
+   if(monsters.update(dt,region,state.x,state.y,state.inCar||state.inHeli,(m,r)=>powers.frozen(m,r))){audio.hypnosisCue?.('home');message.textContent=monsters.lastCollected+' är nu hemma! Bokstavsmonster väntar i Alfabetshagen.';coinNoticeUntil=performance.now()+3500;}else if(region==='ranch'&&!state.inCar&&!state.inHeli&&monsters.inPen(state.x,state.y)&&monsters.all.some(m=>m.mode==='follow'&&m.region===region&&m.saveBlocked)){message.textContent='Kunde inte spara monstret ännu. Stanna i hagen så försöker vi igen.';coinNoticeUntil=performance.now()+3500;}else if(!state.inCar&&!state.inHeli&&region!=='rimforsa'&&!state.path.length){updateMessage();} // Coordinates from the other world must not form a dragon-hit sweep.
    if(region==='south'||region==='rimforsa')checkRobotAttack();if(region==='south')checkBrobroiljoAttack();checkNewMonsterAttack();checkSistbaAttack();
   }
   // Bajskorvar får inte ta hjärtan medan huvudkartan är pausad bakom
@@ -3605,10 +3606,10 @@ function tick(now){
   }
  }
  audio.setMonsterDistance?.(monsterDistance);
- const letterTarget=letterEncounter.update(monsters.all,region,state.x,state.y,worldPlaying&&!state.inCar&&!state.inHeli,canWalkStraight,performance.now(),(letter,automatic)=>audio.speakLetter?.(letter,automatic));
- letterListen.hidden=!letterTarget;
- alphabetOpen.hidden=true;
  updateAlphabetGarden(now,dt,worldPlaying);
+ const letterTarget=letterEncounter.update(monsters.all,region,state.x,state.y,worldPlaying&&region!=='alphabet'&&!state.inCar&&!state.inHeli,canWalkStraight,performance.now(),(letter,automatic)=>audio.speakLetter?.(letter,automatic));
+ letterListen.hidden=!(letterTarget||worldPlaying&&region==='alphabet'&&gardenActive);
+ alphabetOpen.hidden=true;
  alphabetEscapeHint.hidden=!(worldPlaying&&escapedLetter());
  const escapedTarget=escapedLetter(),escapeLeg=currentEscapeLeg(escapedTarget,worldPlaying);alphabetEscapeRoute.hidden=!escapeLeg;if(escapeLeg){const label=escapeLeg==='monster'?'👣 Gå till '+escapedTarget.letter:'👣 Mot '+ranch.worldNames[escapeLeg]+' – '+escapedTarget.letter;if(alphabetEscapeRoute.textContent!==label)alphabetEscapeRoute.textContent=label;}
  // Only check upon arriving at the ranch, not continuously during a visit or offline.
