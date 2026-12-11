@@ -1587,10 +1587,13 @@ function alphabetNameRecording(letter,records=approvedRecordings){
 }
 // Keep spoken school sounds distinct from the recorded alphabet names in the ranch.
 // These sustained consonants can be taught without adding an artificial vowel.
+// In Swedish W normally shares V and Z normally shares S. Keep their alphabet names separate.
+const schoolSoundAliases=Object.freeze({W:'V',Z:'S'});
 const schoolPhonemes=Object.freeze({F:'[[phoneme-f]]',L:'[[phoneme-l]]',N:'[[phoneme-n]]',S:'[[phoneme-s]]',H:'[[phoneme-h]]',J:'[[phoneme-j]]',R:'[[phoneme-r]]',V:'[[phoneme-v]]',B:'[[phoneme-b]]',D:'[[phoneme-d]]',P:'[[phoneme-p]]',T:'[[phoneme-t]]',G:'[[phoneme-g]]',K:'[[phoneme-k]]',A:'[[phoneme-a]]',I:'[[phoneme-i]]',U:'[[phoneme-u]]',Y:'[[phoneme-y]]',E:'[[phoneme-e]]',O:'[[phoneme-o]]',Å:'[[phoneme-aa]]',Ä:'[[phoneme-ae]]',Ö:'[[phoneme-oe]]'});
 function phonemeRecording(text,records=approvedRecordings){
  if(!Array.isArray(records))return null;
- const letter=standaloneLetter(text)?.slice(0,1);
+ const symbol=standaloneLetter(text)?.slice(0,1);
+ const letter=Object.hasOwn(schoolSoundAliases,symbol)?schoolSoundAliases[symbol]:symbol;
  if(!letter||!Object.hasOwn(schoolPhonemes,letter))return null;
  const id=({Å:'aa',Ä:'ae',Ö:'oe'})[letter]||letter.toLowerCase();
  const file='school-audio/phoneme-'+id+'.wav';
