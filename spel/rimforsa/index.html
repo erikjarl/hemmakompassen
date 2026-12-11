@@ -1116,7 +1116,7 @@ let homeTreasureBalance=0;
 const WALK_FOOT_SAMPLES=[[0,0],[0,-1]];
 const monsters=window.RimforsaMonsters.create(gameStorage,canStand,Math.random,(from,to)=>pathTo(to.x,to.y,false,from),canWalkStraight,{...ranch.habitat,alphabetWorld});
 const letterEncounter=window.RimforsaMonsters.letterEncounter(),letterListen=document.getElementById('letterListen');
-letterListen.addEventListener('click',()=>{if(!worldIsPlaying()||state.inCar||state.inHeli)return;if(region==='alphabet'&&gardenActive){audio.speakLetter?.(gardenActive.letter,false);return;}letterEncounter.repeat((letter,automatic)=>audio.speakLetter?.(letter,automatic));});
+letterListen.addEventListener('click',()=>{if(!worldIsPlaying()||state.inCar||state.inHeli)return;if(region==='alphabet'){if(gardenActive){audio.speakLetter?.(gardenActive.letter,false);return;}const plate=reviewableGardenPlate(performance.now(),true);if(plate){const session=gardenCelebration;reviewGardenPlate(audio,plate,monsters.all,alphabetAnimalSpeech[plate.animal]||plate.animal+'.',()=>region==='alphabet'&&!gardenActive&&gardenCelebration===session&&gardenLastPlate===plate.letter);}return;}letterEncounter.repeat((letter,automatic)=>audio.speakLetter?.(letter,automatic));});
 const alphabetApi=window.RimforsaMonsters,alphabetOpen=document.getElementById('alphabetOpen'),alphabetDialog=document.createElement('dialog');
 alphabetDialog.id='alphabetDialog';alphabetDialog.setAttribute('aria-labelledby','alphabetTitle');alphabetDialog.style.cssText='width:min(92vw,480px);max-height:88dvh;overflow:auto;background:#243e38;color:#fff4d2;border:3px solid #e4c78b;border-radius:16px;padding:14px;box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;';
 alphabetDialog.innerHTML='<h2 id="alphabetTitle" style="margin:0 0 8px">🐾 Alfabetshagen</h2><p id="alphabetCount" style="margin:6px 0"></p><button id="alphabetHelp" type="button" class="smallBtn" style="min-height:44px">🔊 Så gör du</button><button id="alphabetChoiceMode" type="button" class="smallBtn" aria-pressed="true" style="min-height:44px;margin-left:6px">🗺️ Alla bilder</button><button id="alphabetEscapeHelp" type="button" class="smallBtn" hidden style="min-height:44px;width:100%;margin-top:8px">🔎 🔊 Förrymt bokstavsmonster</button><p id="alphabetStatus" role="status" aria-live="polite" style="min-height:40px;margin:6px 0"></p><div id="alphabetLetters" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0"></div><button id="alphabetRepeatLetter" type="button" class="smallBtn" hidden style="min-height:48px;width:100%;margin-bottom:8px;font-size:22px">🔊</button><div id="alphabetPlates" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><button id="alphabetClose" type="button" class="smallBtn" style="min-height:44px;margin-top:12px;width:100%">Tillbaka ✕</button>';
@@ -1161,6 +1161,11 @@ function paintGardenCompanion(g,active,current,camX,camY,w,h){
  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>w||y<0||y>h+50)return false;
  // A stationary pointer above the active monster, never above the answer tile.
  g.save();g.fillStyle='#ffe18a';g.strokeStyle='#49341d';g.lineWidth=2;g.beginPath();g.moveTo(x-9,y-61);g.lineTo(x+9,y-61);g.lineTo(x,y-51);g.closePath();g.fill();g.stroke();g.restore();return true;
+}
+function reviewableGardenPlate(now,playing){
+ if(!playing||region!=='alphabet'||gardenActive||now<gardenNextAt||state.inCar||state.inHeli||jumpTime>0)return null;
+ const plate=alphabetWorld.nearest(gardenPlates,state.x,state.y);
+ return plate&&gardenLastPlate===plate.letter?plate:null;
 }
 function reviewGardenPlate(engine,plate,all,word,isCurrent){
  if(!isCurrent())return false;
@@ -3641,9 +3646,10 @@ function tick(now){
  updateAlphabetGarden(now,dt,worldPlaying);
  refreshGardenMission();
  const letterTarget=letterEncounter.update(monsters.all,region,state.x,state.y,worldPlaying&&region!=='alphabet'&&!state.inCar&&!state.inHeli,canWalkStraight,performance.now(),(letter,automatic)=>audio.speakLetter?.(letter,automatic));
- letterListen.hidden=!(letterTarget||worldPlaying&&region==='alphabet'&&gardenActive);
+ const reviewPlate=reviewableGardenPlate(now,worldPlaying);
+ letterListen.hidden=!(letterTarget||worldPlaying&&region==='alphabet'&&gardenActive||reviewPlate);
  const listenLetter=region==='alphabet'?gardenActive?.letter:letterTarget?.letter;
- const listenLabel=listenLetter?'🔊 '+listenLetter:'🔊 Lyssna';if(letterListen.textContent!==listenLabel){letterListen.textContent=listenLabel;letterListen.setAttribute('aria-label',listenLetter?'Lyssna på bokstaven '+listenLetter:'Lyssna på bokstavsmonstret');}
+ const listenLabel=listenLetter?'🔊 '+listenLetter:reviewPlate?'🔊 '+reviewPlate.animal:'🔊 Lyssna';if(letterListen.textContent!==listenLabel){letterListen.textContent=listenLabel;letterListen.setAttribute('aria-label',listenLetter?'Lyssna på bokstaven '+listenLetter:reviewPlate?'Lyssna igen på '+reviewPlate.animal:'Lyssna på bokstavsmonstret');}
  alphabetOpen.hidden=true;
  alphabetEscapeHint.hidden=!(worldPlaying&&escapedLetter());
  const escapedTarget=escapedLetter(),escapeLeg=currentEscapeLeg(escapedTarget,worldPlaying);alphabetEscapeRoute.hidden=!escapeLeg;if(escapeLeg){const label=escapeLeg==='monster'?'👣 Gå till '+escapedTarget.letter:'👣 Mot '+ranch.worldNames[escapeLeg]+' – '+escapedTarget.letter;if(alphabetEscapeRoute.textContent!==label)alphabetEscapeRoute.textContent=label;}
