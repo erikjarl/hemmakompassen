@@ -34,11 +34,11 @@ test('Frost walking assistance uses the live target only while ready, distant an
  for(const playing of [false,true])for(const unlocked of [false,true])for(const inCar of [false,true])for(const inHeli of [false,true])for(const cooldown of [0,5])for(const distance of [null,0,180,181,300])for(const routeOK of [false,true]){
   const hint=distance===null?null:{id:'pruchi',name:'Pruchi',distance};
   let routes=0,spoken=0;
-  const notice={textContent:''};
-  const run=new Function('bag','state','powers','region','monsters','worldIsPlaying','document','routeToWildMonster','audio',source+';return walkToFrostTarget()');
-  const result=run({completedSet:()=>unlocked},{inCar,inHeli},{cooldown:()=>cooldown,frostApproach:()=>hint},'bjorkdalen',{all:[],getMonster:id=>({id})},()=>playing,{getElementById:()=>notice},m=>{assert.equal(m.id,'pruchi');routes++;return routeOK;},{speak:()=>spoken++});
+  const notice={textContent:''},bobaRoute={};
+  const run=new Function('bag','state','powers','region','monsters','worldIsPlaying','document','routeToWildMonster','audio','bobaRoute',source+';return walkToFrostTarget()');
+  const result=run({completedSet:()=>unlocked},{inCar,inHeli},{cooldown:()=>cooldown,frostApproach:()=>hint},'bjorkdalen',{all:[],getMonster:id=>({id})},()=>playing,{getElementById:()=>notice},m=>{assert.equal(m.id,'pruchi');routes++;return routeOK;},{speak:()=>spoken++},bobaRoute);
   const allowed=playing&&unlocked&&!inCar&&!inHeli&&!cooldown&&distance!==null&&distance>180;
-  assert.equal(routes,Number(allowed));assert.equal(spoken,Number(allowed));assert.equal(result,allowed&&routeOK);
+  assert.equal(routes,Number(allowed));assert.equal(spoken,Number(allowed));assert.equal(result,allowed&&routeOK);assert.equal(!!bobaRoute.frostApproach,allowed&&routeOK);
   if(allowed)assert.match(notice.textContent,/Pruchi/);
  }
  assert.match(html,/id="walkFrost" type="button" hidden/);
