@@ -33,14 +33,14 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: TTS-KVALITET-01 – alla aktiva fasta röstposter integrerade.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – F/L/N/S-fonem genererade, offlineintegration påbörjad.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-01 – inventera faktiskt kvarvarande fonem; ALFABETSHAGE-01 – återstående bildgrafik. Fast röstkatalog 287/287 klar, inga dubbletter.**
-
-
+**NÄSTA ROTATIONSPOSITION: SKOLA-01 – verifiera sparad fonemintegration 48799456493, sedan kvarvarande bokstavsljud eller ALFABETSHAGE-01 grafik.**
 
 
-- [ ] **SKOLA-01 – Kvarvarande fonetiska bokstavsljud.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Fast röstkatalog 287/287, 101/101 tal och 29/29 bokstavsnamn verifierade 2026-12-11. Separat inspelat M-fonem finns; tidigare rapporterat uttal ej omlyssnat. Inventera endast verkligt saknade fonem enligt ägarens uttryckliga önskemål; inga nya omotiverade skolspel eller regenerering av färdiga fasta klipp.
+
+
+- [ ] **SKOLA-01 – Kvarvarande fonetiska bokstavsljud.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Fast röstkatalog 287/287, 101/101 tal och 29/29 bokstavsnamn verifierade 2026-12-11. Separat inspelat M-fonem finns; tidigare rapporterat uttal ej omlyssnat. F/L/N/S genererade i batch 48798746435 och sparade i artifact 16528896882; offlineintegration 48799456493 ännu ej slutverifierad. Inventera endast verkligt saknade fonem enligt ägarens uttryckliga önskemål; inga nya omotiverade skolspel eller regenerering av färdiga fasta klipp.
 
 - [ ] **ALFABETSHAGE-01 – Kvarvarande bokstavsmonstergrafik.** Alla 29 bokstavsmonster, hypnos/följning, sparning, rymning/återfångst, separat alfabetshage och gångmatchning är implementerade. Samtliga 29 djur-/bildord och bokstavsnamn är nu inspelade och integrerade; sju nya klipp i 48796123279 inklusive rymningsledtråd. Kvar: efterfrågade bildgenererade bokstavsmonster-sprites där de saknas. Inga nya matchningsfunktioner utan konkret fel.
 
@@ -58,7 +58,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-11 – TTS/SKOLA-01/ALFABETSHAGE-01: batch 48796123279 slutförd success; sju nya WAV integrerade på main, samtliga återlästa med Git-blob och fungerande manifestuppslag. 287/287 aktiva fasta katalogposter (288 manifestposter inklusive en historisk), 101/101 tal, 29/29 bokstavsnamn, 29/29 djur-/bildord, fem sagokapitel sedan tidigare. Rymningsledtråd, skogsuppdrag och två magirepliker ingår. Ett API-anrop, råartifact 16526554887 bevarad; inga omförsök eller betalplansändring. Ingen provlyssning enligt ägarens instruktion. Katalog df109def, regression 11826078, beställning bc243f6d. Föregående start 48793131600, assets 48793131877 och game-contracts 253/253 godkända, bred visual underkänd; ny publicering av ljudfilerna ej slutverifierad. Inkorg: ett otydligt pending, inga accepterade. Nästa: kvarvarande uttryckliga bokstavsljud eller grafik, inte regenerering av färdiga katalogposter.
+**Senaste avslutningsnotis:** 2026-12-11 – TTS/SKOLA-01: separat uppslag för F/L/N/S-fonem i skolans ljudmotor, bokstavsnamn i alfabetshagen oförändrade, M-fonem bevarat. Kod 3ae476e6, katalog 53fbd94a, kort-WAV-gräns 540abc24, regressioner 44fad928/aa62ea00. 40 isolerade uppslagskontroller, 302 unika katalog-ID och källkontroll godkända. Batch 48798746435: 58 förtester godkända, ett Gemini-anrop gav fyra tekniskt validerade WAV; råartifact 16528896882 bevarad. Integration stoppad före push av gammal S-namnsassertion, rättad 7206e3e3. Offlineintegration av samma sparade klipp beställd b616d4da, körning 48799456493, resultat ännu ej verifierat; ingen ny API-begäran eller betalplansändring. Föregående spelstart 48796652425 och 254/254 spelkontrakt godkända, bred visual underkänd. Inkorg oförändrad (ett otydligt pending). Nästa: verifiera offlineintegrationen, därefter kvarvarande fonem; ingen provlyssning.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
