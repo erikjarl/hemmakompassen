@@ -59,7 +59,7 @@ const landmarks=Object.freeze({
  delivery:Object.freeze({x:delivery.x,y:delivery.y,label:'Mottagningshagen',field:2}),
  pondBank:Object.freeze({x:1110,y:900,label:'Dammhagen',field:3}),
  barn:Object.freeze({x:724,y:279,label:'Ladan'}),
- alphabet:Object.freeze({x:1104,y:1018,label:'Alfabetshagen'})
+ alphabet:Object.freeze({x:1424,y:510,label:'Alfabetshagen →'})
 });
 function counts(monsters){
  const out=[0,0,0,0];
@@ -70,9 +70,9 @@ function landmarkLabel(p,tally){return p.label+(Number.isInteger(p.field)?' ('+t
 function mapLabelEntries(w,h,tally){return Object.values(landmarks).map(p=>({p,x:p.x/W*w,y:p.y/H*h,label:landmarkLabel(p,tally)}));}
 function pickLandmark(x,y,w,h,tally,measure){let best=null,score=Infinity;for(const e of mapLabelEntries(w,h,tally)){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<=15&&d<score){score=d;best=e.p;}else{const width=measure(e.label);if(Math.abs(dx)<=width/2+5&&Math.abs(dy+15)<=12&&Math.abs(dy+15)+15<score){score=Math.abs(dy+15)+15;best=e.p;}}}return best;}
 // The connected game worlds, not a geographical map of real places.
-const worldNames=Object.freeze({ranch:'Monsterranchen',rimforsa:'Rimforsa',south:'Södra skogen',kisa:'Kisa',sodraskogsbygden:'Södra skogsbygden',vinterbygden:'Vinterbygden',bilvarlden:'Bilvärlden',sjolandet:'Sjölandet',west:'Ulrika',skogsvagen:'Skogsvägen',angsbacken:'Ängsbacken',tallheden:'Tallheden',bjorkdalen:'Björkdalen',ravangen:'Rävängen',granmyren:'Granmyren',vassjon:'Vassjön',mossdalen:'Mossdalen',alvangen:'Älvängen',silverdalen:'Silverdalen',kopparskogen:'Kopparskogen'});
+const worldNames=Object.freeze({alphabet:'Alfabetshagen',ranch:'Monsterranchen',rimforsa:'Rimforsa',south:'Södra skogen',kisa:'Kisa',sodraskogsbygden:'Södra skogsbygden',vinterbygden:'Vinterbygden',bilvarlden:'Bilvärlden',sjolandet:'Sjölandet',west:'Ulrika',skogsvagen:'Skogsvägen',angsbacken:'Ängsbacken',tallheden:'Tallheden',bjorkdalen:'Björkdalen',ravangen:'Rävängen',granmyren:'Granmyren',vassjon:'Vassjön',mossdalen:'Mossdalen',alvangen:'Älvängen',silverdalen:'Silverdalen',kopparskogen:'Kopparskogen'});
 const westChain=Object.freeze(['west','skogsvagen','angsbacken','tallheden','bjorkdalen','ravangen','granmyren','vassjon','mossdalen','alvangen','silverdalen','kopparskogen']);
-const homeward=Object.freeze({rimforsa:'ranch',south:'rimforsa',kisa:'south',sodraskogsbygden:'kisa',vinterbygden:'sodraskogsbygden',bilvarlden:'vinterbygden',sjolandet:'bilvarlden',...Object.fromEntries(westChain.map((id,i)=>[id,i?westChain[i-1]:'rimforsa']))});
+const homeward=Object.freeze({alphabet:'ranch',rimforsa:'ranch',south:'rimforsa',kisa:'south',sodraskogsbygden:'kisa',vinterbygden:'sodraskogsbygden',bilvarlden:'vinterbygden',sjolandet:'bilvarlden',...Object.fromEntries(westChain.map((id,i)=>[id,i?westChain[i-1]:'rimforsa']))});
 function routeToRanch(region){if(!Object.hasOwn(worldNames,region))return [];const route=[region];while(region!=='ranch'){region=homeward[region];if(!region||route.includes(region))return [];route.push(region);}return route;}
 const habitat=Object.freeze({region:'ranch',pen:delivery,residentHome,residentContains,roamX:220,roamY:180});
 
@@ -123,5 +123,32 @@ function paintArt(g){
 }
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(artworkSource(),0,0,W,H);return;}if(!cache){cache=root.document.createElement('canvas');cache.width=W;cache.height=H;paintArt(cache.getContext('2d'));}g.drawImage(cache,0,0);}
 function marker(g,w,h,full,region){const returning=region==='ranch',x=(returning?roadX:entryX)/W*w,y=returning?h-9:9;g.save();g.fillStyle='#ffe29a';g.beginPath();g.moveTo(x,y+(returning?6:-6));g.lineTo(x-6,y+(returning?-6:6));g.lineTo(x+6,y+(returning?-6:6));g.closePath();g.fill();if(full){g.font='bold 12px sans-serif';g.strokeStyle='#183b30';g.lineWidth=3;g.strokeText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));g.fillText(returning?'Till Rimforsa':'Till Monsterranchen',x+11,y+(returning?-5:13));}g.restore();}
-return {W,H,entryX,roadX,fields,buildings,pond,rocks,habitat,worldNames,westChain,routeToRanch,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,safeLanding,target,paint,marker,artworkReady};
+// Separate walk-only alphabet garden. All coordinates use the ordinary world size.
+const alphabetWorld=Object.freeze({
+ region:'alphabet',
+ canStand(x,y){return Number.isFinite(x)&&Number.isFinite(y)&&x>=8&&y>=8&&x<W-8&&y<H-8;},
+ target(region){return region==='ranch'?{region,x:W-24,y:510,dx:1,dy:0}:region==='alphabet'?{region,x:24,y:980,dx:-1,dy:0}:null;},
+ crossing(region,x,y,dx,riding=false){
+  if(riding||![x,y,dx].every(Number.isFinite))return null;
+  if(region==='ranch'&&dx>0&&x>=W-36&&x<W&&Math.abs(y-510)<=30)return {region:'alphabet',x:62,y:980};
+  if(region==='alphabet'&&dx<0&&x<=36&&x>=0&&Math.abs(y-980)<=30)return {region:'ranch',x:W-62,y:510};
+  return null;
+ },
+ plate(index){return {x:224+(index%6)*200,y:140+Math.floor(index/6)*160};},
+ waiting(index){return {x:190+(index%15)*80,y:905+Math.floor(index/15)*76};},
+ nearest(plates,x,y){return plates.find(p=>Math.hypot(p.x-x,p.y-y)<=43)||null;},
+ nextWaiting(all){return all.find(m=>m.letter&&m.mode==='collected'&&m.region==='alphabet'&&!m.alphabetPlaced)||null;},
+ paintGate(g){g.save();g.fillStyle='#be9a69';g.fillRect(W-80,481,80,58);g.fillStyle='#e7d09b';g.fillRect(W-80,489,80,42);g.fillStyle='#624730';g.fillRect(W-70,448,65,28);g.fillStyle='#fff0bb';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('ABC →',W-38,467);g.restore();},
+ paint(g,plates,all){
+  g.save();g.fillStyle='#85b56c';g.fillRect(0,0,W,H);
+  g.fillStyle='#6b9b58';g.fillRect(0,0,W,30);g.fillRect(0,0,30,900);g.fillRect(W-30,0,30,H);
+  for(let i=0;i<180;i++){const x=(i*173+19)%W,y=(i*127+13)%H;g.fillStyle=i%3?'#92be76':'#e5d38c';g.fillRect(x,y,4,3);}
+  g.fillStyle='#dfc69a';g.fillRect(0,952,148,56);g.fillRect(110,90,42,920);for(let r=0;r<5;r++)g.fillRect(132,140+r*160-12,1120,24);
+  g.fillStyle='#6f5438';g.fillRect(40,920,112,25);g.fillStyle='#fff3c8';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('← Ranchen',96,937);
+  g.fillStyle='#3d6c48';g.fillRect(164,852,1222,155);g.fillStyle='#b9d591';g.fillRect(169,857,1212,145);g.fillStyle='#31533b';g.font='bold 19px sans-serif';g.fillText('Bokstavsmonstrens väntäng',775,878);
+  for(const p of plates){const occupied=all.some(m=>m.letter===p.letter&&m.mode==='collected'&&m.alphabetPlaced&&m.region==='alphabet');g.fillStyle='#56774c';g.fillRect(p.x-54,p.y-48,108,100);g.fillStyle=occupied?'#e4bc57':'#d7e8d0';g.fillRect(p.x-50,p.y-46,100,92);g.fillStyle=occupied?'#f7dc8d':'#edf5e6';g.fillRect(p.x-45,p.y-41,90,82);g.fillStyle='#294536';g.font='48px sans-serif';g.textBaseline='middle';g.fillText(p.picture,p.x,p.y-5);g.font='bold 12px sans-serif';g.fillText(p.animal,p.x,p.y+31);if(occupied){g.font='bold 17px sans-serif';g.fillText('✓',p.x+38,p.y-29);}}
+  g.restore();
+ }
+});
+return {W,H,entryX,roadX,alphabetWorld,fields,buildings,pond,rocks,habitat,worldNames,westChain,routeToRanch,landmarks,counts,landmarkLabel,mapLabelEntries,pickLandmark,canStand,canDrive,drive,crossing,safeLanding,target,paint,marker,artworkReady};
 })(root);})(typeof window!=='undefined'?window:globalThis);
