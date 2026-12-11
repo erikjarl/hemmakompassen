@@ -239,7 +239,8 @@ test('Alphabet portrait paths use the same local sprite as the world, including 
  const images=[],window={};vm.runInNewContext(fs.readFileSync(new URL('../spel/rimforsa/monsters.js',import.meta.url),'utf8'),{window,Image:class {set src(value){images.push(value);}}});
  const api=window.RimforsaMonsters;const paths=api.letterPlates.map(p=>api.letterSprite(p.letter));assert.equal(new Set(paths).size,29);
  for(const path of paths){assert(images.includes(path));assert.match(path,/^\.\/letter-[a-z]+-sprite\.(?:png|svg)\?v=1$/);assert(fs.existsSync(new URL('../spel/rimforsa/'+path.slice(2).split('?')[0],import.meta.url)));}
- assert.equal(api.letterSprite('Å'),'./letter-aa-sprite.svg?v=1');assert.equal(api.letterSprite('Ä'),'./letter-ae-sprite.svg?v=1');assert.equal(api.letterSprite('Ö'),'./letter-oe-sprite.svg?v=1');
+ for(const [letter,slug] of [['Å','aa'],['Ä','ae'],['Ö','oe']]){assert.equal(api.letterSprite(letter),`./letter-${slug}-sprite.png?v=1`);}
+ for(const p of api.letterPlates){const img=api.setLetterSprite({},p.letter),slug=api.letterId(p.letter);assert.equal(img.src,`./${slug}-sprite.png?v=1`);assert.equal(typeof img.onerror,'function');img.onerror();assert.equal(img.src,`./${slug}-sprite.svg?v=1`);assert.equal(img.onerror,null);assert(fs.existsSync(new URL('../spel/rimforsa/'+img.src.slice(2).split('?')[0],import.meta.url)));}
 });
 
 
