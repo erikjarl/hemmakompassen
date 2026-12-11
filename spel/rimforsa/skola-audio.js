@@ -1540,10 +1540,10 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   function failed(){if(current!==token)return;cancel();onStatus('Ljudet kunde inte spelas. Tryck på högtalaren för att prova igen.');}
   function advance(index){if(current!==token)return;clearTimer();if(index+1<segments.length){const nextTimer=root.setTimeout(()=>{if(current!==token||timer!==nextTimer)return;timer=null;play(index+1);},PAUSE_MS);timer=nextTimer;}else setActivity(false);}
   function playM(index){
-   let usingFallback=false;
+   let usingFallback=false,finished=false;
    // Keep the identical recorded sound if Web Audio is unavailable or interrupted.
    function fallback(){
-    if(current!==token||usingFallback)return false;
+    if(current!==token||usingFallback||finished)return false;
     usingFallback=true;clearTimer();
     if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}
     if(typeof root.Audio!=='function'){failed();return false;}
@@ -1555,10 +1555,10 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
     const bytes=Uint8Array.from(root.atob(M_CLIP),c=>c.charCodeAt(0));
     const ready=clipBuffer?Promise.resolve(clipBuffer):clipContext.decodeAudioData(bytes.buffer).then(b=>{clipBuffer=b;return b;});
     Promise.all([clipReady,ready]).then(([resumed,buffer])=>{
-     if(current!==token||usingFallback)return;
+     if(current!==token||usingFallback||finished)return;
      if(!resumed||clipContext.state!=='running'){fallback();return;}
      const src=clipContext.createBufferSource();clipSource=src;src.buffer=buffer;src.connect(clipContext.destination);
-     src.onended=()=>{if(current!==token||clipSource!==src)return;clipSource=null;advance(index);};src.start();
+     src.onended=()=>{if(current!==token||clipSource!==src||finished)return;finished=true;clipSource=null;advance(index);};src.start();
     }).catch(fallback);return true;
    }catch{return fallback();}
   }
