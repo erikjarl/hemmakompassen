@@ -24,3 +24,6 @@ alphabet-word-chinchilla,alphabet-word-giraff,alphabet-word-varg,alphabet-escape
 
 # 2026-12-11: first distinct sustained Swedish consonant batch; existing letter names and embedded m sound preserved. One request only, no automatic retry or billing change.
 phoneme-f,phoneme-l,phoneme-n,phoneme-s
+
+# 2026-12-11: second Swedish consonant batch; existing F L M N S recordings preserved. One request only, no automatic retry or billing change.
+phoneme-h,phoneme-j,phoneme-r,phoneme-v
