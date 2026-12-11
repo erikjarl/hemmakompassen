@@ -137,7 +137,7 @@ const alphabetWorld=Object.freeze({
  },
  plate(index){return {x:224+(index%6)*200,y:140+Math.floor(index/6)*160};},
  waiting(index){return {x:190+(index%15)*80,y:905+Math.floor(index/15)*76};},
- nearest(plates,x,y){return plates.find(p=>Math.hypot(p.x-x,p.y-y)<=43)||null;},
+ nearest(plates,x,y){return plates.find(p=>Math.abs(p.x-x)<=50&&Math.abs(p.y-y)<=46)||null;},
  nextWaiting(all){return all.find(m=>m.letter&&m.mode==='collected'&&m.region==='alphabet'&&!m.alphabetPlaced)||null;},
  paintGate(g){g.save();g.fillStyle='#be9a69';g.fillRect(W-80,481,80,58);g.fillStyle='#e7d09b';g.fillRect(W-80,489,80,42);g.fillStyle='#624730';g.fillRect(W-70,448,65,28);g.fillStyle='#fff0bb';g.font='bold 13px sans-serif';g.textAlign='center';g.fillText('ABC →',W-38,467);g.restore();},
  paint(g,plates,all){
