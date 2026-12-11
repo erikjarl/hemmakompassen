@@ -1,7 +1,7 @@
 # Aktier och fonder – enda aktiva arbetskön
 ## P0: datakvalitet och grundfunktion
 - AF-01: verifiera Pages-publicering och mobilvy; kontrollera Cloudflare allowlist innan eventuell deployment, utan att ändra övriga projekt.
-- AF-02: implementera datavalidering för källor, mätperiod, ISIN/ticker, prisdatum, köpbarhet, maxålder och kategorier. Testa att saknade/föråldrade data aldrig rankas.
+- AF-02B: komplettera datagrinden med faktorspecifik aktualitet, dubblettkontroll i universum, källgranskningsstatus och synliga spärrorsaker; koppla först därefter till eventuell validerad topplista.
 - AF-03: operationalisera aktiefaktorer och fondkriterier; dokumentera mätbara regler, peer-grupper, riskgränser, forskningskällor och känslighetsanalys. Ingen slutranking före validering.
 ## P1: verifierbara kandidater
 - AF-04: jämför minst fem breda indexfonder, faktablad, avgift, index, risk, tracking difference och plattform; separera aktie- och räntefonder.
