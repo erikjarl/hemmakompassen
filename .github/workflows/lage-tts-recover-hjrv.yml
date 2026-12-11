@@ -1,0 +1,57 @@
+name: Lage - recover saved H J R V sounds
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-recover-hjrv.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: lage-tts-school
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48800914863
+          github-token: ${{ github.token }}
+          path: saved-hjrv
+      - name: Recover only stable, clearly separated sound boundaries
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {recoverBounds} from './scripts/lage-tts-recover-phonemes.mjs';
+          const make=intervals=>{const x=new Int16Array(24000*13);for(const [a,b] of intervals)for(let i=Math.round(a*24000);i<Math.round(b*24000);i++)x[i]=i%2?1000:-1000;return x;};
+          assert.equal(recoverBounds(make([[.2,.7],[2.5,2.85],[3.55,3.9],[5.7,6.2],[8,8.5]])).length,4);
+          assert.throws(()=>recoverBounds(make(Array.from({length:5},(_,k)=>[.2+2.5*k,.7+2.5*k]))));
+          assert.throws(()=>recoverBounds(make([])));
+          assert.throws(()=>recoverBounds(make([[.2,.7],[2.5,3],[5,5.5]])));
+          JS
+          node scripts/lage-tts-recover-phonemes.mjs saved-hjrv recovered-hjrv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lage-recovered-hjrv
+          path: recovered-hjrv/
+          if-no-files-found: error
+      - name: Integrate recovered recordings without API
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/lage-tts-integrate-school.mjs recovered-hjrv
+            node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
+            git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html spel/rimforsa/index.html
+            git commit -m 'Integrate recovered H J R V sounds'
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
