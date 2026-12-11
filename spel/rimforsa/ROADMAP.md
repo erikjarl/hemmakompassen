@@ -33,14 +33,14 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – H/J/R/V avgränsad fonembatch beställd.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-01 – H/J/R/V råljud sparat; 5/4 segment, ej integrerat.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-01 – verifiera H/J/R/V-batch 48800914863, därefter återstående fonem eller ALFABETSHAGE-01 grafik.**
-
-
+**NÄSTA ROTATIONSPOSITION: SKOLA-01 – H/J/R/V råartifact 16529402689; endast entydig offlineåtervinning, annars ALFABETSHAGE-01 grafik.**
 
 
-- [ ] **SKOLA-01 – Kvarvarande fonetiska bokstavsljud.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Aktiv röstkatalog 291/291, 101/101 tal och 29/29 bokstavsnamn verifierade 2026-12-11. Separat inspelat M-fonem finns; tidigare rapporterat uttal ej omlyssnat. F/L/N/S genererade och offlineintegrerade på main eb598f4 (48799456493 success, 34/34 tester). Samtliga fyra WAV och skilda namn-/fonemuppslag återlästa. Inga nya omgenereringar av dessa fem fonem inklusive M. H/J/R/V separat batch 48800914863 beställd, ännu ej verifierad. Inventera endast verkligt saknade fonem enligt ägarens uttryckliga önskemål; inga nya omotiverade skolspel eller regenerering av färdiga fasta klipp.
+
+
+- [ ] **SKOLA-01 – Kvarvarande fonetiska bokstavsljud.** Lärospel, skolportal, spelmeny, räkning, bokstäver, talfabrik, adaptiv progression och mobilskydd är implementerade. Aktiv röstkatalog 291/291, 101/101 tal och 29/29 bokstavsnamn verifierade 2026-12-11. Separat inspelat M-fonem finns; tidigare rapporterat uttal ej omlyssnat. F/L/N/S genererade och offlineintegrerade på main eb598f4 (48799456493 success, 34/34 tester). Samtliga fyra WAV och skilda namn-/fonemuppslag återlästa. Inga nya omgenereringar av dessa fem fonem inklusive M. H/J/R/V batch 48800914863 gav 5/4 segment; sparad råartifact 16529402689, ej integrerad. Ingen nygenerering vid osäker segmentering; återvinn endast entydiga klipp offline. Inventera endast verkligt saknade fonem enligt ägarens uttryckliga önskemål; inga nya omotiverade skolspel eller regenerering av färdiga fasta klipp.
 
 - [ ] **ALFABETSHAGE-01 – Kvarvarande bokstavsmonstergrafik.** Alla 29 bokstavsmonster, hypnos/följning, sparning, rymning/återfångst, separat alfabetshage och gångmatchning är implementerade. Samtliga 29 djur-/bildord och bokstavsnamn är nu inspelade och integrerade; sju nya klipp i 48796123279 inklusive rymningsledtråd. Kvar: efterfrågade bildgenererade bokstavsmonster-sprites där de saknas. Inga nya matchningsfunktioner utan konkret fel.
 
@@ -58,7 +58,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-11 – TTS/SKOLA-01: H/J/R/V tillagda som separata fonem med bevarade bokstavsnamn och tidigare F/L/M/N/S. Kod 92330a7c, katalog 7e095d03, WAV-gräns b7e3a103, regressioner b0431088/284935d5. 32 isolerade uppslagskontroller, 306 unika katalog-ID och källkontroll godkända. En explicit fyrklippsbatch beställd 2d654234, run 48800914863 startad; resultat ännu ej verifierat, inga automatiska omförsök eller betalplansändring. Föregående spelkontrakt 48799932452 godkända, visual underkänd; oberoende start och ny Pages kvar. Inkorg oförändrad (ett otydligt pending). Nästa: verifiera batch innan nya API-anrop.
+**Senaste avslutningsnotis:** 2026-12-11 – TTS/SKOLA-01: H/J/R/V separata fonemuppslag förberedda, befintliga F/L/M/N/S och bokstavsnamn bevarade. Kod 92330a7c, katalog 7e095d03, WAV-gräns b7e3a103, regressioner b0431088/284935d5. 32 isolerade uppslagskontroller, 306 unika katalog-ID och källkontroll godkända. Batch 2d654234 / run 48800914863: 59/59 förtester godkända, rå-WAV sparad (artifact 16529402689), segmentering gav 5 i stället för 4; inga nya klipp integrerade. Ingen automatisk retry, ingen betalplansändring. Föregående game-contracts 255/255 godkända; senaste served assets 48800914881 godkända, bred visual tidigare underkänd. Inkorg oförändrad. Nästa: endast entydig offlineåtervinning av sparad råfil, annars behåll bokstavsnamn som reserv och prioritera nästa grafikuppgift.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
