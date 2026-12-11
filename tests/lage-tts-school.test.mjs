@@ -7,7 +7,7 @@ test('Fixed school lines and reusable vocabulary match real game text and approv
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt','talfabriken'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
  const land=['index.html','audio.js'].map(name=>readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'));
- checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,294);assert.equal(new Set(entries.map(e=>e[0])).size,294);
+ checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,298);assert.equal(new Set(entries.map(e=>e[0])).size,298);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -176,4 +176,11 @@ test('Alphabet ranch word batch covers every new animal or object and stable shu
  const shuffled=fn(names,()=>0);assert.notDeepEqual(shuffled,names);assert.deepEqual([...shuffled].sort(),[...names].sort());assert.equal(names[0],'Apa.');
  assert.ok(html.includes('alphabetDialogOrder=shuffleAlphabetPlates(alphabetApi.letterPlates)'));
  assert.ok(html.includes("recordingFor('Bra! Bokstavsmonstret har hittat hem!')"));
+});
+
+
+test('The remaining alphabet plate words and fixed guidance are a distinct explicit batch',()=>{
+ const ids=['alphabet-word-chinchilla','alphabet-word-giraff','alphabet-word-varg','alphabet-escape-clue','bokstavsskogen-find','bokstavsmagi-retry','bokstavsmagi-highlight'];
+ const batch=selectBatch(ids.join(','));assert.deepEqual(batch.map(e=>e[0]),ids);assert.deepEqual(batch.slice(0,3).map(e=>e[1]),['Chinchilla.','Giraff.','Varg.']);
+ const body=schoolBatchRequest(batch);assert.equal(body.input[0].content[0].text,batch.map(e=>e[1]).join('\n'));
 });
