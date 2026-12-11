@@ -1233,10 +1233,25 @@ function currentEscapeLeg(m,playing){return escapedLetterLeg(m,region,playing,st
 alphabetEscapeRoute.addEventListener('click',()=>{const m=escapedLetter(),leg=currentEscapeLeg(m,worldIsPlaying());if(!leg)return;const target=leg==='monster'?null:region==='rimforsa'?{region,x:490,y:H-24,dx:0,dy:1}:returnPortalTarget();if(leg!=='monster'&&!target)return;openMap();if(leg==='monster')routeToWildMonster(m);else if(beginMapPortalRoute(target)){message.textContent='Lage går mot '+ranch.worldNames[leg]+' för att hitta '+m.letter+'!';coinNoticeUntil=performance.now()+4000;}});
 function escapedLetter(){return monsters.all.find(m=>m.alphabetEscaped&&m.mode==='wild')||null;}
 function escapeClue(m){return 'Bokstavsmonstret '+m.letter+' är ute på äventyr! Leta i Södra skogen vid Helvetets portar. Hypnotisera det igen och ta det hem till Monsterranchen.';}
-alphabetEscapeHint.addEventListener('click',()=>{const m=escapedLetter();if(!worldIsPlaying()||!m)return;const clue=escapeClue(m);message.textContent=clue;coinNoticeUntil=performance.now()+8000;alphabetSay(clue);});
+function playEscapeClue(engine,letter,isCurrent){
+ if(!isCurrent())return false;
+ let continued=false;
+ const continueClue=()=>{if(continued||!isCurrent())return false;continued=true;return engine.speak?.('Bokstavsmonstret är ute på äventyr! Leta i Södra skogen vid Helvetets portar. Hypnotisera det igen och ta det hem till Monsterranchen.','letter')===true;};
+ // The name is already recorded for every letter, including Em. Keep it separate
+ // from the changing clue so that the local voice cannot mispronounce the target.
+ const started=engine.speakLetter?.(letter,false,continueClue)===true;
+ return started||continueClue();
+}
+function alphabetEscapeSpeech(m,dialogMode=false){
+ const current=()=>escapedLetter()===m&&(dialogMode?alphabetDialog.open:!alphabetDialog.open&&worldIsPlaying());
+ const played=playEscapeClue(audio,m.letter,current);
+ if(!played&&dialogMode&&alphabetDialog.open)alphabetStatus.textContent='Ljudet är inte tillgängligt just nu. Slå på ljudet eller be en vuxen hjälpa till.';
+ return played;
+}
+alphabetEscapeHint.addEventListener('click',()=>{const m=escapedLetter();if(!worldIsPlaying()||!m)return;const clue=escapeClue(m);message.textContent=clue;coinNoticeUntil=performance.now()+8000;alphabetEscapeSpeech(m);});
 function hasWaitingAlphabetMonster(all){return all.some(m=>m.letter&&m.mode==='collected'&&m.region==='ranch'&&!m.alphabetPlaced);}
 function soleWaitingAlphabetMonster(all){const waiting=all.filter(m=>m.letter&&m.mode==='collected'&&m.region==='ranch'&&!m.alphabetPlaced);return waiting.length===1?waiting[0]:null;}
-function alphabetHelp(){const escaped=escapedLetter();if(escaped&&!hasWaitingAlphabetMonster(monsters.all)){const clue=escapeClue(escaped);alphabetStatus.textContent=clue;alphabetSay(clue);return;}const msg='Välj ett bokstavsmonster. Lyssna på bilderna. Vilket ord börjar med bokstaven?';alphabetStatus.textContent=msg;alphabetSay(msg);}
+function alphabetHelp(){const escaped=escapedLetter();if(escaped&&!hasWaitingAlphabetMonster(monsters.all)){const clue=escapeClue(escaped);alphabetStatus.textContent=clue;alphabetEscapeSpeech(escaped,true);return;}const msg='Välj ett bokstavsmonster. Lyssna på bilderna. Vilket ord börjar med bokstaven?';alphabetStatus.textContent=msg;alphabetSay(msg);}
 function renderAlphabet(){
  const residents=monsters.all.filter(m=>m.letter&&m.mode==='collected'&&m.region==='ranch'),placed=residents.filter(m=>m.alphabetPlaced);
  if(!residents.some(m=>m.id===alphabetSelected&&!m.alphabetPlaced))alphabetSelected=null;
@@ -1253,7 +1268,7 @@ function renderAlphabet(){
 }
 alphabetOpen.addEventListener('click',()=>{if(!worldIsPlaying()||!alphabetNear())return;stop();const only=soleWaitingAlphabetMonster(monsters.all);alphabetSelected=only?.id??null;if(only)alphabetAnswerFraction=Math.random();alphabetDialogOrder=shuffleAlphabetPlates(alphabetApi.letterPlates);renderAlphabet();alphabetDialog.showModal();if(only){alphabetStatus.textContent='Lyssna på bilderna och välj en platta.';alphabetSayLetter(only.letter);}else alphabetHelp();});
 document.getElementById('alphabetHelp').addEventListener('click',alphabetHelp);
-document.getElementById('alphabetEscapeHelp').addEventListener('click',()=>{const m=escapedLetter();if(!alphabetDialog.open||!m)return;const clue=escapeClue(m);alphabetStatus.textContent=clue;alphabetSay(clue);});
+document.getElementById('alphabetEscapeHelp').addEventListener('click',()=>{const m=escapedLetter();if(!alphabetDialog.open||!m)return;const clue=escapeClue(m);alphabetStatus.textContent=clue;alphabetEscapeSpeech(m,true);});
 document.getElementById('alphabetRepeatLetter').addEventListener('click',()=>{const m=monsters.all.find(m=>m.id===alphabetSelected&&m.letter&&m.mode==='collected'&&!m.alphabetPlaced&&m.region==='ranch');if(m)alphabetSayLetter(m.letter);});
 const alphabetChoiceMode=document.getElementById('alphabetChoiceMode');
 alphabetChoiceMode.addEventListener('click',()=>{alphabetSmallChoices=!alphabetSmallChoices;alphabetChoiceMode.setAttribute('aria-pressed',String(alphabetSmallChoices));alphabetChoiceMode.textContent=alphabetSmallChoices?'🗺️ Alla bilder':'🎯 4 bilder';renderAlphabet();if(alphabetSelected)alphabetStatus.textContent=alphabetSmallChoices?'Lyssna och välj bland bilderna.':'Alla bildplattor visas igen.';else alphabetStatus.textContent=alphabetSmallChoices?'Välj ett bokstavsmonster för att få upp till fyra bilder.':'Alla bildplattor visas.';});
@@ -3688,7 +3703,7 @@ function tick(now){
  alphabetEscapeHint.hidden=!(worldPlaying&&escapedLetter());
  const escapedTarget=escapedLetter(),escapeLeg=currentEscapeLeg(escapedTarget,worldPlaying);alphabetEscapeRoute.hidden=!escapeLeg;if(escapeLeg){const label=escapeLeg==='monster'?'👣 Gå till '+escapedTarget.letter:'👣 Mot '+ranch.worldNames[escapeLeg]+' – '+escapedTarget.letter;if(alphabetEscapeRoute.textContent!==label)alphabetEscapeRoute.textContent=label;}
  // Only check upon arriving at the ranch, not continuously during a visit or offline.
- if(worldPlaying){if(region==='ranch'&&!alphabetWasAtRanch){alphabetWasAtRanch=true;const fugitive=monsters.checkLetterEscape(Date.now());if(fugitive){const clue=escapeClue(fugitive);message.textContent=clue;coinNoticeUntil=performance.now()+8000;alphabetSay(clue);}}else if(region!=='ranch')alphabetWasAtRanch=false;}
+ if(worldPlaying){if(region==='ranch'&&!alphabetWasAtRanch){alphabetWasAtRanch=true;const fugitive=monsters.checkLetterEscape(Date.now());if(fugitive){const clue=escapeClue(fugitive);message.textContent=clue;coinNoticeUntil=performance.now()+8000;alphabetEscapeSpeech(fugitive);}}else if(region!=='ranch')alphabetWasAtRanch=false;}
  // A moving monster can enter or leave hypnosis range while Lage stands still.
  if(worldPlaying&&!state.inCar&&!state.inHeli){
   const next=monsters.nearby(region,state.x,state.y);
