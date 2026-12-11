@@ -1,0 +1,27 @@
+{
+  "asOf": null,
+  "methodStatus": "preliminary",
+  "records": [],
+  "researchThemes": [
+    {
+      "name": "Industri och tillverkning",
+      "hypothesis": "Maskinseende, prediktivt underhåll, produktionsoptimering."
+    },
+    {
+      "name": "Logistik",
+      "hypothesis": "Ruttplanering, lager och prognoser."
+    },
+    {
+      "name": "Försäkring",
+      "hypothesis": "Skadereglering, riskanalys och administration."
+    },
+    {
+      "name": "Energi",
+      "hypothesis": "Nätoptimering, drift och underhåll."
+    },
+    {
+      "name": "Hälsovård",
+      "hypothesis": "Administrativ effektivisering, diagnostik och forskning."
+    }
+  ]
+}

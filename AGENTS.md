@@ -1,3 +1,6 @@
+## Kortkommando: Jobb aktie – separat investeringsprojekt (2026-12-11)
+När Erik skriver `Jobb aktie`: läs först `aktier-och-fonder/AGENTS.md` och `aktier-och-fonder/ROADMAP.md` på main och följ projektets självständiga arbetscykel. Ändra inte andra projekt. Stående fullmakt fram till 2028 för utveckling, commits/push och nödvändiga projektändringar i GitHub, Cloudflare och Supabase; ingen handel. Håll arbetskön kort, stryk verifierat klara punkter, dokumentera kort i separat arkiv. Vid hinder, byt till nästa genomförbara uppgift. Inga automatiska bakgrundspass.
+
 # Arbetsinstruktioner för Hemmakompassen
 
 ## Kortkommando: Jobb hk
