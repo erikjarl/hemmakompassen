@@ -1128,8 +1128,8 @@ const alphabetStatus=document.getElementById('alphabetStatus'),alphabetLetters=d
 function alphabetNear(){return false;} // The walking garden replaces the old modal entrance.
 const alphabetAnimalSpeech=Object.freeze({"Apa":"Apa.","Björn":"Björn.","Chinchilla":"Chinchilla.","Delfin":"Delfin.","Elefant":"Elefant.","Fjäril":"Fjäril.","Giraff":"Giraff.","Hund":"Hund.","Igelkott":"Igelkott.","Jaguar":"Jaguar.","Katt":"Katt.","Lejon":"Lejon.","Mus":"Mus.","Noshörning":"Noshörning.","Orm":"Orm.","Pingvin":"Pingvin.","Quokka":"Quokka.","Räv":"Räv.","Säl":"Säl.","Tiger":"Tiger.","Uggla":"Uggla.","Varg":"Varg.","Wombat":"Wombat.","Xylofon":"Xylofon.","Yngel":"Yngel.","Zebra":"Zebra.","Ål":"Ål.","Älg":"Älg.","Örn":"Örn."});
 function alphabetSayLetter(letter){const played=audio.speakLetter?.(letter,false)===true;if(!played&&alphabetDialog.open)alphabetStatus.textContent='Ljudet är inte tillgängligt just nu. Slå på ljudet eller be en vuxen hjälpa till.';return played;}
-function playAlphabetMatch(engine,letter,word,praise,isOpen){
- const sayPraise=()=>{if(praise&&isOpen())engine.speak?.(praise,'letter');};
+function playAlphabetMatch(engine,letter,word,praise,isOpen,onComplete=()=>{}){
+ const sayPraise=()=>{if(!isOpen())return;const started=praise&&engine.speak?.(praise,'letter',null,onComplete)===true;if(!started)onComplete();};
  const sayWord=()=>{if(!isOpen())return false;const started=engine.speak?.(word,'letter',null,sayPraise)===true;if(!started)sayPraise();return started;};
  if(!isOpen())return false;
  if(engine.speakLetter?.(letter,false,sayWord)===true)return true;
@@ -1144,7 +1144,7 @@ function playAlphabetRetry(engine,letter,word,isCurrent){
  return started;
 }
 const gardenPlates=alphabetApi.letterPlates.map((p,i)=>({...p,...alphabetWorld.plate(i)}));
-let gardenActive=null,gardenLastPlate=null,gardenNextAt=0,gardenSayAt=0,gardenHeard=false,gardenWasHere=false;
+let gardenActive=null,gardenLastPlate=null,gardenNextAt=0,gardenSayAt=0,gardenHeard=false,gardenWasHere=false,gardenCelebration=0;
 const gardenMission=document.getElementById("gardenMission"),gardenMissionLetter=document.getElementById("gardenMissionLetter"),gardenMissionText=document.getElementById("gardenMissionText"),gardenMissionProgress=document.getElementById("gardenMissionProgress");
 function refreshGardenMission(){
  const visible=region==="alphabet";gardenMission.hidden=!visible;if(!visible)return;
@@ -1157,7 +1157,7 @@ function refreshGardenMission(){
 }
 function gardenWaitingPosition(m){const i=gardenPlates.findIndex(p=>p.letter===m.letter);if(i>=0)Object.assign(m,alphabetWorld.waiting(i));}
 function updateAlphabetGarden(now,dt,playing){
- if(region!=='alphabet'){if(gardenActive&&!gardenActive.alphabetPlaced)gardenWaitingPosition(gardenActive);gardenActive=null;gardenLastPlate=null;gardenNextAt=0;gardenWasHere=false;return;}
+ if(region!=='alphabet'){if(gardenActive&&!gardenActive.alphabetPlaced)gardenWaitingPosition(gardenActive);if(gardenWasHere)gardenCelebration++;gardenActive=null;gardenLastPlate=null;gardenNextAt=0;gardenWasHere=false;return;}
  if(!playing||state.inCar||state.inHeli)return;
  if(!gardenWasHere){gardenWasHere=true;gardenLastPlate=null;gardenNextAt=0;}
  if(gardenActive&&(gardenActive.mode!=='collected'||gardenActive.alphabetPlaced||gardenActive.region!=='alphabet'))gardenActive=null;
@@ -1172,14 +1172,15 @@ function updateAlphabetGarden(now,dt,playing){
  if(gardenLastPlate===plate.letter||jumpTime>0)return;
  gardenLastPlate=plate.letter;
  const word=alphabetAnimalSpeech[plate.animal]||plate.animal+'.';
- if(!gardenActive){alphabetSay(word);return;}
+ if(!gardenActive){if(now>=gardenNextAt)alphabetSay(word);return;}
  const letter=gardenActive.letter;
  if(letter!==plate.letter){message.textContent=plate.animal+' – leta efter en bild som börjar med '+letter+'.';coinNoticeUntil=now+3500;playAlphabetRetry(audio,letter,word,()=>region==='alphabet'&&gardenActive?.letter===letter);return;}
  const result=monsters.placeLetter(gardenActive.id,plate.letter);
  if(result!=='placed'){message.textContent='Kunde inte spara. Gå bort från plattan och prova igen.';coinNoticeUntil=now+3500;return;}
- gardenActive=null;gardenNextAt=now+3000;const allHome=monsters.all.filter(m=>m.letter&&m.alphabetPlaced&&m.mode==='collected').length===gardenPlates.length;
+ gardenActive=null;const celebration=++gardenCelebration;gardenNextAt=now+12000;const allHome=monsters.all.filter(m=>m.letter&&m.alphabetPlaced&&m.mode==='collected').length===gardenPlates.length;
  message.textContent=allHome?'Hurra! Alla bokstavsmonster är hemma!':'Bra! '+letter+' har hittat hem!';coinNoticeUntil=now+3500;
- playAlphabetMatch(audio,letter,word,allHome?'Hurra! Alla magiska bokstäver är hemma!':'Bra! Bokstavsmonstret har hittat hem!',()=>region==='alphabet'&&!gardenActive);
+ const celebrating=()=>region==='alphabet'&&!gardenActive&&gardenCelebration===celebration;
+ playAlphabetMatch(audio,letter,word,allHome?'Hurra! Alla magiska bokstäver är hemma!':'Bra! Bokstavsmonstret har hittat hem!',celebrating,()=>{if(celebrating())gardenNextAt=Math.max(now+1800,performance.now());});
  if(allHome)audio.victory?.();else audio.coin?.();
 }
 function alphabetSay(words){const played=audio.speak?.(words,'letter')===true;if(!played&&alphabetDialog.open)alphabetStatus.textContent='Ljudet är inte tillgängligt just nu. Slå på ljudet eller be en vuxen hjälpa till.';return played;}
