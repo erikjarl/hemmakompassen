@@ -1502,7 +1502,7 @@ function alphabetNameRecording(letter,records=approvedRecordings){
 }
 // Keep spoken school sounds distinct from the recorded alphabet names in the ranch.
 // These sustained consonants can be taught without adding an artificial vowel.
-const schoolPhonemes=Object.freeze({F:'[[phoneme-f]]',L:'[[phoneme-l]]',N:'[[phoneme-n]]',S:'[[phoneme-s]]'});
+const schoolPhonemes=Object.freeze({F:'[[phoneme-f]]',L:'[[phoneme-l]]',N:'[[phoneme-n]]',S:'[[phoneme-s]]',H:'[[phoneme-h]]',J:'[[phoneme-j]]',R:'[[phoneme-r]]',V:'[[phoneme-v]]'});
 function phonemeRecording(text,records=approvedRecordings){
  if(!Array.isArray(records))return null;
  const letter=standaloneLetter(text)?.slice(0,1);
