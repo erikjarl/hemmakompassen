@@ -451,6 +451,20 @@
       [440,330,220,110].forEach((f,i)=>tone(f,t+i*.055,.09,.04-i*.006,'triangle'));
     }
   }
+  // Slokis uses two distinct magical attacks; warning and release are audible even on misses.
+  function slokisAttack(kind){
+    if(!enabled||!ctx||hidden||ctx.state!=='running'||scene!=='land')return;
+    const t=now()+.01;
+    if(kind==='dream-charge'){
+      [392,330,294].forEach((f,i)=>tone(f,t+i*.15,.22,.032,'sine'));
+    }else if(kind==='dream-wave'){
+      [523.25,392,261.63].forEach((f,i)=>tone(f,t+i*.085,.28,.035-i*.005,'sine'));
+    }else if(kind==='poison-charge'){
+      [185,208,233].forEach((f,i)=>tone(f,t+i*.13,.09,.032,'triangle'));
+    }else if(kind==='poison-wave'){
+      [310,246,165,123].forEach((f,i)=>tone(f,t+i*.055,.12,.038-i*.005,'sawtooth'));
+    }
+  }
   function coin(){
     if(!enabled||!ctx||hidden)return;
     const t=now()+.01;
@@ -933,5 +947,5 @@
     return speak(letter==='M'?'Em.':(names[letter]||letter)+'.','letter',file,onComplete);
   }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
-  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coffeeAttack,stampAttack,hornAttack,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
+  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,coffeeAttack,stampAttack,hornAttack,slokisAttack,coin,hit,poop,victory,slideLaunch,slideLand,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
 })(window);
