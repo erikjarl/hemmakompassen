@@ -1480,6 +1480,20 @@ function alphabetNameRecording(letter,records=approvedRecordings){
  const matches=records.filter(r=>r?.text===text);
  return matches.length===1&&matches[0].reviewed===true&&matches[0].file===file?'./'+file:null;
 }
+// Keep spoken school sounds distinct from the recorded alphabet names in the ranch.
+// These sustained consonants can be taught without adding an artificial vowel.
+const schoolPhonemes=Object.freeze({F:'[[phoneme-f]]',L:'[[phoneme-l]]',N:'[[phoneme-n]]',S:'[[phoneme-s]]'});
+function phonemeRecording(text,records=approvedRecordings){
+ if(!Array.isArray(records))return null;
+ const letter=standaloneLetter(text)?.slice(0,1);
+ if(!letter||!Object.hasOwn(schoolPhonemes,letter))return null;
+ const file='school-audio/phoneme-'+letter.toLowerCase()+'.wav';
+ const matches=records.filter(r=>r?.text===schoolPhonemes[letter]);
+ return matches.length===1&&matches[0].reviewed===true&&matches[0].file===file?'./'+file:null;
+}
+function schoolRecording(text,records=approvedRecordings){
+ return phonemeRecording(text,records)||recordingFor(text,records);
+}
 function recordingFor(text,records=approvedRecordings){
  if(typeof text!=='string'||!Array.isArray(records)||speechSegments(text).includes(M_TOKEN))return null;
  // Whitespace and Unicode composition do not change the words of a fixed line.
@@ -1558,13 +1572,13 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   // Preserve music ducking while a failed full recording is replaced.
   reset(skipPath!==null);
   if(muted){setActivity(false);onStatus('');return false;}
-  const path=allowRecording&&recordingFor(text,records);
+  const path=allowRecording&&schoolRecording(text,records);
   if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>start(text,true,path),()=>setActivity(false));
   const segments=speechSegments(standaloneNumber(text)||text);
   if(!segments.length){setActivity(false);return false;}
   const available=listVoices();
   const segmentPaths=segments.map(s=>{
-   const candidate=allowRecording&&typeof root.Audio==='function'&&s!==M_TOKEN?recordingFor(s,records):null;
+   const candidate=allowRecording&&typeof root.Audio==='function'&&s!==M_TOKEN?schoolRecording(s,records):null;
    return candidate===skipPath?null:candidate;
   });
   if(segments.some((s,i)=>s!==M_TOKEN&&!segmentPaths[i])&&(!available.length||!root.SpeechSynthesisUtterance)){setActivity(false);onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
@@ -1627,5 +1641,5 @@ function recordedLines(records=approvedRecordings){
  if(!Array.isArray(records))return [];
  return [...new Set(records.map(r=>r?.text).filter(t=>typeof t==='string'&&recordingFor(t,records)))];
 }
-root.LageSchoolAudio={create,speechSegments,recordingFor,standaloneNumber,standaloneLetter,recordedLines,alphabetNameRecording};
+root.LageSchoolAudio={create,speechSegments,recordingFor,standaloneNumber,standaloneLetter,recordedLines,alphabetNameRecording,phonemeRecording};
 })(typeof window!=='undefined'?window:globalThis);
