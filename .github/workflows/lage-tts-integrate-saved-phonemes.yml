@@ -1,0 +1,49 @@
+name: Lage - integrate saved consonant recordings
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-integrate-saved-phonemes.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: lage-tts-school
+  cancel-in-progress: false
+jobs:
+  integrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-school-review
+          run-id: 48798746435
+          github-token: ${{ github.token }}
+          path: saved-phonemes
+      - name: Validate exact saved batch and integrate without any API request
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const rows=JSON.parse(readFileSync('saved-phonemes/manifest.json','utf8'));
+          const ids=['f','l','n','s'];
+          assert.deepEqual(rows.map(r=>r.file),ids.map(x=>'phoneme-'+x+'.wav'));
+          assert.deepEqual(rows.map(r=>r.text),ids.map(x=>'[[phoneme-'+x+']]'));
+          assert.ok(rows.every(r=>r.reviewed===false));
+          JS
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/lage-tts-integrate-school.mjs saved-phonemes
+            node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
+            git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html spel/rimforsa/index.html
+            git commit -m 'Integrate saved four Swedish phonemes without another API request'
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
