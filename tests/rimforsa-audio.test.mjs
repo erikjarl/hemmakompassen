@@ -407,3 +407,26 @@ test('Slokis distinguishes dream and poison attack cues with one cue per visible
  c.region='ranch';check('idle');c.region='angsbacken';m.mode='follow';check('idle');m.mode='wild';state.x=500;check('idle');state.x=20;c.worldIsPlaying=()=>false;check('idle');assert.deepEqual(cues,phases);
  assert.ok(html.includes('const slokisPoseBefore=monsters.slokis.pose;'));assert.ok(html.includes('checkSlokisAttackSound(slokisPoseBefore);'));
 });
+
+
+test('Brobroiljo and Sistba have distinct attack cues even when an attack misses',()=>{
+ const {audio,starts}=audioFixture();
+ const specs=[{id:'brobroiljo',region:'south',fn:'electricAttack',check:'checkElectricAttackSound',snapshot:'electricPoseBefore',first:'electric-charge',second:'electric-strike',end:'strike',counts:[4,3]},{id:'sistba',region:'bjorkdalen',fn:'hostileCoinAttack',check:'checkHostileCoinAttackSound',snapshot:'hostileCoinPoseBefore',first:'coin-charge',second:'coin-wave',end:'wave',counts:[3,4]}];
+ for(const spec of specs){
+  let n=starts();audio[spec.fn]('charge');assert.equal(starts(),n);
+  audio.enable();n=starts();audio[spec.fn]('charge');assert.equal(starts()-n,spec.counts[0]);
+  n=starts();audio[spec.fn](spec.end);assert.equal(starts()-n,spec.counts[1]);
+  n=starts();audio[spec.fn]('unknown');assert.equal(starts(),n);
+  audio.setVisible(false);n=starts();audio[spec.fn]('charge');assert.equal(starts(),n);
+  audio.setVisible(true);audio.setScene('boat');n=starts();audio[spec.fn](spec.end);assert.equal(starts(),n);
+  audio.setScene('land');audio.disable();
+  const body=html.slice(html.indexOf('function '+spec.check+'('),html.indexOf('function checkNewMonsterAttack('));
+  const cues=[],m={ready:true,mode:'wild',region:spec.region,x:10,y:10,pose:'idle'},state={x:20,y:10};
+  const c={monsters:{[spec.id]:m},state,region:spec.region,worldIsPlaying:()=>true,audio:{[spec.fn]:k=>cues.push(k)}};
+  const check=vm.runInNewContext(body+';'+spec.check,c);
+  m.pose=spec.first;check('idle');check(spec.first);m.pose=spec.second;check(spec.first);check(spec.second);
+  assert.deepEqual(cues,['charge',spec.end]);
+  c.region='ranch';check('idle');c.region=spec.region;m.mode='follow';check('idle');m.mode='wild';state.x=500;check('idle');state.x=20;c.worldIsPlaying=()=>false;check('idle');assert.deepEqual(cues,['charge',spec.end]);
+  assert.ok(html.includes('const '+spec.snapshot+'=monsters.'+spec.id+'.pose;'));assert.ok(html.includes(spec.check+'('+spec.snapshot+');'));
+ }
+});
