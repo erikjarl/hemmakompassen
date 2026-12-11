@@ -1,10 +1,12 @@
 # Lage i Rimforsa – färdiga uppgifter (arkiv)
 
-**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **89 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 11 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
+**Statuskälla:** [ROADMAP.md](../ROADMAP.md). Detta arkiv innehåller **90 avbockade uppgifter** som har tagits bort ur den aktiva att-göra-listan (senast 11 december 2026). Här behålls de som historik, inte som nya arbetsuppgifter.
 
 **Viktig avgränsning:** En del punkter är avbockade efter kodgranskning, inte fysiska mobiltester. Om ett dokumenterat acceptansvillkor visar sig saknas öppnas uppgiften på nytt i `ROADMAP.md`. Grafikstandard och separat kvalitetsarbete gäller fortfarande.
 
-## Avslutade uppgifter (89)
+## Avslutade uppgifter (90)
+
+- [x] **MONSTER-KOPP-01 – avslutad 2026-12-11 (inkorg e9841b38-0ca4-4bfc-b97b-c1ee8dcc6550).** 2026-12-11 – MONSTER-KOPP-01: färdig på implementationsnivå; Kopp i Björkdalen, egen detaljritad pixel-SVG utan privat foto, riktad kaffeattack med varning, hypnos, följe, ranch och individuell sparnyckel. Kod e3f745d/bb559df, regression 15d44d8. Isolerat funktionstest godkänt: nåbar från östra vägportalen med faktisk gångmask, attackträff och undanmanöver, fordonsskydd, tre hypnosträffar, ranchleverans, gäståterladdning och syntetisk kontosnapshot; databaskravet accepterar JSON-objekt. Full browser-CI, faktisk kontosession och live-Pages är inte bekräftade, separat kvalitetskontroll. Uppgiften avbockad; nästa S–X.
 
 - [x] **MONSTER-PRUCHI-01 – avslutad vid listrevision 2026-12-11.** Pruchi finns i Björkdalen, egen sprite, individuell hypnos, följe, ranchleverans och gästsparning verifierade i 48457042994; 48457030801 assets godkänd. Konto/visuell kvalitet separat, inte saknad funktion.
 
