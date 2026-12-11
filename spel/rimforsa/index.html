@@ -3686,8 +3686,9 @@ function refreshPenRoster(){
  const residents=monsters.all.filter(m=>m.mode==='collected'),following=monsters.all.filter(m=>m.mode==='follow');
  document.getElementById('penRosterTitle').textContent='Monsterranchen – '+residents.length+'/'+monsters.all.length+' hemma';
  const roster=document.getElementById('penRosterText');
- const grouped=ranch.fields.map(()=>[]),unplaced=[];
+ const grouped=ranch.fields.map(()=>[]),unplaced=[],alphabetMatched=[],alphabetWaiting=[];
  for(const m of residents){
+  if(m.region==='alphabet'&&m.letter){(m.alphabetPlaced?alphabetMatched:alphabetWaiting).push(m);continue;}
   const field=ranchResidentField(m,ranch.fields);
   (field<0?unplaced:grouped[field]).push(m);
  }
@@ -3708,6 +3709,9 @@ function refreshPenRoster(){
  }
  grouped.forEach((list,i)=>row(labels[i]+' ('+list.length+')',list));
  if(unplaced.length)row('Övriga hemma',unplaced);
+ row('Alfabetshagen – matchade ('+alphabetMatched.length+')',alphabetMatched);
+ row('Alfabetshagen – väntar ('+alphabetWaiting.length+')',alphabetWaiting);
+ if(region==='ranch'){const gardenButton=document.createElement('button');gardenButton.type='button';gardenButton.className='smallBtn';gardenButton.textContent='🐾 Gå till Alfabetshagen';gardenButton.style.cssText='min-height:44px;margin:6px 0';gardenButton.addEventListener('click',()=>beginMapPortalRoute(alphabetWorld.target(region)));roster.append(gardenButton);}
  const status=document.createElement('span');status.style.display='block';status.textContent='Följer Lage: '+(following.map(m=>m.name).join(', ')||'Inga')+'.';roster.append(status);
 }
 // The full map is paused while open. Refresh once when its original artwork
