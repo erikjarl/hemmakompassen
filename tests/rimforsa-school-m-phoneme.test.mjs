@@ -430,8 +430,8 @@ test('School sound playback prefers a distinct recorded phoneme but alphabet nam
  class Audio{constructor(path){this.path=path;played.push(path);}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
  const window={Audio,setTimeout:f=>{timers.set(++seq,f);return seq;},clearTimeout:id=>timers.delete(id)};
  runInNewContext(source,{window});const api=window.LageSchoolAudio;
- for(const letter of 'ABDFGHIJKLNPRSTUVY'){
-  const name=api.alphabetNameRecording(letter),sound={text:'[[phoneme-'+letter.toLowerCase()+']]',file:'school-audio/phoneme-'+letter.toLowerCase()+'.wav',reviewed:true},nameRecord={text:letter+'.',file:name.slice(2),reviewed:true};
+ for(const letter of 'ABDEFGHIJKLNOPRSTUVYÅÄÖ'){
+  const id=({Å:'aa',Ä:'ae',Ö:'oe'})[letter]||letter.toLowerCase();const name=api.alphabetNameRecording(letter),sound={text:'[[phoneme-'+id+']]',file:'school-audio/phoneme-'+id+'.wav',reviewed:true},nameRecord={text:letter+'.',file:name.slice(2),reviewed:true};
   assert.ok(name);assert.equal(api.alphabetNameRecording(letter,[sound,nameRecord]),name);
   assert.equal(api.recordingFor(letter+'.',[sound,nameRecord]),name);
   assert.equal(api.phonemeRecording(letter+'.',[sound,nameRecord]),'./'+sound.file);
