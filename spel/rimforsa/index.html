@@ -4524,10 +4524,10 @@ if(maskImage.complete&&maskImage.naturalWidth)onStartupMaskLoad();
    const a=recordedPlayer||(recordedPlayer=new window.Audio());recording=a;applyRecordedTempo(a);
    const current=()=>!settled&&token===generation&&recording===a&&dialog.open&&!document.hidden;
    status.textContent+=' · Inspelad röst';
-   let lastPosition=0,waiting=false,watchdogEpoch=0;
+   let lastPosition=0,waiting=false,started=false,watchdogEpoch=0;
    function arm(delay){clearVoiceTimer();const epoch=++watchdogEpoch;voiceTimer=setTimeout(()=>{if(current()&&epoch===watchdogEpoch)fail();},delay);}
-   a.onplaying=()=>{if(!current())return;waiting=false;arm(10000);};
-   a.ontimeupdate=()=>{if(!current())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);}};
+   a.onplaying=()=>{if(!current()||waiting||started)return;started=true;arm(10000);};
+   a.ontimeupdate=()=>{if(!current())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;started=true;waiting=false;arm(10000);}};
    a.onwaiting=a.onstalled=()=>{if(!current()||waiting)return;waiting=true;arm(4000);};
    a.onended=()=>{if(!current())return;settled=true;clearVoiceTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;updatePauseButton();finishChapter(scene,token);};
    a.onerror=()=>{if(current())fail();};
