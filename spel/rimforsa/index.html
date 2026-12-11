@@ -1151,7 +1151,7 @@ function refreshGardenMission(){
  const home=monsters.all.filter(m=>m.letter&&m.region==="alphabet"&&m.mode==="collected"&&m.alphabetPlaced).length;
  const waiting=monsters.all.filter(m=>m.letter&&m.region==="alphabet"&&m.mode==="collected"&&!m.alphabetPlaced).length;
  const letter=gardenActive?.letter||"–";
- const prompt=gardenActive?"Gå till bilden som börjar med "+letter:home===gardenPlates.length?"Alla bokstavsmonster är hemma!":waiting?"Nästa bokstav kommer snart!":"Hämta fler bokstavsmonster i skogen.";
+ const prompt=gardenActive?"Gå till bilden som börjar med "+letter:home===gardenPlates.length?"Alla hemma! Gå till djuren och lyssna igen.":waiting?"Nästa bokstav kommer snart!":home?"Lyssna på djuren eller hämta fler bokstavsmonster.":"Hämta fler bokstavsmonster i skogen.";
  const progress=home+"/"+gardenPlates.length+" hemma";
  for(const [el,value] of [[gardenMissionLetter,letter],[gardenMissionText,prompt],[gardenMissionProgress,progress]])if(el.textContent!==value)el.textContent=value;
 }
@@ -1161,6 +1161,12 @@ function paintGardenCompanion(g,active,current,camX,camY,w,h){
  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>w||y<0||y>h+50)return false;
  // A stationary pointer above the active monster, never above the answer tile.
  g.save();g.fillStyle='#ffe18a';g.strokeStyle='#49341d';g.lineWidth=2;g.beginPath();g.moveTo(x-9,y-61);g.lineTo(x+9,y-61);g.lineTo(x,y-51);g.closePath();g.fill();g.stroke();g.restore();return true;
+}
+function reviewGardenPlate(engine,plate,all,word,isCurrent){
+ if(!isCurrent())return false;
+ const matched=all.some(m=>m.letter===plate.letter&&m.region==='alphabet'&&m.mode==='collected'&&m.alphabetPlaced);
+ if(matched)return playAlphabetMatch(engine,plate.letter,word,null,isCurrent);
+ return engine.speak?.(word,'letter')===true;
 }
 function gardenWaitingPosition(m){const i=gardenPlates.findIndex(p=>p.letter===m.letter);if(i>=0)Object.assign(m,alphabetWorld.waiting(i));}
 function updateAlphabetGarden(now,dt,playing){
@@ -1179,7 +1185,7 @@ function updateAlphabetGarden(now,dt,playing){
  if(gardenLastPlate===plate.letter||jumpTime>0)return;
  gardenLastPlate=plate.letter;
  const word=alphabetAnimalSpeech[plate.animal]||plate.animal+'.';
- if(!gardenActive){if(now>=gardenNextAt)alphabetSay(word);return;}
+ if(!gardenActive){if(now>=gardenNextAt){const session=gardenCelebration;reviewGardenPlate(audio,plate,monsters.all,word,()=>region==='alphabet'&&!gardenActive&&gardenCelebration===session&&gardenLastPlate===plate.letter);message.textContent=plate.animal+' – gå till nästa djurbild för att lyssna igen.';coinNoticeUntil=now+3500;}return;}
  const letter=gardenActive.letter;
  if(letter!==plate.letter){message.textContent=plate.animal+' – leta efter en bild som börjar med '+letter+'.';coinNoticeUntil=now+3500;playAlphabetRetry(audio,letter,word,()=>region==='alphabet'&&gardenActive?.letter===letter);return;}
  const result=monsters.placeLetter(gardenActive.id,plate.letter);
