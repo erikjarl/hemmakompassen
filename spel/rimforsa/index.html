@@ -1144,7 +1144,7 @@ function playAlphabetRetry(engine,letter,word,isCurrent){
  return started;
 }
 const gardenPlates=alphabetApi.letterPlates.map((p,i)=>({...p,...alphabetWorld.plate(i)}));
-let gardenActive=null,gardenLastPlate=null,gardenNextAt=0,gardenSayAt=0,gardenHeard=false,gardenWasHere=false,gardenCelebration=0;
+let gardenActive=null,gardenLastPlate=null,gardenNextAt=0,gardenSayAt=0,gardenHeard=false,gardenWasHere=false,gardenCelebration=0,gardenEarlyPlate=null,gardenReadyAt=0;
 const gardenMission=document.getElementById("gardenMission"),gardenMissionLetter=document.getElementById("gardenMissionLetter"),gardenMissionText=document.getElementById("gardenMissionText"),gardenMissionProgress=document.getElementById("gardenMissionProgress");
 function refreshGardenMission(){
  const visible=region==="alphabet";gardenMission.hidden=!visible;if(!visible)return;
@@ -1175,27 +1175,29 @@ function reviewGardenPlate(engine,plate,all,word,isCurrent){
 }
 function gardenWaitingPosition(m){const i=gardenPlates.findIndex(p=>p.letter===m.letter);if(i>=0)Object.assign(m,alphabetWorld.waiting(i));}
 function updateAlphabetGarden(now,dt,playing){
- if(region!=='alphabet'){if(gardenActive&&!gardenActive.alphabetPlaced)gardenWaitingPosition(gardenActive);if(gardenWasHere)gardenCelebration++;gardenActive=null;gardenLastPlate=null;gardenNextAt=0;gardenWasHere=false;return;}
+ if(region!=='alphabet'){if(gardenActive&&!gardenActive.alphabetPlaced)gardenWaitingPosition(gardenActive);if(gardenWasHere)gardenCelebration++;gardenActive=null;gardenLastPlate=null;gardenNextAt=0;gardenEarlyPlate=null;gardenReadyAt=0;gardenWasHere=false;return;}
  if(!playing||state.inCar||state.inHeli)return;
  if(!gardenWasHere){gardenWasHere=true;gardenLastPlate=null;gardenNextAt=0;}
  if(gardenActive&&(gardenActive.mode!=='collected'||gardenActive.alphabetPlaced||gardenActive.region!=='alphabet'))gardenActive=null;
- if(!gardenActive&&now>=gardenNextAt){gardenActive=alphabetWorld.nextWaiting(monsters.all);gardenHeard=false;gardenSayAt=now;if(gardenActive){gardenActive.x=state.x+24;gardenActive.y=state.y;message.textContent='Gå till bilden som börjar med '+gardenActive.letter+'.';coinNoticeUntil=now+3500;}}
  const plate=alphabetWorld.nearest(gardenPlates,state.x,state.y);
+ if(!gardenActive&&now>=gardenNextAt){gardenActive=alphabetWorld.nextWaiting(monsters.all);gardenHeard=false;gardenSayAt=now;if(gardenActive){gardenReadyAt=0;if(gardenEarlyPlate&&plate?.letter===gardenEarlyPlate&&gardenActive.letter===plate.letter){gardenLastPlate=null;gardenReadyAt=now+800;}gardenEarlyPlate=null;gardenActive.x=state.x+24;gardenActive.y=state.y;message.textContent='Gå till bilden som börjar med '+gardenActive.letter+'.';coinNoticeUntil=now+3500;}}
  if(gardenActive){
   const tx=state.x+(state.dir==='right'?-30:30),ty=state.y+16,dx=tx-gardenActive.x,dy=ty-gardenActive.y,d=Math.hypot(dx,dy),step=Math.min(d,dt*240);
   if(d>0){gardenActive.x=Math.max(9,Math.min(W-9,gardenActive.x+dx/d*step));gardenActive.y=Math.max(9,Math.min(H-9,gardenActive.y+dy/d*step));gardenActive.moving=d>3;gardenActive.phase+=dt*8;}
   if(!gardenHeard&&now>=gardenSayAt){gardenSayAt=now+800;gardenHeard=audio.speakLetter?.(gardenActive.letter,true)===true;}
  }
- if(!plate){gardenLastPlate=null;return;}
+ if(!plate){gardenLastPlate=null;gardenEarlyPlate=null;gardenReadyAt=0;return;}
  if(gardenLastPlate===plate.letter||jumpTime>0)return;
- gardenLastPlate=plate.letter;
+ if(!gardenActive&&now<gardenNextAt){gardenEarlyPlate=plate.letter;gardenLastPlate=plate.letter;return;}
+ if(gardenActive&&now<gardenReadyAt&&plate.letter===gardenActive.letter)return;
+ gardenReadyAt=0;gardenLastPlate=plate.letter;
  const word=alphabetAnimalSpeech[plate.animal]||plate.animal+'.';
  if(!gardenActive){if(now>=gardenNextAt){const session=gardenCelebration;reviewGardenPlate(audio,plate,monsters.all,word,()=>region==='alphabet'&&!gardenActive&&gardenCelebration===session&&gardenLastPlate===plate.letter);message.textContent=plate.animal+' – gå till nästa djurbild för att lyssna igen.';coinNoticeUntil=now+3500;}return;}
  const letter=gardenActive.letter;
  if(letter!==plate.letter){message.textContent=plate.animal+' – leta efter en bild som börjar med '+letter+'.';coinNoticeUntil=now+3500;playAlphabetRetry(audio,letter,word,()=>region==='alphabet'&&gardenActive?.letter===letter);return;}
  const result=monsters.placeLetter(gardenActive.id,plate.letter);
  if(result!=='placed'){message.textContent='Kunde inte spara. Gå bort från plattan och prova igen.';coinNoticeUntil=now+3500;return;}
- gardenActive=null;const celebration=++gardenCelebration;gardenNextAt=now+12000;const allHome=monsters.all.filter(m=>m.letter&&m.alphabetPlaced&&m.mode==='collected').length===gardenPlates.length;
+ gardenActive=null;gardenEarlyPlate=null;gardenReadyAt=0;const celebration=++gardenCelebration;gardenNextAt=now+12000;const allHome=monsters.all.filter(m=>m.letter&&m.alphabetPlaced&&m.mode==='collected').length===gardenPlates.length;
  message.textContent=allHome?'Hurra! Alla bokstavsmonster är hemma!':'Bra! '+letter+' har hittat hem!';coinNoticeUntil=now+3500;
  const celebrating=()=>region==='alphabet'&&!gardenActive&&gardenCelebration===celebration;
  playAlphabetMatch(audio,letter,word,allHome?'Hurra! Alla magiska bokstäver är hemma!':'Bra! Bokstavsmonstret har hittat hem!',celebrating,()=>{if(celebrating())gardenNextAt=Math.max(now+1800,performance.now());});
