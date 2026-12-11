@@ -14,7 +14,7 @@ export function audioBlock(response){
  return blocks[0].data;
 }
 // Short single-number utterances may naturally be shorter than one second.
-export function schoolMinimumSeconds(id){return /^(?:number-(?:[0-9]|[1-9][0-9]|100)|letter-[0-9]{2}|factory-(?:tens|value|ones|build|wake)|math-(?:plus|minus|result)|alphabet-(?:m-name|apa|bjorn|word-[a-z]+)|feedback-(?:right|good)|phoneme-[fhjlnrsv])(?:\.wav)?$/.test(id)?.25:1;}
+export function schoolMinimumSeconds(id){return /^(?:number-(?:[0-9]|[1-9][0-9]|100)|letter-[0-9]{2}|factory-(?:tens|value|ones|build|wake)|math-(?:plus|minus|result)|alphabet-(?:m-name|apa|bjorn|word-[a-z]+)|feedback-(?:right|good)|phoneme-[bdfhjlnprstv])(?:\.wav)?$/.test(id)?.25:1;}
 export function validateWav(bytes,minimumSeconds=1){
  if(bytes.length<44||bytes.length>24000*2*45+65536||bytes.toString('ascii',0,4)!=='RIFF'||bytes.toString('ascii',8,12)!=='WAVE'||bytes.readUInt32LE(4)!==bytes.length-8)throw Error('Invalid or oversized WAV.');
  let fmt=null,data=null;
