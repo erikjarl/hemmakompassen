@@ -28,10 +28,14 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
  const residentInside=(x,y)=>habitat?habitat.residentContains(penHome,x,y):insideFence(x,y);
  const wildRegion=spec.region||'south';
  const key=spec.id==='dudda'?'rimforsa-monsters-v1':'rimforsa-monsters-'+spec.id+'-v1';
- const plate=habitat?.region==='ranch'&&spec.letter?LETTER_PLATES.find(p=>p.letter===spec.letter):null;
+ const letterIndex=LETTER_PLATES.findIndex(p=>p.letter===spec.letter),garden=habitat?.alphabetWorld&&letterIndex>=0?habitat.alphabetWorld:null;
+ const basePlate=habitat?.region==='ranch'&&spec.letter?LETTER_PLATES[letterIndex]:null;
+ const plate=basePlate&&garden?{...basePlate,...garden.plate(letterIndex)}:basePlate;
+ const letterHomeRegion=garden?.region||homeRegion,waitingHome=garden?garden.waiting(letterIndex):penHome;
+ const letterCanStand=garden?garden.canStand:canStand;
  let saved=false,placed=false,escaped=false,escapeDue=0;try{const record=JSON.parse(storage.getItem(key)||'{}');saved=record[spec.id]===true;placed=!!plate&&saved&&record.alphabetPlaced===true;escaped=placed&&record.alphabetEscaped===true;escapeDue=placed&&Number.isSafeInteger(record.escapeDue)&&record.escapeDue>0?record.escapeDue:0;}catch{}
  const atHome=saved&&!escaped;
- const dudda={id:spec.id,name:spec.name,letter:spec.letter||null,alphabetPlaced:placed,alphabetEscaped:escaped,escapeDue,region:atHome?homeRegion:wildRegion,x:atHome?(placed?plate.x:penHome.x):home.x,y:atHome?(placed?plate.y:penHome.y):home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:atHome?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
+ const dudda={id:spec.id,name:spec.name,letter:spec.letter||null,alphabetPlaced:placed,alphabetEscaped:escaped,escapeDue,region:atHome?letterHomeRegion:wildRegion,x:atHome?(placed?plate.x:waitingHome.x):home.x,y:atHome?(placed?plate.y:waitingHome.y):home.y,external:!!spec.external,manual:!!spec.manual,nativeWild:!!spec.nativeWild,ready:!spec.external||!!spec.nativeWild||saved,mode:atHome?'collected':'wild',dir:'down',phase:0,clock:0,pose:'idle',poseTime:0,moving:false,attackTarget:null};
  let landedAttack=false,attackCount=0,saveRetry=0;
  let trail=[],last=null,wasRiding=false,detour=[],retry=0,penApproach=false;
  let wildGoal=null,wildWait=1.5,powerCooldown=3.5,penGoal=null,penWait=2,boatSpawned=false,boatTrail=[],boatLast=null,boatRoute=[],boatRetry=0;
@@ -107,20 +111,20 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(saveRetry>0)return false;
   const returning=!!plate&&dudda.alphabetPlaced&&dudda.alphabetEscaped,due=returning?nextEscape(Date.now()):0;
   try{
-   if(returning){if(!canStand(plate.x,plate.y))throw Error('Plate blocked');writeLetter(false,due);}
+   if(returning){if(!letterCanStand(plate.x,plate.y))throw Error('Plate blocked');writeLetter(false,due);}
    else{storage.setItem(key,JSON.stringify({[spec.id]:true}));if(JSON.parse(storage.getItem(key)||'{}')[spec.id]!==true)throw Error('Monster save not retained');}
   }catch{saveRetry=1;dudda.saveBlocked=true;return false;}
-  dudda.saveBlocked=false;saveRetry=0;resetWild();dudda.region=homeRegion;dudda.mode='collected';dudda.x=returning?plate.x:penHome.x;dudda.y=returning?plate.y:penHome.y;dudda.ready=true;if(returning){dudda.alphabetEscaped=false;dudda.escapeDue=due;}trail=[];last=null;detour=[];retry=0;penApproach=false;return true;
+  dudda.saveBlocked=false;saveRetry=0;resetWild();dudda.region=letterHomeRegion;dudda.mode='collected';dudda.x=returning?plate.x:waitingHome.x;dudda.y=returning?plate.y:waitingHome.y;dudda.ready=true;if(returning){dudda.alphabetEscaped=false;dudda.escapeDue=due;}trail=[];last=null;detour=[];retry=0;penApproach=false;return true;
  }
  function placeLetter(choice){
-  if(!plate||dudda.mode!=='collected'||dudda.region!=='ranch')return 'unavailable';
+  if(!plate||dudda.mode!=='collected'||dudda.region!==letterHomeRegion)return 'unavailable';
   if(choice!==spec.letter)return 'wrong';if(dudda.alphabetPlaced)return 'already';
-  if(!canStand(plate.x,plate.y))return 'blocked';
+  if(!letterCanStand(plate.x,plate.y))return 'blocked';
   const due=nextEscape(Date.now());try{writeLetter(false,due);}catch{return 'save-error';}
   resetWild();Object.assign(dudda,{alphabetPlaced:true,alphabetEscaped:false,escapeDue:due,x:plate.x,y:plate.y,dir:'down'});return 'placed';
  }
  function maybeEscape(now,allowEscape=true){
-  if(!plate||!dudda.alphabetPlaced||dudda.alphabetEscaped||dudda.mode!=='collected'||dudda.region!==homeRegion||!Number.isSafeInteger(now)||now<1)return false;
+  if(!plate||!dudda.alphabetPlaced||dudda.alphabetEscaped||dudda.mode!=='collected'||dudda.region!==letterHomeRegion||!Number.isSafeInteger(now)||now<1)return false;
   // Old saves receive a grace period instead of immediately losing a resident.
   if(!dudda.escapeDue){const due=nextEscape(now);try{writeLetter(false,due);dudda.escapeDue=due;}catch{}return false;}
   if(!allowEscape||now<dudda.escapeDue)return false;
@@ -227,6 +231,7 @@ function makeMonsters(storage,canStand,random=Math.random,findRoute=()=>[],strai
   if(dudda.mode==='wild'){if(!spec.external||spec.nativeWild)updateWild(dt,x,y,riding);return false;}
   if(dudda.mode==='collected'){
    if(dudda.alphabetPlaced&&plate){dudda.x=plate.x;dudda.y=plate.y;pose('idle');return false;}
+   if(garden){pose('idle');return false;}
    // Residents notice a nearby visitor inside the pen, without walking into
    // the gate corridor or looking through the fence. Resume their own patrol
    // after Lage moves away; collection and save flags are unchanged.
