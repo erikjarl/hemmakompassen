@@ -868,9 +868,10 @@
         if(!swedish){finish();return false;}
         const u=new root.SpeechSynthesisUtterance(words);npcUtterance=u;
         u.lang=swedish.lang||'sv-SE';u.voice=swedish;u.rate=profile.rate;u.pitch=profile.pitch;u.volume=.9;
-        u.onstart=()=>{if(active()&&npcUtterance===u){speechMusicVolume(volume*.20);arm(stopSpeech,30000);}};
-        u.onend=()=>{if(active()&&npcUtterance===u)finish(true);};u.onerror=()=>{if(active()&&npcUtterance===u)finish();};
-        arm(stopSpeech,10000);root.speechSynthesis.speak(u);return true;
+        const abandon=()=>{if(!active()||npcUtterance!==u)return;u.onstart=u.onend=u.onerror=null;try{root.speechSynthesis.cancel();}catch(_){}finish(true);};
+        u.onstart=()=>{if(active()&&npcUtterance===u){speechMusicVolume(volume*.20);arm(abandon,30000);}};
+        u.onend=()=>{if(active()&&npcUtterance===u)finish(true);};u.onerror=()=>{if(active()&&npcUtterance===u)finish(true);};
+        arm(abandon,10000);root.speechSynthesis.speak(u);return true;
       }catch(_){finish();return false;}
     }
     const school=speaker==='letter'?root.LageSchoolAudio?.recordingFor(words):null;
@@ -879,7 +880,7 @@
     try{
       const a=new root.Audio('./'+file);npcRecording=a;
       const current=()=>active()&&npcRecording===a;
-      const fallback=()=>{if(current())local();};
+      const fallback=()=>{if(!current())return;const started=local();if(!started&&active()&&typeof onComplete==='function')onComplete();};
       let progress=0,waiting=false;
       a.volume=.9;
       a.onplaying=()=>{if(current())speechMusicVolume(volume*.20);};
