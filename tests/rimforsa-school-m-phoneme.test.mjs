@@ -442,3 +442,16 @@ test('School sound playback prefers a distinct recorded phoneme but alphabet nam
   const without=api.create(()=>{},()=>{},[nameRecord]);assert.equal(without.say(letter+'.'),true);assert.equal(played.at(-1),name);without.cancel();
  }
 });
+
+
+test('W and Z reuse Swedish V and S sounds without replacing alphabet names',()=>{
+ const window={};runInNewContext(source,{window});const api=window.LageSchoolAudio;
+ for(const [letter,base] of [['W','V'],['Z','S']]){
+  const path='./school-audio/phoneme-'+base.toLowerCase()+'.wav',name=api.alphabetNameRecording(letter);
+  assert.ok(name);assert.notEqual(name,path);assert.equal(api.phonemeRecording(letter+'.'),path);assert.equal(api.phonemeRecording(letter.toLowerCase()),path);assert.equal(api.recordingFor(letter+'.'),name);
+  const sound={text:'[[phoneme-'+base.toLowerCase()+']]',file:path.slice(2),reviewed:true},nameRecord={text:letter+'.',file:name.slice(2),reviewed:true};
+  assert.equal(api.phonemeRecording(letter+'.',[sound,nameRecord]),path);assert.equal(api.phonemeRecording(letter+'.',[nameRecord]),null);assert.equal(api.phonemeRecording(letter+'.',[sound,sound,nameRecord]),null);assert.equal(api.phonemeRecording(letter+'.',[{...sound,reviewed:false},nameRecord]),null);
+ }
+ // Context-dependent letters must not be assigned a guessed sound.
+ for(const letter of ['C','Q','X'])assert.equal(api.phonemeRecording(letter+'.'),null);
+});
