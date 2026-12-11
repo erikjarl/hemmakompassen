@@ -289,7 +289,7 @@ test('Letter recordings recover from real stalls and ignore obsolete watchdogs',
 });
 
 test('Wrong alphabet match repeats the target letter without revealing its picture',()=>{
- const source=html.slice(html.indexOf('function playAlphabetRetry('),html.indexOf('function alphabetSay(words)'));
+ const source=html.slice(html.indexOf('function playAlphabetRetry('),html.indexOf('const gardenPlates='));
  const retry=new Function(source+';return playAlphabetRetry')();
  for(const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ')for(const mode of ['success','word-unavailable','guide-unavailable','closed','changed']){
   let valid=true;const calls=[],pending=[];
