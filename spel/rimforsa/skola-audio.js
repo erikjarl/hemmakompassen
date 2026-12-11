@@ -1326,6 +1326,16 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/phoneme-h.wav",
+    "text": "[[phoneme-h]]",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/phoneme-j.wav",
+    "text": "[[phoneme-j]]",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/phoneme-l.wav",
     "text": "[[phoneme-l]]",
     "reviewed": true
@@ -1336,8 +1346,18 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/phoneme-r.wav",
+    "text": "[[phoneme-r]]",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/phoneme-s.wav",
     "text": "[[phoneme-s]]",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/phoneme-v.wav",
+    "text": "[[phoneme-v]]",
     "reviewed": true
   },
   {
