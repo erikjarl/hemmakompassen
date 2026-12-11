@@ -4,7 +4,13 @@ const LETTER_ESCAPE_MIN=30*60*1000,LETTER_ESCAPE_JITTER=15*60*1000;
 const ALPHABET_PEN=Object.freeze({x:1104,y:1018,w:620,h:224});
 const letterSlug=letter=>({Å:'aa',Ä:'ae',Ö:'oe'}[letter]||letter.toLowerCase());
 const letterId=letter=>'letter-'+letterSlug(letter);
-const letterSprite=letter=>'./'+letterId(letter)+'-sprite.svg?v=1';
+const generatedLetterArt=new Set('ABCDEF');
+const letterFallback=letter=>'./'+letterId(letter)+'-sprite.svg?v=1';
+const letterSprite=letter=>generatedLetterArt.has(letter)?'./'+letterId(letter)+'-sprite.png?v=1':letterFallback(letter);
+function setLetterSprite(img,letter){
+ img.onerror=generatedLetterArt.has(letter)?()=>{img.onerror=null;img.src=letterFallback(letter);}:null;
+ img.src=letterSprite(letter);return img;
+}
 const LETTER_PLATES=Object.freeze([Object.freeze({letter:'A',animal:'Apa',picture:'🐒',x:858,y:1004}),Object.freeze({letter:'B',animal:'Björn',picture:'🐻',x:958,y:1004}),Object.freeze({letter:'C',animal:'Chinchilla',picture:'🐭',x:1058,y:1004}),Object.freeze({letter:'D',animal:'Delfin',picture:'🐬',x:1158,y:1004}),Object.freeze({letter:'E',animal:'Elefant',picture:'🐘',x:1258,y:1004}),Object.freeze({letter:'F',animal:'Fjäril',picture:'🦋',x:1350,y:1004}),Object.freeze({letter:'G',animal:'Giraff',picture:'🦒',x:815,y:958}),Object.freeze({letter:'H',animal:'Hund',picture:'🐶',x:900,y:958}),Object.freeze({letter:'I',animal:'Igelkott',picture:'🦔',x:985,y:958}),Object.freeze({letter:'J',animal:'Jaguar',picture:'🐆',x:1070,y:958}),Object.freeze({letter:'K',animal:'Katt',picture:'🐱',x:1155,y:958}),Object.freeze({letter:'L',animal:'Lejon',picture:'🦁',x:1240,y:958}),Object.freeze({letter:'M',animal:'Mus',picture:'🐭',x:1325,y:958}),Object.freeze({letter:'N',animal:'Noshörning',picture:'🦏',x:815,y:908}),Object.freeze({letter:'O',animal:'Orm',picture:'🐍',x:900,y:908}),Object.freeze({letter:'P',animal:'Pingvin',picture:'🐧',x:985,y:908}),Object.freeze({letter:'Q',animal:'Quokka',picture:'🐾',x:1070,y:908}),Object.freeze({letter:'R',animal:'Räv',picture:'🦊',x:1155,y:908}),Object.freeze({letter:'S',animal:'Säl',picture:'🦭',x:1240,y:908}),Object.freeze({letter:'T',animal:'Tiger',picture:'🐯',x:1325,y:908}),Object.freeze({letter:'U',animal:'Uggla',picture:'🦉',x:824,y:865}),Object.freeze({letter:'V',animal:'Varg',picture:'🐺',x:894,y:865}),Object.freeze({letter:'W',animal:'Wombat',picture:'🐾',x:964,y:865}),Object.freeze({letter:'X',animal:'Xylofon',picture:'🎵',x:1034,y:865}),Object.freeze({letter:'Y',animal:'Yngel',picture:'🐟',x:1104,y:865}),Object.freeze({letter:'Z',animal:'Zebra',picture:'🦓',x:1174,y:865}),Object.freeze({letter:'Å',animal:'Ål',picture:'🐟',x:1244,y:865}),Object.freeze({letter:'Ä',animal:'Älg',picture:'🫎',x:1314,y:865}),Object.freeze({letter:'Ö',animal:'Örn',picture:'🦅',x:1384,y:865})]);
 const PEN=Object.freeze({x:756,y:130,w:160,h:104,gate:48});
 function residentFacing(mx,my,x,y,riding,inside,straight){
@@ -467,7 +473,7 @@ function draw(ctx,system,region,camX,camY,w,h,riding){
  for(const d of system.all||[system.dudda])drawOne(ctx,d,region,camX,camY,w,h,riding);
 }
 const animalArt=Object.fromEntries(Object.entries({C:'chinchilla',Q:'quokka',W:'wombat',X:'xylofon',Y:'yngel',Å:'al'}).map(([letter,name])=>{const img=new Image();img.src='./alphabet-'+name+'.svg?v=1';return [letter,img];}));
-const letterArt=Object.fromEntries(LETTER_PLATES.map(p=>p.letter).map(letter=>{const img=new Image();img.src=letterSprite(letter);return [letter,img];}));
+const letterArt=Object.fromEntries(LETTER_PLATES.map(p=>p.letter).map(letter=>{const img=setLetterSprite(new Image(),letter);return [letter,img];}));
 // Visual-only personalities. Keep glyphs upright and collision positions unchanged.
 const LETTER_MOTIONS=Object.freeze({
  A:'hop',B:'waddle',C:'sway',D:'float',E:'squash',F:'flutter',G:'stretch',H:'hop',I:'stretch',J:'waddle',
@@ -612,5 +618,5 @@ function drawPen(ctx,system,camX,camY,w,h,mapArt,layer='all'){
  if(layer==='all'||layer==='labels'){ctx.strokeText(label,x,t-18);ctx.fillText(label,x,t-18);ctx.strokeText('↓ Ingång',x,b+13);ctx.fillText('↓ Ingång',x,b+13);}ctx.restore();
 }
 function paintDepth(actors){actors.sort((a,b)=>a.y-b.y||(a.order||0)-(b.order||0)).forEach(actor=>actor.paint());}
-root.RimforsaMonsters={create:makeCollection,draw,drawPen,paintDepth,letterEncounter,drawAlphabetPen,alphabetPen:ALPHABET_PEN,letterPlates:LETTER_PLATES,letterId,letterSprite,letterMotion,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
+root.RimforsaMonsters={create:makeCollection,draw,drawPen,paintDepth,letterEncounter,drawAlphabetPen,alphabetPen:ALPHABET_PEN,letterPlates:LETTER_PLATES,letterId,letterSprite,setLetterSprite,letterMotion,pen:PEN,dragonHypnosisRadius:DRAGON_HYPNOSIS_RADIUS};
 })(window);

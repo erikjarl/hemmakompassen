@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const installed=JSON.parse(readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8').match(/const approvedRecordings=Object.freeze\((\[[\s\S]*?\])\);/)[1]);
 const base='http://127.0.0.1:8765/spel/rimforsa/';
+const expectedLetterCue=letter=>letter==='M'?'M.':installed.some(r=>r.text==='[[phoneme-'+(({Å:'aa',Ä:'ae',Ö:'oe'})[letter]||letter.toLowerCase())+']]')?'[[phoneme-'+(({Å:'aa',Ä:'ae',Ö:'oe'})[letter]||letter.toLowerCase())+']]':letter+'.';
 const modes=['count','quantity','equal','letter','initial','case','compare','add','subtract','sequence','numberSound'];
 // Real browser interaction, deterministic fake Swedish speech engine.
 // This tests timing and UI wiring, NOT audible voice quality or physical iOS.
@@ -170,7 +171,7 @@ async function completeMode(page,mode){
   await model.tap();
   await page.waitForFunction(n=>window.__schoolSpeech.length>=n,mode==='initial'?2:1);
   const firstModelSpeech=await page.evaluate(()=>window.__schoolSpeech[0].text);
-  if(mode==='initial')assert(firstModelSpeech.includes('Lyssna på ordet'));else assert.equal(firstModelSpeech,target+'.');
+  if(mode==='initial')assert(firstModelSpeech.includes('Lyssna på ordet'));else assert.equal(firstModelSpeech,expectedLetterCue(target));
  }
  // Hide the model and retry the exact question, without earning independent progress.
  const retry=page.locator('.school-retry');
@@ -633,7 +634,7 @@ async function positiveLetterFeedback(page){
   assert.equal(JSON.parse(saved)[mode].streak,1);
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await model.tap();await page.waitForFunction(n=>window.__schoolSpeech.length>=n,mode==='initial'?2:1);
-  if(mode!=='initial')assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),'[[phoneme-a]]');
+  if(mode!=='initial')assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),expectedLetterCue('A'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
   await page.locator('#next').tap();assert.equal(await page.locator('.letter-model').count(),0);
  }
@@ -867,9 +868,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('#start').tap();
   const magicLetters=[];
   for(let i=0;i<5;i++){
-   await page.waitForFunction(()=>['A.','O.','M.','S.','L.'].includes(window.__schoolSpeech.at(-1)?.text));
+   const cues=Object.fromEntries(['A','O','M','S','L'].map(letter=>[expectedLetterCue(letter),letter]));
+   await page.waitForFunction(keys=>keys.includes(window.__schoolSpeech.at(-1)?.text),Object.keys(cues));
    const nameSpoken=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
-   const target=({'A.':'A','O.':'O','M.':'M','S.':'S','L.':'L'})[nameSpoken];magicLetters.push(target);
+   const target=cues[nameSpoken];magicLetters.push(target);
     if(target==='M'){
      assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.source),'phoneme-m');
      await page.evaluate(()=>window.__schoolSpeech.length=0);
@@ -1081,7 +1083,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await page.evaluate(()=>window.__schoolSpeech.length=0);
    await page.locator('#goalListen').tap();
    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-   const forestSound=({'A':'A.','M':'M.','S':'S.','L':'L.','O':'O.'})[target];
+   const forestSound=expectedLetterCue(target);
    assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),forestSound.toLowerCase());
    for(const tile of [tiles.find(x=>x.id!==target),tiles.find(x=>x.id===target)]){
     for(const n of divePath(15,tile.pos,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
@@ -1091,7 +1093,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     await page.evaluate(()=>window.__schoolSpeech.length=0);
     await page.locator('#carryListen').tap();
     await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-    assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),({'A':'a.','M':'m.','S':'s.','L':'l.','O':'o.'})[tile.id]);
+    assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),expectedLetterCue(tile.id).toLowerCase());
     for(const n of divePath(tile.pos,15,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
     assert.equal(await page.locator('#carry').textContent(),tile.id);
     await page.locator('#action').tap();
