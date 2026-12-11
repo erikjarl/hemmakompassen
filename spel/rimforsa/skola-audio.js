@@ -111,6 +111,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-escape-clue.wav",
+    "text": "Bokstavsmonstret är ute på äventyr! Leta i Södra skogen vid Helvetets portar. Hypnotisera det igen och ta det hem till Monsterranchen.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/alphabet-help-images.wav",
     "text": "Välj ett bokstavsmonster. Lyssna på bilderna. Vilket ord börjar med bokstaven?",
     "reviewed": true
@@ -146,6 +151,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-word-chinchilla.wav",
+    "text": "Chinchilla.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/alphabet-word-delfin.wav",
     "text": "Delfin.",
     "reviewed": true
@@ -158,6 +168,11 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/alphabet-word-fjaril.wav",
     "text": "Fjäril.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/alphabet-word-giraff.wav",
+    "text": "Giraff.",
     "reviewed": true
   },
   {
@@ -236,6 +251,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/alphabet-word-varg.wav",
+    "text": "Varg.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/alphabet-word-wombat.wav",
     "text": "Wombat.",
     "reviewed": true
@@ -261,6 +281,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/bokstavsmagi-highlight.wav",
+    "text": "Titta på den lysande bokstaven.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/bokstavsmagi-intro.wav",
     "text": "Välkommen till bokstavsmagin! Lyssna på bokstaven och tryck på den som passar. För varje rätt svar tänds en magisk kristall.",
     "reviewed": true
@@ -268,6 +293,16 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/bokstavsmagi-next.wav",
     "text": "Kristallen lyser! Välj nästa kristall.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bokstavsmagi-retry.wav",
+    "text": "Prova igen. Lyssna på bokstaven:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bokstavsskogen-find.wav",
+    "text": "Gå fram till den bokstaven och plocka upp den. Lämna den hos trollkarlen.",
     "reviewed": true
   },
   {
