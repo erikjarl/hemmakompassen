@@ -31,3 +31,4 @@ phoneme-h,phoneme-j,phoneme-r,phoneme-v
 phoneme-b,phoneme-d,phoneme-p,phoneme-t
 phoneme-g,phoneme-k
 phoneme-a,phoneme-i,phoneme-u,phoneme-y
+phoneme-e,phoneme-o,phoneme-aa,phoneme-ae,phoneme-oe
