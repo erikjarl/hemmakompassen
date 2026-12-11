@@ -317,3 +317,33 @@ test('Alphabet opening selects only a sole unplaced ranch resident',()=>{
  assert.ok(html.includes('alphabetSelected=only?.id??null'));
  assert.ok(html.includes('alphabetSayLetter(only.letter)'));
 });
+
+test('Alphabet narration continues exactly once after failed recording or local voice, but not after explicit stop',()=>{
+ for(const mode of ['no-voice','local-error','local-timeout','local-end','recording-end','stop-recording','stop-local']){
+  const clips=[],utterances=[],timers=new Map();let seq=0,completed=0;
+  class Clip{constructor(path){this.path=path;clips.push(this);}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+  const {audio}=audioFixture({
+   Audio:Clip,LageSchoolAudio:{recordingFor:()=> './school-audio/alphabet-apa.wav'},
+   setTimeout:(fn,ms)=>{timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id),
+   SpeechSynthesisUtterance:class{},
+   speechSynthesis:{getVoices:()=>mode==='no-voice'?[]:[{localService:true,lang:'sv-SE'}],speak:u=>utterances.push(u),cancel(){}}
+  });
+  audio.enable();assert.equal(audio.speak('Apa.','letter',null,()=>completed++),true);
+  const clip=clips[0],error=clip.onerror,end=clip.onended;
+  if(mode==='recording-end'){end();end();error();}
+  else if(mode==='stop-recording'){audio.stopSpeech();error();end();}
+  else{
+   error();error();
+   if(mode!=='no-voice'){
+    assert.equal(utterances.length,1);
+    const u=utterances[0],localEnd=u.onend,localError=u.onerror,watchdog=[...timers.values()][0].fn;
+    if(mode==='local-error'){localError();localError();localEnd();}
+    if(mode==='local-timeout'){watchdog();watchdog();localEnd();}
+    if(mode==='local-end'){localEnd();localError();watchdog();}
+    if(mode==='stop-local'){audio.stopSpeech();localEnd();localError();watchdog();}
+   }
+  }
+  assert.equal(completed,mode.startsWith('stop-')?0:1,mode);
+  assert.equal(timers.size,0,mode);audio.disable();
+ }
+});
