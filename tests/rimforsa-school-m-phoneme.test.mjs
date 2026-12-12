@@ -468,11 +468,11 @@ test('Sound questions never pit V against W or S against Z',()=>{
 });
 
 
-test('Context-dependent letters reuse recorded whole-word help without changing the question',()=>{
+test('Context-dependent letters reuse recorded whole-word cues in questions and help',()=>{
  const window={};runInNewContext(source,{window});runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});
  const examples={C:'chinchilla',G:'giraff',K:'katt',Q:'quokka',X:'xylofon'},api=window.LageSchoolAudio,seen=new Set();let seed=12345678;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const modelLine=ui.split('\n').find(x=>x.includes("const message=(q.mode==='initial'||q.mode==='letter')"));assert.ok(modelLine);
- for(let i=0;i<5000;i++){const q=window.LageSchoolContent.question('letter',5,rng),word=examples[q.target];if(!word){assert.equal(q.word,undefined);continue;}seen.add(q.target);assert.equal(q.word,word);assert.ok(q.picture);assert.ok(!q.prompt.includes(word));assert.equal(api.phonemeRecording(q.target+'.'),null);const path=api.recordingFor(word+'.');assert.ok(path);for(const line of [q.guide,q.success,runInNewContext(modelLine+';message',{q})])assert.ok(api.speechSegments(line).some(x=>api.recordingFor(x)===path));}
+ for(let i=0;i<5000;i++){const q=window.LageSchoolContent.question('letter',5,rng),word=examples[q.target];if(!word){assert.equal(q.word,undefined);continue;}seen.add(q.target);assert.equal(q.word,word);assert.ok(q.picture);assert.ok(q.prompt.includes(word+'.'));assert.ok(!q.visualPrompt.includes(word));assert.equal(api.phonemeRecording(q.target+'.'),null);const path=api.recordingFor(word+'.');assert.ok(path);for(const line of [q.prompt,q.guide,q.success,runInNewContext(modelLine+';message',{q})])assert.ok(api.speechSegments(line).some(x=>api.recordingFor(x)===path));}
  assert.equal(seen.size,5);
 });
 

@@ -58,7 +58,7 @@ function createFarm(storage,clock=()=>Date.now()){
  }
  return {snapshot,plant,harvest,sell,spendCoins,refundCoins,clearCoins,syncCoins,key:KEY};
 }
-let activePlot=0;
+let activePlot=0,previousReady=null;
 let overlay=null,canvas=null,ctx=null,info=null,plantButton=null,harvestButton=null,loop=null,previousFocus=null,returnToMap=null,verifyCurrentRound=null;
 let farm=createFarm((()=>{try{return (root.RimforsaSaveStorage||root.localStorage)}catch{return null}})());
 function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
@@ -129,6 +129,9 @@ function drawField(){
 function render(){
  if(!overlay||overlay.hidden)return;
  const s=farm.snapshot(activePlot);drawField();
+ const becameReady=previousReady===false&&s.ready;
+ previousReady=s.ready;
+ if(becameReady)root.RimforsaAudio?.potatoReady?.();
  const seconds=Math.ceil(s.remaining/1000),m=Math.floor(seconds/60),sec=seconds%60;
  if(s.plantedAt===null)info.textContent='Jorden är redo! Plantera din första potatis.';
  else if(s.ready)info.textContent='Potatisen är färdig! Skörda tre potatisar.';
@@ -139,7 +142,7 @@ function render(){
 }
 function close(){
  if(!overlay||overlay.hidden)return;
- overlay.hidden=true;
+ overlay.hidden=true;previousReady=null;
  if(loop!==null){root.clearInterval(loop);loop=null}
  const cb=returnToMap;returnToMap=null;verifyCurrentRound=null;
  if(previousFocus&&previousFocus.isConnected)previousFocus.focus();
@@ -181,7 +184,7 @@ function start({returnToMap:cb,verifyCurrentRound:checkRound,plot=0}={}){
  if(verifyCurrentRound&&verifyCurrentRound()===false){verifyCurrentRound=null;return false;}
  activePlot=Number.isInteger(plot)&&plot>=0&&plot<3?plot:0;
  overlay.querySelector('h2').textContent='🥔 Lages potatisland '+(activePlot+1);
- overlay.hidden=false;render();
+ previousReady=null;overlay.hidden=false;render();
  if(loop!==null)root.clearInterval(loop);
  loop=root.setInterval(render,1000);
  plantButton.focus();return true;

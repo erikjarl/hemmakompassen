@@ -640,3 +640,20 @@ test('Tracking cue is a one-time result, stops only its own route and respects s
  }
  assert.ok(html.includes('bag.clear();powers.reset();stopTrackingRoute();tracker.clear();'));
 });
+
+
+test('Potatislandet signalerar en faktisk mognadsövergång, endast i öppen dialog',()=>{
+ const {audio,starts}=audioFixture();let n=starts();audio.potatoReady();assert.equal(starts(),n);
+ audio.enable();n=starts();audio.potatoReady();assert.equal(starts()-n,3);
+ audio.setVisible(false);n=starts();audio.potatoReady();assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();audio.potatoReady();assert.equal(starts(),n);audio.disable();
+ const farmSource=readFileSync(new URL('../spel/rimforsa/farm.js',import.meta.url),'utf8');
+ const block=farmSource.slice(farmSource.indexOf('function render(){'),farmSource.indexOf('function close(){'));
+ for(const initial of [null,false,true])for(const sequence of [[false,true,true],[true,true,false,true],[false,false,false],[true,false,true]]){
+  let cues=0,ready=false;const c={previousReady:initial,activePlot:0,overlay:{hidden:false,querySelector:()=>({})},farm:{snapshot:()=>({ready,plantedAt:0,remaining:ready?0:1000,harvested:0})},drawField(){},info:{},plantButton:{},harvestButton:{},root:{RimforsaAudio:{potatoReady:()=>cues++}}};
+  const render=vm.runInNewContext(block+';render',c);let expected=0,prev=initial;
+  for(const v of sequence){ready=v;if(prev===false&&v)expected++;prev=v;render();assert.equal(cues,expected);}
+  c.overlay.hidden=true;ready=!ready;render();assert.equal(cues,expected);
+ }
+ assert.match(farmSource,/previousReady=null;overlay.hidden=false;render\(\)/);
+});
