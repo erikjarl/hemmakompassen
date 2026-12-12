@@ -578,3 +578,25 @@ test('Power expiration and recharge feedback occurs only at actual timer boundar
  owned[0]=false;tick(1);tick(1);assert.equal(cues.length,3);
  assert.ok(html.includes('if(worldPlaying)tickPowerTimers(dt);'));
 });
+
+test('Portable fuel can has distinct recovery feedback only after successful consumption',()=>{
+ const {audio,starts}=audioFixture();
+ let n=starts();audio.reserveFill(true);assert.equal(starts(),n);
+ audio.enable();
+ for(const scene of ['land','boat']){
+  audio.setScene(scene);
+  for(const [empty,count] of [[true,4],[false,3],[null,0]]){n=starts();audio.reserveFill(empty);assert.equal(starts()-n,count);}
+ }
+ audio.setVisible(false);n=starts();audio.reserveFill(true);assert.equal(starts(),n);audio.disable();
+ const body=html.slice(html.indexOf('function useReserve(target){'),html.indexOf("document.getElementById('boatReserve').addEventListener"));
+ const tank=level=>({snapshot:()=>({level}),fill(){level=100;}});
+ for(const level of [0,20,100])for(const stock of [0,1])for(const kind of ['carFuel','boatFuel','heliFuel']){
+  const cues=[];let count=stock,saves=0;
+  const c={carFuel:tank(level),boatFuel:tank(level),heliFuel:tank(level),bag:{useFuelCan(){if(!count)return {used:false};count--;return {used:true};},size:()=>count},captureLandProgress(){saves++;},updateFuelHud(){},bagCount:{},audio:{reserveFill:empty=>cues.push(empty)}};
+  const use=vm.runInNewContext(body+';useReserve',c);
+  assert.equal(use(tank(level)),false);
+  const ok=level<100&&stock>0;
+  assert.equal(use(c[kind]),ok);assert.equal(saves,Number(ok));assert.deepEqual(cues,ok?[level===0]:[]);
+  if(ok){assert.equal(c[kind].snapshot().level,100);assert.equal(use(c[kind]),false);assert.equal(cues.length,1);}
+ }
+});
