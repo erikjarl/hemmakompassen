@@ -33,7 +33,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: LJUD-03 – Sömn och myntstöld.**
+**SENAST BEARBETAD HUVUDUPPGIFT: Fordonsfel – bilens påstigningsalternativ.**
 
 **NÄSTA ROTATIONSPOSITION: LJUD-03 – nästa verifierade ljudlucka.**
 
@@ -57,7 +57,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-12 – LJUD-03: tre separata ljud för faktisk sömnattack, uppvaknande och förlorat mynt. Förlängd sömn ger inte dubbel insomningssignal; uppvaknande återställer sömntimer, stöldljud först efter lyckat myntavdrag. Audio v85; källgranskning och permanent Node-regression tillagd; ny CI och hörbar kontroll ej verifierade. Föregående kartövergångsversion da125288: start/WebKit 48938242574, game-contracts 150516679674, assets 48938242520 och Pages 48938241428 success; bred UI 48938242524 failure i Functional and backend contract tests. Inkorg ett otydligt pending, inga accepted. Nästa: LJUD-03 nästa verkliga ljudlucka eller konkret spelfel.
+**Senaste avslutningsnotis:** 2026-12-12 – konkret fordonsfel: bilens närhetsvillkor utesluter nu även flygande spelare, så bilens påstigningsalternativ inte visas från helikoptern. 40 isolerade logikfall godkända; permanent regression för faktisk funktion tillagd. Ny CI ej verifierad. Föregående Slokis/Sistba-version 7cc93ee1: start/WebKit 48939581122, game-contracts 150521006084, assets 48939581219 och Pages 48939579468 success; bred UI 48939581154 failure i Functional and backend contract tests. Inkorg ett otydligt pending, inga accepted. Nästa: LJUD-03 nästa verkliga ljudlucka eller konkret spelfel.
 
 ## Övriga kvarvarande punkter (totalt 9 aktiva inklusive ovanstående)
 

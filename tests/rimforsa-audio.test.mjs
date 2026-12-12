@@ -535,3 +535,13 @@ test('Actual monster status effects use distinct sounds with common audio contro
  c.state.inCar=true;attack();assert.deepEqual(cues,['sleep','wake']);
  assert.match(html,/if\(!payCoins\(1\)\)return;\s*captureLandProgress\(\);[^\n]*monsterStatusCue\('coin-lost'\)/);
 });
+
+test('Car proximity never offers boarding while another vehicle is occupied',()=>{
+ const source=html.split('\n').find(l=>l.startsWith('function nearCar(){'));
+ const state={x:0,y:0,inCar:false,inHeli:false},c={state,carPos:{x:0,y:0},carRegion:'rimforsa',region:'rimforsa'};
+ const near=vm.runInNewContext(source+';nearCar',c);
+ for(const same of [true,false])for(const inCar of [true,false])for(const inHeli of [true,false])for(const x of [0,77,78,79,100]){
+  c.carRegion=same?'rimforsa':'kisa';Object.assign(state,{x,inCar,inHeli});
+  assert.equal(near(),same&&!inCar&&!inHeli&&x<78);
+ }
+});
