@@ -575,3 +575,22 @@ test('Ordinary school questions, guidance and feedback reuse saved Google audio 
  }
  assert.equal(checked,3465);
 });
+
+
+test('Treasure correction, pearl navigation and all factory numbers use existing recordings',()=>{
+ const window={};runInNewContext(source,{window});
+ const audio=window.LageSchoolAudio;
+ const get=name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+ const extract=(html,name)=>{const line=html.split('\n').find(l=>l.startsWith('function '+name+'('));assert.ok(line,name);return line;};
+ const coin=runInNewContext(extract(get('skattjakt'),'missingCoinSpeech')+';missingCoinSpeech');
+ const pearl=runInNewContext(['hintSpeech','diveGoalSpeech','missingPearlSpeech','pearlCountSpeech'].map(name=>extract(get('parldykarna'),name)).join('\n')+';({hintSpeech,diveGoalSpeech,missingPearlSpeech,pearlCountSpeech})');
+ const factory=get('talfabriken'),start=factory.indexOf('function word(n)'),end=factory.indexOf('\n}',start)+2;
+ const word=runInNewContext(factory.slice(start,end)+';word');
+ const covered=t=>{for(const s of audio.speechSegments(t))assert.ok(audio.recordingFor(s)||audio.phonemeRecording(s),s);};
+ for(let n=1;n<=10;n++){
+  covered(coin(n));covered(coin(-n));covered(pearl.missingPearlSpeech(n));
+  covered(pearl.diveGoalSpeech(n,0));covered(pearl.pearlCountSpeech(n,true));
+  for(const direction of ['upp','ned','åt vänster','åt höger'])for(const returning of [false,true])covered(pearl.hintSpeech({direction,remaining:n,returning}));
+ }
+ for(let n=0;n<100;n++)covered(word(n)+'.');
+});
