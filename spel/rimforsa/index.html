@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=79"></script>
+<script src="./audio.js?v=80"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -1305,7 +1305,29 @@ function renderEcho(){
 }
 function openEcho(){if(!worldIsPlaying()||!echoNear(region,state.x,state.y,state.inCar,state.inHeli))return false;stop();echoState=echoNew();renderEcho();echoDialog.showModal();document.getElementById('echoStart').focus();return true;}
 document.getElementById('echoStart').addEventListener('click',()=>{if(!echoDialog.open)return;echoState=echoState.phase==='won'?echoNew():echoStep(echoState,'start');renderEcho();if(echoState.phase==='play')echoDialog.querySelector('[data-echo]').focus();});
-for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('click',()=>{if(!echoDialog.open||echoState.phase!=='play')return;const old=echoState;echoState=echoStep(old,Number(b.dataset.echo));renderEcho();if(echoState.phase==='study'&&echoState.round===old.round)document.getElementById('echoStatus').textContent='Nästan! Titta på mönstret igen.';else if(echoState.phase==='won'){const part=collectibleSets.flatMap(s=>s.parts).find(p=>p.region==='echo-chamber'&&!foundParts.has(p.id));if(part){const set=collectibleSets.find(s=>s.parts.includes(part));if(collectSetPart(part.id)){const n=bag.collections().find(s=>s.id===set.id).found.filter(Boolean).length;document.getElementById('echoStatus').textContent+=' '+window.RimforsaInventory.partNotice(set,n);}else if(!bag.available())document.getElementById('echoStatus').textContent+=' Belöningen kunde inte sparas. Försök igen efter omladdning.';}else audio.coin?.();}else audio.coin?.();if(echoState.phase!=='play')document.getElementById('echoStart').focus();});
+function echoFeedback(old,next){
+ if(next===old)return null;
+ if(next.phase==='won')return 'won';
+ if(next.phase==='study')return next.round===old.round?'retry':'round';
+ return next.phase==='play'&&next.index>old.index?'symbol':null;
+}
+function playEchoCue(kind,symbol){
+ if(typeof audio.echoCue==='function')audio.echoCue(kind,symbol);
+ else if(kind&&kind!=='retry')audio.coin?.();
+}
+for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('click',()=>{
+ if(!echoDialog.open||echoState.phase!=='play')return;
+ const old=echoState,symbol=Number(b.dataset.echo);
+ echoState=echoStep(old,symbol);if(echoState===old)return;
+ renderEcho();const feedback=echoFeedback(old,echoState);
+ if(feedback==='retry'){document.getElementById('echoStatus').textContent='Nästan! Titta på mönstret igen.';playEchoCue('retry');}
+ else if(feedback==='won'){
+  const part=collectibleSets.flatMap(s=>s.parts).find(p=>p.region==='echo-chamber'&&!foundParts.has(p.id));
+  if(part){const set=collectibleSets.find(s=>s.parts.includes(part));if(collectSetPart(part.id)){const n=bag.collections().find(s=>s.id===set.id).found.filter(Boolean).length;document.getElementById('echoStatus').textContent+=' '+window.RimforsaInventory.partNotice(set,n);}else if(!bag.available())document.getElementById('echoStatus').textContent+=' Belöningen kunde inte sparas. Försök igen efter omladdning.';}
+  else playEchoCue('won');
+ }else if(feedback)playEchoCue(feedback,symbol);
+ if(echoState.phase!=='play')document.getElementById('echoStart').focus();
+});
 function closeEcho(){if(!echoDialog.open)return;stop();echoDialog.close();state.nearKey=null;updateMessage();interact.focus({preventScroll:true});}
 document.getElementById('echoExit').addEventListener('click',closeEcho);
 echoDialog.addEventListener('cancel',e=>{e.preventDefault();closeEcho();});
