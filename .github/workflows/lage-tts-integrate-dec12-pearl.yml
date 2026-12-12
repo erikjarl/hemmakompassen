@@ -1,0 +1,48 @@
+name: Lage - publish seven recovered pearl clips
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lage-tts-integrate-dec12-pearl.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: lage-tts-school
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: lage-tts-dec12-pearl-recovered
+          run-id: 49036461472
+          github-token: ${{ github.token }}
+          path: originals
+      - name: Verify recovered manifest and integrate without any new speech generation
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; import assert from 'node:assert/strict'; const rows=JSON.parse(fs.readFileSync('originals/manifest.json','utf8')); assert.deepEqual(rows.map(r=>r.file),['pearl-remaining','pearl-up','pearl-down','pearl-left','pearl-right','pearl-controls','pearl-more'].map(s=>s+'.wav'));"
+          node --test tests/lage-tts-integrate-school.test.mjs tests/rimforsa-school-m-phoneme.test.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            if node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('spel/rimforsa/skola-audio.js','utf8');const rows=JSON.parse(fs.readFileSync('originals/manifest.json','utf8'));process.exit(rows.every(r=>s.includes('school-audio/'+r.file)&&fs.existsSync('spel/rimforsa/school-audio/'+r.file))?0:1)"; then
+              echo 'All seven clips already integrated.'
+              exit 0
+            fi
+            node scripts/lage-tts-integrate-school.mjs originals
+            git add spel/rimforsa/school-audio spel/rimforsa/skola-audio.js spel/rimforsa/skola*.html spel/rimforsa/index.html
+            git commit -m 'Publish seven validated pearl-diving Google clips from saved artifact'
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo 'Concurrent changes prevented publication; retain original artifact.' >&2
+          exit 1
