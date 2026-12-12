@@ -33,9 +33,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: LJUD-03 – Brobroiljo och Sistba har egna attackljud.**
+**SENAST BEARBETAD HUVUDUPPGIFT: START-SAGA-01 – egen öppningsillustration.**
 
-**NÄSTA ROTATIONSPOSITION: START-SAGA-01 – egna sagoscener, eller SKOLA-01 om ny säker G/K-metod finns.**
+**NÄSTA ROTATIONSPOSITION: START-SAGA-01 – monsterscenen.**
 
 
 
@@ -57,14 +57,14 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-12 – LJUD-03: Brobroiljo i Södra skogen och Sistba i Björkdalen har separata varnings- och utlösningsljud för blixt respektive fientlig myntattack, även vid miss. En gång per poseövergång med ljud-/scen-/avståndsskydd. Kod 84de4d2e/b5385821, audio v68; 144 ljudskyddsprov, 1728 övergångsprov och 8 syntaxkontroller godkända. Permanent regression 23a001e2. Föregående start/WebKit 48898995485 success, spelkontrakt 48899029647 game-contracts success, assets 48899029676 success; bred UI fortsatt separata HK-fel. Inkorg ett otydligt pending, inga accepted. Försök läsa Tallhedens originalbild visuellt via GitHub base64 misslyckades; ingen bildgeometri ändrad på gissning. Inga nya Gemini-anrop eller sagobilder. Ny CI/Pages ännu ej slutverifierad. Nästa: START-SAGA-01 eller ny säker G/K-metod; visuell kartkontroll när originalbild kan läsas.
+**Senaste avslutningsnotis:** 2026-12-12 – START-SAGA-01: första sagokapitlet har egen originalritad SVG-scen med Lage, röda hus, skog och sjö i stället för kartöversikt. Kapiteltext och röstkoppling bevarade. Unik bildreferens och oförändrad övrig indexkod kontrollerade; visuell webbläsarkontroll och Pages ännu ej verifierade. Inkorg ett otydligt pending, inga accepted. Kvar tre egna sagoscener; ingen omgenerering av tal. Nästa: START-SAGA-01, monsterscenen.
 
 ## Övriga kvarvarande punkter (totalt 9 aktiva inklusive ovanstående)
 
 
 
 
-- [ ] **START-SAGA-01 – Egna filmiska sagoscener.** Intro, fem kapitel, hypnosövning, hoppa över, paus/repris, tystläge, lokal kontospecifik flagga och fem förinspelade WAV-kapitel är implementerade. Samtliga fem filer och manifest återlästa på main 2026-12-11; användarens röstönskemål är uppfyllt på implementationsnivå. Kvar: egna berättelseillustrationer för scenerna i stället för återanvända kartbilder (nu rimforsa-karta.webp, helvetets-portar.png, skogsvagen.png, ranchen.png); hypnosövningen bevaras. Ingen obligatorisk hörbar förhandsgranskning.
+- [ ] **START-SAGA-01 – Egna filmiska sagoscener.** Intro, fem kapitel, hypnosövning, hoppa över, paus/repris, tystläge, lokal kontospecifik flagga och fem förinspelade WAV-kapitel är implementerade. Samtliga fem filer och manifest återlästa på main 2026-12-11; användarens röstönskemål är uppfyllt på implementationsnivå. Första kapitlet har egen originalritad scen `saga-rimforsa.svg` (2026-12-12). Kvar: tre egna berättelseillustrationer i stället för återanvända kartbilder (helvetets-portar.png, skogsvagen.png, ranchen.png); hypnosövningen bevaras. Visuell kontroll av nya illustrationer återstår. Ingen obligatorisk hörbar förhandsgranskning.
 
 - [ ] **LJUD-03 – Kvarvarande ljudluckor.** Adaptiv monstermusik, skadeblinkning, hypnos-/hemkomstljud, kraftljud, steg, terrängvariation, hopp/landning och badspelets slutljud redan implementerade. Kopp har nu egna förvarnings- och skvättljud kopplade till poseövergångar, även vid missad attack (48 ljudskyddsprov, 432 övergångsprov). Leegoo har egna varnings- och stampljud även vid miss (72 ljudskyddsprov, 864 övergångsprov). Siso har egna horn- och rusningsljud även vid miss (72 ljudskyddsprov, 864 övergångsprov). Slokis har fyra separata varnings-/utlösningsljud för sömn och gift, även vid miss (120 ljudskyddsprov, 2400 övergångsprov). Brobroiljo och Sistba har separata varnings- och utlösningsljud för blixt/mynt, även vid miss (144 ljudskyddsprov, 1728 övergångsprov). Kvar: inventera saknade unika monster-/attack-/fordons-/miljö- och minispelshändelser, fyll endast verkliga ljudluckor och kontrollera gemensam musik-/effekt-/talstyrning. Långsiktig lägre prioritet.
 
