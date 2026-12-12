@@ -692,3 +692,16 @@ test('Sagans bildreserv påverkar inte nästa scen eller hypnosövningen',()=>{
  }
  assert.ok(html.includes('practice.hidden=!scene.practice;showSceneArtwork(scene);'));
 });
+
+
+test('Mörkerskogen cues follow actual light transitions, not redraw or resumed play',()=>{
+ const block=html.slice(html.indexOf('function createForestSoundTracker()'),html.indexOf('const updateForestSound='));
+ const make=vm.runInNewContext(block+';createForestSoundTracker',{});
+ const states=[null,[false,false],[false,true],[true,false],[true,true]];
+ for(const a of states)for(const b of states)for(const c of states){
+  const got=[],expected=[],track=make();let previous=null;
+  for(const s of [a,b,c,c]){track(!!s,s?.[0],s?.[1],v=>got.push(v));const current=s?(s[0]?(s[1]?'lantern':'dark'):'light'):null;if(current!==null&&previous!==null&&current!==previous)expected.push(current);previous=current;}
+  assert.deepEqual(got,expected);
+ }
+ const {audio,starts}=audioFixture();audio.enable();for(const kind of ['dark','lantern','light','invalid']){const n=starts();audio.forestCue(kind);assert.equal(starts()-n,kind==='invalid'?0:3);}audio.setVisible(false);const n=starts();audio.forestCue('dark');assert.equal(starts(),n);audio.disable();
+});

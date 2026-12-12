@@ -287,7 +287,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=92"></script>
+<script src="./audio.js?v=93"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -3529,6 +3529,16 @@ function updateMapArtNotice(){
  if(mapArtNotice.textContent!==label)mapArtNotice.textContent=label;
  if(mapArtNotice.hidden===waiting)mapArtNotice.hidden=!waiting;
 }
+function createForestSoundTracker(){
+ let previous=null;
+ return (playing,dark,lit,emit)=>{
+  if(!playing){previous=null;return;}
+  const current=dark?(lit?'lantern':'dark'):'light';
+  if(previous!==null&&current!==previous)emit(current);
+  previous=current;
+ };
+}
+const updateForestSound=createForestSoundTracker();
 const darknessNotice=document.getElementById('darknessNotice');
 const leaveDarkForestButton=document.getElementById('leaveDarkForest');
 // A clear patch immediately southeast of the dark area, outside the rock.
@@ -3626,7 +3636,7 @@ function tick(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
  if(now-lastPartSync>1000){lastPartSync=now;refreshParts();for(const id of ['frost-crown','sun-amulet'])if(!bag.completedSet(id))powers.revoke(id);}
  if(now-lastMonsterIndexRefresh>500){lastMonsterIndexRefresh=now;refreshMonsterIndex();}
- if(document.documentElement.classList.contains('lage-account-locked')){stop();audio.setBoatSpeed(0);audio.setDragonNearby(false);audio.setMonsterDistance?.(Infinity);return;}
+ if(document.documentElement.classList.contains('lage-account-locked')){updateForestSound(false,false,false,()=>{});stop();audio.setBoatSpeed(0);audio.setDragonNearby(false);audio.setMonsterDistance?.(Infinity);return;}
  if(monsters.game.active&&!document.hidden){monsters.advance(dt);hypMarker.style.left=(monsters.game.position*100)+'%';}
  // Långvarigt öppna flikar kan missa storage/focus/pageshow på vissa enheter.
  // Kontrollera omgångssignalen varje sekund, även mitt under spel eller båtresa.
@@ -3828,6 +3838,7 @@ function tick(now){
  const clampedY=Math.max(canvas.height/2,Math.min(H-canvas.height/2,state.y));
  state.camX+=(clampedX-state.camX)*Math.min(1,dt*14);
  state.camY+=(clampedY-state.camY)*Math.min(1,dt*14);
+ updateForestSound(worldPlaying&&worldIsPlaying(),window.RimforsaDarkness.darkMap(region,state.x,state.y),hasLantern(),kind=>audio.forestCue?.(kind));
  draw();refreshDetailedMapArtwork();frameCount++;
  if(!window.RimforsaStartup.ready()){window.RimforsaStartup.update(imageLoaded,maskLoaded,spriteLoaded);if(imageLoaded&&maskLoaded&&spriteLoaded)window.RimforsaStartup.finish();}if(window.RimforsaStartup.ready())window.RimforsaSaga?.maybeOpen();
  }catch(err){if(!tickErrorReported){tickErrorReported=true;console.error('Rimforsa tick',err);}window.RimforsaStartup.frameError();try{draw();}catch(drawErr){if(!reportedDrawErrors.has('recovery')){reportedDrawErrors.add('recovery');console.error('Rimforsa recovery',drawErr);}}}
