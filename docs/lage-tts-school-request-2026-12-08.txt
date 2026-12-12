@@ -47,3 +47,6 @@ bridge-intent,bridge-base,bridge-total,bridge-missing,bridge-cross,bridge-hint,b
 
 # 2026-12-12: ten verified missing Ljusparken clips, after successful offline recovery of all seven bridge clips; one request only.
 park-word-sol,park-word-mane,park-word-stjarna,park-word-blomma,park-word-lov,park-question,park-intent,park-correct,park-hint,park-retry
+
+# 2026-12-12: seven source-verified, previously unrecorded pearl-diving prompts. One request only; preserve raw artifact if segmentation fails.
+pearl-remaining,pearl-up,pearl-down,pearl-left,pearl-right,pearl-controls,pearl-more
