@@ -1130,6 +1130,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.locator('#numberFactory').tap();await page.waitForURL('**/skola-talfabriken.html');
   if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
   const factoryDigit=n=>page.locator('#digits button').nth(n);
+  await page.waitForFunction(()=>!!document.querySelector('#digits button:not(:disabled)'));
   await factoryDigit(2).tap();await factoryDigit(4).tap();
   assert.equal(await page.locator('#word').textContent(),'tjugofyra');
   await page.evaluate(()=>window.__schoolSpeech.length=0);
@@ -1162,7 +1163,9 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   assert.equal(await page.locator('#left').textContent(),code[0]);
   assert.equal(await page.locator('#right').textContent(),code[1]);
   assert.equal(await page.locator('.repair-place').count(),0);
-  await page.locator('#send').tap();await waitVisible(page.locator('#next'));
+  await page.locator('#send').tap();assert(await page.locator('#next').isHidden());
+  assert.equal(await page.locator('#stars').textContent(),'⭐☆☆☆☆');
+  await page.waitForFunction(()=>!!document.querySelector('#digits button:not(:disabled)')&&document.getElementById('word').textContent==='');
   assert.equal(await page.locator('#stars').textContent(),'⭐☆☆☆☆');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Number factory horizontal overflow');
   assert.equal(await page.locator('#word').evaluate(e=>getComputedStyle(e).userSelect||getComputedStyle(e).webkitUserSelect),'none');
