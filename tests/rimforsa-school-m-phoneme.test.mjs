@@ -624,3 +624,31 @@ test('Train, magic, rescue, restaurant and forest sampled speech remains recorde
  }
  assert.equal(checked,211);
 });
+
+
+test('Actual Monsterposten and Ljusparken generated rounds use recorded Google segments',()=>{
+ const window={};runInNewContext(source,{window});
+ const audio=window.LageSchoolAudio;
+ const get=name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+ const line=(html,prefix)=>{const s=html.split('\n').find(l=>l.startsWith(prefix));assert.ok(s,prefix);return s;};
+ const p=get('monsterpost'),start=p.indexOf('const groups='),end=p.indexOf('const $=id',start);
+ const post=runInNewContext(p.slice(start,end)+'\n'+line(p,'function compareInitial(')+';({newRun,deliveredSpeech,compareInitial})');
+ const park=get('ljusparken');
+ const lamp=runInNewContext(['const shapes=','function shuffle(','function newRun(','const shapeSpeech=','function patternSpeech('].map(prefix=>line(park,prefix)).join('\n')+';({newRun,shapeSpeech,patternSpeech})');
+ let checked=0;
+ const cover=t=>{checked++;for(const segment of audio.speechSegments(t))if(segment!=='[[phoneme-m]]')assert.ok(audio.recordingFor(segment)||audio.phonemeRecording(segment),segment);};
+ for(let seed=1;seed<=20;seed++){
+  let state=seed*1009;const rng=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+  for(const t of post.newRun(rng,x=>!!audio.recordingFor(x)).tasks){
+   cover('Hitta samma bokstav. ... '+t.name+'. ... Lyssna på ordet:');cover(post.deliveredSpeech(t));
+   for(const [word] of t.options){cover('Lyssna på ordet: ... '+word+'.');cover(post.compareInitial(word,t).words);}
+  }
+  for(const t of lamp.newRun(rng).tasks){
+   const q='Tänd lyktan! Lyssna på mönstret: ... '+lamp.patternSpeech(t);
+   cover(q);cover('Prova igen. Mönstret börjar om. ... '+q);cover('Samma grupp två gånger. ... '+lamp.patternSpeech(t));cover(lamp.patternSpeech(t,true));
+   cover('Bra! ... '+lamp.shapeSpeech(t.target)+' ... Lyktan lyser!');cover('Titta på den markerade symbolen. ... '+lamp.shapeSpeech(t.target));
+   for(const id of t.options)cover(lamp.shapeSpeech(id));
+  }
+ }
+ assert.equal(checked,1700);
+});
