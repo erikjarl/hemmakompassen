@@ -1351,8 +1351,53 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/park-correct.wav",
+    "text": "Lyktan lyser!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/park-hint.wav",
+    "text": "Titta på den markerade symbolen.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/park-intent.wav",
+    "text": "Tänd lyktan! Lyssna på mönstret:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/park-question.wav",
+    "text": "Vilken symbol kommer sedan?",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/park-repeat-group.wav",
     "text": "Samma grupp två gånger.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/park-retry.wav",
+    "text": "Prova igen. Mönstret börjar om.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/park-word-blomma.wav",
+    "text": "blomma.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/park-word-lov.wav",
+    "text": "löv.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/park-word-mane.wav",
+    "text": "måne.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/park-word-stjarna.wav",
+    "text": "stjärna.",
     "reviewed": true
   },
   {
