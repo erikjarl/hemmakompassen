@@ -316,6 +316,41 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/bridge-base.wav",
+    "text": "Antal plankor som redan finns:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bridge-cross.wav",
+    "text": "Monstret kan gå över!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bridge-hint.wav",
+    "text": "Titta på luckorna. Antal plankor som saknas:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bridge-intent.wav",
+    "text": "Monstret vill gå över bron.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bridge-missing.wav",
+    "text": "Hur många saknas?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bridge-retry.wav",
+    "text": "Prova igen. Räkna luckorna i bron.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/bridge-total.wav",
+    "text": "Antal plankor som behövs totalt:",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/category-letters.wav",
     "text": "Bokstäver och ord. Här kan du lyssna på bokstäver och ord.",
     "reviewed": true
