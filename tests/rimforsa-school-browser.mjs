@@ -58,6 +58,13 @@ function speechStub({recordings=[],simulateRecordings=false}={}){
  }});
 }
 async function waitVisible(locator){await locator.waitFor({state:'visible',timeout:10000});}
+// Wait for automatic advancement even if it already happened during feedback assertions.
+async function waitAutomaticNext(page){
+ const done=await page.locator('#roundStars').textContent();
+ const earned=(done.match(/★/g)||[]).length, total=done.length;
+ if(earned===total){await waitVisible(page.locator('#finish'));return;}
+ await page.waitForFunction(({earned,total})=>document.getElementById('round').textContent==='Övning '+(earned+1)+' av '+total,{earned,total},{timeout:20000});
+}
 async function completeMode(page,mode){
  await page.locator('#'+mode+'Start').tap();
  await waitVisible(page.locator('#exercise'));
@@ -211,7 +218,7 @@ async function completeMode(page,mode){
  }else assert.equal(await page.locator('.arithmetic-model').count(),0);
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')));
  assert.equal(saved[mode].rounds,1);assert.equal(saved[mode].streak,0);
- await page.locator('#next').tap();
+ await waitAutomaticNext(page);
  assert.equal(await page.locator('.arithmetic-model').count(),0);
  assert.equal(await page.locator('[data-count-hint]').count(),0);
  assert.equal(await page.locator('.letter-model').count(),0);
@@ -245,7 +252,7 @@ async function higherLevel(page){
   assert.equal(saved.level,i===2?2:3);
   assert.equal(saved.support,i===1?1:0);
   assert.equal(saved.rounds,11+i);
-  if(i<2)await page.locator('#next').tap();
+  if(i<2)await waitAutomaticNext(page);
  }
  await page.reload({waitUntil:'load'});
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.level),2);
@@ -291,7 +298,7 @@ async function zeroAndRearrange(page){
  }
  assert.equal(patterns.size,3);
  assert.equal(await page.locator('#objects').getAttribute('data-layout'),initial);
- await page.locator('#next').tap();
+ await waitAutomaticNext(page);
  assert.equal(await page.locator('#rearrangeFruit').isVisible(),false);
 }
 async function highSequence(page){
@@ -407,7 +414,7 @@ async function shortPractice(page){
   const n=await page.locator('.count-apple').count();
   await page.locator('#choices [data-option="'+n+'"]').tap();
   assert.equal(await page.locator('#roundStars').textContent(),'★'.repeat(i+1)+'☆'.repeat(2-i));
-  await page.locator('#next').tap();
+  await waitAutomaticNext(page);
  }
  await waitVisible(page.locator('#finish'));
  assert.equal(await page.locator('#finishStars').textContent(),'★★★');
@@ -441,12 +448,12 @@ async function surprisePractice(page){
  // Complete a mathematics surprise and continue to a different mathematics activity.
  await page.evaluate(()=>{const data=JSON.parse(localStorage.getItem('lage-school-local-v1'));data.quantity.rounds=4;localStorage.setItem('lage-school-local-v1',JSON.stringify(data));localStorage.setItem('lage-school-length-v1','3');});await page.reload({waitUntil:'load'});
  await page.locator('#mathSurprise').tap();
- for(let i=0;i<3;i++){const n=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+n+'"]').tap();await page.locator('#next').tap();}
+ for(let i=0;i<3;i++){const n=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+n+'"]').tap();await waitAutomaticNext(page);}
  await waitVisible(page.locator('#finishSurprise'));
  await page.locator('#finishListen').tap();assert((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).includes('ny överraskning'));
  await page.locator('#finishSurprise').tap();await waitVisible(page.locator('.quantity-cue'));assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆');
  await page.locator('#homeButton').tap();
- await page.locator('#countStart').tap();for(let i=0;i<3;i++){const n=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+n+'"]').tap();await page.locator('#next').tap();}
+ await page.locator('#countStart').tap();for(let i=0;i<3;i++){const n=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+n+'"]').tap();await waitAutomaticNext(page);}
  assert.equal(await page.locator('#finishSurprise').isVisible(),false);await page.locator('#finishHome').tap();
  await page.evaluate(()=>localStorage.removeItem('lage-school-length-v1'));
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
@@ -505,7 +512,7 @@ async function bothCases(page){
   const correct=page.locator('#choices [data-option="'+cue.toLocaleUpperCase('sv-SE')+'"]');
   assert.equal(await correct.textContent(),lower?cue.toLocaleUpperCase('sv-SE'):cue.toLocaleLowerCase('sv-SE'));
   await correct.tap();
-  if(lower){await page.evaluate(()=>{Math.random=()=>.9;});await page.locator('#next').tap();}
+  if(lower){await page.evaluate(()=>{Math.random=()=>.9;});await waitAutomaticNext(page);}
  }
  await page.reload({waitUntil:'load'});
 }
@@ -539,7 +546,7 @@ async function finishAndReplay(page){
    assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),guide);
   }
   await page.locator('#choices [data-option="'+n+'"]').tap();
-  await page.locator('#next').tap();
+  await waitAutomaticNext(page);
  }
  await waitVisible(page.locator('#finish'));
  assert.equal(await page.locator('.finish-stars').textContent(),'★★★★★');
@@ -554,7 +561,7 @@ async function finishAndReplay(page){
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.rounds),before);
  await page.locator('#homeButton').tap();
  await page.locator('#countStart').tap();
- for(let i=0;i<5;i++){const n=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+n+'"]').tap();await page.locator('#next').tap();}
+ for(let i=0;i<5;i++){const n=await page.locator('.count-apple').count();await page.locator('#choices [data-option="'+n+'"]').tap();await waitAutomaticNext(page);}
  await page.locator('#finishHome').tap();
  await waitVisible(page.locator('#home'));
  assert.equal(await page.evaluate(()=>document.activeElement.id),'countStart');
@@ -612,7 +619,7 @@ async function voluntaryHelp(page){
  await help.tap();assert.equal(await page.locator('[data-count-hint]').count(),3);
  await page.locator('#choices [data-option="3"]').tap();assert.equal(await help.isVisible(),false);assert(!await replay.isVisible());
  const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count);assert.equal(p.rounds,1);assert.equal(p.support,1);assert.equal(p.streak,0);
- await page.locator('#next').tap();assert(await help.isVisible());
+ await waitAutomaticNext(page);assert(await help.isVisible());
  await page.locator('#homeButton').tap();await page.locator('#addStart').tap();assert.equal(await help.isVisible(),false);
  while(await page.locator('#changeFruit').isVisible())await page.locator('#changeFruit').tap();
  assert(await help.isVisible());await help.tap();assert((await page.locator('#feedback').textContent()).startsWith('💡'));
@@ -636,7 +643,7 @@ async function positiveLetterFeedback(page){
   await model.tap();await page.waitForFunction(n=>window.__schoolSpeech.length>=n,mode==='initial'?2:1);
   if(mode!=='initial')assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),expectedLetterCue('A'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
-  await page.locator('#next').tap();assert.equal(await page.locator('.letter-model').count(),0);
+  await waitAutomaticNext(page);assert.equal(await page.locator('.letter-model').count(),0);
  }
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
@@ -660,7 +667,7 @@ async function comparisonAndQuantityFeedback(page){
   const spoken=await page.evaluate(()=>window.__schoolSpeech.slice(0,8).map(x=>x.text));const name=v=>['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][v];
   assert.deepEqual(spoken,['Antal äpplen i vänstra korgen:',name(left),'Antal äpplen i högra korgen:',name(right),'Skillnaden är:',name(Math.abs(left-right)),left>right?'Den vänstra korgen har flest.':'Den högra korgen har flest.','Ett äpple i varje korg bildar ett par.']);
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
-  await page.locator('#next').tap();assert.equal(await model.count(),0);
+  await waitAutomaticNext(page);assert.equal(await model.count(),0);
  }
  for(const n of [0,1,5,10]){
   await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
@@ -684,7 +691,7 @@ async function comparisonAndQuantityFeedback(page){
   assert.equal(spoken[2].text,n?'Antal äpplen i korgen:':'Ja! Noll äpplen. Korgen är tom.');if(n)assert.equal(spoken[3].text,spoken[1].text);assert.ok(spoken.every(x=>x.source==='recording-stub'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),before);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Quantity feedback overflow');
-  await page.locator('#next').tap();assert.equal(await model.count(),0);
+  await waitAutomaticNext(page);assert.equal(await model.count(),0);
  }
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
@@ -706,7 +713,7 @@ async function equalityPairs(page){
   assert.deepEqual(spoken,['Antal äpplen i korgen:',name,'Antal päron:',name,'Det är lika många!']);
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Equality model overflow');
-  await page.locator('#next').tap();assert.equal(await model.count(),0);
+  await waitAutomaticNext(page);assert.equal(await model.count(),0);
  }
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
 }
@@ -719,7 +726,7 @@ async function variedQuestions(page){
   const n=await page.locator('.count-apple').count();
   assert(!seen.slice(-2).includes(n),'Avoid repeating either of last two quantities');seen.push(n);
   await page.locator('#choices [data-option="'+n+'"]').tap();
-  if(i<4)await page.locator('#next').tap();
+  if(i<4)await waitAutomaticNext(page);
  }
  assert.equal(new Set(seen.slice(0,3)).size,3);
  await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
