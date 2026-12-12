@@ -609,6 +609,7 @@ async function voluntaryHelp(page){
  const help=page.locator('#questionHelp'),choices=page.locator('#choices .answer');
  const replay=page.locator('#repeatTask');assert(!await replay.isVisible());
  assert(await help.isVisible());assert.equal(await page.locator('[data-count-hint]').count(),0);
+ await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
  const originalSpeech=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
  await help.tap();
  assert(await replay.isVisible());await replay.tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),originalSpeech);
