@@ -56,14 +56,19 @@
   trollImage=new root.Image();trollImage.src='./troll-pixel.svg?v=2';
   lageImage=new root.Image();lageImage.src='./lage-sprites.png';
  }
- function playSound(hit){
-  // Återanvänd den redan upplåsta spelljudmotorn; tyst om ljud är avstängt.
-  if(!root.RimforsaAudio||!root.RimforsaAudio.status().enabled)return;
-  if(hit)root.RimforsaAudio.coin();
-  else root.RimforsaAudio.hit();
+ function cue(kind,fallback){
+  const audio=root.RimforsaAudio;
+  if(doc?.hidden||!audio?.status?.().enabled)return;
+  if(typeof audio.trollCue==='function')audio.trollCue(kind);
+  else if(fallback)audio[fallback]?.();
  }
- function reset(){impactUntil=0;impactParticles=[];game.start();notice.textContent='Sikta och försök träffa trollet!';render();lastFrame=0;}
- function throwNow(){if(!game.throwPoop())return;if(root.RimforsaAudio&&root.RimforsaAudio.poop)root.RimforsaAudio.poop();render();}
+ function playSound(result){
+  if(!result)return;
+  if(result.done){const won=result.hits>=WIN_HITS;cue(won?'won':'lost',won?'victory':'gameOver');}
+  else cue(result.hit?'hit':'miss',result.hit?'coin':'hit');
+ }
+ function reset(){impactUntil=0;impactParticles=[];game.start();cue('start');notice.textContent='Sikta och försök träffa trollet!';render();lastFrame=0;}
+ function throwNow(){if(!game.throwPoop())return;cue('throw','poop');render();}
  function close(){
   if(!game||!game.snapshot().active)return;
   game.stop();overlay.hidden=true;root.cancelAnimationFrame(raf);
@@ -334,7 +339,7 @@
   if(result){if(result.hit){impactX=game.snapshot().targetX;impactUntil=t+420;impactParticles=Array.from({length:11},(_,i)=>({dx:Math.cos(i*2.4)*((i%4)+20),dy:-20-Math.abs(Math.sin(i*2.4))*37}));}
    notice.textContent=result.hit?'🎯 Träff! Trollet fick bajs på sig!':'Nästan! Sikta igen!';
    if(result.done)notice.textContent=result.hits>=WIN_HITS?'🎉 Grattis! Du träffade trollet '+result.hits+' gånger!':'Du träffade '+result.hits+' gånger. Prova igen!';
-   playSound(result.hit);
+   playSound(result);
   }
   render();raf=root.requestAnimationFrame(frame);
  }
@@ -342,7 +347,7 @@
   if(!options||!options.troll||!options.player)return false;
   install();if(game&&game.snapshot().active)close();
   previousFocus=doc.activeElement;returnToMap=options.returnToMap;
-  game=createSession();game.start();impactUntil=0;impactParticles=[];overlay.hidden=false;notice.textContent='Sikta och försök träffa trollet!';lastFrame=0;
+  game=createSession();game.start();impactUntil=0;impactParticles=[];overlay.hidden=false;cue('start');notice.textContent='Sikta och försök träffa trollet!';lastFrame=0;
   overlay.querySelector('[data-troll-throw]').focus();raf=root.requestAnimationFrame(frame);return true;
  }
  root.RimforsaTrollMinigame={start,createSession,isOpen:()=>!!game&&game.snapshot().active,close};
