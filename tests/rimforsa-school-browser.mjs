@@ -805,7 +805,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.goto(base+'skola.html');
   await page.locator('#monsterRestaurant').tap();await page.waitForURL('**/skola-monstermat.html');
   await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
-  await page.locator('#start').tap();
+  assert(await page.locator('#start').isHidden());
+  await page.waitForFunction(()=>!document.getElementById('serve').disabled);
   const served=[];
   for(let i=0;i<5;i++){
    const target=Number(await page.locator('#target').textContent());served.push(target);
@@ -814,7 +815,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
    await page.locator('#listen').tap();
    assert.equal(await page.locator('#plate .filled').count(),0);
-   assert.match(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),/Jag vill ha/);
+   await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Lägg maten på tallriken.'));
    await page.locator('#serve').tap();assert.match(await page.locator('#feedback').textContent(),/Nästan/);
    await page.locator('#add').tap();await page.locator('#undo').tap();
    for(let j=0;j<target;j++)await page.locator('#add').tap();
@@ -827,7 +828,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await page.locator('#serve').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('happy')));
    assert.equal(await page.locator('#trail .done').count(),i+1);
    assert(await page.locator('#add').isDisabled());
-   await page.locator('#next').tap();
+   assert(await page.locator('#next').isHidden());
+   if(i<4)await page.waitForFunction(()=>!document.getElementById('serve').disabled&&!document.getElementById('serve').hidden);
   }
   assert.deepEqual(served.sort((a,b)=>a-b),[1,2,3,4,5]);
   await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
