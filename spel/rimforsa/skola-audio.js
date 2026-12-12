@@ -391,6 +391,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/factory-rules.wav",
+    "text": "Tryck på en siffra till vänster och en till höger. Roboten säger vilket tal du har byggt. Byt plats på siffrorna för att skapa ett nytt tal. I robotuppdrag lyssnar du på koden och bygger rätt tal. Tryck på plantan för mindre tal eller raketen för både små och stora tal.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/factory-tens.wav",
     "text": "Tiotal.",
     "reviewed": true
@@ -433,6 +438,21 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/finish-5.wav",
     "text": "Bra jobbat! Du har klarat fem frågor. Vill du spela igen eller välja en annan övning?",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/forest-carry.wav",
+    "text": "Du bär bokstaven:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/forest-here.wav",
+    "text": "Här är bokstaven:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/forest-retry.wav",
+    "text": "Prova en annan bokstav. Sök:",
     "reviewed": true
   },
   {
@@ -1296,6 +1316,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/park-repeat-group.wav",
+    "text": "Samma grupp två gånger.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/parldykarna-finish.wav",
     "text": "Hurra! Du levererade pärlor på alla fem dyk!",
     "reviewed": true
@@ -1306,8 +1331,18 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/pearl-all-home.wav",
+    "text": "Alla är i ubåten!",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/pearl-collected.wav",
     "text": "Antal du har samlat.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/pearl-delivered.wav",
+    "text": "Bra! Antal pärlor levererade.",
     "reviewed": true
   },
   {
