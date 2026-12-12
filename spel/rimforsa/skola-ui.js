@@ -91,6 +91,7 @@ $('schoolOverview').addEventListener('toggle',()=>{if($('schoolOverview').open)r
 refreshSchoolOverview();
 // A phase owns its completion callback. Replays replace it; stale callbacks cannot advance a question.
 let phase=null,phaseTimer=null,phaseEpoch=0;
+let modelSpeech='';
 const lockedControls=new Set();
 function lockIntro(){exercise.setAttribute('aria-busy','true');for(const b of exercise.querySelectorAll('button:not(#homeButton):not(#repeat):not(#next)')){if(!b.disabled){b.disabled=true;lockedControls.add(b);}}}
 function unlockIntro(){for(const b of lockedControls)b.disabled=false;lockedControls.clear();exercise.removeAttribute('aria-busy');}
@@ -137,7 +138,7 @@ function cueButton(text,style,label){
 function makeQuestion(retry=false){
  clearPhase();
  if(!retry){q=LageSchoolContent.question(mode,progress.get(mode).level,Math.random,previous,text=>!!window.LageSchoolAudio?.recordingFor?.(text));previous=[...previous,q.key||q.target].slice(-2);}
- transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';$('repeatTask').hidden=true;next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
+ modelSpeech='';transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';$('repeatTask').hidden=true;next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
  const variant=Math.floor(Math.random()*3);
  $('round').textContent='Övning '+(round+1)+' av '+roundLimit;$('roundStars').textContent=roundStars(round);prompt.textContent=q.visualPrompt||q.prompt;
  const arithmetic=q.mode==='add'||q.mode==='subtract';
@@ -220,7 +221,7 @@ function showNumberSoundModel(){
  if(q.count===0){const empty=emptyBasket();empty.dataset.countHint='0';group.append(empty);}
  model.append(group);
  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';model.append(speaker);
- model.addEventListener('click',()=>speak(String(q.target)));
+ modelSpeech=String(q.target)+'.';model.addEventListener('click',()=>speak(String(q.target)));
  objects.setAttribute('role','group');objects.setAttribute('aria-label','Siffra och antal');objects.replaceChildren(model);
 }
 // A tappable model connects capital/lowercase shapes and the spoken example.
@@ -237,7 +238,7 @@ function showLetterModel(){
  }
  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');model.append(speaker);
  const message=(q.mode==='initial'||q.mode==='letter')&&q.word?'Lyssna på ordet: ... '+q.word+'. ... Det börjar med bokstaven: ... '+q.target+'.':q.target+'.';
- model.addEventListener('click',()=>speak(message));
+ modelSpeech=message;model.addEventListener('click',()=>speak(message));
  objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstavshjälp');objects.replaceChildren(model);
 }
 function showHelp(wrong=false){
@@ -262,7 +263,7 @@ function showArithmeticModel(){
  const message=q.initial+(add?' plus ':' minus ')+q.change+' är lika med '+q.total+'.';
  const model=document.createElement('button');model.type='button';model.className='arithmetic-model';model.textContent=q.initial+' '+operator+' '+q.change+' = '+q.total+' 🔊';
  model.setAttribute('aria-label','Lyssna: '+message);
- model.addEventListener('click',()=>speak([q.initial+'.',add?'Plus.':'Minus.',q.change+'.','Blir.',q.total+'.'].join(' ... ')));feedback.append(model);
+ modelSpeech=[q.initial+'.',add?'Plus.':'Minus.',q.change+'.','Blir.',q.total+'.'].join(' ... ');model.addEventListener('click',()=>speak([q.initial+'.',add?'Plus.':'Minus.',q.change+'.','Blir.',q.total+'.'].join(' ... ')));feedback.append(model);
 }
 // One-to-one correspondence: every apple gets exactly one pear after a correct answer.
 function showEqualityModel(){
@@ -274,7 +275,7 @@ function showEqualityModel(){
  for(let i=0;i<n;i++){const pair=document.createElement('span');pair.className='equality-pair';pair.textContent='🍎↔🍐';pairs.append(pair);}
  if(n===0){const pair=document.createElement('span');pair.className='equality-empty';pair.textContent='🧺 = 🧺';pairs.append(pair);}
  const equation=document.createElement('span');equation.className='equality-equation';equation.textContent=n+' = '+n+' 🔊';
- model.append(pairs,equation);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
+ modelSpeech=spoken;model.append(pairs,equation);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
 }
 // Explain the comparison by matching the original left and right baskets.
 function showComparisonModel(){
@@ -289,7 +290,7 @@ function showComparisonModel(){
   pairs.append(row);
  }
  const caption=document.createElement('span');caption.className='comparison-caption';caption.textContent=left+'   |   '+right+' 🔊';
- model.append(pairs,caption);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
+ modelSpeech=spoken;model.append(pairs,caption);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
 }
 // Link the chosen basket back to the numeral after an independent or supported answer.
 function showQuantityModel(){
@@ -302,7 +303,7 @@ function showQuantityModel(){
  for(let i=0;i<n;i++){const fruit=document.createElement('span');fruit.textContent='🍎';fruit.dataset.countHint=String(i+1);group.append(fruit);}
  if(n===0){const empty=document.createElement('span');empty.className='quantity-model-empty';empty.textContent='🧺';group.append(empty);}
  const speaker=document.createElement('span');speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');
- model.append(numeral,group,speaker);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
+ modelSpeech=spoken;model.append(numeral,group,speaker);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
 }
 // Keep the child's own counting order and complete the remaining labels after success.
 function completeCountingModel(){
@@ -331,12 +332,12 @@ function showSequenceModel(){
   const digit=document.createElement('span');digit.className='sequence-model-digit'+(i===q.gap?' found':'');digit.textContent=value;line.append(digit);
  });
  const speaker=document.createElement('span');speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');
- model.append(line,speaker);model.addEventListener('click',()=>speak(message));feedback.append(model);
+ modelSpeech=message;model.append(line,speaker);model.addEventListener('click',()=>speak(message));feedback.append(model);
 }
 function answer(option,button){
  if(phase||solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
- solved=true;$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();questionSpeech=q.success;if(typeof button.animate==='function'&&!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))button.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:480});runPhase(q.success,'success',advanceQuestion);
+ solved=true;modelSpeech='';$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();questionSpeech=[q.success,modelSpeech].filter(Boolean).join(' ... ');if(typeof button.animate==='function'&&!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))button.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:480});runPhase(questionSpeech,'success',advanceQuestion);
 }
 function showFinish(){clearPhase();audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishSurprise').hidden=!surpriseSubject;$('finishAgain').focus();speak(finishMessage());}
 function start(activity,subject=null){clearPhase();paused=false;$('schoolResume').hidden=true;audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
