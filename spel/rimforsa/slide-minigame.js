@@ -215,7 +215,10 @@ function render(){
 function frame(t){
  if(!session||dialog.hidden)return;
  const dt=lastFrame?Math.min(.05,(t-lastFrame)/1000):0;lastFrame=t;
- const was=session.snapshot().state,now=session.step(dt).state;
+ const before=session.snapshot(),after=session.step(dt),was=before.state,now=after.state;
+ if(was==='charging'&&now==='charging'&&before.charge<before.maxCharge&&after.charge>=after.maxCharge){
+  root.RimforsaAudio?.slideMilestone?.('charged');
+ }
  if(was==='flying'&&now==='landed'){
   const claim=id=>{const result=typeof onLandingCoin==='function'?onLandingCoin(id):'error';return result===true?'earned':result==='already'?'already':result==='earned'?'earned':'error';};
   const landingResult=claim(0),earned=landingResult==='earned';
@@ -228,6 +231,7 @@ function frame(t){
   if(root.RimforsaAudio&&root.RimforsaAudio.status().enabled){
    const sound=root.RimforsaAudio;
    if(longJumpEarned&&sound.slideLongJump)sound.slideLongJump();
+   else if(before.record>0&&after.record>before.record&&sound.slideMilestone)sound.slideMilestone('record');
    else if(sound.slideLand)sound.slideLand();
    else sound.coin();
   }
