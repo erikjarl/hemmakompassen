@@ -676,3 +676,19 @@ test('Drakskatten signaleras först efter sparat fynd och intjänad belöning',(
   assert.equal(awardCalls,collect?(reward==='error'?2:1):0);
  }
 });
+
+
+test('Sagans bildreserv påverkar inte nästa scen eller hypnosövningen',()=>{
+ const block=html.slice(html.indexOf(' function createSagaArtwork('),html.indexOf(' const showSceneArtwork='));
+ const make=vm.runInNewContext(block+';createSagaArtwork',{});
+ for(const order of ['error','load','none'])for(const next of ['image','practice','closed'])for(const late of ['error','load']){
+  const art={removeAttribute(k){delete this[k];}},fallback={},show=make(art,fallback);
+  show({image:'a.svg',alt:'A'});const oldErr=art.onerror,oldLoad=art.onload;
+  if(order==='error')oldErr();if(order==='load')oldLoad();
+  assert.equal(art.hidden,order==='error');assert.equal(fallback.hidden,order!=='error');
+  show(next==='image'?{image:'b.svg',alt:'B'}:next==='practice'?{practice:true}:null);
+  (late==='error'?oldErr:oldLoad)();assert.equal(art.hidden,next!=='image');assert.equal(fallback.hidden,true);assert.equal(fallback.textContent,'');
+  if(next==='image'){art.onerror();assert.equal(art.hidden,true);assert.equal(fallback.hidden,false);assert.match(fallback.textContent,/B/);art.onload();assert.equal(art.hidden,false);assert.equal(fallback.hidden,true);}
+ }
+ assert.ok(html.includes('practice.hidden=!scene.practice;showSceneArtwork(scene);'));
+});
