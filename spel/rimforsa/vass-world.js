@@ -46,7 +46,7 @@ function rasterSource(){
 }
 function paint(g){if(artworkReady()){g.imageSmoothingEnabled=false;g.drawImage(rasterSource(),0,0,W,H);return;}
 g.fillStyle='#779754';g.fillRect(0,0,W,H);g.fillStyle='#376d83';g.beginPath();lake.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
-for(const route of [[[335,560],[335,620],[350,657]],[[875,300],[900,360],[910,430],[950,515]],[[1070,806],[1225,805],[1230,650],[1220,485.4]],[[192,755],[180,695]],[[335,560],[430,557],[530,540],[620,490],[730,455],[830,450],[900,360],[875,300]],[[335,560],[240,555],[110,518],[48,470],[25,400],[20,240],[80,155],[190,100],[310,60],[485,64],[650,100],[710,170]]]){g.beginPath();route.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();}
+for(const route of [[[335,560],[335,620],[350,657]],[[landmarks.cottage.x,landmarks.cottage.y],[900,360],[910,430],[950,515]],[[1070,806],[1225,805],[1230,650],[1220,485.4]],[[192,755],[180,695]],[[335,560],[430,557],[530,540],[620,490],[730,455],[830,450],[900,360],[landmarks.cottage.x,landmarks.cottage.y]],[[335,560],[240,555],[110,518],[48,470],[25,400],[20,240],[80,155],[190,100],[310,60],[485,64],[650,100],[710,170]]]){g.beginPath();route.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#b8aa76';g.lineWidth=9;g.stroke();}
 g.beginPath();road.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle='#c1ab82';g.lineWidth=26;g.stroke();
 for(const [x,y,w,h] of houses){g.fillStyle='#a54b37';g.fillRect(x,y,w,h);g.fillStyle='#663e32';g.fillRect(x,y+h-14,w,14);}
 for(const [x,y,rx,ry] of rocks){g.fillStyle='#90978b';g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();}}

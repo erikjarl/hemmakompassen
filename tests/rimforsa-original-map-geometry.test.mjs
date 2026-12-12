@@ -87,3 +87,10 @@ test('Björkstugan and Tolvmannabacken destinations have 12px clearance and dire
   assert.ok(straight(g,road,p),p.label+' direct route');
  }
 });
+
+
+test('Vassstugan walking destination has 18px clearance and direct road access',()=>{
+ const g=w.RimforsaVassWorld,p=g.landmarks.cottage;
+ for(let dx=-18;dx<=18;dx++)for(let dy=-18;dy<=18;dy++)assert.ok(g.canStand(p.x+dx,p.y+dy),p.label+' clearance '+dx+','+dy);
+ assert.ok(straight(g,{x:p.x,y:g.roadY(p.x)},p),p.label+' direct route');
+});
