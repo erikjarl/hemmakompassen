@@ -494,3 +494,34 @@ test('Initial-letter practice prefers existing recorded animal words for every s
  assert.equal(seen.size,24);
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');assert.ok(ui.includes('text=>!!window.LageSchoolAudio?.recordingFor?.(text)'));
 });
+
+test('Monsterposten reuses recorded parcel words for all choices and successful delivery',()=>{
+ const window={};runInNewContext(source,{window});
+ const {recordingFor,speechSegments}=window.LageSchoolAudio;
+ const page=readFileSync(new URL('../spel/rimforsa/skola-monsterpost.html',import.meta.url),'utf8');
+ const block=page.slice(page.indexOf('const groups='),page.indexOf('const $=id=>'));
+ const {newRun,step,deliveredSpeech}=runInNewContext(block+';({newRun,step,deliveredSpeech})');
+ let seed=8129;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const expected={A:'apa',M:'mus',S:'säl',B:'björn',K:'katt'};
+ for(let i=0;i<1000;i++){
+  let run=newRun(rng,t=>!!recordingFor(t));
+  assert.equal(new Set(run.tasks.map(t=>t.letter)).size,5);
+  for(const t of run.tasks){
+   assert.equal(t.target,expected[t.letter]);assert.equal(t.options.length,3);
+   assert.equal(new Set(t.options.map(([w])=>w[0])).size,3);
+   for(const [w,pic] of t.options){assert.ok(pic);assert.ok(recordingFor(w+'.'),w);}
+   const clips=speechSegments(deliveredSpeech(t)).map(x=>recordingFor(x));
+   assert.ok(clips.includes(recordingFor(t.target+'.')));
+   assert.ok(clips.includes(recordingFor('Bra!')));
+   const wrong=t.options.find(([w])=>w!==t.target)[0];
+   run=step(step(run,'select',wrong),'deliver');assert.equal(run.solved,false);
+   run=step(step(run,'select',t.target),'deliver');assert.equal(run.solved,true);
+   run=step(run,'next');
+  }
+  assert.equal(run.round,5);
+  const fallback=newRun(rng,()=>false);
+  for(const t of fallback.tasks){assert.equal(t.target[0].toUpperCase(),t.letter);assert.ok(t.options.some(([w])=>w===t.target));}
+ }
+ assert.ok(page.includes('newRun(Math.random,text=>!!LageSchoolAudio.recordingFor(text))'));
+ assert.ok(page.includes('say(deliveredSpeech(t));'));
+});
