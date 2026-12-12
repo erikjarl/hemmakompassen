@@ -43,16 +43,18 @@ function create(speed=12){
 }
 
 let panel=null,session=null,frame=0,last=null,onClose=null,returnFocus=null,message='';
-function audio(name){try{root.RimforsaAudio?.[name]?.();}catch{}}
+function audio(name,...args){try{root.RimforsaAudio?.[name]?.(...args);}catch{}}
+function cue(kind,fallback){if(typeof root.RimforsaAudio?.sleighCue==='function')audio('sleighCue',kind);else if(fallback)audio(fallback);}
 function isOpen(){return !!panel?.open;}
 function stop(){if(frame)root.cancelAnimationFrame(frame);frame=0;last=null;}
 function schedule(){if(!frame&&isOpen()&&!root.document.hidden&&session.snapshot().status==='running')frame=root.requestAnimationFrame(tick);}
-function tick(now){frame=0;if(!isOpen()||root.document.hidden)return;const dt=last===null?0:Math.max(0,(now-last)/1000);last=now;const state=session.advance(dt);for(const e of state.events){if(e.type==='gift'){audio('coin');message='Julklapp fångad!';}else if(e.type==='hit'){audio('hit');message='Aj! Se upp för stenarna.';}else if(e.type==='won'){audio('victory');message='Hurra! Du räddade julklapparna!';}else if(e.type==='lost'){audio('gameOver');message=state.hearts===0?'Släden krockade. Försök igen!':'Samla minst 12 julklappar. Försök igen!';}}render();schedule();}
-function begin(){if(!isOpen()||['running','paused'].includes(session.snapshot().status))return;audio('resumeFromGesture');stop();session=create(panel.querySelector('[data-speed]').value==='fast'?12:6);session.start();message='Fånga paketen!';render();schedule();}
+function tick(now){frame=0;if(!isOpen()||root.document.hidden)return;const dt=last===null?0:Math.max(0,(now-last)/1000);last=now;const state=session.advance(dt);for(const e of state.events){if(e.type==='gift'){cue('gift','coin');message='Julklapp fångad!';}else if(e.type==='hit'){cue('hit','hit');message='Aj! Se upp för stenarna.';}else if(e.type==='won'){cue('won','victory');message='Hurra! Du räddade julklapparna!';}else if(e.type==='lost'){cue('lost','gameOver');message=state.hearts===0?'Släden krockade. Försök igen!':'Samla minst 12 julklappar. Försök igen!';}}render();schedule();}
+function begin(){if(!isOpen()||['running','paused'].includes(session.snapshot().status))return;audio('resumeFromGesture');stop();session=create(panel.querySelector('[data-speed]').value==='fast'?12:6);session.start();cue('start');message='Fånga paketen!';render();schedule();}
 function togglePause(){if(!isOpen())return;const status=session.snapshot().status;if(status==='running'){stop();session.pause();message='Pausad. Tryck Fortsätt när du är redo.';}else if(status==='paused'){audio('resumeFromGesture');session.resume();message='Nu fortsätter färden!';schedule();}else return;render();}
 function restartPaused(){if(!isOpen()||session.snapshot().status!=='paused')return false;stop();session.reset();message='Redo för en ny färd! Välj fart och tryck Starta.';render();panel.querySelector('[data-start]').focus();return true;}
-function steer(dir){if(isOpen()){session.steer(dir);render();}}
-function chooseLane(lane){if(isOpen()){session.chooseLane(lane);render();}}
+function changeLane(action){if(!isOpen())return;const before=session.snapshot(),after=action();if(before.status==='running'&&after.lane!==before.lane)cue('lane');render();}
+function steer(dir){changeLane(()=>session.steer(dir));}
+function chooseLane(lane){changeLane(()=>session.chooseLane(lane));}
 function close(){if(!isOpen())return;stop();panel.close();const cb=onClose;onClose=null;try{returnFocus?.focus();}catch{}returnFocus=null;cb?.();}
 function setup(){if(panel)return;const d=root.document,style=d.createElement('style');style.textContent=`
 .sleigh-dialog{width:min(94vw,560px);max-height:94dvh;overflow:auto;background:#173b4c;color:#fff4d6;border:3px solid #d5ad69;border-radius:12px;padding:12px;box-sizing:border-box;font:600 16px/1.35 system-ui}
