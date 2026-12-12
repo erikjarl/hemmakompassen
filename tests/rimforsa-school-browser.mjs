@@ -188,6 +188,7 @@ async function completeMode(page,mode){
  assert.equal(await retry.count(),0);
  assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆☆☆');
  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),beforeRetry);
+ await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
  assert.equal(await correct.isEnabled(),true);
  assert.equal(await page.locator('#choices .hint').count(),0);
  assert.equal(await page.locator('[data-count-hint]').count(),0);
