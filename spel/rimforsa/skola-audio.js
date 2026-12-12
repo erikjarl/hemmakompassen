@@ -1677,26 +1677,28 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   }catch{return fallback();}
  }
  function say(text,allowRecording=true){return start(text,allowRecording,null);}
- function start(text,allowRecording,skipPath){
+ function sayThen(text,done){return start(text,true,null,typeof done==='function'?done:null);}
+ function start(text,allowRecording,skipPath,done=null){
+  function complete(result){setActivity(false);if(done){const cb=done;done=null;cb(result);}}
   // Preserve music ducking while a failed full recording is replaced.
   reset(skipPath!==null);
-  if(muted){setActivity(false);onStatus('');return false;}
+  if(muted){onStatus('');complete('muted');return false;}
   const path=allowRecording&&schoolRecording(text,records);
-  if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>start(text,true,path),()=>setActivity(false));
+  if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>start(text,true,path,done),()=>complete('ended'));
   const segments=speechSegments(standaloneNumber(text)||text);
-  if(!segments.length){setActivity(false);return false;}
+  if(!segments.length){complete('failed');return false;}
   const available=listVoices();
   const segmentPaths=segments.map(s=>{
    const candidate=allowRecording&&typeof root.Audio==='function'&&s!==M_TOKEN?schoolRecording(s,records):null;
    return candidate===skipPath?null:candidate;
   });
-  if(segments.some((s,i)=>s!==M_TOKEN&&!segmentPaths[i])&&(!available.length||!root.SpeechSynthesisUtterance)){setActivity(false);onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');return false;}
+  if(segments.some((s,i)=>s!==M_TOKEN&&!segmentPaths[i])&&(!available.length||!root.SpeechSynthesisUtterance)){onStatus('Svensk lokal röst saknas. Prova ljudknappen igen eller be en vuxen hjälpa till.');complete('failed');return false;}
   const current=token,voice=resolveVoice(available,preferred)||available[0],speechRate=rate;
   // Start/resume on the user's gesture, but wait for the resume promise before playback.
   let clipReady=Promise.resolve(true);
   if(segments.includes(M_TOKEN)){try{const C=root.AudioContext||root.webkitAudioContext;if(C){clipContext=clipContext||new C();if(clipContext.state!=='running')clipReady=Promise.resolve(clipContext.resume()).then(()=>true,()=>false);}}catch{clipReady=Promise.resolve(false);}}
-  function failed(){if(current!==token)return;cancel();onStatus('Ljudet kunde inte spelas. Tryck på högtalaren för att prova igen.');}
-  function advance(index){if(current!==token)return;clearTimer();if(index+1<segments.length){const nextTimer=root.setTimeout(()=>{if(current!==token||timer!==nextTimer)return;timer=null;play(index+1);},PAUSE_MS);timer=nextTimer;}else setActivity(false);}
+  function failed(){if(current!==token)return;cancel();onStatus('Ljudet kunde inte spelas. Tryck på högtalaren för att prova igen.');complete('failed');}
+  function advance(index){if(current!==token)return;clearTimer();if(index+1<segments.length){const nextTimer=root.setTimeout(()=>{if(current!==token||timer!==nextTimer)return;timer=null;play(index+1);},PAUSE_MS);timer=nextTimer;}else complete('ended');}
   function playM(index){
    let usingFallback=false,finished=false;
    // Keep the identical recorded sound if Web Audio is unavailable or interrupted.
@@ -1743,7 +1745,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   }
   onStatus('');setActivity(true);return play(0);
  }
- return {say,cancel,configure,voices,selectedVoiceId,watchVoices,isSpeaking};
+ return {say,sayThen,cancel,configure,voices,selectedVoiceId,watchVoices,isSpeaking};
 }
 // Return a copy of the playable fixed lines, not the mutable manifest itself.
 function recordedLines(records=approvedRecordings){

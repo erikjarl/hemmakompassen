@@ -525,3 +525,16 @@ test('Monsterposten reuses recorded parcel words for all choices and successful 
  assert.ok(page.includes('newRun(Math.random,text=>!!LageSchoolAudio.recordingFor(text))'));
  assert.ok(page.includes('say(deliveredSpeech(t));'));
 });
+
+
+test('sayThen completes only on actual recorded end, mute or failure and ignores cancelled clips',()=>{
+ let clips=[],seq=0;const timers=new Map(),results=[];
+ class Audio{constructor(path){clips.push(this);}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+ const window={Audio,setTimeout:f=>{timers.set(++seq,f);return seq;},clearTimeout:id=>timers.delete(id)};
+ runInNewContext(source,{window});const audio=window.LageSchoolAudio.create();
+ audio.sayThen('Bra!',r=>results.push(r));assert.deepEqual(results,[]);const stale=clips.at(-1).onended;
+ audio.cancel();stale();assert.deepEqual(results,[]);
+ audio.sayThen('Bra!',r=>results.push(r));clips.at(-1).onended();assert.deepEqual(results,['ended']);
+ audio.configure({muted:true});audio.sayThen('Bra!',r=>results.push(r));assert.deepEqual(results,['ended','muted']);
+ audio.configure({});audio.sayThen('En okänd oinspelad fras.',r=>results.push(r));assert.deepEqual(results,['ended','muted','failed']);
+});
