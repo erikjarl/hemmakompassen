@@ -784,6 +784,18 @@
     notes.forEach((f,i)=>tone(f,t+i*.085,.15,.028,id==='frost-crown'||id==='moon-stone'?'sine':'triangle'));
   }
   // Gentle land-world jump and touchdown cues (separate from minigames).
+  // Ulrikas grotta: ljud för verkliga hopp, landningar och ljusgränser.
+  function caveCue(kind){
+    if(!enabled||hidden||!ctx||ctx.state!=='running'||scene!=='land')return;
+    const t=now()+.008;
+    switch(kind){
+      case 'jump':tone(262,t,.09,.024,'triangle');tone(392,t+.055,.16,.018,'sine');break;
+      case 'land':tone(131,t,.09,.030,'triangle');tone(98,t+.06,.15,.016,'sine');break;
+      case 'dark':tone(196,t,.17,.025,'sine');tone(147,t+.13,.23,.023,'triangle');tone(110,t+.28,.24,.018,'sine');break;
+      case 'lantern':tone(392,t,.13,.025,'triangle');tone(587,t+.10,.16,.022,'sine');tone(784,t+.22,.23,.020,'sine');break;
+      case 'light':tone(262,t,.13,.024,'triangle');tone(440,t+.11,.18,.020,'sine');break;
+    }
+  }
   function playerJump(landing=false){
     if(!enabled||hidden||!ctx||ctx.state!=='running'||scene!=='land')return;
     const t=now()+.008;
@@ -1128,5 +1140,5 @@
     return speak(letter==='M'?'Em.':(names[letter]||letter)+'.','letter',file,onComplete);
   }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
-  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,dragonFire,coffeeAttack,stampAttack,hornAttack,slokisAttack,electricAttack,hostileCoinAttack,duddaSpray,robotMotion,sleighCue,raceCue,trollCue,coin,hit,poop,victory,slideLaunch,slideLand,foodHeal,slideMilestone,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionComplete,collectionPower,playerJump,playerStep,helicopterHit,swimCue,echoCue,puzzleCue,footballCue,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
+  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,dragonFire,coffeeAttack,stampAttack,hornAttack,slokisAttack,electricAttack,hostileCoinAttack,duddaSpray,robotMotion,sleighCue,raceCue,trollCue,coin,hit,poop,victory,slideLaunch,slideLand,foodHeal,slideMilestone,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionComplete,collectionPower,playerJump,playerStep,helicopterHit,swimCue,echoCue,caveCue,puzzleCue,footballCue,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
 })(window);

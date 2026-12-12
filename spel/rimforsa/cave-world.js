@@ -26,6 +26,13 @@ const W=2880,H=320,FLOOR=254,VIEW=640,entrance={x:1005,y:169,radius:34};
 const gold=[230,550,850,1190,1510,1870,2230,2670].map((x,i)=>({x,id:'cave-'+i,y:FLOOR-25}));
 function nearEntrance(region,x,y,inCar,inHeli){return region==='west'&&!inCar&&!inHeli&&Math.hypot(x-entrance.x,y-entrance.y)<=entrance.radius;}
 function step(p,dt,direction,jump){dt=Math.max(0,Math.min(.05,dt));if(jump&&p.y>=FLOOR){p.vy=-340;}p.x=Math.max(24,Math.min(W-24,p.x+direction*175*dt));p.vy+=850*dt;p.y=Math.min(FLOOR,p.y+p.vy*dt);if(p.y===FLOOR)p.vy=0;if(direction)p.dir=direction;return p;}
+function caveMotionCues(before,after,lit){
+ const cues=[];
+ if(before.y>=FLOOR&&after.y<FLOOR)cues.push('jump');
+ else if(before.y<FLOOR&&after.y>=FLOOR)cues.push('land');
+ if(darkCave(before.x)!==darkCave(after.x))cues.push(darkCave(after.x)?(lit?'lantern':'dark'):'light');
+ return cues;
+}
 function nearbyGold(p){return gold.filter(c=>Math.abs(p.x-c.x)<24&&Math.abs(p.y-22-c.y)<25);}
 let collected=new Set();
 const caveTip='Gå åt sidorna, samla guld och hälsa på grottans djur och robotar. Piltangenter och mellanslag fungerar också.';
@@ -67,6 +74,6 @@ function paint(){let cam=Math.max(0,Math.min(W-VIEW,p.x-VIEW/2));g.imageSmoothin
  g.fillStyle='#161824dd';g.fillRect(12,82,60,22);g.fillRect(W-112,82,100,22);g.fillStyle='#f3dfb2';g.font='bold 12px sans-serif';g.fillText('← Ut',20,97);g.fillText('Tunnelns slut',W-105,97);
  if(loaded(sprite)){const row=p.dir<0?1:2,f=(held.size||pointers.size)?Math.floor(clock*8)%4:0;g.drawImage(sprite,f*56,row*56,56,56,Math.round(p.x)-28,Math.round(p.y)-56,56,56);}else{g.fillStyle='#e7c39b';g.fillRect(p.x-8,p.y-40,16,18);g.fillStyle='#c84f53';g.fillRect(p.x-9,p.y-22,18,22);}
  g.restore();if(darkCave(p.x))paintDark(g,VIEW,H,Math.round(p.x)-Math.round(cam),Math.round(p.y)-26,!!opts.hasLantern?.(),105);}
-function frame(now){if(!active)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!document.hidden){clock+=dt;const dir=Number(directionHeld(1))-Number(directionHeld(-1));const wasDark=darkCave(p.x);step(p,dt,dir,jump);jump=false;if(wasDark!==darkCave(p.x)){dialog.querySelector('[data-cave-tip]').textContent=darkCave(p.x)?(opts.hasLantern?.()?'Skogens lykta lyser!':'Kolsvart! Gå åt vänster eller tryck Ut till Ulrika. Hitta alla sex lyktdelar först.'):caveTip;}for(const c of nearbyGold(p)){if(collected.has(c.id))continue;const result=opts.onCoin(c.id);if(result==='earned'||result==='already'){refreshWallet();resetTip();if(result==='earned')opts.onSound?.();}else dialog.querySelector('[data-cave-tip]').textContent='Guldet kunde inte sparas. Prova igen.';}paint();}if(active)raf=root.requestAnimationFrame(frame);}
-root.RimforsaCave={start,close,isOpen:()=>active,refreshWallet,nearEntrance,step,nearbyGold,gold,entrance,W,H,FLOOR};
+function frame(now){if(!active)return;const dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(!document.hidden){clock+=dt;const dir=Number(directionHeld(1))-Number(directionHeld(-1));const before={x:p.x,y:p.y};const wasDark=darkCave(p.x);step(p,dt,dir,jump);jump=false;const crossed=wasDark!==darkCave(p.x),lit=crossed&&darkCave(p.x)&&!!opts.hasLantern?.();for(const kind of caveMotionCues(before,p,lit))root.RimforsaAudio?.caveCue?.(kind);if(crossed){dialog.querySelector('[data-cave-tip]').textContent=darkCave(p.x)?(lit?'Skogens lykta lyser!':'Kolsvart! Gå åt vänster eller tryck Ut till Ulrika. Hitta alla sex lyktdelar först.'):caveTip;}for(const c of nearbyGold(p)){if(collected.has(c.id))continue;const result=opts.onCoin(c.id);if(result==='earned'||result==='already'){refreshWallet();resetTip();if(result==='earned')opts.onSound?.();}else dialog.querySelector('[data-cave-tip]').textContent='Guldet kunde inte sparas. Prova igen.';}paint();}if(active)raf=root.requestAnimationFrame(frame);}
+root.RimforsaCave={start,close,isOpen:()=>active,refreshWallet,nearEntrance,step,nearbyGold,caveMotionCues,gold,entrance,W,H,FLOOR};
 })(typeof window!=='undefined'?window:globalThis);

@@ -430,3 +430,28 @@ test('Brobroiljo and Sistba have distinct attack cues even when an attack misses
   assert.ok(html.includes('const '+spec.snapshot+'=monsters.'+spec.id+'.pose;'));assert.ok(html.includes(spec.check+'('+spec.snapshot+');'));
  }
 });
+
+test('Ulrika cave cues follow actual movement and light boundary; respect sound controls',()=>{
+ const {audio,starts}=audioFixture();
+ const counts={jump:2,land:2,dark:3,lantern:3,light:2};
+ for(const k of Object.keys(counts)){let n=starts();audio.caveCue(k);assert.equal(starts(),n);}
+ audio.enable();
+ for(const [k,count] of Object.entries(counts)){let n=starts();audio.caveCue(k);assert.equal(starts()-n,count);}
+ let n=starts();audio.caveCue('unknown');assert.equal(starts(),n);
+ audio.setVisible(false);n=starts();for(const k of Object.keys(counts))audio.caveCue(k);assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();for(const k of Object.keys(counts))audio.caveCue(k);assert.equal(starts(),n);audio.disable();
+ const cave=readFileSync(new URL('../spel/rimforsa/cave-world.js',import.meta.url),'utf8'),window={};
+ vm.runInNewContext(cave,{window,Math});
+ const {caveMotionCues:check,FLOOR:f,step}=window.RimforsaCave;
+ for(const lit of [false,true])for(const x of [959,960,961])for(const xx of [959,960,961])for(const y of [f,f-1])for(const yy of [f,f-1]){
+  const expected=[];
+  if(y===f&&yy<f)expected.push('jump');else if(y<f&&yy===f)expected.push('land');
+  if((x>=960)!==(xx>=960))expected.push(xx>=960?(lit?'lantern':'dark'):'light');
+  assert.deepEqual(Array.from(check({x,y},{x:xx,y:yy},lit)),expected);
+ }
+ const p={x:100,y:f,vy:0,dir:1},events=[];
+ for(let i=0;i<60;i++){const before={...p};step(p,1/60,0,i===0||i===3);events.push(...check(before,p,false));}
+ assert.deepEqual(events,['jump','land']);
+ assert.ok(cave.includes('for(const kind of caveMotionCues(before,p,lit))root.RimforsaAudio?.caveCue?.(kind)'));
+ assert.match(html,/cave-world\.js\?v=\d+/);
+});
