@@ -561,3 +561,20 @@ test('School doorway cues are short, distinct and respect audio controls',()=>{
  closeSchoolPortal();assert.equal(dialog.open,false);
  assert.match(html,/schoolPortalDialog\.addEventListener\('close',\(\)=>\{[^\n]*audio\.schoolCue\?\.\('return'\)/);
 });
+
+test('Power expiration and recharge feedback occurs only at actual timer boundaries',()=>{
+ const {audio,starts}=audioFixture();
+ const ids=['frost-crown','sun-amulet'];
+ for(const id of ids){const n=starts();audio.powerTimerCue(id,'ready');assert.equal(starts(),n);}
+ audio.enable();for(const id of ids)for(const [kind,count] of [['expired',2],['ready',3],['bad',0]]){const n=starts();audio.powerTimerCue(id,kind);assert.equal(starts()-n,count);}
+ audio.setVisible(false);let n=starts();audio.powerTimerCue(ids[0],'ready');assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();audio.powerTimerCue(ids[1],'expired');assert.equal(starts(),n);audio.disable();
+ const body=html.slice(html.indexOf('function tickPowerTimers(dt){'),html.indexOf('let last=performance.now(),stepProgress=0'));
+ const remaining=[2,1],cooldown=[3,2],owned=[true,true],cues=[];
+ const c={powers:{remaining:id=>remaining[ids.indexOf(id)],cooldown:id=>cooldown[ids.indexOf(id)],tick:dt=>{for(let i=0;i<2;i++){remaining[i]=Math.max(0,remaining[i]-dt);cooldown[i]=Math.max(0,cooldown[i]-dt);}}},bag:{completedSet:id=>owned[ids.indexOf(id)]},audio:{powerTimerCue:(id,k)=>cues.push([id,k])}};
+ const tick=vm.runInNewContext(body+';tickPowerTimers',c);
+ tick(1);assert.deepEqual(cues,[[ids[1],'expired']]);
+ tick(1);assert.deepEqual(cues,[[ids[1],'expired'],[ids[0],'expired'],[ids[1],'ready']]);
+ owned[0]=false;tick(1);tick(1);assert.equal(cues.length,3);
+ assert.ok(html.includes('if(worldPlaying)tickPowerTimers(dt);'));
+});
