@@ -942,6 +942,19 @@
   }
   // Förskolans rutschkana: ett kort satsljud och en separat långhoppsfanfar.
   // Spelas endast från användargest respektive nytt intjänat bonusmynt.
+  // A food sound replaces the generic item-found cue after actual healing.
+  function foodHeal(kind,healed,full){
+    if(!enabled||hidden||!ctx||ctx.state!=='running'||!Number.isFinite(healed)||healed<=0)return;
+    const t=now()+.008;
+    if(kind==='pizza'){
+      tone(180,t,.08,.032,'triangle');tone(140,t+.09,.08,.027,'triangle');
+    }else if(kind==='ice'){
+      tone(660,t,.12,.021,'sine');tone(494,t+.08,.09,.024,'triangle');
+    }else return;
+    tone(523,t+.19,.12,.027,'sine');
+    if(healed>=2)tone(659,t+.28,.13,.025,'sine');
+    if(full)tone(784,t+.39,.21,.028,'triangle');
+  }
   function slideMilestone(kind){
     if(!enabled||hidden||!ctx||ctx.state!=='running')return;
     const t=now()+.008;
@@ -1096,5 +1109,5 @@
     return speak(letter==='M'?'Em.':(names[letter]||letter)+'.','letter',file,onComplete);
   }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
-  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,dragonFire,coffeeAttack,stampAttack,hornAttack,slokisAttack,electricAttack,hostileCoinAttack,duddaSpray,robotMotion,sleighCue,raceCue,trollCue,coin,hit,poop,victory,slideLaunch,slideLand,slideMilestone,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,swimCue,puzzleCue,footballCue,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
+  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,dragonFire,coffeeAttack,stampAttack,hornAttack,slokisAttack,electricAttack,hostileCoinAttack,duddaSpray,robotMotion,sleighCue,raceCue,trollCue,coin,hit,poop,victory,slideLaunch,slideLand,foodHeal,slideMilestone,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionPower,playerJump,playerStep,helicopterHit,swimCue,puzzleCue,footballCue,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
 })(window);
