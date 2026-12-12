@@ -11,6 +11,10 @@ const initialWords={"A":["apa","anka","arm"],"O":["ost","orm","oliv"],"M":["mus"
 // Local pictograms support the spoken word, without revealing its spelling.
 const initialPictures={"apa":"🐒","anka":"🦆","arm":"💪","ost":"🧀","orm":"🐍","oliv":"🫒","mus":"🐭","måne":"🌙","morot":"🥕","sol":"☀️","säl":"🦭","socka":"🧦","lampa":"💡","löv":"🍃","låda":"📦","ek":"🌳","eld":"🔥","ekorre":"🐿️","is":"🧊","igelkott":"🦔","isbjörn":"🐻‍❄️","ros":"🌹","räv":"🦊","ring":"💍","boll":"⚽","bil":"🚗","banan":"🍌","tåg":"🚂","tand":"🦷","tårta":"🎂","nos":"👃","nalle":"🧸","nöt":"🌰","uggla":"🦉","ugn":"♨️","ull":"🧶","fisk":"🐟","får":"🐑","fot":"🦶","ko":"🐄","katt":"🐈","kaka":"🍪","docka":"🪆","dörr":"🚪","drake":"🐉","gris":"🐖","groda":"🐸","gitarr":"🎸","hus":"🏠","hund":"🐕","hatt":"🎩","åsna":"🫏","åska":"⛈️","åker":"🌾","äpple":"🍎","älg":"🫎","ägg":"🥚","öra":"👂","öga":"👁️","ödla":"🦎","pil":"🏹","päron":"🍐","penna":"✏️","val":"🐋","varg":"🐺","vante":"🧤","jord":"🌍","juice":"🧃","jacka":"🧥","yxa":"🪓","yoghurt":"🥣","yngel":"🐟"};
 const initialAlphabet=alphabet.filter(letter=>Object.hasOwn(initialWords,letter.symbol));
+// Prefer locally recorded animal words in the actual game; retain the old word pool as fallback.
+const recordedInitialExamples=Object.freeze({"A":["apa","🐒"],"O":["orm","🐍"],"M":["mus","🐭"],"S":["säl","🦭"],"L":["lejon","🦁"],"E":["elefant","🐘"],"I":["igelkott","🦔"],"R":["räv","🦊"],"B":["björn","🐻"],"T":["tiger","🐅"],"N":["noshörning","🦏"],"U":["uggla","🦉"],"F":["fjäril","🦋"],"K":["katt","🐈"],"D":["delfin","🐬"],"G":["giraff","🦒"],"H":["hund","🐕"],"Å":["ål","🐟"],"Ä":["älg","🫎"],"Ö":["örn","🦅"],"P":["pingvin","🐧"],"V":["varg","🐺"],"J":["jaguar","🐆"],"Y":["yngel","🐟"]});
+// The first sound alone may not distinguish soft G/J or O/Å. Avoid those pairs in listening tasks.
+const initialSoundGroup=symbol=>({G:'J',Å:'O'}[symbol]||symbol);
 // Whole-word support when no unambiguous standalone recording is available.
 const soundExamples=Object.freeze({C:{word:'chinchilla',picture:'🐭'},G:{word:'giraff',picture:'🦒'},K:{word:'katt',picture:'🐈'},Q:{word:'quokka',picture:'🦘'},X:{word:'xylofon',picture:'🎵'}});
 const shuffle=(items,rng)=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -25,7 +29,7 @@ function choose(pool,previous,key,isNew,rng){
  const group=fresh.length&&review.length?(rng()<2/3?fresh:review):available;
  return group[Math.floor(rng()*group.length)]||available[0];
 }
-function question(mode,level=1,rng=Math.random,previous=null){
+function question(mode,level=1,rng=Math.random,previous=null,hasRecording=null){
  if(!['count','letter','compare','add','subtract','initial','case','quantity','equal','sequence','numberSound'].includes(mode))throw new Error('Unknown activity');
  const tier=Math.max(1,Math.min(mode==='letter'||mode==='initial'||mode==='case'?5:3,Math.floor(Number(level)||1)));
  if(mode==='numberSound'){
@@ -72,9 +76,11 @@ function question(mode,level=1,rng=Math.random,previous=null){
  if(mode==='initial'){
   const pool=initialAlphabet.slice(0,[3,5,8,16,24][tier-1]);
   const oldSize=tier>1?[3,5,8,16,24][tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>pool.indexOf(x)>=oldSize,rng);
-  const words=initialWords[target.symbol],word=words[Math.floor(rng()*words.length)]||words[0];
-  const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol),rng).slice(0,2)],rng).map(x=>x.symbol);
-  return {mode,target:target.symbol,options,word,picture:initialPictures[word],visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:initialQuestionIntro+' ... '+word+'. ... '+initialQuestionEnd,guide:initialQuestionIntro+' ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'. ... Titta på bokstaven och försök igen.',success:'Rätt! ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'.'};
+  const recorded=recordedInitialExamples[target.symbol];
+  const words=initialWords[target.symbol],useRecorded=!!(recorded&&typeof hasRecording==='function'&&hasRecording(recorded[0]+'.'));
+  const word=useRecorded?recorded[0]:(words[Math.floor(rng()*words.length)]||words[0]);
+  const options=shuffle([target,...shuffle(pool.filter(x=>x.symbol!==target.symbol&&initialSoundGroup(x.symbol)!==initialSoundGroup(target.symbol)),rng).slice(0,2)],rng).map(x=>x.symbol);
+  return {mode,target:target.symbol,options,word,picture:useRecorded?recorded[1]:initialPictures[word],visualPrompt:'Lyssna! Vilken bokstav kommer först?',prompt:initialQuestionIntro+' ... '+word+'. ... '+initialQuestionEnd,guide:initialQuestionIntro+' ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'. ... Titta på bokstaven och försök igen.',success:'Rätt! ... '+word+'. ... Det börjar med bokstaven: ... '+target.symbol+'.'};
  }
  if(mode==='compare'){
   const max=[3,5,10][tier-1],pairs=[];

@@ -475,3 +475,22 @@ test('Context-dependent letters reuse recorded whole-word help without changing 
  for(let i=0;i<5000;i++){const q=window.LageSchoolContent.question('letter',5,rng),word=examples[q.target];if(!word){assert.equal(q.word,undefined);continue;}seen.add(q.target);assert.equal(q.word,word);assert.ok(q.picture);assert.ok(!q.prompt.includes(word));assert.equal(api.phonemeRecording(q.target+'.'),null);const path=api.recordingFor(word+'.');assert.ok(path);for(const line of [q.guide,q.success,runInNewContext(modelLine+';message',{q})])assert.ok(api.speechSegments(line).some(x=>api.recordingFor(x)===path));}
  assert.equal(seen.size,5);
 });
+
+test('Initial-letter practice prefers existing recorded animal words for every supported letter',()=>{
+ const window={};runInNewContext(source,{window});runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});
+ const {recordingFor,speechSegments}=window.LageSchoolAudio,seen=new Set();let seed=39122;
+ const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const group=s=>({G:'J',Å:'O'}[s]||s);
+ for(let level=1;level<=5;level++)for(let i=0;i<1000;i++){
+  const q=window.LageSchoolContent.question('initial',level,rng,null,t=>!!recordingFor(t));
+  seen.add(q.target);assert.equal(q.word[0].toLocaleUpperCase('sv-SE'),q.target);assert.ok(q.picture);
+  assert.equal(q.options.length,3);assert.equal(new Set(q.options).size,3);
+  assert.equal(q.options.filter(s=>group(s)===group(q.target)).length,1);
+  const clip=recordingFor(q.word+'.');assert.ok(clip,q.word);
+  for(const message of [q.prompt,q.guide,q.success])assert.ok(speechSegments(message).some(s=>recordingFor(s)===clip));
+  const fallback=window.LageSchoolContent.question('initial',level,rng,null,()=>false);
+  assert.ok(fallback.picture);assert.equal(fallback.word[0].toLocaleUpperCase('sv-SE'),fallback.target);
+ }
+ assert.equal(seen.size,24);
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');assert.ok(ui.includes('text=>!!window.LageSchoolAudio?.recordingFor?.(text)'));
+});

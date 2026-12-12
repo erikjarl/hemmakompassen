@@ -126,7 +126,7 @@ function cueButton(text,style,label){
  cue.addEventListener('click',()=>{if(q)speak(questionSpeech||q.prompt);});return cue;
 }
 function makeQuestion(retry=false){
- if(!retry){q=LageSchoolContent.question(mode,progress.get(mode).level,Math.random,previous);previous=[...previous,q.key||q.target].slice(-2);}
+ if(!retry){q=LageSchoolContent.question(mode,progress.get(mode).level,Math.random,previous,text=>!!window.LageSchoolAudio?.recordingFor?.(text));previous=[...previous,q.key||q.target].slice(-2);}
  transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';$('repeatTask').hidden=true;next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
  const variant=Math.floor(Math.random()*3);
  $('round').textContent='Övning '+(round+1)+' av '+roundLimit;$('roundStars').textContent=roundStars(round);prompt.textContent=q.visualPrompt||q.prompt;
