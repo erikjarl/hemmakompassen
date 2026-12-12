@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=84"></script>
+<script src="./audio.js?v=85"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -1945,7 +1945,7 @@ function checkSistbaAttack(){
  walletAction(()=>{
   if(generation!==walletGeneration||region!=='bjorkdalen'||state.inCar||state.inHeli||!worldIsPlaying())return;
   if(!payCoins(1))return;
-  captureLandProgress();audio.coin();coinNoticeUntil=performance.now()+2200;
+  captureLandProgress();(typeof audio.monsterStatusCue==='function'?()=>audio.monsterStatusCue('coin-lost'):audio.coin)?.();coinNoticeUntil=performance.now()+2200;
   message.textContent='Sistba stal ett spelmynt! '+totalMoney()+' kvar.';
  })();return true;
 }
@@ -1998,7 +1998,7 @@ function checkHostileCoinAttackSound(previousPose){
 function checkNewMonsterAttack(){
  const slokis=monsters.takeSlokisAttack(),siso=monsters.takeSisoAttack(),leegoo=monsters.takeLeegooAttack(),coffee=monsters.takeKoppAttack(),impact=region==='angsbacken'?slokis:region==='kisa'?siso:region==='tallheden'?leegoo:region==='bjorkdalen'?coffee:false;
  if(!impact||state.inCar||state.inHeli||jumpHeight()>=5||!worldIsPlaying()||performance.now()<hurtUntil)return;
- if(impact==='sleep'){sleepUntil=performance.now()+1600;stop();coinNoticeUntil=sleepUntil;message.textContent='Slokis sövde Lage! Zzz…';return;}
+ if(impact==='sleep'){const alreadySleeping=performance.now()<sleepUntil;sleepUntil=performance.now()+1600;if(!alreadySleeping)audio.monsterStatusCue?.('sleep');stop();coinNoticeUntil=sleepUntil;message.textContent='Slokis sövde Lage! Zzz…';return;}
  const hit=game.touchHazard(impact==='stamp'?'leegoo-stamp':impact==='horn'?'siso-horn':impact==='coffee'?'kopp-coffee':'slokis-poison');if(!hit.damaged)return;
  audio.hit();updateLandHearts();hurtUntil=performance.now()+1500;
  const name=impact==='stamp'?'Leegoomonster':impact==='horn'?'Siso':impact==='coffee'?'Kopp':'Slokis';
@@ -3636,6 +3636,7 @@ function tick(now){
  jumpBtn.disabled=!worldPlaying||state.inCar||state.inHeli||jumpCooldown>0;
  if(worldPlaying){
   if(region==="rimforsa"){npcSystem.update(dt,state.x,state.y);syncWildNpcs();}
+  if(sleepUntil>0&&performance.now()>=sleepUntil){sleepUntil=0;audio.monsterStatusCue?.('wake');updateMessage();}
   if(performance.now()<sleepUntil){stop();message.textContent='Slokis sövde Lage! Zzz…';}
   let dx=(+keys.right)-(+keys.left),dy=(+keys.down)-(+keys.up);
   if(state.inHeli&&heliCrashTime>0){

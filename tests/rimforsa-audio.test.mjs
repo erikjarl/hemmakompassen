@@ -516,3 +516,22 @@ test('Portal arrival signals distinguish destinations and require a completed cr
  state.inCar=true;fuel=0;assert.equal(cross(1),false);fuel=1;next={region:'rimforsa',x:100,y:100};assert.equal(cross(1),true);
  assert.deepEqual(cues,[['rimforsa','ranch'],['ranch','alphabet'],['alphabet','ranch'],['ranch','rimforsa']]);
 });
+
+test('Actual monster status effects use distinct sounds with common audio controls',()=>{
+ const {audio,starts}=audioFixture();
+ const names=['sleep','wake','coin-lost'];
+ for(const k of names){const n=starts();audio.monsterStatusCue(k);assert.equal(starts(),n);}
+ audio.enable();for(const k of names){const n=starts();audio.monsterStatusCue(k);assert.equal(starts()-n,3);}
+ let n=starts();audio.monsterStatusCue('unknown');assert.equal(starts(),n);
+ audio.setVisible(false);n=starts();for(const k of names)audio.monsterStatusCue(k);assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();for(const k of names)audio.monsterStatusCue(k);assert.equal(starts(),n);audio.disable();
+ const cues=[];let time=100,impact='sleep';
+ const c={monsters:{takeSlokisAttack:()=>impact,takeSisoAttack:()=>false,takeLeegooAttack:()=>false,takeKoppAttack:()=>false},region:'angsbacken',state:{inCar:false,inHeli:false},jumpHeight:()=>0,worldIsPlaying:()=>true,performance:{now:()=>time},hurtUntil:0,sleepUntil:0,stop(){},coinNoticeUntil:0,message:{},audio:{monsterStatusCue:k=>cues.push(k)},updateMessage(){}};
+ const body=html.slice(html.indexOf('function checkNewMonsterAttack(){'),html.indexOf('function checkBrobroiljoAttack(){'));
+ const attack=vm.runInNewContext(body+';checkNewMonsterAttack',c);
+ const wake=html.split('\n').find(l=>l.includes("sleepUntil>0&&performance.now()>=sleepUntil"));
+ const checkWake=vm.runInNewContext('(function(){'+wake+'})',c);
+ attack();time=200;attack();assert.deepEqual(cues,['sleep']);time=1799;checkWake();assert.deepEqual(cues,['sleep']);time=1800;checkWake();checkWake();assert.deepEqual(cues,['sleep','wake']);
+ c.state.inCar=true;attack();assert.deepEqual(cues,['sleep','wake']);
+ assert.match(html,/if\(!payCoins\(1\)\)return;\s*captureLandProgress\(\);[^\n]*monsterStatusCue\('coin-lost'\)/);
+});
