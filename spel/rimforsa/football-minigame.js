@@ -46,7 +46,7 @@ function install(){
  root.document.addEventListener('visibilitychange',()=>{if(root.document.hidden)clearKeys();});
  overlay.querySelector('[data-kick]').addEventListener('click',()=>kick());
  for(const aimButton of overlay.querySelectorAll('[data-aim]'))aimButton.addEventListener('click',()=>kick(aimButton.dataset.aim));
- overlay.querySelector('[data-reset]').addEventListener('click',()=>{clearKeys();goals=kicks=saves=0;goalFlash=saveFlash=0;resetPositions();status.textContent='Mål: 0 · Skott: 0 · Majas räddningar: 0';render();});
+ overlay.querySelector('[data-reset]').addEventListener('click',()=>{clearKeys();goals=kicks=saves=0;goalFlash=saveFlash=0;resetPositions();status.textContent='Mål: 0 · Skott: 0 · Majas räddningar: 0';footballCue('start');render();});
  overlay.querySelector('[data-close]').addEventListener('click',close);
  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
  root.document.addEventListener('keydown',e=>{
@@ -179,6 +179,10 @@ function updateWallet(){
  const amount=getWalletBalance?Number(getWalletBalance()):0;
  overlay.querySelector('[data-wallet]').textContent='🪙 Huvudkartans plånbok: '+(Number.isFinite(amount)?Math.max(0,Math.floor(amount)):0)+' mynt';
 }
+function footballCue(kind){
+ const audio=root.RimforsaAudio;
+ if(typeof audio?.footballCue==='function')audio.footballCue(kind);
+}
 function kick(aim='straight'){ 
  if(!overlay||overlay.hidden)return false;
  const distance=Math.hypot(player.x-ball.x,player.y-ball.y);
@@ -247,9 +251,10 @@ function frame(time){
  }
 
  const drag=Math.pow(.988,dt*60);ball.vx*=drag;ball.vy*=drag;
- if(ball.y<142){ball.y=142;ball.vy=Math.abs(ball.vy)*.58;}
- if(ball.y>265){ball.y=265;ball.vy=-Math.abs(ball.vy)*.58;}
- if(ball.x<43){ball.x=43;ball.vx=Math.abs(ball.vx)*.58;}
+ let wallImpact=false;
+ if(ball.y<142){wallImpact ||= ball.vy < -80;ball.y=142;ball.vy=Math.abs(ball.vy)*.58;}
+ if(ball.y>265){wallImpact ||= ball.vy > 80;ball.y=265;ball.vy=-Math.abs(ball.vy)*.58;}
+ if(ball.x<43){wallImpact ||= ball.vx < -80;ball.x=43;ball.vx=Math.abs(ball.vx)*.58;}
  if(ball.x>425&&ball.y>165&&ball.y<251&&ball.vx>0){
   goals++;goalFlash=1.15;
   const results=[];
@@ -262,7 +267,10 @@ function frame(time){
   status.textContent='MÅL! Lage och Maja firar! '+goals+' mål på '+kicks+' skott.'+(earned?' +'+earned+' mynt till huvudkartan!':'')+(results.includes('error')?' Mynt kunde inte sparas. Gör ett nytt mål för att försöka igen.':!earned?' Målbonusarna är redan hämtade.':'');
   if(root.RimforsaAudio&&root.RimforsaAudio.footballGoal)root.RimforsaAudio.footballGoal();
   ball.x=205;ball.y=205;ball.vx=ball.vy=0;player.x=115;player.y=215;
- }else if(ball.x>424){ball.x=424;ball.vx=-Math.abs(ball.vx)*.58;}
+ }else{
+  if(ball.x>424){wallImpact ||= ball.vx > 80;ball.x=424;ball.vx=-Math.abs(ball.vx)*.58;}
+  if(wallImpact)footballCue('wall');
+ }
  goalFlash=Math.max(0,goalFlash-dt);
  saveFlash=Math.max(0,saveFlash-dt);
  render();raf=root.requestAnimationFrame(frame);
@@ -274,6 +282,7 @@ function start(options){
  clearKeys();resetPositions();goals=kicks=saves=0;goalFlash=saveFlash=0;status.textContent='Mål: 0 · Skott: 0 · Majas räddningar: 0';updateWallet();
  overlay.hidden=false;last=0;
  if(root.RimforsaAudio&&root.RimforsaAudio.setScene)root.RimforsaAudio.setScene('preschool');
+ footballCue('start');
  overlay.querySelector('[data-kick]').focus();raf=root.requestAnimationFrame(frame);return true;
 }
 function close(){
