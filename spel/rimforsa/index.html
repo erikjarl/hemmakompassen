@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=74"></script>
+<script src="./audio.js?v=75"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -1305,6 +1305,10 @@ for(const b of echoDialog.querySelectorAll('[data-echo]'))b.addEventListener('cl
 function closeEcho(){if(!echoDialog.open)return;stop();echoDialog.close();state.nearKey=null;updateMessage();interact.focus({preventScroll:true});}
 document.getElementById('echoExit').addEventListener('click',closeEcho);
 echoDialog.addEventListener('cancel',e=>{e.preventDefault();closeEcho();});
+function playPuzzleCue(kind){
+ if(typeof audio.puzzleCue==='function')audio.puzzleCue(kind);
+ else if(['complete','crystal','room','pair','sort'].includes(kind))audio.coin?.();
+}
 const squirrelGame=window.RimforsaSquirrelStore,squirrelDialog=document.getElementById('squirrelStore'),squirrelItem=document.getElementById('squirrelItem');
 let squirrelState=squirrelGame.fresh();
 function squirrelArt(i){
@@ -1316,7 +1320,7 @@ function squirrelArt(i){
  ][i];
  for(const [d,fill] of shapes){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('fill',fill);p.setAttribute('stroke','#64452f');p.setAttribute('stroke-width','1.5');svg.append(p);}return svg;
 }
-const squirrelButtons=squirrelGame.kinds.map((kind,i)=>{const b=document.createElement('button');b.type='button';b.dataset.squirrel=String(i);b.className='smallBtn';b.style.cssText='min-height:84px;min-width:0;display:grid;justify-items:center;align-content:center;gap:2px;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation';b.addEventListener('click',()=>{if(!squirrelDialog.open)return;const next=squirrelGame.sort(squirrelState,i);if(next===squirrelState)return;squirrelState=next;renderSquirrel();if(next.feedback==='correct')audio.coin?.();if(next.won)document.getElementById('squirrelRestart').focus();});document.getElementById('squirrelBaskets').append(b);return b;});
+const squirrelButtons=squirrelGame.kinds.map((kind,i)=>{const b=document.createElement('button');b.type='button';b.dataset.squirrel=String(i);b.className='smallBtn';b.style.cssText='min-height:84px;min-width:0;display:grid;justify-items:center;align-content:center;gap:2px;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation';b.addEventListener('click',()=>{if(!squirrelDialog.open)return;const next=squirrelGame.sort(squirrelState,i);if(next===squirrelState)return;squirrelState=next;renderSquirrel();playPuzzleCue(next.won?'complete':next.feedback==='correct'?'sort':'retry');if(next.won)document.getElementById('squirrelRestart').focus();});document.getElementById('squirrelBaskets').append(b);return b;});
 function renderSquirrel(){
  const s=squirrelState;document.getElementById('squirrelStatus').textContent=s.won?'Alla tolv fynd ligger i rätt korg! Ekorren tackar dig.':s.index+'/12 sorterade. '+(s.feedback==='retry'?'Prova en annan korg!':s.feedback==='correct'?'Rätt! Här kommer nästa fynd.':'Välj rätt korg.');
  squirrelItem.replaceChildren();
@@ -1330,7 +1334,7 @@ document.getElementById('squirrelExit').addEventListener('click',closeSquirrel);
 squirrelDialog.addEventListener('cancel',e=>{e.preventDefault();closeSquirrel();});
 const butterflyGame=window.RimforsaButterflyRoom,butterflyDialog=document.getElementById('butterflyRoom'),butterflyBoard=document.getElementById('butterflyBoard');
 let butterflyState=butterflyGame.fresh();
-const butterflyCells=Array.from({length:12},(_,i)=>{const b=document.createElement('button');b.type='button';b.dataset.butterfly=String(i);b.style.cssText='min-width:0;min-height:0;border:2px solid #71563c;border-radius:5px;padding:0;display:grid;place-items:center;touch-action:manipulation;cursor:pointer';b.addEventListener('click',()=>{if(!butterflyDialog.open)return;const next=butterflyGame.flip(butterflyState,i);if(next===butterflyState)return;const matched=next.matched!==butterflyState.matched;butterflyState=next;renderButterflies();if(matched)audio.coin?.();});butterflyBoard.append(b);return b;});
+const butterflyCells=Array.from({length:12},(_,i)=>{const b=document.createElement('button');b.type='button';b.dataset.butterfly=String(i);b.style.cssText='min-width:0;min-height:0;border:2px solid #71563c;border-radius:5px;padding:0;display:grid;place-items:center;touch-action:manipulation;cursor:pointer';b.addEventListener('click',()=>{if(!butterflyDialog.open)return;const next=butterflyGame.flip(butterflyState,i);if(next===butterflyState)return;const matched=next.matched!==butterflyState.matched;butterflyState=next;renderButterflies();playPuzzleCue(next.won?'complete':matched?'pair':next.open.length===2?'retry':'card');});butterflyBoard.append(b);return b;});
 function renderButterflies(){
  const s=butterflyState;
  document.getElementById('butterflyStatus').textContent=s.won?'Du hittade alla sex fjärilspar!':butterflyGame.count(s)+'/6 par hittade'+(s.open.length===2?' – olika fjärilar, prova igen!':s.open.length===1?' – välj ett kort till.':' – vänd ett kort.');
@@ -1346,7 +1350,7 @@ document.getElementById('butterflyExit').addEventListener('click',closeButterfli
 butterflyDialog.addEventListener('cancel',e=>{e.preventDefault();closeButterflies();});
 const lampGame=window.RimforsaLampChamber,lampDialog=document.getElementById('lampChamber'),lampBoard=document.getElementById('lampBoard');
 let lampState=lampGame.fresh();
-const lampCells=Array.from({length:9},(_,n)=>{const b=document.createElement('button');b.type='button';b.dataset.lamp=String(n);b.style.cssText='min-width:0;min-height:0;border:2px solid #987a4d;border-radius:4px;padding:0;display:grid;place-items:center;touch-action:manipulation;cursor:pointer';b.addEventListener('click',()=>{if(!lampDialog.open)return;const next=lampGame.press(lampState,n);if(next===lampState)return;lampState=next;renderLamps();if(next.mask===lampGame.all)audio.coin?.();});lampBoard.append(b);return b;});
+const lampCells=Array.from({length:9},(_,n)=>{const b=document.createElement('button');b.type='button';b.dataset.lamp=String(n);b.style.cssText='min-width:0;min-height:0;border:2px solid #987a4d;border-radius:4px;padding:0;display:grid;place-items:center;touch-action:manipulation;cursor:pointer';b.addEventListener('click',()=>{if(!lampDialog.open)return;const next=lampGame.press(lampState,n);if(next===lampState)return;lampState=next;renderLamps();playPuzzleCue(next.won?'complete':next.mask===lampGame.all?'room':'lamp');});lampBoard.append(b);return b;});
 function renderLamps(){const complete=lampState.mask===lampGame.all;
  document.getElementById('lampStatus').textContent=lampState.won?'Du tände alla lyktor i tre rum!':('Rum '+(lampState.round+1)+'/3 · '+lampGame.count(lampState)+'/9 lyktor'+(complete?' – rummet är klart!':''));
  document.getElementById('lampNext').hidden=!complete||lampState.won;
@@ -1380,7 +1384,7 @@ function renderStone(){
   if(player){const p=document.createElement('span');const row={down:0,left:1,right:2,up:3}[stoneState.dir];p.style.cssText='position:absolute;width:85%;max-width:56px;aspect-ratio:1;background:url(./lage-sprites.png) 0 '+(row*100/3)+'%/400% 400%;image-rendering:pixelated;pointer-events:none';b.append(p);}
  });
 }
-function stoneMove(next){if(!stoneDialog.open||next===stoneState)return;const before=stoneState;stoneState=next;renderStone();if(next.mask!==before.mask||next.won)audio.coin?.();}
+function stoneMove(next){if(!stoneDialog.open||next===stoneState)return;const before=stoneState;stoneState=next;renderStone();playPuzzleCue(next.won?'complete':next.mask!==before.mask?'crystal':'stone-step');}
 function openStone(){if(!worldIsPlaying()||!stoneTrail.near(region,state.x,state.y,state.inCar,state.inHeli))return false;stop();stoneState=stoneTrail.fresh();renderStone();stoneDialog.showModal();document.getElementById('stoneRestart').focus();return true;}
 function closeStone(){if(!stoneDialog.open)return;stop();stoneDialog.close();state.nearKey=null;updateMessage();interact.focus({preventScroll:true});}
 document.getElementById('stoneRestart').addEventListener('click',()=>{if(stoneDialog.open){stoneState=stoneTrail.fresh();renderStone();}});
