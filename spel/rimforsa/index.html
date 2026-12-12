@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=69"></script>
+<script src="./audio.js?v=70"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -1918,6 +1918,11 @@ function checkSistbaAttack(){
   captureLandProgress();audio.coin();coinNoticeUntil=performance.now()+2200;
   message.textContent='Sistba stal ett spelmynt! '+totalMoney()+' kvar.';
  })();return true;
+}
+function checkDragonFireSound(before,after){
+ if(region!=='rimforsa'||!worldIsPlaying()||after.away||Math.hypot(after.x-state.x,after.y-state.y)>300)return;
+ if(after.warning&&!before.warning)audio.dragonFire?.('warning');
+ if(after.shots.some(s=>!before.shots.some(old=>old.id===s.id)))audio.dragonFire?.('launch');
 }
 function checkWaterRobotSound(id,previousPose){
  const m=monsters.getMonster(id);
@@ -3714,8 +3719,9 @@ function tick(now){
   helicopter.update(dt);
   updateIce(dt);
   collectDragonTreasure();
+ const dragonBefore=dragon.snapshot();
  const dragonDanger=dragon.update(dt,state.x,state.y,helicopter.position,!state.inCar&&!state.inHeli&&!boatState.active,state.inHeli);
- const ds=dragon.snapshot();syncWildNpcs();
+ const ds=dragon.snapshot();checkDragonFireSound(dragonBefore,ds);syncWildNpcs();
  audio.setDragonNearby(!ds.away&&(dragonDanger||Math.hypot(ds.x-state.x,ds.y-state.y)<ds.proximity));
  if(heliRegion===region&&heliCrashTime===0&&dragon.strikeObject(helicopter.position.x,helicopter.position.y,28,state.inHeli?previousHeli:null)){
   const wasFlying=state.inHeli;
