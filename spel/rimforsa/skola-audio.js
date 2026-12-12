@@ -1421,8 +1421,18 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/pearl-controls.wav",
+    "text": "Simma med pilarna eller tryck på en ruta bredvid dykaren.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/pearl-delivered.wav",
     "text": "Bra! Antal pärlor levererade.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/pearl-down.wav",
+    "text": "Simma ned.",
     "reviewed": true
   },
   {
@@ -1433,6 +1443,31 @@ const approvedRecordings=Object.freeze([
   {
     "file": "school-audio/pearl-home.wav",
     "text": "Simma hem till ubåten!",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/pearl-left.wav",
+    "text": "Simma åt vänster.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/pearl-more.wav",
+    "text": "Samla så här många pärlor till.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/pearl-remaining.wav",
+    "text": "Antal pärlor kvar:",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/pearl-right.wav",
+    "text": "Simma åt höger.",
+    "reviewed": true
+  },
+  {
+    "file": "school-audio/pearl-up.wav",
+    "text": "Simma upp.",
     "reviewed": true
   },
   {
