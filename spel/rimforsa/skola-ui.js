@@ -91,7 +91,7 @@ $('schoolOverview').addEventListener('toggle',()=>{if($('schoolOverview').open)r
 refreshSchoolOverview();
 // A phase owns its completion callback. Replays replace it; stale callbacks cannot advance a question.
 let phase=null,phaseTimer=null,phaseEpoch=0;
-let modelSpeech='';
+let modelSpeech='',pausedPhase=null;
 const lockedControls=new Set();
 function lockIntro(){exercise.setAttribute('aria-busy','true');for(const b of exercise.querySelectorAll('button:not(#homeButton):not(#repeat):not(#next)')){if(!b.disabled){b.disabled=true;lockedControls.add(b);}}}
 function unlockIntro(){for(const b of lockedControls)b.disabled=false;lockedControls.clear();exercise.removeAttribute('aria-busy');}
@@ -104,10 +104,10 @@ function speakQuestion(text){questionSpeech=text;speak(text);}
 function speakTask(text){taskSpeech=text;speakQuestion(text);}
 function repeatTask(){if(!q||solved||!taskSpeech)return false;speak(taskSpeech);return true;}
 $('repeatTask').addEventListener('click',repeatTask);
-function showHome(){clearPhase();paused=false;$('schoolResume').hidden=true;const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
+function showHome(){clearPhase();pausedPhase=null;paused=false;$('schoolResume').hidden=true;const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
 function pauseRound(){
  if(!q||!mode||exercise.hidden)return;
- clearPhase();audio.cancel();paused=true;exercise.hidden=true;finish.hidden=true;home.hidden=false;
+ pausedPhase=phase;clearPhase();audio.cancel();paused=true;exercise.hidden=true;finish.hidden=true;home.hidden=false;
  const resume=$('schoolResume'),name=schoolOverviewModes.find(([activity])=>activity===mode)?.[1]||'Övningen';
  resume.hidden=false;resume.textContent='▶️ Fortsätt: '+name+' · '+(round+1)+' av '+roundLimit;
  resume.setAttribute('aria-label','Fortsätt '+name+', fråga '+(round+1)+' av '+roundLimit);
@@ -116,7 +116,7 @@ function pauseRound(){
 function resumeRound(){
  if(!paused||!q||!mode)return;
  paused=false;$('schoolResume').hidden=true;home.hidden=true;finish.hidden=true;exercise.hidden=false;
- repeat.focus();if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion);else runPhase(questionSpeech||q.prompt,'intro',()=>{});
+ const saved=pausedPhase;pausedPhase=null;repeat.focus();if(saved)runPhase(saved.text,saved.kind,saved.after);else if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion);else runPhase(questionSpeech||q.prompt,'intro',()=>{});
 }
 $('schoolResume').addEventListener('click',resumeRound);
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
@@ -340,7 +340,7 @@ function answer(option,button){
  solved=true;modelSpeech='';$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();questionSpeech=[q.success,modelSpeech].filter(Boolean).join(' ... ');if(typeof button.animate==='function'&&!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))button.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:480});runPhase(questionSpeech,'success',advanceQuestion);
 }
 function showFinish(){clearPhase();audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishSurprise').hidden=!surpriseSubject;$('finishAgain').focus();speak(finishMessage());}
-function start(activity,subject=null){clearPhase();paused=false;$('schoolResume').hidden=true;audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
+function start(activity,subject=null){clearPhase();pausedPhase=null;paused=false;$('schoolResume').hidden=true;audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
 $('finishAgain').addEventListener('click',()=>{if(mode)start(mode,surpriseSubject);});$('finishSurprise').addEventListener('click',()=>{if(mode&&surpriseSubject&&!finish.hidden)start(suggestedActivity(Math.random,surpriseSubject,mode),surpriseSubject);});$('finishHome').addEventListener('click',showHome);$('finishListen').addEventListener('click',()=>speak(finishMessage()));
 $('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('numberSoundStart').addEventListener('click',()=>start('numberSound'));$('homeButton').addEventListener('click',pauseRound);
 $('listenHome').addEventListener('click',()=>speak(schoolWelcomeSpeech));
