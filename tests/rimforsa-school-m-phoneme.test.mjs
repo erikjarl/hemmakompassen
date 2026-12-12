@@ -552,3 +552,26 @@ test('Bridge auto progression waits for speech and crossing, handles stale callb
  phase.playPhase('Bra!',()=>advances++,1200);callbacks[1]('muted');assert.equal([...timers.values()][0].ms,1200);[...timers.values()][0].fn();assert.equal(advances,1);
  phase.playPhase('Bra!',()=>advances++,1200);callbacks[2]('failed');assert.equal(advances,1);assert.equal(nodes.next.hidden,false);
 });
+
+
+test('Ordinary school questions, guidance and feedback reuse saved Google audio across levels',()=>{
+ const window={};runInNewContext(source,{window});
+ runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});
+ const audio=window.LageSchoolAudio,content=window.LageSchoolContent;
+ const modes=['count','quantity','numberSound','sequence','letter','case','initial','compare','equal','add','subtract'];
+ let checked=0;
+ for(const mode of modes)for(let level=1;level<=3;level++)for(let seed=1;seed<=35;seed++){
+  let state=seed*1009+level;
+  const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+  const q=content.question(mode,level,random,[],t=>!!audio.recordingFor(t));
+  for(const field of ['prompt','guide','success']){
+   assert.equal(typeof q[field],'string',mode+' '+field);
+   for(const segment of audio.speechSegments(q[field])){
+    if(segment==='[[phoneme-m]]')continue; // separately tested embedded Google-derived /m/ clip
+    assert.ok(audio.phonemeRecording(segment)||audio.recordingFor(segment),mode+' level '+level+' '+field+': '+segment);
+   }
+   checked++;
+  }
+ }
+ assert.equal(checked,3465);
+});
