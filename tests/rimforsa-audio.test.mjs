@@ -495,3 +495,24 @@ test('Car stall and towing cues respect sound controls and distinguish actual re
  assert.ok(html.includes('(audio.carOutOfFuel||audio.fuelEmpty)?.()'));
  assert.ok(html.includes('function enterCar(){if(state.inCar||state.inHeli)return false;'));
 });
+
+test('Portal arrival signals distinguish destinations and require a completed crossing',()=>{
+ const {audio,starts}=audioFixture();
+ const cases=[['rimforsa','ranch',3],['ranch','alphabet',4],['ranch','rimforsa',2],['kisa','south',2],['ranch','ranch',0],['','ranch',0],['ranch',null,0]];
+ for(const [a,b] of cases){const n=starts();audio.portalArrival(a,b);assert.equal(starts(),n);}
+ audio.enable();for(const [a,b,count] of cases){const n=starts();audio.portalArrival(a,b);assert.equal(starts()-n,count);}
+ audio.setVisible(false);let n=starts();audio.portalArrival('rimforsa','ranch');assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();audio.portalArrival('ranch','alphabet');assert.equal(starts(),n);audio.disable();
+ const body=html.slice(html.indexOf('function crossSouthPortal('),html.indexOf('let last=performance.now(),stepProgress=0'));
+ const cues=[],state={inCar:false,inHeli:false,x:100,y:100};
+ let next=null,fuel=1;
+ const c={region:'rimforsa',state,alphabetWorld:{crossing:()=>next},ranch:{crossing:()=>null},carDrive:{canDrive(){}},extendedSouthEnabled:false,sodra:{crossing:()=>null},southReady:false,south:null,penReturnRoute:false,ranchVisitId:null,carFuel:{snapshot:()=>({level:fuel})},heliFuel:{snapshot:()=>({level:fuel})},heliCrashTime:0,carRegion:'rimforsa',heliRegion:'rimforsa',helicopter:{position:{}},canStand:()=>true,monsters:{cross(){}},clearPath(){},cancelJump(){},coinNoticeUntil:0,canvas:{width:100,height:100},W:1000,H:1000,audio:{setDragonNearby(){},portalArrival:(a,b)=>cues.push([a,b])},dragon:{pauseAttacks(){}},iceShots:[],updateMessage(){}};
+ for(const k of ['copper','silver','elf','moss','vass','gran','fox','birch','heath','meadow','forest','west','kisa'])c[k]=null;
+ const cross=vm.runInNewContext(body+';crossSouthPortal',c);
+ assert.equal(cross(1),false);assert.equal(cross(0),false);assert.deepEqual(cues,[]);
+ next={region:'ranch',x:200,y:200};assert.equal(cross(1),true);
+ next={region:'alphabet',x:300,y:300};assert.equal(cross(0,1),true);
+ next={region:'ranch',x:200,y:200};assert.equal(cross(0,-1),true);
+ state.inCar=true;fuel=0;assert.equal(cross(1),false);fuel=1;next={region:'rimforsa',x:100,y:100};assert.equal(cross(1),true);
+ assert.deepEqual(cues,[['rimforsa','ranch'],['ranch','alphabet'],['alphabet','ranch'],['ranch','rimforsa']]);
+});

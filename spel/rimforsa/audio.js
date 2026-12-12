@@ -1059,6 +1059,13 @@
   }
   // Kort originalsyntetiserad välkomstfanfar vid en ny ort i regionutflykten.
   // Enbart vid första ankomst, aldrig på automatisk flikåterkomst.
+  // Short destination signals, distinct from selecting a route on the map.
+  function portalArrival(from,to){
+    if(!enabled||hidden||!ctx||ctx.state!=='running'||scene!=='land'||typeof from!=='string'||typeof to!=='string'||!from||!to||from===to)return;
+    const t=now()+.008;
+    const notes=to==='alphabet'?[523.25,659.25,783.99,1046.5]:to==='ranch'?[392,493.88,587.33]:to==='rimforsa'?[392,523.25]:[293.66,440];
+    notes.forEach((f,i)=>tone(f,t+i*.085,.15,.020,i===notes.length-1?'sine':'triangle'));
+  }
   function regionArrival(){
     if(!enabled||hidden||!ctx||ctx.state!=='running')return;
     const t=now()+.01;
@@ -1166,5 +1173,5 @@
     return speak(letter==='M'?'Em.':(names[letter]||letter)+'.','letter',file,onComplete);
   }
   function status(){return {enabled,available:!!AudioCtor,contextState:ctx?ctx.state:'not-created',recoveryNeeded,clock:ctx?ctx.currentTime:0,scene,hidden,sceneStarted,playingMusic:musicInterval!==null,playingWaves:!!waves,playingEngine:!!engine,playingCarEngine:!!carEngine,playingRotor:!!rotor,heliActive,carActive,dragonNearby,monsterThreat,monsterMusicMix};}
-  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,dragonFire,coffeeAttack,stampAttack,hornAttack,slokisAttack,electricAttack,hostileCoinAttack,duddaSpray,robotMotion,sleighCue,raceCue,trollCue,coin,hit,poop,victory,slideLaunch,slideLand,foodHeal,slideMilestone,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,carOutOfFuel,carRecovered,boatGrounding,boatOutOfFuel,regionArrival,carEnter,itemFound,collectionComplete,collectionPower,playerJump,playerStep,helicopterCue,helicopterHit,swimCue,echoCue,caveCue,puzzleCue,footballCue,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
+  root.RimforsaAudio={enable,disable,toggle,resumeFromGesture,setScene,setBoatSpeed,setCarActive,setCarSpeed,setHeliActive,setDragonNearby,setMonsterDistance,hypnosisCue,iceShoot,dragonIceHit,dragonFire,coffeeAttack,stampAttack,hornAttack,slokisAttack,electricAttack,hostileCoinAttack,duddaSpray,robotMotion,sleighCue,raceCue,trollCue,coin,hit,poop,victory,slideLaunch,slideLand,foodHeal,slideMilestone,slideCharge,slideLongJump,sharkBump,purchase,purchaseDenied,fuelFill,fuelEmpty,carOutOfFuel,carRecovered,boatGrounding,boatOutOfFuel,portalArrival,regionArrival,carEnter,itemFound,collectionComplete,collectionPower,playerJump,playerStep,helicopterCue,helicopterHit,swimCue,echoCue,caveCue,puzzleCue,footballCue,footballKick,footballSave,footballGoal,boatTreasure,npcTalk,bagOpen,bagClose,fuelStationEnter,mapOpen,boatLaunch,potatoSale,carExit,bagClear,newHunt,boatRetry,gameOver,shopEnter,mapClose,boatReturn,shopExit,routeSelected,routeBlocked,potatoPlant,potatoHarvest,speak,speakLetter,stopSpeech,setVisible,status};
 })(window);
