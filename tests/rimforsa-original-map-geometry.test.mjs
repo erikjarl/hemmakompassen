@@ -77,3 +77,13 @@ test('Rimforsa–Helvetets portar map button starts a real bidirectional portal 
  assert.ok(html.includes("document.getElementById('goPortal').addEventListener('click',routeToSouthPortal);"));
  assert.ok(html.includes("document.getElementById('goPortal').hidden=!southReady||!['rimforsa','south'].includes(region);"));
 });
+
+
+test('Björkstugan and Tolvmannabacken destinations have 12px clearance and direct road access',()=>{
+ for(const [g,id] of [[w.RimforsaBirchWorld,'cottage'],[w.RimforsaKisaWorld,'bike']]){
+  const p=g.landmarks[id];
+  for(let dx=-12;dx<=12;dx++)for(let dy=-12;dy<=12;dy++)assert.ok(g.canStand(p.x+dx,p.y+dy),p.label+' clearance '+dx+','+dy);
+  const road=typeof g.roadX==='function'?{x:g.roadX(p.y),y:p.y}:{x:p.x,y:g.roadY(p.x)};
+  assert.ok(straight(g,road,p),p.label+' direct route');
+ }
+});
