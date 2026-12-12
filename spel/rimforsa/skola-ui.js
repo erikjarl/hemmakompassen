@@ -89,15 +89,21 @@ function refreshSchoolOverview(){
 }
 $('schoolOverview').addEventListener('toggle',()=>{if($('schoolOverview').open)refreshSchoolOverview();});
 refreshSchoolOverview();
-function speak(text){audio.say(text);}
+// A phase owns its completion callback. Replays replace it; stale callbacks cannot advance a question.
+let phase=null,phaseTimer=null,phaseEpoch=0;
+function clearPhase(){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}phase=null;}
+function runPhase(text,kind,after){clearPhase();const current={text,kind,after},epoch=phaseEpoch;phase=current;next.hidden=true;audio.sayThen(text,result=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;if(result==='failed'){next.textContent='Fortsätt utan ljud';next.hidden=false;return;}phaseTimer=setTimeout(()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;clearPhase();after();},result==='muted'?700:900);});}
+function replayPhase(text){if(!phase)return false;const {kind,after}=phase;runPhase(text||phase.text,kind,after);return true;}
+function advanceQuestion(){if(!solved||!q||paused)return;if(++round>=roundLimit)showFinish();else makeQuestion();}
+function speak(text){if(phase&&phase.kind==='success'){replayPhase(text);return;}if(phase&&phase.kind==='intro')return;audio.say(text);}
 function speakQuestion(text){questionSpeech=text;speak(text);}
 function speakTask(text){taskSpeech=text;speakQuestion(text);}
 function repeatTask(){if(!q||solved||!taskSpeech)return false;speak(taskSpeech);return true;}
 $('repeatTask').addEventListener('click',repeatTask);
-function showHome(){paused=false;$('schoolResume').hidden=true;const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
+function showHome(){clearPhase();paused=false;$('schoolResume').hidden=true;const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
 function pauseRound(){
  if(!q||!mode||exercise.hidden)return;
- audio.cancel();paused=true;exercise.hidden=true;finish.hidden=true;home.hidden=false;
+ clearPhase();audio.cancel();paused=true;exercise.hidden=true;finish.hidden=true;home.hidden=false;
  const resume=$('schoolResume'),name=schoolOverviewModes.find(([activity])=>activity===mode)?.[1]||'Övningen';
  resume.hidden=false;resume.textContent='▶️ Fortsätt: '+name+' · '+(round+1)+' av '+roundLimit;
  resume.setAttribute('aria-label','Fortsätt '+name+', fråga '+(round+1)+' av '+roundLimit);
@@ -106,7 +112,7 @@ function pauseRound(){
 function resumeRound(){
  if(!paused||!q||!mode)return;
  paused=false;$('schoolResume').hidden=true;home.hidden=true;finish.hidden=true;exercise.hidden=false;
- (solved?next:repeat).focus();speak(questionSpeech||q.prompt);
+ repeat.focus();if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion);else runPhase(questionSpeech||q.prompt,'intro',()=>{});
 }
 $('schoolResume').addEventListener('click',resumeRound);
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
@@ -126,6 +132,7 @@ function cueButton(text,style,label){
  cue.addEventListener('click',()=>{if(q)speak(questionSpeech||q.prompt);});return cue;
 }
 function makeQuestion(retry=false){
+ clearPhase();
  if(!retry){q=LageSchoolContent.question(mode,progress.get(mode).level,Math.random,previous,text=>!!window.LageSchoolAudio?.recordingFor?.(text));previous=[...previous,q.key||q.target].slice(-2);}
  transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';$('repeatTask').hidden=true;next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
  const variant=Math.floor(Math.random()*3);
@@ -161,7 +168,7 @@ function makeQuestion(retry=false){
   objects.append(cueButton(q.cue,'case-cue quantity-cue','Lyssna på talet '+q.cue+' och frågan'));
  }else if(q.mode==='case'){objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstav att matcha: '+q.cue);objects.append(cueButton(q.cue,'case-cue','Lyssna på frågan om stor och liten bokstav'));}else{objects.setAttribute('role','group');objects.setAttribute('aria-label','Lyssna på bokstaven');objects.append(cueButton('👂','word-picture letter-listen','Lyssna på bokstaven igen'));}
  for(const option of q.options){const b=document.createElement('button');b.type='button';b.className='answer';b.dataset.option=option;if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){b.classList.add('basket');const count=q.mode==='compare'?q.groups[option==='left'?0:1]:Number(option);b.setAttribute('aria-label',q.mode==='equal'?(count===1?'ett päron':count+' päron'):q.mode==='quantity'?fruitLabel(count):(option==='left'?'Vänster':'Höger')+' korg, '+fruitLabel(count));for(let i=0;i<count;i++){const fruit=document.createElement('span');fruit.textContent=q.mode==='equal'?'🍐':'🍎';fruit.setAttribute('aria-hidden','true');b.append(fruit);}if(count===0)b.append(emptyBasket());else b.dataset.layout=groupLayout(choices.children.length+1,variant);}else b.textContent=q.mode==='case'&&!q.lowerCue?option.toLocaleLowerCase('sv-SE'):option;b.addEventListener('click',()=>answer(option,b));choices.append(b);}
- speakTask(q.prompt);
+ taskSpeech=q.prompt;questionSpeech=q.prompt;runPhase(activityDescriptions[q.mode]+' ... '+q.prompt,'intro',()=>{});
 }
 function fruitLabel(n){return n===0?'noll äpplen':n===1?'ett äpple':n+' äpplen';}
 function emptyBasket(){const empty=document.createElement('span');empty.className='empty-basket';empty.textContent='🧺';empty.setAttribute('aria-label','Tom korg');return empty;}
@@ -324,12 +331,12 @@ function showSequenceModel(){
  model.append(line,speaker);model.addEventListener('click',()=>speak(message));feedback.append(model);
 }
 function answer(option,button){
- if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
+ if(phase||solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
- solved=true;$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();next.hidden=false;next.textContent=round===roundLimit-1?'⭐ Klart!':'➡️ Nästa';speakQuestion(q.success);
+ solved=true;$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();questionSpeech=q.success;if(typeof button.animate==='function'&&!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))button.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:480});runPhase(q.success,'success',advanceQuestion);
 }
-function showFinish(){audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishSurprise').hidden=!surpriseSubject;$('finishAgain').focus();speak(finishMessage());}
-function start(activity,subject=null){paused=false;$('schoolResume').hidden=true;audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
+function showFinish(){clearPhase();audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishSurprise').hidden=!surpriseSubject;$('finishAgain').focus();speak(finishMessage());}
+function start(activity,subject=null){clearPhase();paused=false;$('schoolResume').hidden=true;audio.cancel();mode=activity;surpriseSubject=subject;previous=[];round=0;roundLimit=sessionLength;home.hidden=true;finish.hidden=true;exercise.hidden=false;makeQuestion();}
 $('finishAgain').addEventListener('click',()=>{if(mode)start(mode,surpriseSubject);});$('finishSurprise').addEventListener('click',()=>{if(mode&&surpriseSubject&&!finish.hidden)start(suggestedActivity(Math.random,surpriseSubject,mode),surpriseSubject);});$('finishHome').addEventListener('click',showHome);$('finishListen').addEventListener('click',()=>speak(finishMessage()));
 $('countStart').addEventListener('click',()=>start('count'));$('letterStart').addEventListener('click',()=>start('letter'));$('compareStart').addEventListener('click',()=>start('compare'));$('addStart').addEventListener('click',()=>start('add'));$('subtractStart').addEventListener('click',()=>start('subtract'));$('initialStart')?.addEventListener('click',()=>start('initial'));$('equalStart').addEventListener('click',()=>start('equal'));$('quantityStart').addEventListener('click',()=>start('quantity'));$('caseStart').addEventListener('click',()=>start('case'));$('sequenceStart').addEventListener('click',()=>start('sequence'));$('numberSoundStart').addEventListener('click',()=>start('numberSound'));$('homeButton').addEventListener('click',pauseRound);
 $('listenHome').addEventListener('click',()=>speak(schoolWelcomeSpeech));
@@ -337,6 +344,8 @@ const adventureDescriptions=Object.freeze({"pearlDivers":"Välkommen till pärld
 $('adventureListen')?.addEventListener('click',()=>speak('Välj ett äventyr! Du kan dyka efter pärlor, gå i bokstavsskogen, mata monster, åka tåg, leta skatter, rädda monster, trolla med bokstäver, dela ut post eller tända lyktor. Om du vill kan jag välja ett äventyr åt dig. ... Du kan också bygga tal och väcka robotar i Talfabriken. Tryck på högtalaren bredvid ett äventyr för att höra mer.'));
 document.querySelectorAll('[data-adventure-preview]').forEach(button=>button.addEventListener('click',()=>{const description=adventureDescriptions[button.dataset.adventurePreview];if(description)speak(description);}));
 $('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(document.querySelectorAll('#adventures .adventure-feature'));if(links.length){audio.cancel();location.href=links[Math.floor(Math.random()*links.length)].href;}});
-repeat.addEventListener('click',()=>{if(q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!solved)return;if(++round>=roundLimit)showFinish();else makeQuestion();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.cancel();});window.addEventListener('pagehide',()=>audio.cancel());
+repeat.addEventListener('click',()=>{if(!replayPhase()&&q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
+// Prevent input from interrupting the opening instructions, but keep home and repeat available.
+exercise.addEventListener('click',event=>{if(phase?.kind==='intro'&&!event.target.closest('#homeButton,#repeat,#next')){event.preventDefault();event.stopImmediatePropagation();}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.cancel();if(phase){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}}}else if(phase&&!paused)replayPhase();});window.addEventListener('pagehide',()=>{audio.cancel();if(phase){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}}});
 })();
