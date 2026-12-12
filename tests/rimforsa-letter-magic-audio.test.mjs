@@ -11,8 +11,8 @@ test('Letter magic success feedback reuses the recorded Swedish example words',(
  const model=new Function(def+'\n'+fn+'\nreturn {letters,examples,magicSuccessSpeech};')();
  for(const letter of model.letters){
   assert.equal(model.examples[letter][0].toUpperCase(),letter);
-  const parts=api.speechSegments(model.magicSuccessSpeech(letter));assert.equal(parts.length,5);
+  const parts=api.speechSegments(model.magicSuccessSpeech(letter));assert.equal(parts.length,4);
   for(const part of parts){if(letter==='M'&&part===api.speechSegments('em.')[0])continue;assert.ok(api.recordingFor(part),part);}
  }
- assert.match(html,/speak\(magicSuccessSpeech\(t.target\)\)/);
+ assert.match(html,/playPhase\(magicSuccessSpeech\(t.target\),advanceRound\)/);
 });

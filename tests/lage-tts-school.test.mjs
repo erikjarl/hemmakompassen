@@ -55,7 +55,10 @@ test('Reusable letter and initial-word prompts match generated questions and pre
   const word=window.LageSchoolContent.question('initial',level,rng);
   assert.deepEqual(window.LageSchoolAudio.speechSegments(word.prompt),[intro('initial-question-intro'),word.word+'.',intro('initial-question-end')]);
   const letter=window.LageSchoolContent.question('letter',level,rng);
-  assert.deepEqual(window.LageSchoolAudio.speechSegments(letter.prompt),[intro('letter-question'),letter.target==='M'?'[[phoneme-m]]':letter.target+'.']);
+  const examples={C:'chinchilla',G:'giraff',K:'katt',Q:'quokka',X:'xylofon'};
+  const expected=[intro('letter-question'),letter.target==='M'?'[[phoneme-m]]':letter.target+'.'];
+  if(examples[letter.target])expected.push(intro('initial-question-intro'),examples[letter.target]+'.');
+  assert.deepEqual(window.LageSchoolAudio.speechSegments(letter.prompt),expected);
  }
 });
 

@@ -907,7 +907,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL LETTER MAGIC / CRYSTALS / RETRY / RETURN',name);
   await page.locator('#treasureHunt').tap();await page.waitForURL('**/skola-skattjakt.html');
   if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  await page.locator('#start').tap();
+  assert(await page.locator('#start').isHidden());
+  await page.waitForFunction(()=>!document.getElementById('open').disabled);
   const treasureTargets=[];
   for(let i=0;i<5;i++){
    const target=Number(await page.locator('#goal').textContent());treasureTargets.push(target);
@@ -927,7 +928,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Lägg tillbaka/);
    await page.locator('#undo').tap();assert.equal(Number(await page.locator('#count').textContent()),target);
    await page.locator('#open').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('open')));
-   await page.locator('#next').tap();
+   assert(await page.locator('#next').isHidden());
+   if(i<4)await page.waitForFunction(()=>!document.getElementById('open').disabled);
   }
   assert.equal(new Set(treasureTargets).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
   assert.equal(await page.locator('#count').textContent(),'0');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Treasure horizontal overflow');
