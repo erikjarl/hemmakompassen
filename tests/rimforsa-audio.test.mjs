@@ -455,3 +455,25 @@ test('Ulrika cave cues follow actual movement and light boundary; respect sound 
  assert.ok(cave.includes('for(const kind of caveMotionCues(before,p,lit))root.RimforsaAudio?.caveCue?.(kind)'));
  assert.match(html,/cave-world\.js\?v=\d+/);
 });
+
+test('Helicopter cues play on actual takeoff, landing and emergency only',()=>{
+ const {audio,starts}=audioFixture();
+ const counts={takeoff:3,land:3,emergency:4};
+ for(const k of Object.keys(counts)){let n=starts();audio.helicopterCue(k);assert.equal(starts(),n);}
+ audio.enable();
+ for(const [k,count] of Object.entries(counts)){let n=starts();audio.helicopterCue(k);assert.equal(starts()-n,count);}
+ let n=starts();audio.helicopterCue('unknown');assert.equal(starts(),n);
+ audio.setVisible(false);n=starts();for(const k of Object.keys(counts))audio.helicopterCue(k);assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();for(const k of Object.keys(counts))audio.helicopterCue(k);assert.equal(starts(),n);audio.disable();
+ const body=html.split('\n').filter(l=>l.startsWith('function enterHeli(')||l.startsWith('function landHeli(')).join('\n');
+ const cues=[],state={inHeli:false,inCar:false,x:0,y:0};
+ let fuel=0,exit=null,walkable=true;
+ const c={state,heliCrashTime:0,region:'kisa',heliFuel:{snapshot:()=>({level:fuel})},bag:{has:()=>false},message:{},cancelJump(){},stop(){},helicopter:{position:{x:10,y:20},setAirborne(){},reset(){}},audio:{setHeliActive(){},fuelEmpty(){},helicopterCue:k=>cues.push(k)},nearbyExit:()=>exit,canStand:()=>walkable,coinNoticeUntil:0,updateMessage(){}};
+ const {enterHeli,landHeli}=vm.runInNewContext(body+';({enterHeli,landHeli})',c);
+ enterHeli();assert.deepEqual(cues,[]);fuel=5;state.inCar=true;enterHeli();assert.deepEqual(cues,[]);state.inCar=false;
+ enterHeli();enterHeli();assert.deepEqual(cues,['takeoff']);
+ walkable=false;landHeli();walkable=true;landHeli();assert.deepEqual(cues,['takeoff']);
+ exit={x:20,y:30};landHeli();landHeli();assert.deepEqual(cues,['takeoff','land']);
+ enterHeli();c.heliCrashTime=1;landHeli();assert.deepEqual(cues,['takeoff','land','takeoff']);
+ exit=null;landHeli(true);landHeli(true);assert.deepEqual(cues,['takeoff','land','takeoff','emergency']);
+});
