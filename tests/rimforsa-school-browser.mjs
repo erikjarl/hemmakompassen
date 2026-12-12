@@ -974,7 +974,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL MONSTER RESCUE / BRIDGES / RETRY / RETURN',name);
   await page.locator('#monsterPost').tap();await page.waitForURL('**/skola-monsterpost.html');
   if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  await page.locator('#start').tap();
+  assert(await page.locator('#start').isHidden());
+  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   const postLetters=[];
   for(let i=0;i<5;i++){
    const letter=await page.locator('#letter').textContent();postLetters.push(letter);
@@ -992,7 +993,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await page.locator('#choices .hint').getAttribute('data-word'),target);
    await page.locator('#choices [data-word="'+target+'"]').tap();await page.locator('#compare').tap();assert.equal(await page.locator('#comparison').getAttribute('aria-label'),'Samma bokstav');await page.locator('#deliver').tap();
    assert(await page.locator('#scene').evaluate(el=>el.classList.contains('delivered')));
-   await page.locator('#next').tap();
+   assert(await page.locator('#next').isHidden());
+   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
   assert.equal(new Set(postLetters).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
   assert(await page.locator('#deliver').isDisabled());

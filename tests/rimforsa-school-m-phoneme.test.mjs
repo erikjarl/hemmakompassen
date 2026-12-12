@@ -523,7 +523,7 @@ test('Monsterposten reuses recorded parcel words for all choices and successful 
   for(const t of fallback.tasks){assert.equal(t.target[0].toUpperCase(),t.letter);assert.ok(t.options.some(([w])=>w===t.target));}
  }
  assert.ok(page.includes('newRun(Math.random,text=>!!LageSchoolAudio.recordingFor(text))'));
- assert.ok(page.includes('say(deliveredSpeech(t));'));
+ assert.ok(page.includes('playPhase(deliveredSpeech(t),advanceRound,750)'));
 });
 
 
