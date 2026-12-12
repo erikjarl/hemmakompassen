@@ -100,8 +100,10 @@ function question(mode,level=1,rng=Math.random,previous=null,hasRecording=null){
  }
  const pool=mode==='count'?Array.from({length:[3,5,10][tier-1]+(tier===3?1:0)},(_,i)=>({symbol:String(i+(tier===3?0:1)),name:String(i+(tier===3?0:1))})):alphabet.slice(0,[3,5,8,16,29][tier-1]);
  const prior=tier>1?(mode==='count'?[3,5,10]:[3,5,8,16,29])[tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>mode==='count'?(Number(x.symbol)===0||Number(x.symbol)>prior):pool.indexOf(x)>=prior,rng);
- // V/W and S/Z share recorded sounds. Never ask a child to distinguish identical audio.
- const soundGroup=symbol=>({W:'V',Z:'S'}[symbol]||symbol);
+ // V/W and S/Z share recordings. G (giraff), Q (quokka) and X (xylofon)
+ // also have context words with initial sounds shared by J, K and S respectively.
+ // Do not present these as competing answers to a listening question.
+ const soundGroup=symbol=>({W:'V',Z:'S',X:'S',G:'J',Q:'K'}[symbol]||symbol);
  const distractors=pool.filter(x=>x.symbol!==target.symbol&&(mode!=='letter'||soundGroup(x.symbol)!==soundGroup(target.symbol)));
  const options=shuffle([target,...shuffle(distractors,rng).slice(0,2)],rng).map(x=>x.symbol);
  const count=mode==='count'?Number(target.symbol):0;
