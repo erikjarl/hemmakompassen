@@ -371,6 +371,9 @@ async function highNumberSound(page){
   await page.reload({waitUntil:'load'});
   await page.evaluate(target=>{let i=0;Math.random=()=>i++===0?.1:target===0?0:.99;},target);
   await page.locator('#numberSoundStart').tap();
+  await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await page.locator('#repeat').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
   assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),names[target]+'.');
   assert.equal(await page.locator('.number-sound-model').count(),0);
