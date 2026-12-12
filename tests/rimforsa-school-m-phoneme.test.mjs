@@ -594,3 +594,33 @@ test('Treasure correction, pearl navigation and all factory numbers use existing
  }
  for(let n=0;n<100;n++)covered(word(n)+'.');
 });
+
+
+test('Train, magic, rescue, restaurant and forest sampled speech remains recorded',()=>{
+ const window={};runInNewContext(source,{window});
+ const audio=window.LageSchoolAudio;
+ const get=name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+ const extract=(html,name)=>{const line=html.split('\n').find(l=>l.startsWith('function '+name+'('));assert.ok(line,name);return line;};
+ let checked=0;
+ const cover=t=>{checked++;for(const segment of audio.speechSegments(t))if(segment!=='[[phoneme-m]]')assert.ok(audio.recordingFor(segment)||audio.phonemeRecording(segment),segment);};
+ const train=runInNewContext(extract(get('taltaget'),'sequenceSpeech')+';sequenceSpeech');
+ for(let n=0;n<10;n++)for(let gap=0;gap<3;gap++)for(const reveal of [false,true])cover(train({values:[n,n+1,n+2],gap},reveal));
+ const magicPage=get('bokstavsmagi'),letters=magicPage.split('\n').find(l=>l.startsWith('const letters='));
+ const magic=runInNewContext(letters+'\n'+extract(magicPage,'magicSuccessSpeech')+';({magicSuccessSpeech,letters,names})');
+ for(const id of magic.letters){
+  cover(magic.magicSuccessSpeech(id));cover('Vilken bokstav hör du? ... '+magic.names[id]+'.');
+  cover('Prova igen. Lyssna på bokstaven: ... '+magic.names[id]+'.');cover('Titta på den lysande bokstaven. ... '+magic.names[id]+'.');
+ }
+ const bridge=runInNewContext(['bridgeQuestion','bridgeHint','bridgeSpeech'].map(n=>extract(get('monsterraddning'),n)).join('\n')+';({bridgeQuestion,bridgeHint,bridgeSpeech})');
+ for(let base=1;base<=5;base++)for(let missing=1;missing<=5;missing++)for(const fn of Object.values(bridge))cover(fn({base,missing},'Bobo'));
+ for(let n=1;n<=10;n++){
+  cover(n+'. ... Lägg maten på tallriken.');cover('Lägg till så här många: ... '+n+'.');cover('Ta bort så här många: ... '+n+'.');
+ }
+ cover('Mums! Tack! Precis rätt antal!');
+ for(const name of ['A','O','em','ess','ell']){
+  cover('Vilken bokstav hör du? ... '+name+'. ... Gå fram till den bokstaven och plocka upp den. Lämna den hos trollkarlen.');
+  cover('Här är bokstaven: ... '+name+'.');cover('Du bär bokstaven: ... '+name+'.');
+  cover('Ja! Det är bokstaven: ... '+name+'.');cover('Prova en annan bokstav. Sök: ... '+name+'.');
+ }
+ assert.equal(checked,211);
+});
