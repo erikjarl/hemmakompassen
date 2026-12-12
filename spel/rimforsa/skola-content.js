@@ -102,8 +102,10 @@ function question(mode,level=1,rng=Math.random,previous=null,hasRecording=null){
  const prior=tier>1?(mode==='count'?[3,5,10]:[3,5,8,16,29])[tier-2]:0,target=choose(pool,previous,x=>x.symbol,x=>mode==='count'?(Number(x.symbol)===0||Number(x.symbol)>prior):pool.indexOf(x)>=prior,rng);
  // V/W and S/Z share recordings. G (giraff), Q (quokka) and X (xylofon)
  // also have context words with initial sounds shared by J, K and S respectively.
+ // Short E/Ä and O/Å can also be difficult to distinguish. Keep those
+ // pairs apart in listening tasks, without removing any letter as a target.
  // Do not present these as competing answers to a listening question.
- const soundGroup=symbol=>({W:'V',Z:'S',X:'S',G:'J',Q:'K'}[symbol]||symbol);
+ const soundGroup=symbol=>({W:'V',Z:'S',X:'S',G:'J',Q:'K',Ä:'E',Å:'O'}[symbol]||symbol);
  const distractors=pool.filter(x=>x.symbol!==target.symbol&&(mode!=='letter'||soundGroup(x.symbol)!==soundGroup(target.symbol)));
  const options=shuffle([target,...shuffle(distractors,rng).slice(0,2)],rng).map(x=>x.symbol);
  const count=mode==='count'?Number(target.symbol):0;

@@ -459,7 +459,7 @@ test('W and Z reuse Swedish V and S sounds without replacing alphabet names',()=
 
 test('Sound questions avoid shared recordings and confusable initial context sounds',()=>{
  const window={};runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});
- const group=s=>({W:'V',Z:'S',X:'S',G:'J',Q:'K'}[s]||s);let seed=21983;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const group=s=>({W:'V',Z:'S',X:'S',G:'J',Q:'K',Ä:'E',Å:'O'}[s]||s);let seed=21983;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const seen=new Set();for(let level=1;level<=5;level++)for(let i=0;i<1000;i++){
   const q=window.LageSchoolContent.question('letter',level,rng);seen.add(q.target);
   assert.equal(q.options.length,3);assert.equal(new Set(q.options).size,3);assert.ok(q.options.includes(q.target));assert.equal(q.options.filter(s=>group(s)===group(q.target)).length,1);
