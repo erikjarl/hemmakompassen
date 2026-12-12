@@ -35,11 +35,11 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Högsta prioritet
 
-- [ ] **SKOLA-FLODE-02 – Google TTS och automatiskt lärospelsflöde.** Taltåget, Bokstavsmagi, Skattjakten, Monsterräddningen och Monsterrestaurangen ändrade. Monsterräddningens sju saknade fasta repliker enligt avslutningsnotis ska ingå i nästa genomförbara Google-batch efter kontroll av tidigare resultat. Google-batch med 9 nya repliker genererad men 15 segment; råfil 16637050710 sparad. Offlineåtervinning startad via lage-tts-recover-dec12-nine.yml; kontrollera verkligt resultat och integrerade filer före ny generering, ingen ny API-retry. Kvar: alla andra delspel och vanliga övningar, fortsatt fullständig inventering av samtliga faktiska repliker, batchintegration av saknade Google-klipp, mobil/autoplaytest samt synkroniserad animation och ljud. Avsluta inte förrän samtliga delspel har verifierats.
+- [ ] **SKOLA-FLODE-02 – Google TTS och automatiskt lärospelsflöde.** Taltåget, Bokstavsmagi, Skattjakten, Monsterräddningen, Monsterrestaurangen och Bokstavsskogen ändrade. Monsterräddningens sju saknade fasta repliker beställda i en ny batch; verifiera resultat. Tidigare 9-frasbatch: offlineåtervinning 49023057417 success, 7 integrerade, två ersatta i spelkod med befintliga repliker; råfil 16637050710 sparad, ingen ny API-retry. Kvar: alla andra delspel och vanliga övningar, fortsatt fullständig inventering av samtliga faktiska repliker, batchintegration av saknade Google-klipp, mobil/autoplaytest samt synkroniserad animation och ljud. Avsluta inte förrän samtliga delspel har verifierats.
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Monsterrestaurangen och offlineåtervinning.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Bokstavsskogen och sju brofraser.**
 
 **NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – inventera saknade Google TTS-frågor och bygg vidare i övriga lärospel.**
 
@@ -63,7 +63,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-12 – SKOLA-FLODE-02: Monsterrestaurangen öppnar direkt, spelar intro och beställning före aktiva kontroller, automatisk nästa gäst efter feedback och 1600 ms för animation, felreserv/repris, paus och reduced motion. Beställningen använder tal + befintlig tallriksfras, mattyp och namn syns i bild/text men sägs inte längre; retry använder befintliga generella lägg-till/ta-bort-klipp. 12 unika kontrollfraser/tal matchar Google-katalogen. Syntax och uppdaterad browserkontrakt, fysisk mobil ej testad. Tidigare 9-frasbatch 49021308816 gav 15 segment; råfil artifact 16637050710 bevarad. Ny offline-alignering med medium Whisper, exakta unika ordmatchningar, tre tystnadströsklar, hash och manifest, utan ny Google-generering; endast säkert avgränsade fraser integreras. Monsterräddningens sju saknade fasta repliker fortfarande köade. Förra Pages/assets success, bred UI failure. Inkorg ett otydligt pending, inga accepted.
+**Senaste avslutningsnotis:** 2026-12-12 – SKOLA-FLODE-02: Bokstavsskogen direktstart med Google-intro, fråga före kontroller, automatisk nästa uppdrag efter feedback + 900 ms, felreserv/repris, paus, bokstavshopp, reduced motion. 8 fasta repliker katalogmatchade; två ej återvunna skogsfraser ersatta av befintlig bär-/korrektfras (visuell lämna-instruktion kvar). Offlineåtervinning 49023057417 success, sju av nio Google-klipp integrerade på main, totalt 316; forest-give/forest-delivered ej säkert avgränsade, ingen retry. Sju nya brofraser verifierat saknade och beställda i en separat batch. Syntax verifierad, browserkontrakt uppdaterat, aktuell CI/Pages/mobil ej verifierad. Förra Pages/assets/start success, bred UI failure. Inkorg ett otydligt pending, inga accepted.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 

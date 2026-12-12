@@ -1086,7 +1086,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL PEARL DIVERS / MOVEMENT / COUNT / RETURN',name);
   await page.locator('#letterForest').tap();await page.waitForURL('**/skola-bokstavsskogen.html');
   if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  await page.locator('#start').tap();
+  assert(await page.locator('#start').isHidden());
+  await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
   const forestLetters=[];
   for(let i=0;i<5;i++){
    const target=await page.locator('#goal').textContent();forestLetters.push(target);
@@ -1112,9 +1113,9 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     assert.equal(await page.locator('#carry').textContent(),tile.id);
     await page.locator('#action').tap();
     if(tile.id!==target){assert.equal(await page.locator('#carry').textContent(),'–');assert(await page.locator('#next').isHidden());}
-    else await waitVisible(page.locator('#next'));
+    else {assert(await page.locator('#next').isHidden());assert(await page.locator('#play').evaluate(el=>el.classList.contains('delivered')));}
    }
-   await page.locator('#next').tap();
+   if(i<4)await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
   }
   assert.equal(new Set(forestLetters).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
   assert.equal(await page.locator('#carry').textContent(),'–');

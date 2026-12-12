@@ -5,6 +5,13 @@ import {createHash} from 'node:crypto';
 import {requestBody,audioBlock,validateWav,schoolMinimumSeconds} from './lage-tts-sample.mjs';
 import {splitBatchWav} from './lage-tts-split.mjs';
 export const entries=Object.freeze([
+  ["bridge-intent","Monstret vill gå över bron."],
+  ["bridge-base","Antal plankor som redan finns:"],
+  ["bridge-total","Antal plankor som behövs totalt:"],
+  ["bridge-missing","Hur många saknas?"],
+  ["bridge-cross","Monstret kan gå över!"],
+  ["bridge-hint","Titta på luckorna. Antal plankor som saknas:"],
+  ["bridge-retry","Prova igen. Räkna luckorna i bron."],
   ["forest-here","Här är bokstaven:"],
   ["forest-give","Lämna bokstaven till trollkarlen."],
   ["forest-delivered","Bra! Trollkarlen fick bokstaven:"],
