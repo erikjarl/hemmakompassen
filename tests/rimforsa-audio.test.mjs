@@ -477,3 +477,21 @@ test('Helicopter cues play on actual takeoff, landing and emergency only',()=>{
  enterHeli();c.heliCrashTime=1;landHeli();assert.deepEqual(cues,['takeoff','land','takeoff']);
  exit=null;landHeli(true);landHeli(true);assert.deepEqual(cues,['takeoff','land','takeoff','emergency']);
 });
+
+test('Car stall and towing cues respect sound controls and distinguish actual recovery',()=>{
+ const {audio,starts}=audioFixture();
+ const names=['carOutOfFuel','carRecovered'];
+ for(const k of names){const n=starts();audio[k]();assert.equal(starts(),n);}
+ audio.enable();for(const k of names){const n=starts();audio[k]();assert.equal(starts()-n,3);}
+ audio.setVisible(false);let n=starts();for(const k of names)audio[k]();assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();for(const k of names)audio[k]();assert.equal(starts(),n);audio.disable();
+ const body=html.slice(html.indexOf('function exitCar(){'),html.indexOf('// Bensinstationen:'));
+ const cues=[],state={inCar:true,x:100,y:100,dir:'right'},carPos={};let exit=null;
+ const c={state,carPos,carDrive:{HOME:{x:10,y:20}},parkedCarDir:'right',nearbyExit:()=>exit,audio:{setCarSpeed(){},setCarActive(){},carExit:()=>cues.push('exit'),carRecovered:()=>cues.push('recovered')},updateMessage(){},message:{}};
+ const leave=vm.runInNewContext(body+';exitCar',c);
+ assert.equal(leave(),true);assert.equal(leave(),false);assert.deepEqual(cues,['recovered']);
+ state.inCar=true;exit={x:100,y:100};assert.equal(leave(),true);assert.deepEqual(cues,['recovered','exit']);
+ assert.ok(html.includes('if(previousFuel>0&&carFuel.snapshot().level<=0)'));
+ assert.ok(html.includes('(audio.carOutOfFuel||audio.fuelEmpty)?.()'));
+ assert.ok(html.includes('function enterCar(){if(state.inCar||state.inHeli)return false;'));
+});

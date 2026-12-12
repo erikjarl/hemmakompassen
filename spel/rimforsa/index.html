@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=82"></script>
+<script src="./audio.js?v=83"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -2322,7 +2322,7 @@ function nearHeli(){return heliRegion===region&&!state.inCar&&!state.inHeli&&Mat
 function enterHeli(){if(state.inHeli||state.inCar)return;cancelJump();if(heliFuel.snapshot().level<=0){message.textContent=bag.has('reservdunk')?'Helikoptern har tom tank. Öppna väskan och använd en reservdunk.':'Helikoptern har tom tank. Tanka på macken för 7 spelmynt.';if(audio.fuelEmpty)audio.fuelEmpty();return;}stop();state.inHeli=true;helicopter.setAirborne(true);audio.setHeliActive?.(true);audio.helicopterCue?.('takeoff');state.x=helicopter.position.x;state.y=helicopter.position.y;state.nearKey=null;updateMessage();}
 function landHeli(emergency=false){if(!state.inHeli||heliCrashTime>0&&!emergency)return;if(region!=='rimforsa'&&!emergency&&!canStand(state.x,state.y)){message.textContent='Flyg till gångbar mark innan du landar!';return;}heliCrashTime=0;const exit=nearbyExit();if(!exit&&!emergency){message.textContent='Flyg till gångbar mark innan du landar!';return;}stop();state.inHeli=false;helicopter.setAirborne(false);audio.setHeliActive?.(false);if(exit){state.x=exit.x;state.y=exit.y;helicopter.position.x=exit.x;helicopter.position.y=exit.y;}else{helicopter.reset();state.x=360;state.y=335;}state.nearKey=null;coinNoticeUntil=0;audio.helicopterCue?.(emergency?'emergency':'land');updateMessage();}
 function nearCar(){return carRegion===region&&!state.inCar&&Math.hypot(state.x-carPos.x,state.y-carPos.y)<78;}
-function enterCar(){cancelJump();
+function enterCar(){if(state.inCar||state.inHeli)return false;cancelJump();
  if(carFuel.snapshot().level<=0){message.textContent=bag.has('reservdunk')?'Bilen har tom tank! Öppna väskan och använd en reservdunk.':"Bilen har tom tank! Gå till Bensinmacken och tanka först.";if(audio.fuelEmpty)audio.fuelEmpty();return false;}
  if(!carDrive.ready()){message.textContent='Laddar vattenkartan till bilen…';return false;}
  state.inCar=true;state.x=carPos.x;state.y=carPos.y;clearPath();state.nearKey=null;
@@ -2349,7 +2349,7 @@ function exitCar(){
   // Kostnadsfri bärgning hindrar att Lage blir inlåst på otillgänglig mark.
   state.inCar=false;carPos.x=carDrive.HOME.x;carPos.y=carDrive.HOME.y;parkedCarDir='right';
   state.x=carDrive.HOME.x;state.y=carDrive.HOME.y;state.nearKey=null;
-  audio.setCarSpeed(0);audio.setCarActive(false);if(audio.carExit)audio.carExit();updateMessage();
+  audio.setCarSpeed(0);audio.setCarActive(false);(audio.carRecovered||audio.carExit)?.();updateMessage();
   message.textContent='Bilen har bärgats hem. Du kan gå vidare till fots!';
   return true;
  }
@@ -3660,10 +3660,11 @@ function tick(now){
       }
       if(movement.moved){
         const distance=Math.hypot(movement.x-oldX,movement.y-oldY);
+        const previousFuel=carFuel.snapshot().level;
         carFuel.consume(distance);updateFuelHud();
-        if(carFuel.snapshot().level<=0){
+        if(previousFuel>0&&carFuel.snapshot().level<=0){
           message.textContent=bag.has('reservdunk')?'Bensinen är slut! Öppna väskan och tanka bilen med en reservdunk.':'Bensinen är slut! Kliv ur bilen och gå till Bensinmacken.';
-          if(audio.fuelEmpty)audio.fuelEmpty();
+          (audio.carOutOfFuel||audio.fuelEmpty)?.();
         }
       }
       audio.setCarSpeed(movement.moved&&carFuel.snapshot().level>0?1:0);
