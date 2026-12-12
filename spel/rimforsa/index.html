@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=91"></script>
+<script src="./audio.js?v=92"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -1597,6 +1597,7 @@ function dropDragonTreasure(x,y){
    const drop={x,y,epoch:gameStorage.getItem('rimforsa-loss-reset-v1')};
    gameStorage.setItem(DRAGON_TREASURE_KEY,JSON.stringify(drop));
    dragonTreasure=readDragonTreasure();
+   if(dragonTreasure)audio.dragonTreasureCue?.('drop');
   }catch(_){}
  }
  return dragonTreasure?'Draken flyr i 20 minuter! Flyg till den glittrande skatten och hämta 20 mynt.':'Draken flyr! Skatten kunde inte sparas.';
@@ -1607,7 +1608,7 @@ function collectDragonTreasure(){
  if(result==='error')return;
  dragonTreasure=null;
  try{gameStorage.removeItem(DRAGON_TREASURE_KEY);}catch(_){}
- if(result==='earned'){audio.coin();coinNoticeUntil=performance.now()+3000;message.textContent='Du hämtade drakens skatt: 20 mynt!';}
+ if(result==='earned'){if(typeof audio.dragonTreasureCue==='function')audio.dragonTreasureCue('earned');else audio.coin();coinNoticeUntil=performance.now()+3000;message.textContent='Du hämtade drakens skatt: 20 mynt!';}
 }
 // Read-only display: the same balance as the HUD, never a separate wallet.
 function drawHomeTreasure(){

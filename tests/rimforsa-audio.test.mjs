@@ -657,3 +657,22 @@ test('Potatislandet signalerar en faktisk mognadsövergång, endast i öppen dia
  }
  assert.match(farmSource,/previousReady=null;overlay.hidden=false;render\(\)/);
 });
+
+
+test('Drakskatten signaleras först efter sparat fynd och intjänad belöning',()=>{
+ const {audio,starts}=audioFixture();let n=starts();audio.dragonTreasureCue('drop');assert.equal(starts(),n);
+ audio.enable();for(const [kind,count] of [['drop',3],['earned',5],['invalid',0]]){n=starts();audio.dragonTreasureCue(kind);assert.equal(starts()-n,count);}
+ audio.setVisible(false);n=starts();audio.dragonTreasureCue('earned');assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();audio.dragonTreasureCue('drop');assert.equal(starts(),n);audio.disable();
+ const block=html.slice(html.indexOf('function dropDragonTreasure('),html.indexOf('// Read-only display: the same balance'));
+ for(const already of [false,true])for(const stored of [false,true])for(const canSave of [false,true])for(const heli of [false,true])for(const near of [false,true])for(const reward of ['earned','already','error'])for(const hasCue of [true,false]){
+  let item=stored?{x:100,y:100,epoch:null}:null,awardCalls=0;const notes=[];
+  const c={rewardWallet:{has:()=>already},readDragonTreasure:()=>item,gameStorage:{getItem:()=>null,setItem:(k,v)=>{if(!canSave)throw Error('storage');item=JSON.parse(v);},removeItem:()=>{item=null;}},DRAGON_TREASURE_KEY:'key',state:{inHeli:heli,x:near?100:200,y:100},awardBonusResult:()=>{awardCalls++;return reward;},audio:hasCue?{dragonTreasureCue:k=>notes.push(k),coin:()=>notes.push('coin')}:{coin:()=>notes.push('coin')},performance:{now:()=>1},message:{},dragonTreasure:null,coinNoticeUntil:0};
+  const api=vm.runInNewContext(block+';({dropDragonTreasure,collectDragonTreasure,get:()=>dragonTreasure})',c);
+  api.dropDragonTreasure(100,100);api.dropDragonTreasure(100,100);
+  const available=!already&&(stored||canSave),drop=available&&!stored&&hasCue,collect=available&&heli&&near;
+  assert.equal(!!api.get(),available);api.collectDragonTreasure();api.collectDragonTreasure();
+  assert.deepEqual(notes,[...(drop?['drop']:[]),...(collect&&reward==='earned'?[hasCue?'earned':'coin']:[])]);
+  assert.equal(awardCalls,collect?(reward==='error'?2:1):0);
+ }
+});
