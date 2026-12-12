@@ -7,7 +7,7 @@ test('Fixed school lines and reusable vocabulary match real game text and approv
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt','talfabriken'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
  const land=['index.html','audio.js'].map(name=>readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'));
- checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,337);assert.equal(new Set(entries.map(e=>e[0])).size,337);
+ checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,347);assert.equal(new Set(entries.map(e=>e[0])).size,347);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,id.startsWith('phoneme-')?(({aa:'å',ae:'ä',oe:'ö'})[id.slice(8)]||id.at(-1)).repeat(4):line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });

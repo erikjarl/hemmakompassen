@@ -5,6 +5,16 @@ import {createHash} from 'node:crypto';
 import {requestBody,audioBlock,validateWav,schoolMinimumSeconds} from './lage-tts-sample.mjs';
 import {splitBatchWav} from './lage-tts-split.mjs';
 export const entries=Object.freeze([
+  ["park-word-sol","sol."],
+  ["park-word-mane","måne."],
+  ["park-word-stjarna","stjärna."],
+  ["park-word-blomma","blomma."],
+  ["park-word-lov","löv."],
+  ["park-question","Vilken symbol kommer sedan?"],
+  ["park-intent","Tänd lyktan! Lyssna på mönstret:"],
+  ["park-correct","Lyktan lyser!"],
+  ["park-hint","Titta på den markerade symbolen."],
+  ["park-retry","Prova igen. Mönstret börjar om."],
   ["bridge-intent","Monstret vill gå över bron."],
   ["bridge-base","Antal plankor som redan finns:"],
   ["bridge-total","Antal plankor som behövs totalt:"],

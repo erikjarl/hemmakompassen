@@ -1034,7 +1034,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL LIGHT PARK / PATTERNS / LANTERNS / RETURN',name);
   await page.locator('#pearlDivers').tap();await page.waitForURL('**/skola-parldykarna.html');
   if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  await page.locator('#start').tap();
+  assert(await page.locator('#start').isHidden());
+  await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
   const diveTargets=[];
   const divePath=(start,goal,blocked)=>{const queue=[[start]],seen=new Set([start]);while(queue.length){const p=queue.shift(),last=p.at(-1);if(last===goal)return p.slice(1);for(let n=0;n<20;n++){if(Math.abs(n%5-last%5)+Math.abs(Math.floor(n/5)-Math.floor(last/5))===1&&!blocked.includes(n)&&!seen.has(n)){seen.add(n);queue.push([...p,n]);}}}throw Error('Unreachable dive cell');};
   for(let i=0;i<5;i++){
@@ -1078,9 +1079,9 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(divePath(returnHint,15,blocked).length,divePath(from,15,blocked).length-1);
    for(const n of divePath(from,15,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
    assert(await page.locator('#hint').isDisabled());
-   await waitVisible(page.locator('#next'));assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
+   assert(await page.locator('#next').isHidden());assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
    assert.equal(Number(await page.locator('#count').textContent()),target);
-   await page.locator('#next').tap();
+   if(i<4)await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
   }
   assert.equal(new Set(diveTargets).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
   assert.equal(await page.locator('#count').textContent(),'0');

@@ -44,3 +44,6 @@ bridge-intent,bridge-base,bridge-total,bridge-missing,bridge-cross,bridge-hint,b
 
 # 2026-12-12: run 49026082103 stopped at retired forest phrase source check before any Google API call; corrected retirement, same seven bridge phrases, one actual attempt only.
 bridge-intent,bridge-base,bridge-total,bridge-missing,bridge-cross,bridge-hint,bridge-retry
+
+# 2026-12-12: ten verified missing Ljusparken clips, after successful offline recovery of all seven bridge clips; one request only.
+park-word-sol,park-word-mane,park-word-stjarna,park-word-blomma,park-word-lov,park-question,park-intent,park-correct,park-hint,park-retry
