@@ -57,3 +57,23 @@ test('Western portals connect the adjacent maps at safe road coordinates in both
   assert.equal(west.crossing(westId,x,west.roadY(x)+50,1,east),null);
  }
 });
+
+
+test('Rimforsa–Helvetets portar map button starts a real bidirectional portal route',()=>{
+ const html=readFileSync(new URL('index.html',dir),'utf8');
+ const local={};vm.runInNewContext(readFileSync(new URL('south-world.js',dir),'utf8'),{window:local});
+ const south=local.RimforsaSouthWorld;
+ const block=html.slice(html.indexOf('function routeToSouthPortal(){'),html.indexOf("document.getElementById('goPortal').addEventListener('click',routeToSouthPortal);"));
+ for(const region of ['rimforsa','south','kisa','ranch','alphabet'])for(const southReady of [true,false])for(const exists of [true,false])for(const routeOK of [true,false]){
+  const targets=[];const fn=vm.runInNewContext(block+';routeToSouthPortal',{region,southReady,south:exists?south:null,H:south.H,beginMapPortalRoute:p=>{targets.push(p);return !!p&&routeOK;}});
+  const valid=southReady&&exists&&['rimforsa','south'].includes(region);
+  assert.equal(fn(),valid&&routeOK);
+  if(!southReady||!exists){assert.equal(targets.length,0);continue;}
+  if(!valid){assert.equal(targets[0],null);continue;}
+  const p=targets[0],arrival=south.crossing(p.region,p.x,p.y,p.dy,'walk');
+  assert.equal(arrival?.region,region==='rimforsa'?'south':'rimforsa');
+  if(region==='rimforsa')assert.ok(south.canStand(arrival.x,arrival.y));else assert.ok(south.canStand(p.x,p.y));
+ }
+ assert.ok(html.includes("document.getElementById('goPortal').addEventListener('click',routeToSouthPortal);"));
+ assert.ok(html.includes("document.getElementById('goPortal').hidden=!southReady||!['rimforsa','south'].includes(region);"));
+});
