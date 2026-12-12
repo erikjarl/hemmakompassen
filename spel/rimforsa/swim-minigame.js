@@ -29,6 +29,7 @@ function createSession(){
  }
  return {snapshot,step,reset:()=>{x=52;y=74;elapsed=0;hearts=3;invul=0;finished=false;sharks=sharkStarts.map(s=>({...s}));coins=coinsAt.map(([cx,cy],i)=>({x:cx,y:cy,id:i,taken:false}));return snapshot();}};
 }
+let deepWater=false;
 let lageSprite=null,dialog=null,canvas,ctx,session,onCoin=null,hasCoin=null,paidInRun=new Set(),keys={up:false,down:false,left:false,right:false},raf=0,last=0,back=null,previousFocus=null,status,score,walletLabel,getWalletBalance=null;
 function setup(){
  if(dialog)return;
@@ -58,7 +59,7 @@ function setup(){
   if(root.RimforsaAudio&&root.RimforsaAudio.toggle)root.RimforsaAudio.toggle();
   updateSoundButton();
  });
- dialog.querySelector('[data-swim-reset]').addEventListener('click',()=>{paidInRun=new Set();session.reset();for(const dir in keys)keys[dir]=false;updateWallet();render();});
+ dialog.querySelector('[data-swim-reset]').addEventListener('click',()=>{paidInRun=new Set();session.reset();deepWater=false;playSwimCue('start');for(const dir in keys)keys[dir]=false;updateWallet();render();});
  dialog.querySelector('[data-swim-close]').addEventListener('click',close);
  dialog.addEventListener('click',e=>{if(e.target===dialog)close();});
 }
@@ -162,6 +163,16 @@ function render(){
  score.textContent='♥'.repeat(s.hearts)+' · 🪙 Hittade '+s.found+' av '+s.total+' sjömynt';
  status.textContent=s.gameOver?'💔 Alla badhjärtan tog slut. Tryck på Spela om!':s.complete?'🏆 Grattis Lage! Du hittade alla sjömynten!':'Dyk med ↓, samla sjömynt och undvik hajarna!';
 }
+function playSwimCue(kind){
+ const sound=root.RimforsaAudio;
+ if(typeof sound?.swimCue==='function')sound.swimCue(kind);
+ else if(kind==='coin')sound?.coin?.();
+}
+function updateDepthCue(deep,y){
+ if(!deep&&y>=155)return {deep:true,cue:'deep'};
+ if(deep&&y<=135)return {deep:false,cue:'shallow'};
+ return {deep,cue:null};
+}
 function frame(t){
  if(!session||dialog.hidden)return;
  const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
@@ -177,16 +188,17 @@ function frame(t){
   const sound=root.RimforsaAudio;
   if(after.complete&&!before.complete){if(typeof sound.victory==='function')sound.victory();}
   else if(after.gameOver&&!before.gameOver){if(typeof sound.gameOver==='function')sound.gameOver();}
-  else if(after.found>before.found&&typeof sound.coin==='function')sound.coin();
+  else if(after.found>before.found)playSwimCue('coin');
+  else if(!after.damaged&&!after.complete&&!after.gameOver){const depth=updateDepthCue(deepWater,after.y);if(depth.cue)playSwimCue(depth.cue);deepWater=depth.deep;}
  }
  render();raf=root.requestAnimationFrame(frame);
 }
 function start(options){
  if(!options||typeof options.returnToMap!=='function')return false;
  setup();if(!dialog.hidden)close();
- previousFocus=root.document.activeElement;back=options.returnToMap;onCoin=typeof options.onCoin==='function'?options.onCoin:null;hasCoin=typeof options.hasCoin==='function'?options.hasCoin:null;getWalletBalance=typeof options.getWalletBalance==='function'?options.getWalletBalance:null;paidInRun=new Set();session=createSession();
+ previousFocus=root.document.activeElement;back=options.returnToMap;onCoin=typeof options.onCoin==='function'?options.onCoin:null;hasCoin=typeof options.hasCoin==='function'?options.hasCoin:null;getWalletBalance=typeof options.getWalletBalance==='function'?options.getWalletBalance:null;paidInRun=new Set();session=createSession();deepWater=false;
  if(root.RimforsaAudio&&root.RimforsaAudio.setScene)root.RimforsaAudio.setScene('swim');keys={up:false,down:false,left:false,right:false};dialog.hidden=false;last=0;
- updateWallet();render();dialog.querySelector('[data-swim=down]').focus();raf=root.requestAnimationFrame(frame);return true;
+ playSwimCue('start');updateWallet();render();dialog.querySelector('[data-swim=down]').focus();raf=root.requestAnimationFrame(frame);return true;
 }
 function close(){
  if(!dialog||dialog.hidden)return;
