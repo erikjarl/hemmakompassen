@@ -76,6 +76,9 @@ async function completeMode(page,mode){
   await page.locator('.count-apple').first().tap();
   assert.equal(await page.locator('.count-apple').first().getAttribute('aria-pressed'),'true');
  }else if(mode==='letter'||mode==='initial'){
+  await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await page.locator('#repeat').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
   const calls=await page.evaluate(()=>window.__schoolSpeech.slice());
   const first=calls[0],second=calls[1];
@@ -95,6 +98,9 @@ async function completeMode(page,mode){
    assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),second.text);
   }
  }else if(mode==='numberSound'){
+  await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
+  await page.locator('#repeat').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
   const names=['Noll','Ett','Två','Tre','Fyra','Fem','Sex','Sju','Åtta','Nio','Tio'];
   const heard=await page.evaluate(()=>window.__schoolSpeech[1].text);
