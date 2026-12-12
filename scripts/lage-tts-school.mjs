@@ -364,7 +364,7 @@ export function schoolBatchRequest(batch){
  return body;
 }
 // Keep historical IDs for artifact validation, but never regenerate obsolete lead-ins.
-export const retiredSchoolIds=Object.freeze(['plate-count','pearl-count','treasure-count','number-gap','guide-add-result','guide-subtract-result','guide-equal-count','guide-quantity-count','guide-number-sound','alphabet-help','alphabet-retry']);
+export const retiredSchoolIds=Object.freeze(['plate-count','pearl-count','treasure-count','number-gap','guide-add-result','guide-subtract-result','guide-equal-count','guide-quantity-count','guide-number-sound','alphabet-help','alphabet-retry','forest-give','forest-delivered']);
 export function checkSources(...sources){
  for(const [id,line] of entries){if(/^letter-\d{2}$/.test(id)||retiredSchoolIds.includes(id))continue;if(!sources.some(s=>s.includes(line)))throw Error('School text changed: '+id);}
 }

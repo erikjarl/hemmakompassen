@@ -35,11 +35,11 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Högsta prioritet
 
-- [ ] **SKOLA-FLODE-02 – Google TTS och automatiskt lärospelsflöde.** Taltåget, Bokstavsmagi, Skattjakten, Monsterräddningen, Monsterrestaurangen och Bokstavsskogen ändrade. Monsterräddningens sju saknade fasta repliker beställda i en ny batch; verifiera resultat. Tidigare 9-frasbatch: offlineåtervinning 49023057417 success, 7 integrerade, två ersatta i spelkod med befintliga repliker; råfil 16637050710 sparad, ingen ny API-retry. Kvar: alla andra delspel och vanliga övningar, fortsatt fullständig inventering av samtliga faktiska repliker, batchintegration av saknade Google-klipp, mobil/autoplaytest samt synkroniserad animation och ljud. Avsluta inte förrän samtliga delspel har verifierats.
+- [ ] **SKOLA-FLODE-02 – Google TTS och automatiskt lärospelsflöde.** Taltåget, Bokstavsmagi, Skattjakten, Monsterräddningen, Monsterrestaurangen, Bokstavsskogen och Ljusparken ändrade. Monsterräddningens sju saknade fasta repliker stoppades före API i förtest; pensionerade fraser korrigerade, samma ännu ogenererade batch begärd. Ljusparkens tio saknade fasta repliker enligt avslutningsnotis köade för nästa batch. Tidigare 9-frasbatch: offlineåtervinning 49023057417 success, 7 integrerade, två ersatta i spelkod med befintliga repliker; råfil 16637050710 sparad, ingen ny API-retry. Kvar: alla andra delspel och vanliga övningar, fortsatt fullständig inventering av samtliga faktiska repliker, batchintegration av saknade Google-klipp, mobil/autoplaytest samt synkroniserad animation och ljud. Avsluta inte förrän samtliga delspel har verifierats.
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Bokstavsskogen och sju brofraser.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Ljusparken och korrigerat broförtest.**
 
 **NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – inventera saknade Google TTS-frågor och bygg vidare i övriga lärospel.**
 
@@ -63,7 +63,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-12 – SKOLA-FLODE-02: Bokstavsskogen direktstart med Google-intro, fråga före kontroller, automatisk nästa uppdrag efter feedback + 900 ms, felreserv/repris, paus, bokstavshopp, reduced motion. 8 fasta repliker katalogmatchade; två ej återvunna skogsfraser ersatta av befintlig bär-/korrektfras (visuell lämna-instruktion kvar). Offlineåtervinning 49023057417 success, sju av nio Google-klipp integrerade på main, totalt 316; forest-give/forest-delivered ej säkert avgränsade, ingen retry. Sju nya brofraser verifierat saknade och beställda i en separat batch. Syntax verifierad, browserkontrakt uppdaterat, aktuell CI/Pages/mobil ej verifierad. Förra Pages/assets/start success, bred UI failure. Inkorg ett otydligt pending, inga accepted.
+**Senaste avslutningsnotis:** 2026-12-12 – SKOLA-FLODE-02: Ljusparken direktstart, automatisk instruktion och mönsterfråga, varje symbol en separat ljuddel, låsta kontroller under obligatoriskt tal, automatisk nästa lykta efter feedback + 900 ms, felreserv/repris/paus och hoppanimation. 10 fasta saknade repliker kartlagda för nästa batch: sol. | måne. | stjärna. | blomma. | löv. | Vilken symbol kommer sedan? | Tänd lyktan! Lyssna på mönstret: | Lyktan lyser! | Titta på den markerade symbolen. | Prova igen. Mönstret börjar om.. Brobatch 49026082103 stoppad i förtest före API (utgångna forest-give/forest-delivered); båda historiska ID pensionerade, test uppdaterat, samma sju aldrig genererade brofraser begärda på nytt. 316 inspelningar kvar, ingen ny batch för parken innan broresultat. Syntax och lokala källkontroller godkända, browserkontrakt uppdaterat, fullständig förtest/CI och fysisk mobil ej testad. Föregående Pages/assets success, bred UI failure. Inkorg ett otydligt pending, inga accepted.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 

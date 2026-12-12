@@ -41,3 +41,6 @@ forest-here,forest-give,forest-delivered,forest-carry,forest-retry,park-repeat-g
 
 # 2026-12-12: seven genuinely missing bridge phrases, distinct from recovered forest batch; one Google request only.
 bridge-intent,bridge-base,bridge-total,bridge-missing,bridge-cross,bridge-hint,bridge-retry
+
+# 2026-12-12: run 49026082103 stopped at retired forest phrase source check before any Google API call; corrected retirement, same seven bridge phrases, one actual attempt only.
+bridge-intent,bridge-base,bridge-total,bridge-missing,bridge-cross,bridge-hint,bridge-retry

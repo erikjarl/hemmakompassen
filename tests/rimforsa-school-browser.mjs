@@ -1002,7 +1002,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL MONSTER POST / LISTEN / DELIVER / RETURN',name);
   await page.locator('#lightPark').tap();await page.waitForURL('**/skola-ljusparken.html');
   if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  await page.locator('#start').tap();
+  assert(await page.locator('#start').isHidden());
+  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   for(let i=0;i<5;i++){
    const labels=await page.locator('#pattern .symbol:not(.gap)').evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-label')));
    assert.deepEqual(labels.slice(0,labels.length/2),labels.slice(labels.length/2));
@@ -1020,7 +1021,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await page.locator('#pattern .gap').count(),0);
    assert.equal(await page.locator('#pattern .symbol').last().getAttribute('aria-label'),target);
    assert.equal(await page.locator('[data-lantern].lit').count(),i+1);
-   await page.locator('#next').tap();
+   assert(await page.locator('#next').isHidden());
+   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
   await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
   assert.equal(await page.locator('[data-lantern].lit').count(),0);

@@ -220,6 +220,6 @@ test('Remaining short vowels preserve Swedish letters in the prompt with ASCII f
 
 test('New fixed instruction batch is exactly the nine live phrases and contains no repeated ID',()=>{
  const batch=selectBatch("forest-here,forest-give,forest-delivered,forest-carry,forest-retry,park-repeat-group,pearl-delivered,pearl-all-home,factory-rules");
- assert.equal(batch.length,9);assert.equal(new Set(batch.map(e=>e[1])).size,9);
+ assert.equal(batch.length,7);assert.equal(new Set(batch.map(e=>e[1])).size,7);assert.ok(batch.every(([id])=>!['forest-give','forest-delivered'].includes(id)));
  assert.equal(schoolBatchRequest(batch).input[0].content[0].text,batch.map(e=>e[1]).join('\n'));
 });
