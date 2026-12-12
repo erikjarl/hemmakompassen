@@ -1396,6 +1396,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/park-word-sol.wav",
+    "text": "sol.",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/park-word-stjarna.wav",
     "text": "stjärna.",
     "reviewed": true
