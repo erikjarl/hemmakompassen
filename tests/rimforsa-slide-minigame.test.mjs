@@ -39,7 +39,8 @@ test('repeat launches update record; reset keeps record',()=>{
  g.reset();assert.equal(g.snapshot().state,'ready');assert.equal(g.snapshot().record,record);
 });
 test('map integration uses preschool site and hides main game movement',()=>{
- for(const marker of ["name:'Förskolan Hackel'","Åk rutschkana 🛝","RimforsaSlideMinigame.start","!window.RimforsaSlideMinigame.isOpen()","./slide-minigame.js?v=12"])assert.ok(page.includes(marker),marker);
+ for(const marker of ["name:'Förskolan Hackel'","Åk rutschkana 🛝","RimforsaSlideMinigame.start","!window.RimforsaSlideMinigame.isOpen()"])assert.ok(page.includes(marker),marker);
+ assert.match(page, /<script\b[^>]*\bsrc="\.\/slide-minigame\.js\?v=[1-9]\d*"[^>]*>/);
 });
 
 test('preschool yard contains four original pixel friends without changing the physics API',()=>{
@@ -64,4 +65,32 @@ test('preschool audio is isolated, respects sound toggle and returns to map',()=
  assert.match(audio,/if\(!enabled\|\|scene!=='preschool'\|\|hidden\|\|!ctx\|\|ctx.state!=='running'\)return/);
  assert.match(script,/RimforsaAudio.setScene\('preschool'\)/);
  assert.match(script,/RimforsaAudio.setScene\('land'\)/);
+});
+
+test('full charge cue occurs exactly once per launch, even when held longer',()=>{
+ const frame=script.slice(script.indexOf('function frame(t){'),script.indexOf('function start(options){'));
+ const sounds=[];
+ const g=session();
+ const context={session:g,dialog:{hidden:false},lastFrame:0,root:{RimforsaAudio:{slideMilestone:kind=>sounds.push(kind)},requestAnimationFrame:()=>1},render:()=>{},frameId:0};
+ vm.runInNewContext(frame,context);
+ let time=100;
+ for(let attempt=0;attempt<3;attempt++){
+  assert.equal(g.startCharge(),true);
+  for(let i=0;i<80;i++){time+=50;context.frame(time);}
+  assert.equal(sounds.length,attempt+1);
+  assert.equal(sounds.at(-1),'charged');
+  g.reset();
+ }
+});
+
+test('record fanfare does not replace a newly earned long jump bonus',()=>{
+ const frame=script.slice(script.indexOf('function frame(t){'),script.indexOf('function start(options){'));
+ for(const [prior,next,bonus,want] of [[0,80,false,'land'],[80,100,false,'record'],[100,100,false,'land'],[80,250,true,'bonus'],[100,250,false,'record']]){
+  const calls=[];
+  const after={state:'landed',record:next,distance:next};
+  const context={session:{snapshot:()=>({state:'flying',record:prior,distance:next}),step:()=>after},dialog:{hidden:false},lastFrame:1,root:{RimforsaAudio:{status:()=>({enabled:true}),slideMilestone:kind=>calls.push(kind),slideLand:()=>calls.push('land'),slideLongJump:()=>calls.push('bonus')},requestAnimationFrame:()=>1},render:()=>{},frameId:0,onLandingCoin:id=>id===1&&bonus?'earned':'already',landingBonus:''};
+  vm.runInNewContext(frame,context);
+  context.frame(51);
+  assert.deepEqual(calls,[want]);
+ }
 });
