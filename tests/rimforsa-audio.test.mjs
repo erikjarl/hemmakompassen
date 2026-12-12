@@ -545,3 +545,19 @@ test('Car proximity never offers boarding while another vehicle is occupied',()=
   assert.equal(near(),same&&!inCar&&!inHeli&&x<78);
  }
 });
+
+test('School doorway cues are short, distinct and respect audio controls',()=>{
+ const {audio,starts}=audioFixture();
+ for(const kind of ['enter','return']){const n=starts();audio.schoolCue(kind);assert.equal(starts(),n);}
+ audio.enable();for(const [kind,count] of [['enter',3],['return',2],['unknown',0]]){const n=starts();audio.schoolCue(kind);assert.equal(starts()-n,count);}
+ audio.setVisible(false);let n=starts();audio.schoolCue('enter');audio.schoolCue('return');assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();audio.schoolCue('enter');audio.schoolCue('return');assert.equal(starts(),n);audio.disable();
+ const body=html.slice(html.indexOf('function openSchoolPortal(){'),html.indexOf("schoolPortal.addEventListener('click',openSchoolPortal)"));
+ let available=false;const cues=[],dialog={open:false,showModal(){this.open=true;},close(){this.open=false;}};
+ const c={schoolPortalAvailable:()=>available&&!dialog.open,resolveMapInteraction(){},worldIsPlaying:()=>true,stop(){},schoolPortalDialog:dialog,schoolPortalFrame:{},audio:{schoolCue:k=>cues.push(k)},document:{getElementById:()=>({focus(){}})}};
+ const {openSchoolPortal,closeSchoolPortal}=vm.runInNewContext(body+';({openSchoolPortal,closeSchoolPortal})',c);
+ assert.equal(openSchoolPortal(),false);assert.deepEqual(cues,[]);
+ available=true;assert.equal(openSchoolPortal(),true);assert.equal(openSchoolPortal(),false);assert.deepEqual(cues,['enter']);
+ closeSchoolPortal();assert.equal(dialog.open,false);
+ assert.match(html,/schoolPortalDialog\.addEventListener\('close',\(\)=>\{[^\n]*audio\.schoolCue\?\.\('return'\)/);
+});

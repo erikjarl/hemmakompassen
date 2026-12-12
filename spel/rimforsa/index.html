@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=85"></script>
+<script src="./audio.js?v=86"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -2886,13 +2886,13 @@ const schoolPortal=document.getElementById('schoolPortal'),schoolPortalDialog=do
 function schoolPortalAvailable(action,playing){return Boolean(playing&&action?.key==='Förskolan Hackel');}
 function openSchoolPortal(){
  if(!schoolPortalAvailable(resolveMapInteraction(),worldIsPlaying()))return false;
- stop();schoolPortalDialog.showModal();schoolPortalFrame.src='./skola.html';document.getElementById('schoolPortalExit').focus();return true;
+ stop();schoolPortalDialog.showModal();audio.schoolCue?.('enter');schoolPortalFrame.src='./skola.html';document.getElementById('schoolPortalExit').focus();return true;
 }
 function closeSchoolPortal(){if(schoolPortalDialog.open)schoolPortalDialog.close();}
 schoolPortal.addEventListener('click',openSchoolPortal);
 document.getElementById('schoolPortalExit').addEventListener('click',closeSchoolPortal);
 schoolPortalDialog.addEventListener('cancel',e=>{e.preventDefault();closeSchoolPortal();});
-schoolPortalDialog.addEventListener('close',()=>{schoolPortalFrame.src='about:blank';stop();state.nearKey=null;updateMessage();if(!schoolPortal.hidden)schoolPortal.focus({preventScroll:true});});
+schoolPortalDialog.addEventListener('close',()=>{schoolPortalFrame.src='about:blank';stop();state.nearKey=null;audio.schoolCue?.('return');updateMessage();if(!schoolPortal.hidden)schoolPortal.focus({preventScroll:true});});
 window.addEventListener('message',e=>{if(schoolPortalDialog.open&&e.origin===location.origin&&e.source===schoolPortalFrame.contentWindow&&e.data==='lage-school-return')closeSchoolPortal();});
 const taskTitle=document.getElementById('lageTaskTitle'),taskBody=document.getElementById('lageTaskBody'),taskStatus=document.getElementById('lageTaskStatus'),taskSubmit=document.getElementById('lageTaskSubmit'),taskClear=document.getElementById('lageTaskClear');
 const taskDraftKey='rimforsa-development-draft-v1';
