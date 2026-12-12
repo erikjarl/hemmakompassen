@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=89"></script>
+<script src="./audio.js?v=90"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -762,12 +762,16 @@ let homeTreasureBalance=0;
   nextButton.hidden=count<2;
   if(count>=2){const label=(hint.kind==='lost-compass'?'🔄 Nästa monster':'🔄 Nästa fynd')+' ('+position.index+'/'+count+')';if(nextButton.textContent!==label)nextButton.textContent=label;nextButton.disabled=!worldIsPlaying();}
   if(kind&&!hint){
+   // read() has cleared the target. Stop only the route owned by tracking,
+   // never an unrelated route, and emit the cue once on this transition.
+   stopTrackingRoute();
    const notice=document.getElementById('quickPowerNotice');
    if(!bag.completedSet(kind))return;
-   if(kind==='moon-stone'&&found.has(target.id))notice.textContent='🌙 Du hittade fyndet! Sök igen för nästa fynd.';
-   else if(kind==='lost-compass'&&monsters.all.some(m=>m.id===target.id&&['follow','collected'].includes(m.mode)))notice.textContent='🧭 Du hittade monstret! Sök igen för nästa monster.';
+   const foundTarget=target.region===region&&(kind==='moon-stone'?found.has(target.id):monsters.all.some(m=>m.id===target.id&&['follow','collected'].includes(m.mode)));
+   if(foundTarget)notice.textContent=kind==='moon-stone'?'🌙 Du hittade fyndet! Sök igen för nästa fynd.':'🧭 Du hittade monstret! Sök igen för nästa monster.';
    else if(target.region!==region)notice.textContent='Du har bytt karta. Sök igen på den här kartan.';
    else notice.textContent=kind==='lost-compass'?'Kompassen tappade målet. Sök igen för att hitta nästa monster.':'Månstenens mål är inte längre tillgängligt. Sök igen för nästa fynd.';
+   if(worldIsPlaying())audio.trackingCue?.(foundTarget?'found':'lost');
   }
  }
  document.getElementById('nextTracking').addEventListener('click',()=>{
@@ -1118,7 +1122,7 @@ let homeTreasureBalance=0;
  document.getElementById('showBag').addEventListener('click',()=>{stop();renderBag();bagOverlay.hidden=false;if(audio.bagOpen)audio.bagOpen();document.getElementById('closeBag').focus();});
  document.getElementById('closeBag').addEventListener('click',closeBag);
  bagOverlay.addEventListener('click',e=>{if(e.target===bagOverlay)closeBag();});
- document.getElementById('clearBag').addEventListener('click',()=>{if(window.confirm('Vill du tömma väskan? Alla hittade föremål tas bort.')){bag.clear();powers.reset();tracker.clear();refreshTracking();renderBag();if(audio.bagClear)audio.bagClear();}});
+ document.getElementById('clearBag').addEventListener('click',()=>{if(window.confirm('Vill du tömma väskan? Alla hittade föremål tas bort.')){bag.clear();powers.reset();stopTrackingRoute();tracker.clear();refreshTracking();renderBag();if(audio.bagClear)audio.bagClear();}});
 // NPC-systemet anropar canStand() vid skapandet. Proverna måste vara definierade redan här.
 // Two centerline foot samples give a little more usable width at narrow road edges.
 // Both samples must be on walkable terrain.

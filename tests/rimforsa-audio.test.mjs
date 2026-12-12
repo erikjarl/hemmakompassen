@@ -623,3 +623,20 @@ test('Alphabet garden feedback is distinct, gentle and respects sound controls',
  e.region='rimforsa';tick();e.region='ranch';next={letter:'M'};tick();tick();
  assert.equal(checks,2);assert.equal(spoken,1);assert.deepEqual(cues,['placed','complete','escaped']);
 });
+
+test('Tracking cue is a one-time result, stops only its own route and respects sound controls',()=>{
+ const {audio,starts}=audioFixture();
+ for(const kind of ['found','lost','invalid']){const n=starts();audio.trackingCue(kind);assert.equal(starts(),n);}
+ audio.enable();for(const [kind,count] of [['found',3],['lost',2],['invalid',0]]){const n=starts();audio.trackingCue(kind);assert.equal(starts()-n,count);}
+ audio.setVisible(false);let n=starts();audio.trackingCue('found');assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();audio.trackingCue('lost');assert.equal(starts(),n);audio.disable();
+ const block=html.slice(html.indexOf(' function stopTrackingRoute()'),html.indexOf(" document.getElementById('nextTracking').addEventListener"));
+ for(const kind of ['lost-compass','moon-stone'])for(const result of ['found','lost','region','locked'])for(const owned of [true,false])for(const playing of [true,false]){
+  let selected={kind,region:'ranch',id:'a'},cleared=0;const cues=[],notice={textContent:''},elements=new Map([['quickPowerNotice',notice]]);
+  const c={trackingOwnsRoute:owned,clearPath(){cleared++;c.trackingOwnsRoute=false;},tracker:{target:()=>selected,read(){selected=null;return null;}},bag:{collectedParts:()=>result==='found'&&kind==='moon-stone'?['a']:[],completedSet:()=>result!=='locked'},monsters:{all:result==='found'&&kind==='lost-compass'?[{id:'a',mode:'follow'}]:[]},region:result==='region'?'kisa':'ranch',state:{},trackingText:{},trackingArrow:{},trackingProximity:{},trackingHint:{},currentTrackingSpeech:'',window:{RimforsaInventory:{trackingSpeech:()=>''}},document:{getElementById(id){if(!elements.has(id))elements.set(id,{});return elements.get(id);}},worldIsPlaying:()=>playing,audio:{trackingCue:x=>cues.push(x)}};
+  const refresh=vm.runInNewContext(block+';refreshTracking',c);
+  refresh();refresh();assert.equal(cleared,Number(owned));assert.deepEqual(cues,playing&&result!=='locked'?[result==='found'?'found':'lost']:[]);
+  if(result==='found')assert.match(notice.textContent,/Du hittade/);if(result==='region')assert.match(notice.textContent,/bytt karta/);
+ }
+ assert.ok(html.includes('bag.clear();powers.reset();stopTrackingRoute();tracker.clear();'));
+});
