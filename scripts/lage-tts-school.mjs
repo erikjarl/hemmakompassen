@@ -5,6 +5,15 @@ import {createHash} from 'node:crypto';
 import {requestBody,audioBlock,validateWav,schoolMinimumSeconds} from './lage-tts-sample.mjs';
 import {splitBatchWav} from './lage-tts-split.mjs';
 export const entries=Object.freeze([
+  ["forest-here","Här är bokstaven:"],
+  ["forest-give","Lämna bokstaven till trollkarlen."],
+  ["forest-delivered","Bra! Trollkarlen fick bokstaven:"],
+  ["forest-carry","Du bär bokstaven:"],
+  ["forest-retry","Prova en annan bokstav. Sök:"],
+  ["park-repeat-group","Samma grupp två gånger."],
+  ["pearl-delivered","Bra! Antal pärlor levererade."],
+  ["pearl-all-home","Alla är i ubåten!"],
+  ["factory-rules","Tryck på en siffra till vänster och en till höger. Roboten säger vilket tal du har byggt. Byt plats på siffrorna för att skapa ett nytt tal. I robotuppdrag lyssnar du på koden och bygger rätt tal. Tryck på plantan för mindre tal eller raketen för både små och stora tal."],
   [
     "welcome",
     "Välkommen till Lages läräventyr! Här finns äventyr med monster, tåg, bokstäver och mycket mer. Du kan också välja talövningar eller bokstavsövningar. Tryck på en bild för att börja spela."

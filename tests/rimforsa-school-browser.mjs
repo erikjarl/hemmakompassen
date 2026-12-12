@@ -838,12 +838,15 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL MONSTER RESTAURANT / COUNT / RETRY / RETURN',name);
   await page.locator('#numberTrain').tap();await page.waitForURL('**/skola-taltaget.html');
   await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
-  await page.locator('#start').tap();
+  assert(await page.locator('#start').isHidden());
+  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+  assert(await page.locator('#next').isHidden());
   for(let i=0;i<5;i++){
+   await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
    const wagons=await page.locator('#train .wagon .wagon-number').allTextContents(),gap=wagons.indexOf('?');
    assert(gap>=0);assert.equal(wagons.length,3);
    const known=wagons.findIndex(x=>x!=='?'),target=Number(wagons[known])+gap-known;
-   assert.match(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),/Hitta den saknade vagnen/);
+   assert(await page.evaluate(()=>window.__schoolSpeech.some(x=>x.text==='Hitta den saknade vagnen.')));
    await page.locator('#train .wagon').nth(gap).tap();
    assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'Vilket tal saknas?');
    await page.locator('#train .wagon').nth(known).tap();
@@ -855,7 +858,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await page.locator('#train .fixed .wagon-number').textContent(),String(target));
    assert(await page.locator('#scene').evaluate(el=>el.classList.contains('depart')));
    assert.equal(await page.locator('#trail .done').count(),i+1);
-   await page.locator('#next').tap();
+   assert(await page.locator('#next').isHidden());
+   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
   await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
   assert.equal(await page.locator('#trail .done').count(),0);
@@ -865,9 +869,12 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL NUMBER TRAIN / ORDER / RETRY / RETURN',name);
   await page.locator('#letterMagic').tap();await page.waitForURL('**/skola-bokstavsmagi.html');
   await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
-  await page.locator('#start').tap();
+  assert(await page.locator('#start').isHidden());
+  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+  assert(await page.locator('#next').isHidden());
   const magicLetters=[];
   for(let i=0;i<5;i++){
+   await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
    const cues=Object.fromEntries(['A','O','M','S','L'].map(letter=>[expectedLetterCue(letter),letter]));
    await page.waitForFunction(keys=>keys.includes(window.__schoolSpeech.at(-1)?.text),Object.keys(cues));
    const nameSpoken=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
@@ -888,7 +895,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await page.locator('#choices [data-letter="'+target+'"]').tap();
    assert.equal(await page.locator('[data-crystal].awake').count(),i+1);
    assert.equal(await page.locator('#trail .done').count(),i+1);
-   await page.locator('#next').tap();
+   assert(await page.locator('#next').isHidden());
+   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
   assert.equal(new Set(magicLetters).size,5);
   await waitVisible(page.locator('#finish'));await page.locator('#again').tap();

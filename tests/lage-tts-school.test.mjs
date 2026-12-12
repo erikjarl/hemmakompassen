@@ -7,7 +7,7 @@ test('Fixed school lines and reusable vocabulary match real game text and approv
  const mini=['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt','talfabriken'].map(name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'));
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
  const land=['index.html','audio.js'].map(name=>readFileSync(new URL('../spel/rimforsa/'+name,import.meta.url),'utf8'));
- checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,321);assert.equal(new Set(entries.map(e=>e[0])).size,321);
+ checkSources(ui,content,audio,...mini,...land);assert.equal(entries.length,330);assert.equal(new Set(entries.map(e=>e[0])).size,330);
  for(const [id,line] of entries){const body=schoolRequest(id);assert.equal(body.input[0].content[0].text,id.startsWith('phoneme-')?(({aa:'å',ae:'ä',oe:'ö'})[id.slice(8)]||id.at(-1)).repeat(4):line);assert.equal(body.model,'gemini-3.8-flash-tts');assert.equal(body.generation_config.speech_config[0].voice,'Kore');assert.equal(body.response_format.type,'audio');}
  assert.throws(()=>schoolRequest('arbitrary prompt'));assert.throws(()=>checkSources('',''));
 });
@@ -21,13 +21,14 @@ test('Explicit batch excludes previously generated school recordings and rejects
  for(const value of ['', 'count,count','foo','count,','count,foo',null])assert.throws(()=>selectBatch(value));
 });
 
-test('All nine minigames have a spoken rules button before starting',()=>{
+test('All nine minigames have spoken rules, with automatic entry in train and magic',()=>{
  for(const name of ['monstermat','taltaget','bokstavsmagi','bokstavsskogen','ljusparken','monsterpost','monsterraddning','parldykarna','skattjakt']){
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
   const line=entries.find(e=>e[0]===name+'-intro')[1];
   assert.match(html,/id="introListen" type="button"/);
   assert.ok(["speak","say"].some(method=>html.includes("$('introListen').addEventListener('click',()=>"+method+"('"+line+"'))")));
   assert.ok(html.indexOf('id="introListen"')<html.indexOf('id="start"'));
+  if(['taltaget','bokstavsmagi'].includes(name)){assert.ok(html.includes('setMusic();begin();'));assert.ok(html.includes('playPhase(introSpeech'));assert.ok(html.includes('advanceRound'));}
  }
  assert.equal(selectBatch('monstermat-intro,taltaget-intro,bokstavsmagi-intro').length,3);
 });
@@ -211,4 +212,11 @@ test('Short vowel batch explicitly distinguishes alphabet names and rejects mixe
 
 test('Remaining short vowels preserve Swedish letters in the prompt with ASCII file IDs',()=>{
  const cue=schoolBatchRequest(selectBatch('phoneme-e,phoneme-o,phoneme-aa,phoneme-ae,phoneme-oe')).input[0].content[0];assert.equal(cue.text,'eeee\noooo\nåååå\nääää\nöööö');assert.match(cue.annotations[0].style,/short Swedish vowel sound/);assert.throws(()=>schoolBatchRequest(selectBatch('phoneme-aa,phoneme-f')));
+});
+
+
+test('New fixed instruction batch is exactly the nine live phrases and contains no repeated ID',()=>{
+ const batch=selectBatch("forest-here,forest-give,forest-delivered,forest-carry,forest-retry,park-repeat-group,pearl-delivered,pearl-all-home,factory-rules");
+ assert.equal(batch.length,9);assert.equal(new Set(batch.map(e=>e[1])).size,9);
+ assert.equal(schoolBatchRequest(batch).input[0].content[0].text,batch.map(e=>e[1]).join('\n'));
 });

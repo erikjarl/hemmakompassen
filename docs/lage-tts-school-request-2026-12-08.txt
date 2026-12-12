@@ -32,3 +32,6 @@ phoneme-b,phoneme-d,phoneme-p,phoneme-t
 phoneme-g,phoneme-k
 phoneme-a,phoneme-i,phoneme-u,phoneme-y
 phoneme-e,phoneme-o,phoneme-aa,phoneme-ae,phoneme-oe
+
+# 2026-12-12: nine confirmed unrecorded live game instructions/feedback; one Google request, no repeat or billing change. Preserve raw batch if split fails.
+forest-here,forest-give,forest-delivered,forest-carry,forest-retry,park-repeat-group,pearl-delivered,pearl-all-home,factory-rules

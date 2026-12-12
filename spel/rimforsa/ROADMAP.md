@@ -35,7 +35,7 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Högsta prioritet
 
-- [ ] **SKOLA-FLODE-02 – Google TTS och automatiskt lärospelsflöde.** Taltåget och Bokstavsmagi ändrade enligt senaste avslutningsnotis. Kvar: alla andra delspel och vanliga övningar, inventering av samtliga faktiska repliker, batchintegration av saknade Google-klipp, mobil/autoplaytest samt synkroniserad animation och ljud. Avsluta inte förrän samtliga delspel har verifierats.
+- [ ] **SKOLA-FLODE-02 – Google TTS och automatiskt lärospelsflöde.** Taltåget och Bokstavsmagi ändrade enligt senaste avslutningsnotis. Google-batch med 9 nya repliker begärd; kontrollera verkligt resultat och integrerade filer innan ny generering. Kvar: alla andra delspel och vanliga övningar, fortsatt fullständig inventering av samtliga faktiska repliker, batchintegration av saknade Google-klipp, mobil/autoplaytest samt synkroniserad animation och ljud. Avsluta inte förrän samtliga delspel har verifierats.
 
 ## Rotation
 
@@ -63,7 +63,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-12 – SKOLA-FLODE-02: Taltåget och Bokstavsmagi öppnar direkt i uppgiften, spelar befintlig Google-inspelad spelinstruktion före första fråga, spärrar svar under obligatoriskt tal och går vidare efter verkligt avslutad återkoppling. Ny sayThen i gemensam ljudmodul, ljudfel ger repris/fortsätt utan ljud, paus skyddar övergång, små rörelseanimationer med reduced-motion. Taltågets saknade retryfras ersatt med befintligt inspelat Räkna i ordning. Bokstavsmagins gamla uppmaning att trycka nästa borttagen. Audio v71 på dessa två sidor; övriga spel återstår. Syntax och två introklipp verifierade, webbläsare/iOS/CI ej verifierade. Inkorg: ett otydligt pending, inga accepted.
+**Senaste avslutningsnotis:** 2026-12-12 – SKOLA-FLODE-02: Taltåget och Bokstavsmagi öppnar direkt i uppgiften, spelar befintlig Google-inspelad spelinstruktion före första fråga, spärrar svar under obligatoriskt tal och går vidare efter verkligt avslutad återkoppling. Ny sayThen i gemensam ljudmodul, ljudfel ger repris/fortsätt utan ljud, paus skyddar övergång, små rörelseanimationer med reduced-motion. Taltågets saknade retryfras ersatt med befintligt inspelat Räkna i ordning. Bokstavsmagins gamla uppmaning att trycka nästa borttagen. Audio v71 på dessa två sidor; övriga spel återstår. Syntax och två introklipp verifierade, webbläsare/iOS/CI ej verifierade. Inkorg: ett otydligt pending, inga accepted. Separat Google-batch med nio verifierat saknade fasta repliker (Bokstavsskogen 5, Ljusparken 1, Pärldykarna 2, Talfabriken 1) begärd via befintligt säkert CI-flöde; inga befintliga klipp omgenereras. Utfallet ej ännu verifierat. Webbläsarens speltest anpassat för automatiska rundor i de två första spelen.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
