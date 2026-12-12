@@ -538,3 +538,17 @@ test('sayThen completes only on actual recorded end, mute or failure and ignores
  audio.configure({muted:true});audio.sayThen('Bra!',r=>results.push(r));assert.deepEqual(results,['ended','muted']);
  audio.configure({});audio.sayThen('En okänd oinspelad fras.',r=>results.push(r));assert.deepEqual(results,['ended','muted','failed']);
 });
+
+
+test('Bridge auto progression waits for speech and crossing, handles stale callbacks and mute',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterraddning.html',import.meta.url),'utf8');
+ const block=html.slice(html.indexOf('let pending=null'),html.indexOf('function musicButton()'));
+ const nodes={listen:{},next:{}},callbacks=[],timers=new Map();let seq=0,advances=0;
+ const ctx={document:{hidden:false},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callbacks.push(cb);}},setTimeout(fn,ms){timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
+ const phase=runInNewContext(block+';({playPhase,clearPhase})',ctx);
+ phase.playPhase('Bra!',()=>advances++,1200);assert.equal(advances,0);assert.equal(timers.size,0);
+ callbacks[0]('ended');assert.equal(advances,0);assert.equal([...timers.values()][0].ms,1200);
+ phase.clearPhase();assert.equal(timers.size,0);callbacks[0]('ended');assert.equal(timers.size,0);
+ phase.playPhase('Bra!',()=>advances++,1200);callbacks[1]('muted');assert.equal([...timers.values()][0].ms,1200);[...timers.values()][0].fn();assert.equal(advances,1);
+ phase.playPhase('Bra!',()=>advances++,1200);callbacks[2]('failed');assert.equal(advances,1);assert.equal(nodes.next.hidden,false);
+});

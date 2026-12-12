@@ -937,7 +937,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL TREASURE / COUNT / UNDO / RETURN',name);
   await page.locator('#monsterRescue').tap();await page.waitForURL('**/skola-monsterraddning.html');
   if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  await page.locator('#start').tap();
+  assert(await page.locator('#start').isHidden());
+  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   for(let i=0;i<5;i++){
    const missing=await page.locator('#bridge .gap').count();
    const existing=await page.locator('#bridge .filled').count();
@@ -960,7 +961,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await page.locator('#bridge .gap').count(),0);
    assert.equal(await page.locator('#bridge .filled').count(),existing+missing);
    assert(await page.locator('#scene').evaluate(el=>el.classList.contains('rescued')));
-   await page.locator('#next').tap();
+   assert(await page.locator('#next').isHidden());
+   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
   await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
   assert(await page.locator('#bridge .gap').count()>0);

@@ -35,11 +35,11 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Högsta prioritet
 
-- [ ] **SKOLA-FLODE-02 – Google TTS och automatiskt lärospelsflöde.** Taltåget, Bokstavsmagi och Skattjakten ändrade. Google-batch med 9 nya repliker stoppades i förtest (inget API-anrop); test korrigerat och samma ännu ogenererade batch begärd; kontrollera verkligt resultat och integrerade filer innan ny generering. Kvar: alla andra delspel och vanliga övningar, fortsatt fullständig inventering av samtliga faktiska repliker, batchintegration av saknade Google-klipp, mobil/autoplaytest samt synkroniserad animation och ljud. Avsluta inte förrän samtliga delspel har verifierats.
+- [ ] **SKOLA-FLODE-02 – Google TTS och automatiskt lärospelsflöde.** Taltåget, Bokstavsmagi, Skattjakten och Monsterräddningen ändrade. Monsterräddningens sju saknade fasta repliker enligt avslutningsnotis ska ingå i nästa genomförbara Google-batch efter kontroll av tidigare resultat. Google-batch med 9 nya repliker stoppades i förtest (inget API-anrop); test korrigerat och samma ännu ogenererade batch begärd; kontrollera verkligt resultat och integrerade filer innan ny generering. Kvar: alla andra delspel och vanliga övningar, fortsatt fullständig inventering av samtliga faktiska repliker, batchintegration av saknade Google-klipp, mobil/autoplaytest samt synkroniserad animation och ljud. Avsluta inte förrän samtliga delspel har verifierats.
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Skattjakten och Google-förtest.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Monsterräddningen.**
 
 **NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – inventera saknade Google TTS-frågor och bygg vidare i övriga lärospel.**
 
@@ -63,7 +63,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-12 – SKOLA-FLODE-02: Skattjakten öppnar direkt, spelar inspelad Google-intro och fråga före tillgängliga kontroller; automatisk vidaregång efter återkopplingsljud plus 900 ms, felreserv/repris, paus och myntantalshopp. Audio v71. Taltåget/Bokstavsmagi kvar från förra passet. Nio Google-klipp stoppades före API i run 49017604038 pga gammalt test som inte förväntade kontextord för K m.fl.; korrigerat test och begärt samma ännu ogenererade batch. Bokstavsmagins test uppdaterat för 4 delar och automatiskt flöde. Skattjaktens webbläsartest anpassat. Förra Pages/assets/start success; bred UI blockerad även av andra Hemmakompassen-tester och gammalt sagabildstest. Syntax verifierad, ny CI/Pages och fysisk iOS ej verifierad. Inkorg: ett otydligt pending, inga accepted.
+**Senaste avslutningsnotis:** 2026-12-12 – SKOLA-FLODE-02: Monsterräddningen öppnar direkt med inspelad Google-intro, fråga före aktiva kontroller, automatisk vidaregång efter faktiskt avslutat tal plus 1200 ms för bromonstrets passage, även tystläge; felreserv/repris och paus, hopp för räknade luckor och rätt siffra, reduced-motion. Dynamiskt monsternamn ersatt av återanvändbar generell replik, visuellt namn kvar. Syntax och isolerad faslogik (slut, fördröjning, avbrott, tyst, fel) godkända, permanent test samt uppdaterat webbläsartest. 7 saknade fasta brofraser kartlagda: Monstret vill gå över bron. | Antal plankor som redan finns: | Antal plankor som behövs totalt: | Hur många saknas? | Monstret kan gå över! | Titta på luckorna. Antal plankor som saknas: | Prova igen. Räkna luckorna i bron.. Begär inte ny batch innan föregående nio fraser run 49021308816 avslutats; offline 49021308783 success. Ny CI/Pages/mobil ej verifierad. Inkorg: ett otydligt pending, inga accepted.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
