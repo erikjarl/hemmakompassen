@@ -752,9 +752,36 @@ async function nativeRecordingSmoke(browser,name){
   console.log('SCHOOL NATIVE RECORDING PROGRESS / MANUAL AND ERROR FALLBACK',name);
  }finally{await page.close();}
 }
+// Auto-flow contract: controls really wait for instructions, no manual Next on success.
+async function autoPracticeFlow(browser,name){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  await page.addInitScript(speechStub,{recordings:installed,simulateRecordings:true});
+  await page.goto(base+'skola.html',{waitUntil:'load'});
+  await page.evaluate(()=>localStorage.setItem('lage-school-length-v1','3'));
+  await page.reload({waitUntil:'load'});
+  await page.locator('#countStart').tap();
+  const exercise=page.locator('#exercise');
+  assert.equal(await exercise.getAttribute('aria-busy'),'true');
+  assert(await page.locator('#choices .answer').first().isDisabled());
+  for(let i=0;i<3;i++){
+   await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+   const n=await page.locator('.count-apple').count();
+   await page.locator('#choices [data-option="'+n+'"]').tap();
+   assert.equal(await page.locator('#roundStars').textContent(),'★'.repeat(i+1)+'☆'.repeat(2-i));
+   assert(await page.locator('#next').isHidden());
+   if(i<2)await page.waitForFunction(j=>document.getElementById('round').textContent==='Övning '+j+' av 3',i+2);
+  }
+  await waitVisible(page.locator('#finish'));
+  assert.equal(await page.locator('#finishStars').textContent(),'★★★');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.rounds),3);
+  console.log('SCHOOL AUTOMATIC INSTRUCTION / NEXT / FINISH',name);
+ }finally{await page.close();}
+}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await engine.launch({headless:true});
  try{
+  await autoPracticeFlow(browser,name);
   await nativeRecordingSmoke(browser,name);
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
