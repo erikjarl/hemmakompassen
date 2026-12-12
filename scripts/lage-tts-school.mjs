@@ -5,6 +5,13 @@ import {createHash} from 'node:crypto';
 import {requestBody,audioBlock,validateWav,schoolMinimumSeconds} from './lage-tts-sample.mjs';
 import {splitBatchWav} from './lage-tts-split.mjs';
 export const entries=Object.freeze([
+  ["pearl-remaining","Antal pärlor kvar:"],
+  ["pearl-up","Simma upp."],
+  ["pearl-down","Simma ned."],
+  ["pearl-left","Simma åt vänster."],
+  ["pearl-right","Simma åt höger."],
+  ["pearl-controls","Simma med pilarna eller tryck på en ruta bredvid dykaren."],
+  ["pearl-more","Samla så här många pärlor till."],
   ["park-word-sol","sol."],
   ["park-word-mane","måne."],
   ["park-word-stjarna","stjärna."],
