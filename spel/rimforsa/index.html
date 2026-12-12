@@ -286,7 +286,7 @@ canvas#boatGame{display:block;width:100%;flex:1;min-height:180px;background:#1d6
 <script src="./save-storage.js?v=18"></script>
 <script>if(!window.RimforsaCloudSlot.active)document.documentElement.classList.remove("lage-account-locked");document.getElementById("lageAccountLeave").onclick=()=>{if(confirm("Vill du lämna kontots lokala omgång? Osparade framsteg i denna flik kan försvinna. Molnets sparfil ändras inte.")){try{window.RimforsaCloudSlot.deactivate();location.reload()}catch{document.getElementById("lageAccountGateStatus").textContent="Kunde inte lämna kontot. Kontrollera webbläsarens lagring och försök igen."}}};</script>
 <script src="./skola-audio.js?v=70"></script>
-<script src="./audio.js?v=88"></script>
+<script src="./audio.js?v=89"></script>
 <script src="./gameplay.js?v=5"></script>
 <script src="./south-world.js?v=5"></script>
 <script src="./ginger-house.js?v=6"></script>
@@ -1223,7 +1223,7 @@ function updateAlphabetGarden(now,dt,playing){
  message.textContent=allHome?'Hurra! Alla bokstavsmonster är hemma!':'Bra! '+letter+' har hittat hem!';coinNoticeUntil=now+3500;
  const celebrating=()=>region==='alphabet'&&!gardenActive&&gardenCelebration===celebration;
  playAlphabetMatch(audio,letter,word,allHome?'Hurra! Alla magiska bokstäver är hemma!':'Bra! Bokstavsmonstret har hittat hem!',celebrating,()=>{if(celebrating())gardenNextAt=Math.max(now+1800,performance.now());});
- if(allHome)audio.victory?.();else audio.coin?.();
+ if(typeof audio.alphabetCue==='function')audio.alphabetCue(allHome?'complete':'placed');else if(allHome)audio.victory?.();else audio.coin?.();
 }
 function alphabetSay(words){const played=audio.speak?.(words,'letter')===true;if(!played&&alphabetDialog.open)alphabetStatus.textContent='Ljudet är inte tillgängligt just nu. Slå på ljudet eller be en vuxen hjälpa till.';return played;}
 const alphabetEscapeHint=document.getElementById('alphabetEscapeHint'),alphabetEscapeRoute=document.getElementById('alphabetEscapeRoute');
@@ -3811,7 +3811,7 @@ function tick(now){
  alphabetEscapeHint.hidden=!(worldPlaying&&escapedLetter());
  const escapedTarget=escapedLetter(),escapeLeg=currentEscapeLeg(escapedTarget,worldPlaying);alphabetEscapeRoute.hidden=!escapeLeg;if(escapeLeg){const label=escapeLeg==='monster'?'👣 Gå till '+escapedTarget.letter:'👣 Mot '+ranch.worldNames[escapeLeg]+' – '+escapedTarget.letter;if(alphabetEscapeRoute.textContent!==label)alphabetEscapeRoute.textContent=label;}
  // Only check upon arriving at the ranch, not continuously during a visit or offline.
- if(worldPlaying){if(region==='ranch'&&!alphabetWasAtRanch){alphabetWasAtRanch=true;const fugitive=monsters.checkLetterEscape(Date.now());if(fugitive){const clue=escapeClue(fugitive);message.textContent=clue;coinNoticeUntil=performance.now()+8000;alphabetEscapeSpeech(fugitive);}}else if(region!=='ranch')alphabetWasAtRanch=false;}
+ if(worldPlaying){if(region==='ranch'&&!alphabetWasAtRanch){alphabetWasAtRanch=true;const fugitive=monsters.checkLetterEscape(Date.now());if(fugitive){audio.alphabetCue?.('escaped');const clue=escapeClue(fugitive);message.textContent=clue;coinNoticeUntil=performance.now()+8000;alphabetEscapeSpeech(fugitive);}}else if(region!=='ranch')alphabetWasAtRanch=false;}
  // A moving monster can enter or leave hypnosis range while Lage stands still.
  if(worldPlaying&&!state.inCar&&!state.inHeli){
   const next=monsters.nearby(region,state.x,state.y);

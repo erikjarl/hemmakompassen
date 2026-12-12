@@ -600,3 +600,26 @@ test('Portable fuel can has distinct recovery feedback only after successful con
   if(ok){assert.equal(c[kind].snapshot().level,100);assert.equal(use(c[kind]),false);assert.equal(cues.length,1);}
  }
 });
+
+test('Alphabet garden feedback is distinct, gentle and respects sound controls',()=>{
+ const {audio,starts}=audioFixture();
+ const kinds=[['placed',2],['complete',4],['escaped',3],['unknown',0]];
+ for(const [kind] of kinds){const n=starts();audio.alphabetCue(kind);assert.equal(starts(),n);}
+ audio.enable();for(const [kind,count] of kinds){const n=starts();audio.alphabetCue(kind);assert.equal(starts()-n,count);}
+ audio.setVisible(false);let n=starts();for(const [kind] of kinds)audio.alphabetCue(kind);assert.equal(starts(),n);
+ audio.setVisible(true);audio.setScene('boat');n=starts();for(const [kind] of kinds)audio.alphabetCue(kind);assert.equal(starts(),n);audio.disable();
+ const matchLine=html.split('\n').find(l=>l.trim().startsWith("if(typeof audio.alphabetCue==='function')"));
+ const cues=[],fallback=[];
+ const c={audio:{alphabetCue:k=>cues.push(k),victory:()=>fallback.push('victory'),coin:()=>fallback.push('coin')},allHome:false};
+ const match=vm.runInNewContext('(function(){'+matchLine+'})',c);
+ match();c.allHome=true;match();assert.deepEqual(cues,['placed','complete']);assert.deepEqual(fallback,[]);
+ delete c.audio.alphabetCue;match();c.allHome=false;match();assert.deepEqual(fallback,['victory','coin']);
+ assert.match(html,/if\(result!=='placed'\)\{[^\n]*return;\}/);
+ const escapeLine=html.split('\n').find(l=>l.includes('const fugitive=monsters.checkLetterEscape(Date.now())'));
+ let next=null,checks=0,spoken=0;
+ const e={worldPlaying:true,region:'ranch',alphabetWasAtRanch:false,monsters:{checkLetterEscape(){checks++;return next;}},audio:{alphabetCue:k=>cues.push(k)},escapeClue:()=>'',message:{},performance:{now:()=>1},coinNoticeUntil:0,alphabetEscapeSpeech(){spoken++;}};
+ const tick=vm.runInNewContext('(function(){'+escapeLine+'})',e);
+ tick();tick();assert.equal(checks,1);assert.equal(spoken,0);
+ e.region='rimforsa';tick();e.region='ranch';next={letter:'M'};tick();tick();
+ assert.equal(checks,2);assert.equal(spoken,1);assert.deepEqual(cues,['placed','complete','escaped']);
+});
