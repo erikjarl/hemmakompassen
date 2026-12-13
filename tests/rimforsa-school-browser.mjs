@@ -1104,6 +1104,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.match(await page.locator('#hintNote').textContent(),/Simma/);
    await page.locator('[data-dir="right"]').tap();assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'16');
    await page.locator('[data-dir="left"]').tap();assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
+   await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
    while(Number(await page.locator('#count').textContent())<target){
     const from=Number(await page.locator('#board .here').getAttribute('data-cell'));
     const pearls=await page.locator('#board .pearl').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
