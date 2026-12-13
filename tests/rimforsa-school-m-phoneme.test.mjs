@@ -761,3 +761,13 @@ test('Restaurant and factory overlap success animation with narration without re
   }
  }
 });
+
+test('Forest rune playback animates only the still-current visible rune',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsskogen.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (animateLetter|letterCue|forestCellCue|tapForestCell)\(/.test(l)).join('\n');
+ let count=0,cue=null;const el={isConnected:true,classList:{remove(){},add(k){if(k==='letter-hop')count++;}},offsetWidth:5};
+ const cell={dataset:{letter:'A'},querySelector:()=>el},s={round:0,pos:2,done:false},tiles=[{pos:2,id:'A'},{pos:4,id:'M'}];
+ const api=runInNewContext(block+';({forestCellCue,tapForestCell})',{s,task:()=>({tiles}),$:()=>({querySelector:()=>cell}),say:(t,c)=>{cue=c;},letterSpeech:x=>x,adjacent:()=>false,move(){},pending:null});
+ api.tapForestCell(2);assert.equal(count,0);assert.equal(typeof cue,'function');cue();assert.equal(count,1);
+ cell.dataset.letter='M';cue();assert.equal(count,1);cell.dataset.letter='A';s.round=5;cue();assert.equal(count,1);s.round=0;el.isConnected=false;cue();assert.equal(count,1);
+});
