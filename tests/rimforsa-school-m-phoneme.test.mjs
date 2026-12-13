@@ -293,7 +293,7 @@ test('letter adventures reuse recorded question and word prompts',()=>{
  const window={};runInNewContext(source,{window});const {recordingFor,speechSegments}=window.LageSchoolAudio;
  const page=n=>readFileSync(new URL('../spel/rimforsa/skola-'+n+'.html',import.meta.url),'utf8');const fn=(s,n)=>s.split('\n').find(x=>x.startsWith('function '+n+'('));
  const names={A:'a',O:'o',M:'em',S:'ess',L:'ell'};for(const id of Object.keys(names)){
- const task=()=>({id,target:id});const f=runInNewContext(fn(page('bokstavsskogen'),'question')+';question()', {task,letterSpeech:id=>names[id]+'.'});const m=runInNewContext(fn(page('bokstavsmagi'),'words')+';words()', {task,names});for(const line of [f,m]){const seg=speechSegments(line);assert.equal(recordingFor(seg[0]),'./school-audio/letter-question.wav');assert.ok(id==='M'?seg.includes('[[phoneme-m]]'):recordingFor(seg[1]));}}
+ const task=()=>({id,target:id});const f=runInNewContext(fn(page('bokstavsskogen'),'question')+';question()', {task,letterSpeech:id=>names[id]+'.'});const m=runInNewContext(fn(page('bokstavsmagi'),'magicQuestionSpeech')+'\n'+fn(page('bokstavsmagi'),'words')+';words()', {task,names});for(const line of [f,m]){const seg=speechSegments(line);assert.equal(recordingFor(seg[0]),'./school-audio/letter-question.wav');assert.ok(id==='M'?seg.includes('[[phoneme-m]]'):recordingFor(seg[1]));}}
  const groups=[{letter:'A',name:'a'},{letter:'M',name:'em'},{letter:'S',name:'ess'},{letter:'B',name:'be'},{letter:'K',name:'kå'}],words={A:'apa',M:'morot',S:'sol',B:'boll',K:'katt'};
  for(const g of groups)for(const t of groups){const q=runInNewContext(fn(page('monsterpost'),'compareInitial')+';compareInitial(word,t)',{groups,word:words[g.letter],t});assert.equal(q.matches,g.letter===t.letter);assert.equal(recordingFor(speechSegments(q.words)[0]),'./school-audio/initial-question-intro.wav');}
  assert.equal(recordingFor('Kristallen lyser! Välj nästa kristall.'),'./school-audio/bokstavsmagi-next.wav');
@@ -544,7 +544,7 @@ test('Bridge auto progression waits for speech and crossing, handles stale callb
  const html=readFileSync(new URL('../spel/rimforsa/skola-monsterraddning.html',import.meta.url),'utf8');
  const block=html.slice(html.indexOf('let pending=null'),html.indexOf('function musicButton()'));
  const nodes={listen:{},next:{}},callbacks=[],timers=new Map();let seq=0,advances=0;
- const ctx={s:{round:0,solved:true},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},document:{hidden:false},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callbacks.push(cb);}},setTimeout(fn,ms){timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
+ const ctx={s:{round:0,solved:true},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},document:{hidden:false,documentElement:{dataset:{}}},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callbacks.push(cb);}},setTimeout(fn,ms){timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
  const phase=runInNewContext(block+';({playPhase,clearPhase})',ctx);
  phase.playPhase('Bra!',()=>advances++,1200);assert.equal(advances,0);assert.equal(timers.size,0);
  callbacks[0]('ended');assert.equal(advances,0);assert.equal([...timers.values()][0].ms,1200);
@@ -697,13 +697,13 @@ test('Factory repair guidance and finale replay are guarded audio phases',()=>{
 
 
 test('Five adventure correction paths wait for recorded guidance without advancing the round',()=>{
- const cases=[['taltaget','state.round','render','music',"playPhase('Räkna i ordning: ... '+sequenceSpeech(t,state.wrong.length>=2),()=>{render();music();});"],['bokstavsmagi','state.round','render','music',"playPhase(help+' ... '+names[t.target]+'.',()=>{render();music();});"],['monstermat','state.index','drawPlate','startMusic',"playPhase(mealCorrectionSpeech(diff),()=>{drawPlate();startMusic();});"],['ljusparken','s.round','render','music',"playPhase(help,()=>{render();music();});"],['monsterpost','s.round','render','music',"playPhase(help,()=>{render();music();});"]];
+ const cases=[['taltaget','state.round','render','music',"playPhase('Räkna i ordning: ... '+sequenceSpeech(t,state.wrong.length>=2),()=>{render();music();});"],['bokstavsmagi','state.round','render','music',"playPhase(magicHelpSpeech(t.target,state.wrong.length),()=>{render();music();},narrationCue(true));"],['monstermat','state.index','drawPlate','startMusic',"playPhase(mealCorrectionSpeech(diff),()=>{drawPlate();startMusic();});"],['ljusparken','s.round','render','music',"playPhase(help,()=>{render();music();});"],['monsterpost','s.round','render','music',"playPhase(help,()=>{render();music();});"]];
  for(const [name,stateKey,draw,music,call] of cases){
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
   assert.ok(html.includes(call),name+' correction waits');
   const block=html.split('\n').filter(l=>l.startsWith('function remainingAnimation(')||l.startsWith('function playPhase(')).join('\n');
   let callback,timer,unlocked=false;const nodes={listen:{},next:{}};const [v,k]=stateKey.split('.');const model={[k]:2};
-  const ctx={[v]:model,performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},document:{hidden:false},$:id=>nodes[id],[draw](){},[music](){},speech:{sayThen(t,cb){callback=cb;}},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}};
+  const ctx={[v]:model,performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},document:{hidden:false,documentElement:{dataset:{}}},$:id=>nodes[id],[draw](){},[music](){},speech:{sayThen(t,cb){callback=cb;}},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}};
   const phase=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout();phaseTimer=null;}pending=null;}'+block+';({playPhase,isPending:()=>!!pending})',ctx);
   phase.playPhase('Bra!',()=>unlocked=true);assert.ok(phase.isPending());assert.equal(unlocked,false);callback('ended');assert.equal(unlocked,false);timer();assert.ok(unlocked);assert.equal(model[k],2);
   unlocked=false;phase.playPhase('Bra!',()=>unlocked=true);callback('failed');assert.equal(nodes.next.hidden,false);assert.equal(unlocked,false);
@@ -717,7 +717,7 @@ test('Remaining adventure correction paths wait for recorded guidance on the sam
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');assert.ok(html.includes(call),name);
   const block=html.split('\n').filter(l=>l.startsWith('function remainingAnimation(')||l.startsWith('function playPhase(')).join('\n');
   let callback,timer,unlocked=false;const nodes={listen:{},next:{}},model={round:2};
-  const ctx={s:model,performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},document:{hidden:false},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callback=cb;}},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}};
+  const ctx={s:model,performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},document:{hidden:false,documentElement:{dataset:{}}},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callback=cb;}},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}};
   const phase=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout();phaseTimer=null;}pending=null;}'+block+';({playPhase,isPending:()=>!!pending})',ctx);
   phase.playPhase('Bra!',()=>unlocked=true);assert.ok(phase.isPending());callback('ended');assert.equal(unlocked,false);timer();assert.ok(unlocked);assert.equal(model.round,2);
   unlocked=false;phase.playPhase('Bra!',()=>unlocked=true);callback('failed');assert.equal(nodes.next.hidden,false);assert.equal(unlocked,false);
@@ -740,7 +740,7 @@ test('Train, magic and treasure preserve finite success animation even when audi
   const block=html.split('\n').filter(l=>l.startsWith('function remainingAnimation(')||l.startsWith('function playPhase(')||l.startsWith('function skipPhase(')).map(l=>l.startsWith('function skipPhase(')?l.split("}$('next')")[0]+'}':l).join('\n');
   for(const [success,reduced,result,elapsed,want] of [[true,false,'muted',0,length],[true,false,'ended',length,normalDelay],[true,true,'muted',0,350],[false,false,'muted',0,350],[true,false,'skip',100,length-100]]){
    let now=0,callback,timer,delay,done=0;const node={},model={round:0,[flag]:success};
-   const ctx={[key]:model,performance:{now:()=>now},window:{matchMedia:()=>({matches:reduced})},document:{hidden:false},$:()=>node,render(){},speech:{sayThen(t,cb){callback=cb;},cancel(){}},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}};
+   const ctx={[key]:model,performance:{now:()=>now},window:{matchMedia:()=>({matches:reduced})},document:{hidden:false,documentElement:{dataset:{}}},$:()=>node,render(){},speech:{sayThen(t,cb){callback=cb;},cancel(){}},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}};
    const phase=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout();phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',ctx);
    phase.playPhase('Bra!',()=>done++);now=elapsed;if(result==='skip'){callback('failed');phase.skipPhase();}else callback(result);assert.equal(delay,want,name+' '+result);assert.equal(done,0);timer();assert.equal(done,1);
   }
@@ -755,7 +755,7 @@ test('Restaurant and factory overlap success animation with narration without re
   const skip=name==='monstermat'?lines.find(l=>l.startsWith('function skipPhase(')).split("}$('next')")[0]+'}':lines.find(l=>l.startsWith("$('next').onclick=")).split(";$('again')")[0].replace("$('next').onclick=()=>","function skipPhase()");
   for(const [result,elapsed,want] of [['muted',0,duration],['ended',500,Math.max(350,duration-500)],['ended',duration+100,350],['skip',500,duration-500],['skip',duration+100,0]]){
    let now=0,callback,timer,delay,done=0;const node={};
-   const ctx={state:{index:0,served:true},solved:true,performance:{now:()=>now},document:{hidden:false},$:()=>node,[draw](){},speech:{sayThen(t,cb){callback=cb;},cancel(){}},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}};
+   const ctx={state:{index:0,served:true},solved:true,performance:{now:()=>now},document:{hidden:false,documentElement:{dataset:{}}},$:()=>node,[draw](){},speech:{sayThen(t,cb){callback=cb;},cancel(){}},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}};
    const phase=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout();phaseTimer=null;}pending=null;}'+play+'\n'+skip+';({playPhase,skipPhase})',ctx);
    phase.playPhase('Bra!',()=>done++,duration);now=elapsed;if(result==='skip'){callback('failed');phase.skipPhase();}else callback(result);assert.equal(delay,want,name+' '+result);assert.equal(done,0);timer();assert.equal(done,1);
   }
@@ -767,17 +767,17 @@ test('Forest rune playback animates only the still-current visible rune',()=>{
  const block=html.split('\n').filter(l=>/^function (animateLetter|letterCue|forestCellCue|tapForestCell)\(/.test(l)).join('\n');
  let count=0,cue=null;const el={isConnected:true,classList:{remove(){},add(k){if(k==='letter-hop')count++;}},offsetWidth:5};
  const cell={dataset:{letter:'A'},querySelector:()=>el},s={round:0,pos:2,done:false},tiles=[{pos:2,id:'A'},{pos:4,id:'M'}];
- const api=runInNewContext(block+';({forestCellCue,tapForestCell})',{s,task:()=>({tiles}),$:()=>({querySelector:()=>cell}),say:(t,c)=>{cue=c;},letterSpeech:x=>x,adjacent:()=>false,move(){},pending:null});
+ const api=runInNewContext(block+';({forestCellCue,tapForestCell})',{s,task:()=>({tiles}),$:()=>({querySelector:()=>cell}),say:(t,c)=>{cue=c;},letterSpeech:x=>x,adjacent:()=>false,move(){},interruptInstruction(){},pending:null});
  api.tapForestCell(2);assert.equal(count,0);assert.equal(typeof cue,'function');cue();assert.equal(count,1);
  cell.dataset.letter='M';cue();assert.equal(count,1);cell.dataset.letter='A';s.round=5;cue();assert.equal(count,1);s.round=0;el.isConnected=false;cue();assert.equal(count,1);
 });
 
-test('Final pearl return narration locks movement and retains the playback cue when repeated',()=>{
+test('Final pearl return narration can be repeated until a movement interrupts it',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
  assert.ok(html.includes("if(full())playPhase(pearlCountSpeech(s.picked.length,true)"));
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase)\(/.test(l)).join('\n');
  let cb,start,timer,unlocked=0,cues=0;const node={},s={round:0};
- const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
+ const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false,documentElement:{dataset:{}}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
  api.playPhase('Fem. ... Simma hem till ubåten!',()=>unlocked++,350,()=>cues++);
  assert.ok(api.isPending());assert.equal(cues,0);start();assert.equal(cues,1);
  const stale=cb;api.replayPhase();stale('ended');assert.equal(timer,undefined);
@@ -790,7 +790,7 @@ test('Rescue narration and animation overlap while retaining reduced motion and 
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|skipPhase)\(/.test(l)).map(l=>l.startsWith("function skipPhase(")?l.split("}$('next')")[0]+"}":l).join('\n');
  for(const [solved,reduced,result,elapsed,want] of [[true,false,'muted',0,1200],[true,false,'ended',500,700],[true,false,'ended',1600,350],[true,true,'muted',0,350],[false,false,'ended',0,350],[true,false,'skip',500,700],[true,false,'skip',1600,0]]){
   let cb,timer,delay,done=0,now=0;const node={},s={round:0,solved};
-  const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
+  const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false,documentElement:{dataset:{}}},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
   api.playPhase('Bra!',()=>done++,1200);now=elapsed;if(result==='skip'){cb('failed');api.skipPhase();}else cb(result);
   assert.equal(delay,want);assert.equal(done,0);timer();assert.equal(done,1);
  }
@@ -801,7 +801,7 @@ test('Monsterpost narration overlaps delivery animation with safe reduced motion
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|skipPhase)\(/.test(l)).map(l=>l.startsWith("function skipPhase(")?l.split("}$('next')")[0]+"}":l).join('\n');
  for(const [solved,reduced,result,elapsed,want] of [[true,false,'muted',0,750],[true,false,'ended',100,650],[true,false,'ended',900,350],[true,true,'muted',0,350],[false,false,'ended',0,350],[true,false,'skip',100,650],[true,false,'skip',900,0]]){
   let cb,timer,delay,done=0,now=0;const node={},s={round:0,solved};
-  const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
+  const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false,documentElement:{dataset:{}}},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
   api.playPhase('Bra!',()=>done++,750);now=elapsed;if(result==='skip'){cb('failed');api.skipPhase();}else cb(result);
   assert.equal(delay,want);assert.equal(done,0);timer();assert.equal(done,1);
  }
@@ -812,7 +812,7 @@ test('Light park grouped examples have a protected, repeatable narration with vi
  assert.ok(html.includes("if(grouped)playPhase('Samma grupp två gånger."));
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|groupCue|symbolCue)\(/.test(l)).join('\n');
  let cb,start,timer,unlocked=0,cues=0;const node={querySelectorAll(sel){assert.equal(sel,'.pattern-group:not(:last-child) .symbol:not(.gap)');return [{isConnected:true,offsetWidth:5,classList:{remove(){},add(){cues++;}}},{isConnected:false,classList:{add(){assert.fail('detached symbol');}}}];}},s={round:0};
- const api=runInNewContext('let grouped=true,pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,groupCue,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
+ const api=runInNewContext('let grouped=true,pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,groupCue,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false,documentElement:{dataset:{}}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
  api.playPhase('Samma grupp två gånger.',()=>unlocked++,350,api.groupCue);assert.ok(api.isPending());assert.equal(cues,0);start();assert.equal(cues,1);
  const stale=cb;api.replayPhase();stale('ended');assert.equal(timer,undefined);
  start();cb('ended');assert.equal(cues,2);assert.equal(unlocked,0);timer();assert.equal(unlocked,1);assert.equal(api.isPending(),false);
@@ -823,7 +823,7 @@ test('Treasure count animation follows spoken number and ignores obsolete state'
  const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
  assert.equal(html.split('coinCountSpeech(s.picked.length),countCue(s.round,s.picked.length)').length-1,3);
  const block=html.split('\n').filter(l=>/^function (feedback|hopNumber|countCue)\(/.test(l)).join('\n');
- let count=0,cue=null,spoken=null;const s={round:1,picked:[1,2],opened:false},document={hidden:false};
+ let count=0,cue=null,spoken=null;const s={round:1,picked:[1,2],opened:false},document={hidden:false,documentElement:{dataset:{}}};
  const node={isConnected:true,offsetWidth:5,classList:{remove(){},add(k){if(k==='number-hop')count++;}}};
  const api=runInNewContext('let runId=0;'+block+';({feedback,countCue,restart:()=>runId++})',{s,$:()=>node,say:(t,c)=>{spoken=t;cue=c;},document});
  api.feedback('Två i påsen.','2.',api.countCue(1,2));assert.equal(count,0);assert.equal(spoken,'2.');assert.equal(node.textContent,'Två i påsen.');cue();assert.equal(count,1);
@@ -837,7 +837,7 @@ test('Forest, pearl and light park rewards wait for outstanding animation, not i
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|skipPhase)\(/.test(l)).map(l=>l.startsWith('function skipPhase(')&&l.includes("}$('next')")?l.split("}$('next')")[0]+'}':l).join('\n');
  for(const [solved,reduced,result,elapsed,want] of [[true,false,'muted',0,900],[true,false,'ended',500,400],[true,false,'ended',1600,350],[true,true,'muted',0,350],[false,false,'ended',0,350],[true,false,'skip',500,400],[true,false,'skip',1600,0]]){
  let cb,timer,delay,done=0,now=0;const node={},s={round:0,done:solved,solved};
- const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
+ const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false,documentElement:{dataset:{}}},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
  api.playPhase('Bra!',()=>done++,900);now=elapsed;if(result==='skip'){cb('failed');api.skipPhase();}else cb(result);
  assert.equal(delay,want,name);assert.equal(done,0);timer();assert.equal(done,1);
  }
@@ -857,7 +857,7 @@ test('Meal and factory number animation ignores obsolete values, rounds, restart
  for(const name of ['monstermat','talfabriken']){
  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
  const meal=name==='monstermat',fn=html.split('\n').find(l=>l.startsWith(meal?'function numberCue(':'function digitCue('));assert.ok(fn);
- const hits=[],document={hidden:false},$=id=>({classList:{remove(){},add(){hits.push(id);}},offsetWidth:1});
+ const hits=[],document={hidden:false,documentElement:{dataset:{}}},$=id=>({classList:{remove(){},add(){hits.push(id);}},offsetWidth:1});
  const model=meal?'let runId=0,state={index:0,count:2};const target=()=>3;':'let runId=0,round=0,mode="mission",digits=[2,3];';
  const methods=meal?"({cue:()=>numberCue('plateCount'),change:()=>state.count++,advance:()=>state.index++,restart:()=>runId++})":"({cue:()=>digitCue('left','right'),change:()=>digits[1]++,advance:()=>round++,restart:()=>runId++})";
  const api=runInNewContext(model+fn+';'+methods,{document,$});
@@ -875,7 +875,7 @@ test('Monster post automatic address narration retains a guarded visible-letter 
  const html=readFileSync(new URL('../spel/rimforsa/skola-monsterpost.html',import.meta.url),'utf8');
  assert.ok(html.includes("playPhase(question(),()=>{render();music();},350,letterCue('letter'))"));
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|letterCue)\(/.test(l)).join('\n');
- let hits=0,cb,start,timer;const node={textContent:'A',classList:{remove(){},add(){hits++;}},offsetWidth:1},document={hidden:false};
+ let hits=0,cb,start,timer;const node={textContent:'A',classList:{remove(){},add(){hits++;}},offsetWidth:1},document={hidden:false,documentElement:{dataset:{}}};
  const api=runInNewContext('let runId=0,s={round:0,selected:"apa"},comparing=true,pending=null,phaseTimer=null;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({letterCue,playPhase,replayPhase,change:()=>s.selected="anka",advance:()=>s.round++,restart:()=>runId++,hide:()=>comparing=false})',{$:id=>['letter','selectedInitial','addressInitial'].includes(id)?node:{},document,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
  api.playPhase('A.',()=>{},350,api.letterCue('letter'));assert.equal(hits,0);start();assert.equal(hits,1);
  const stale=start;api.replayPhase();stale();assert.equal(hits,1);start();assert.equal(hits,2);
@@ -892,7 +892,7 @@ test('Forest automatic goal narration animates only the visible current goal on 
  const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsskogen.html',import.meta.url),'utf8');
  assert.ok(html.includes("playPhase(question(),()=>{render();music();},350,letterCue('goal'))"));
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|letterCue|animateLetter)\(/.test(l)).join('\n');
- let hits=0,start;const node={textContent:'A',isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}},document={hidden:false};
+ let hits=0,start;const node={textContent:'A',isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}},document={hidden:false,documentElement:{dataset:{}}};
  const api=runInNewContext('let runId=0,s={round:0,carry:"A"},pending=null,phaseTimer=null;const task=()=>({id:"A"});function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({letterCue,playPhase,replayPhase,change:()=>s.carry="M",advance:()=>s.round++,restart:()=>runId++})',{$:id=>['goal','carry'].includes(id)?node:{},document,render(){},music(){},speech:{sayThen(t,c,k){start=k;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(){return 1;},clearTimeout(){}});
  api.playPhase('A.',()=>{},350,api.letterCue('goal'));assert.equal(hits,0);start();assert.equal(hits,1);
  const stale=start;api.replayPhase();stale();assert.equal(hits,1);start();assert.equal(hits,2);
@@ -946,7 +946,7 @@ test('Pearl goal animation is tied to goal narration, not the return instruction
  assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},350,promptCue())'));
  assert.ok(html.includes('say(prompt(),promptCue())'));
  const block=html.split('\n').filter(l=>/^function (diveGoalSpeech|divePromptSpeech|pearlDeliverySpeech|prompt|promptCue|numberCue)\(/.test(l)).join('\n');
- let hits=0;const api=runInNewContext('let runId=0,s={round:0,picked:[]};const target=()=>2,full=()=>s.picked.length===target();'+block+';({prompt,promptCue,fill:()=>s.picked=[1,2],advance:()=>s.round++})',{$:()=>({offsetWidth:1,classList:{remove(){},add(){hits++;}}}),document:{hidden:false}});
+ let hits=0;const api=runInNewContext('let runId=0,s={round:0,picked:[]};const target=()=>2,full=()=>s.picked.length===target();'+block+';({prompt,promptCue,fill:()=>s.picked=[1,2],advance:()=>s.round++})',{$:()=>({offsetWidth:1,classList:{remove(){},add(){hits++;}}}),document:{hidden:false,documentElement:{dataset:{}}}});
  const cue=api.promptCue();assert.equal(typeof cue,'function');assert.ok(api.prompt().includes('2.'));cue();assert.equal(hits,1);
  api.fill();assert.equal(api.promptCue(),null);assert.equal(api.prompt(),'Simma hem till ubåten!');api.advance();cue();assert.equal(hits,1);
 });
@@ -971,8 +971,53 @@ test('Treasure goal cue survives narration replay and ignores obsolete runs',()=
  const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
  assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},goalCue())'));
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|goalCue|hopNumber)\(/.test(l)).join('\n');
- let hits=0,start;const node={isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}},document={hidden:false};
+ let hits=0,start;const node={isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}},document={hidden:false,documentElement:{dataset:{}}};
  const api=runInNewContext('let runId=0,s={round:0,opened:false},pending=null,phaseTimer=null;const target=()=>2;function clearPhase(){pending=null;}'+block+';({goalCue,playPhase,replayPhase,restart:()=>runId++,advance:()=>s.round++})',{$:id=>id==='goal'?node:{},document,render(){},music(){},speech:{sayThen(t,c,k){start=k;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(){return 1;},clearTimeout(){}});
  api.playPhase('2.',()=>{},api.goalCue());assert.equal(hits,0);start();assert.equal(hits,1);const old=start;api.replayPhase();old();assert.equal(hits,1);start();assert.equal(hits,2);
  const cue=api.goalCue();api.restart();cue();assert.equal(hits,2);const cue2=api.goalCue();api.advance();cue2();assert.equal(hits,2);
+});
+
+test('The menu starts all ten exact saved intros and the shared media is not restarted',async()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const files=JSON.parse(ui.match(/const adventureIntroFiles=Object\.freeze\((\{[^\n]+\})\);/)[1]);
+ const window={};runInNewContext(source,{window});const api=window.LageSchoolAudio;assert.equal(Object.keys(files).length,10);
+ for(const [name,file] of Object.entries(files)){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+  const intro=html.match(/const introSpeech=(["'])(.*?)\1;/)[2];assert.equal(api.recordingFor(intro),'./school-audio/'+file+'.wav');
+ }
+ const location={href:'https://example.test/spel/rimforsa/skola-ljusparken.html',pathname:'/spel/rimforsa/skola-ljusparken.html'};
+ const text='Välkommen till ljusparken! Titta på symbolerna och lyssna på mönstret. Välj symbolen som kommer sedan. Då tänds en lykta.';
+ for(const ended of [false,true]){
+  let plays=0,stops=0,seq=0;const timers=new Map();
+  const audio={src:new URL(api.recordingFor(text),location.href).href,currentTime:ended?4:1,ended,paused:ended,playbackRate:1,preservesPitch:true,play(){plays++;this.paused=false;this.ended=false;return Promise.resolve();},pause(){stops++;this.paused=true;},removeAttribute(){this.src='';},load(){}};
+  const child={location,setTimeout(fn,ms){timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id),Audio(){assert.fail('shared media must be used');}};
+  const session={frame:{contentWindow:child},audio,prime:{src:audio.src,promise:Promise.resolve()}};child.parent={LageSchoolAdventureMedia:session};
+  runInNewContext(source,{window:child,URL});const player=child.LageSchoolAudio.create();const done=[];let starts=0;
+  player.sayThen(text,r=>done.push(r),()=>starts++);await Promise.resolve();assert.equal(plays,0);assert.equal(session.prime,null);assert.equal(starts,1);
+  if(!ended){assert.deepEqual(done,[]);const stale=audio.onended;player.cancel();stale();assert.deepEqual(done,[]);assert.ok(stops);assert.equal(player.isSpeaking(),false);}
+  else assert.deepEqual(done,['ended']);
+  player.sayThen('sol. ... måne.',r=>done.push(r));assert.equal(plays,1);audio.onended();const gap=[...timers.values()].find(x=>x.ms===120);assert.ok(gap);gap.fn();assert.equal(plays,2);audio.onended();assert.equal(done.at(-1),'ended');
+ }
+});
+
+test('All nine interrupt helpers cancel only unfinished narration; Light park permits a direct answer',()=>{
+ const cases=[['taltaget','state','solved'],['bokstavsmagi','state','solved'],['skattjakt','s','opened'],['monsterraddning','s','solved'],['monstermat','state','served'],['bokstavsskogen','s','done'],['monsterpost','s','solved'],['parldykarna','s','done'],['talfabriken',null,null]];
+ for(const [name,key,flag] of cases){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+  const fn=html.split('\n').find(l=>l.startsWith('function interruptInstruction('));assert.ok(fn,name);
+  let cancels=0,music=0,clears=0;const node={hidden:false};
+  const ctx={$:()=>node,speech:{cancel(){cancels++;}},music(){music++;},startMusic(){music++;}};
+  if(key)ctx[key]={[flag]:false};else Object.assign(ctx,{solved:false,finished:false});
+  const fixture=runInNewContext('let pending={};function clearPhase(){pending=null;cleared();}'+fn+';({interruptInstruction,reset(){pending={}},pending:()=>!!pending})',{...ctx,cleared(){clears++;}});
+  fixture.interruptInstruction();assert.equal(cancels,1,name);assert.equal(clears,1);assert.equal(music,1);assert.equal(node.hidden,true);assert.equal(fixture.pending(),false);fixture.interruptInstruction();assert.equal(cancels,1);
+  // A solved round is protected by the same helper's real state check.
+  if(key){ctx[key][flag]=true;fixture.reset();fixture.interruptInstruction();assert.equal(cancels,1);assert.ok(fixture.pending());}
+ }
+ const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (step|choose|patternGroups|questionPatternSpeech)\(/.test(l)||l.startsWith('const shapeSpeech=')).join('\n');
+ let cancelled=0,success=0;const node={};const s={round:0,wrong:[],solved:false,tasks:[{target:'sun',seq:['sun','moon','sun','moon'],options:['sun','moon','star']}]};
+ const fixture=runInNewContext('let pending={},s=initial;const task=()=>s.tasks[s.round];'+block+';({choose,questionPatternSpeech,pending:()=>!!pending,state:()=>s})',{initial:s,$:()=>node,clearPhase(){},speech:{cancel(){cancelled++;}},music(){},render(){},shape:()=>({icon:'☀️'}),tone(){},playPhase(){success++;},advanceRound(){}});
+ fixture.choose('sun');assert.equal(cancelled,1);assert.ok(fixture.state().solved);assert.equal(success,1);fixture.choose('sun');assert.equal(success,1);
+ assert.equal(fixture.questionPatternSpeech(s.tasks[0]),'sol. ... måne. ... Vilken symbol kommer sedan?');
+ assert.ok(html.includes('b.disabled=s.solved||s.wrong.includes(id)'));
 });
