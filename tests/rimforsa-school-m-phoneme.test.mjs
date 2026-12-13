@@ -821,13 +821,13 @@ test('Light park grouped examples have a protected, repeatable narration with vi
 
 test('Treasure count animation follows spoken number and ignores obsolete state',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
- assert.equal(html.split('coinCountSpeech(s.picked.length),countCue(s.round,s.picked.length)').length-1,2);
+ assert.equal(html.split('coinCountSpeech(s.picked.length),countCue(s.round,s.picked.length)').length-1,3);
  const block=html.split('\n').filter(l=>/^function (feedback|hopNumber|countCue)\(/.test(l)).join('\n');
  let count=0,cue=null,spoken=null;const s={round:1,picked:[1,2],opened:false},document={hidden:false};
  const node={isConnected:true,offsetWidth:5,classList:{remove(){},add(k){if(k==='number-hop')count++;}}};
- const api=runInNewContext(block+';({feedback,countCue})',{s,$:()=>node,say:(t,c)=>{spoken=t;cue=c;},document});
+ const api=runInNewContext('let runId=0;'+block+';({feedback,countCue,restart:()=>runId++})',{s,$:()=>node,say:(t,c)=>{spoken=t;cue=c;},document});
  api.feedback('Två i påsen.','2.',api.countCue(1,2));assert.equal(count,0);assert.equal(spoken,'2.');assert.equal(node.textContent,'Två i påsen.');cue();assert.equal(count,1);
- s.picked.push(3);cue();assert.equal(count,1);s.picked.pop();s.round=2;cue();assert.equal(count,1);s.round=1;s.opened=true;cue();assert.equal(count,1);s.opened=false;document.hidden=true;cue();assert.equal(count,1);document.hidden=false;node.isConnected=false;cue();assert.equal(count,1);
+ s.picked.push(3);cue();assert.equal(count,1);s.picked.pop();s.round=2;cue();assert.equal(count,1);s.round=1;s.opened=true;cue();assert.equal(count,1);s.opened=false;document.hidden=true;cue();assert.equal(count,1);document.hidden=false;node.isConnected=false;cue();assert.equal(count,1);node.isConnected=true;api.restart();cue();assert.equal(count,1);
 });
 
 
@@ -908,9 +908,11 @@ test('Direct adventure speech literals and fixed concatenated prefixes have reco
  for(const name of ['taltaget','bokstavsmagi','skattjakt','monsterraddning','monstermat','bokstavsskogen','ljusparken','monsterpost','parldykarna','talfabriken']){
  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
  const literals=[...new Set([...html.matchAll(/\b(?:say|speak|playPhase|feedback|sayThen)\(\s*(['"])((?:\\.|(?!\1)[^\\\n])*)\1\s*(?=[,)+])/g)].map(m=>m[2].replace(/(?:\s*\.\.\.\s*)$/,'')))];
+ assert.ok(literals.length>0,name+' has direct narration');
  for(const text of literals){checked++;for(const segment of audio.speechSegments(text))if(segment!=='[[phoneme-m]]')assert.ok(audio.recordingFor(segment)||audio.phonemeRecording(segment),name+': '+segment);}
  }
- assert.ok(checked>=22);
+ // Helper-generated speech is exercised by the dedicated game tests below.
+ assert.ok(checked>=10);
 });
 
 
@@ -947,4 +949,30 @@ test('Pearl goal animation is tied to goal narration, not the return instruction
  let hits=0;const api=runInNewContext('let runId=0,s={round:0,picked:[]};const target=()=>2,full=()=>s.picked.length===target();'+block+';({prompt,promptCue,fill:()=>s.picked=[1,2],advance:()=>s.round++})',{$:()=>({offsetWidth:1,classList:{remove(){},add(){hits++;}}}),document:{hidden:false}});
  const cue=api.promptCue();assert.equal(typeof cue,'function');assert.ok(api.prompt().includes('2.'));cue();assert.equal(hits,1);
  api.fill();assert.equal(api.promptCue(),null);assert.equal(api.prompt(),'Simma hem till ubåten!');api.advance();cue();assert.equal(hits,1);
+});
+
+
+test('Every reachable treasure state uses recorded goals, counts and correction or success feedback',()=>{
+ const window={};runInNewContext(source,{window});const audio=window.LageSchoolAudio;
+ const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
+ const pick=p=>{const l=html.split('\n').find(x=>x.startsWith(p));assert.ok(l,p);return l;};
+ const model=runInNewContext(['function step(','function treasureGoalSpeech(','function coinCountSpeech(','function missingCoinSpeech(','function treasureSuccessSpeech('].map(pick).join('\n')+';({step,treasureGoalSpeech,coinCountSpeech,missingCoinSpeech,treasureSuccessSpeech})');
+ let states=0,transitions=0,opened=0;const all=new Set();
+ for(let n=1;n<=5;n++){const q=[{round:0,targets:[n],picked:[],opened:false}],seen=new Set();for(let i=0;i<q.length;i++){
+ const s=q[i],key=s.picked.join(',')+':'+s.opened;if(seen.has(key))continue;seen.add(key);states++;all.add(model.treasureGoalSpeech(n));all.add(model.coinCountSpeech(s.picked.length));
+ if(s.opened){opened++;all.add(model.treasureSuccessSpeech(n));continue;}
+ for(const [a,id] of [['undo'],['open'],...Array.from({length:6},(_,i)=>['pick',i])]){const next=model.step(s,a,id);if(next===s){if(a==='open')all.add(model.missingCoinSpeech(n-s.picked.length));continue;}transitions++;q.push(next);}
+ }}
+ assert.equal(states,11021);assert.equal(transitions,20796);assert.equal(opened,1236);assert.equal(all.size,27);
+ for(const t of all)for(const seg of audio.speechSegments(t))assert.ok(audio.recordingFor(seg)||audio.phonemeRecording(seg),seg);
+});
+
+test('Treasure goal cue survives narration replay and ignores obsolete runs',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
+ assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},goalCue())'));
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|goalCue|hopNumber)\(/.test(l)).join('\n');
+ let hits=0,start;const node={isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}},document={hidden:false};
+ const api=runInNewContext('let runId=0,s={round:0,opened:false},pending=null,phaseTimer=null;const target=()=>2;function clearPhase(){pending=null;}'+block+';({goalCue,playPhase,replayPhase,restart:()=>runId++,advance:()=>s.round++})',{$:id=>id==='goal'?node:{},document,render(){},music(){},speech:{sayThen(t,c,k){start=k;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(){return 1;},clearTimeout(){}});
+ api.playPhase('2.',()=>{},api.goalCue());assert.equal(hits,0);start();assert.equal(hits,1);const old=start;api.replayPhase();old();assert.equal(hits,1);start();assert.equal(hits,2);
+ const cue=api.goalCue();api.restart();cue();assert.equal(hits,2);const cue2=api.goalCue();api.advance();cue2();assert.equal(hits,2);
 });
