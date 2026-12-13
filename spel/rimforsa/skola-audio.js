@@ -416,6 +416,11 @@ const approvedRecordings=Object.freeze([
     "reviewed": true
   },
   {
+    "file": "school-audio/factory-finish.wav",
+    "text": "Hurra! Alla fem robotar startade!",
+    "reviewed": true
+  },
+  {
     "file": "school-audio/factory-free.wav",
     "text": "Bygg vilket tal du vill!",
     "reviewed": true
