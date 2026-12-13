@@ -945,12 +945,12 @@ test('Every reachable pearl diving state uses recorded goals, directions, count 
 
 test('Pearl goal animation is tied to goal narration, not the return instruction',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
- assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},350,promptCue())'));
- assert.ok(html.includes('say(prompt(),promptCue())'));
+ assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},350,null,promptCue())'));
+ assert.ok(html.includes('say(prompt(),null,promptCue())'));
  const block=html.split('\n').filter(l=>/^function (diveGoalSpeech|divePromptSpeech|pearlDeliverySpeech|prompt|promptCue|numberCue)\(/.test(l)).join('\n');
  let hits=0;const api=runInNewContext('let runId=0,s={round:0,picked:[]};const target=()=>2,full=()=>s.picked.length===target();'+block+';({prompt,promptCue,fill:()=>s.picked=[1,2],advance:()=>s.round++})',{$:()=>({offsetWidth:1,classList:{remove(){},add(){hits++;}}}),document:{hidden:false,documentElement:{dataset:{}}}});
- const cue=api.promptCue();assert.equal(typeof cue,'function');assert.ok(api.prompt().includes('2.'));cue();assert.equal(hits,1);
- api.fill();assert.equal(api.promptCue(),null);assert.equal(api.prompt(),'Simma hem till ubåten!');api.advance();cue();assert.equal(hits,1);
+ const cue=api.promptCue();assert.equal(typeof cue,'function');assert.ok(api.prompt().includes('2.'));cue(0);assert.equal(hits,0);cue(1);assert.equal(hits,1);cue(2);assert.equal(hits,1);cue(3);assert.equal(hits,2);cue(4);assert.equal(hits,2);
+ api.fill();assert.equal(api.promptCue(),null);assert.equal(api.prompt(),'Simma hem till ubåten!');cue(1);assert.equal(hits,2);api.advance();cue(3);assert.equal(hits,2);
 });
 
 
@@ -1131,4 +1131,14 @@ test('Train narration follows visible wagon positions without revealing the miss
  const api=runInNewContext('let runId=0,state={round:0,wrong:[],solved:false},pending=null,phaseTimer=null;const t={values:[1,2,3],gap:1};const task=()=>t;function clearPhase(){pending=null;}'+block+';({playPhase,replayPhase,sequenceSegmentCue,task,wrong:()=>state.wrong.push(5),advance:()=>state.round++,solve:()=>state.solved=true})',{$:id=>id==='train'?{querySelectorAll:()=>nodes}:{},document,render(){},music(){},speech:{sayThen(t,c,k,g){start=k;seg=g;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(){return 1;},clearTimeout(){}});
  const check=a=>assert.deepEqual(hits,a);
  api.playPhase('question',()=>{},null,api.sequenceSegmentCue(api.task()));start();seg(0);check([0,0,0]);seg(1);check([1,0,0]);seg(2);check([1,1,0]);seg(3);check([1,1,1]);seg(4);check([1,1,1]);const stale=seg;api.replayPhase();stale(1);check([1,1,1]);seg(1);check([2,1,1]);nodes[1].textContent='2';seg(2);check([2,1,1]);nodes[1].textContent='?';api.wrong();seg(2);check([2,1,1]);api.playPhase('hint',()=>{},null,api.sequenceSegmentCue(api.task()));seg(2);check([2,2,1]);document.hidden=true;seg(3);check([2,2,1]);document.hidden=false;api.advance();seg(3);check([2,2,1]);api.playPhase('hint',()=>{},null,api.sequenceSegmentCue(api.task()));api.solve();seg(3);check([2,2,1]);
+});
+
+
+test('Pearl goal and collected number animate on their actual audio segments, including replay',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|numberCue|promptCue)\(/.test(l)).join('\n');
+ let seg,start;const hits=[0,0],nodes=['goal','count'].map((x,i)=>({classList:{remove(){},add(){hits[i]++;}},offsetWidth:1})),document={hidden:false,documentElement:{dataset:{}}};
+ const api=runInNewContext('let runId=0,s={round:0,picked:[],done:false},pending=null,phaseTimer=null;const target=()=>2,full=()=>s.picked.length===target();function clearPhase(){pending=null;}'+block+';({playPhase,replayPhase,promptCue,collect:()=>s.picked.push(1),advance:()=>s.round++,solve:()=>s.done=true})',{$:id=>id==='goal'?nodes[0]:id==='count'?nodes[1]:{},document,render(){},music(){},speech:{sayThen(t,c,k,g){start=k;seg=g;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(){return 1;},clearTimeout(){}});
+ const check=a=>assert.deepEqual(hits,a);
+ api.playPhase('question',()=>{},350,null,api.promptCue());start();seg(0);check([0,0]);seg(1);check([1,0]);seg(2);check([1,0]);seg(3);check([1,1]);seg(4);check([1,1]);const stale=seg;api.replayPhase();stale(1);check([1,1]);seg(1);check([2,1]);api.collect();seg(3);check([2,1]);api.playPhase('question',()=>{},350,null,api.promptCue());seg(3);check([2,2]);document.hidden=true;seg(1);check([2,2]);document.hidden=false;api.advance();seg(1);check([2,2]);api.collect();assert.equal(api.promptCue(),null);
 });
