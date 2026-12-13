@@ -502,12 +502,12 @@ test('Monsterposten reuses recorded parcel words for all choices and successful 
  const block=page.slice(page.indexOf('const groups='),page.indexOf('const $=id=>'));
  const {newRun,step,deliveredSpeech}=runInNewContext(block+';({newRun,step,deliveredSpeech})');
  let seed=8129;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const expected={A:'apa',M:'mus',S:'säl',B:'björn',K:'katt'};
+ const expected={A:['apa'],M:['mus','måne'],S:['säl','sol','stjärna'],B:['björn','blomma'],K:['katt']},seen=new Set();
  for(let i=0;i<1000;i++){
   let run=newRun(rng,t=>!!recordingFor(t));
   assert.equal(new Set(run.tasks.map(t=>t.letter)).size,5);
   for(const t of run.tasks){
-   assert.equal(t.target,expected[t.letter]);assert.equal(t.options.length,3);
+   assert.ok(expected[t.letter].includes(t.target));seen.add(t.target);assert.equal(t.options.length,3);
    assert.equal(new Set(t.options.map(([w])=>w[0])).size,3);
    for(const [w,pic] of t.options){assert.ok(pic);assert.ok(recordingFor(w+'.'),w);}
    const clips=speechSegments(deliveredSpeech(t)).map(x=>recordingFor(x));
@@ -522,6 +522,7 @@ test('Monsterposten reuses recorded parcel words for all choices and successful 
   const fallback=newRun(rng,()=>false);
   for(const t of fallback.tasks){assert.equal(t.target[0].toUpperCase(),t.letter);assert.ok(t.options.some(([w])=>w===t.target));}
  }
+ assert.deepEqual([...seen].sort(),Object.values(expected).flat().sort());
  assert.ok(page.includes('newRun(Math.random,text=>!!LageSchoolAudio.recordingFor(text))'));
  assert.ok(page.includes('playPhase(deliveredSpeech(t),advanceRound,750)'));
 });

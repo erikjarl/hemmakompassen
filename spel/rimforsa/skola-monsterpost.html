@@ -11,10 +11,11 @@
 const groups=[{letter:'A',name:'a',items:[['anka','🦆'],['apa','🐒']]},{letter:'M',name:'em',items:[['morot','🥕'],['mössa','🧢']]},{letter:'S',name:'ess',items:[['socka','🧦'],['sol','☀️']]},{letter:'B',name:'be',items:[['boll','⚽'],['banan','🍌']]},{letter:'K',name:'kå',items:[['kaka','🍪'],['katt','🐈']]}];
 function shuffle(a,rng){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 // Prefer existing animal recordings for both the correct parcel and distractors.
-const recordedParcels=Object.freeze({A:['apa','🐒'],M:['mus','🐭'],S:['säl','🦭'],B:['björn','🐻'],K:['katt','🐈']});
+const recordedParcels=Object.freeze({A:[['apa','🐒']],M:[['mus','🐭'],['måne','🌙']],S:[['säl','🦭'],['sol','☀️'],['stjärna','⭐']],B:[['björn','🐻'],['blomma','🌷']],K:[['katt','🐈']]});
 function parcel(g,rng,hasRecording){
- const recorded=recordedParcels[g.letter];
- return recorded&&typeof hasRecording==='function'&&hasRecording(recorded[0]+'.')?recorded.slice():g.items[Math.floor(rng()*g.items.length)];
+ const recorded=typeof hasRecording==='function'?(recordedParcels[g.letter]||[]).filter(([word])=>hasRecording(word+'.')):[];
+ const pool=recorded.length?recorded:g.items;
+ return pool[Math.floor(rng()*pool.length)].slice();
 }
 function newRun(rng=Math.random,hasRecording=null){const tasks=shuffle(groups,rng).map(g=>{const target=parcel(g,rng,hasRecording);const others=shuffle(groups.filter(x=>x!==g),rng).slice(0,2).map(x=>parcel(x,rng,hasRecording));return {letter:g.letter,name:g.name,target:target[0],options:shuffle([target,...others],rng)};});return {tasks,round:0,selected:null,wrong:[],solved:false};}
 function deliveredSpeech(t){return 'Bra! ... '+t.target+'. ... Det börjar med bokstaven: ... '+t.name+'.';}
