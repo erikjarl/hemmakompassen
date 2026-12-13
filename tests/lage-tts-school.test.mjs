@@ -473,3 +473,23 @@ test('Number factory position explanation highlights only the spoken place',()=>
  api.set([2,3],false,false,0,2,'free');sum(4);
  assert.equal(hits.length,6);
 });
+
+test('Number factory repair narration highlights only incorrect place labels',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
+ const lines=html.split('\n').filter(l=>/^function (repairAdvice|repairSegmentCue)\(/.test(l)).join('\n');
+ const document={hidden:false},hits=[];
+ const api=new Function('document','$','let runId=1,round=0,mode="mission",repair=true,solved=false,finished=false,digits=[1,4],goal=23;const target=()=>goal;'+lines+';return {repairSegmentCue,set:(d,rep,s,f,r,id,m,t=23)=>{digits=d;repair=rep;solved=s;finished=f;round=r;runId=id;mode=m;goal=t;}}')(document,id=>({offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'place-label-hop');hits.push(id);}}}));
+ const both=api.repairSegmentCue();[0,1,2,3,4,5,6].forEach(both);assert.deepEqual(hits,['tensLabel','tensLabel','onesLabel','onesLabel']);
+ api.set([2,4],true,false,false,0,1,'mission');[0,1,2,3,4].forEach(api.repairSegmentCue());assert.deepEqual(hits.slice(4),['onesLabel','onesLabel']);
+ api.set([1,3],true,false,false,0,1,'mission');[0,1,2,3,4].forEach(api.repairSegmentCue());assert.deepEqual(hits.slice(6),['tensLabel','tensLabel']);
+ both(2);
+ api.set([1,4],false,false,false,0,1,'mission');both(2);
+ api.set([1,4],true,true,false,0,1,'mission');both(2);
+ api.set([1,4],true,false,true,0,1,'mission');both(2);
+ api.set([1,4],true,false,false,1,1,'mission');both(2);
+ api.set([1,4],true,false,false,0,1,'free');both(2);
+ api.set([1,4],true,false,false,0,1,'mission',24);both(2);
+ api.set([1,4],true,false,false,0,1,'mission');document.hidden=true;both(2);document.hidden=false;
+ api.set([1,4],true,false,false,0,2,'mission');both(2);assert.equal(hits.length,8);
+ assert.ok(html.includes('playPhase(repairSpeech(digits,target()),unlock,350,repairSegmentCue())'));
+});
