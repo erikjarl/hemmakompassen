@@ -269,3 +269,21 @@ test('Guarded narration cues fire once at actual playback and not in mute mode',
  voice.sayThen('Bra!',()=>done++,()=>starts++);assert.equal(starts,0);last.onplaying();last.onplaying();assert.equal(starts,1);last.onended();assert.equal(done,1);
  voice.configure({muted:true});voice.sayThen('Bra!',()=>done++,()=>starts++);assert.equal(starts,1);assert.equal(done,2);
 });
+
+test('Train question cue follows actual narration and rejects stale rounds',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-taltaget.html',import.meta.url),'utf8');
+ const start=html.indexOf('function animateQuestion('),end=html.indexOf('function replayPhase(',start);
+ let count=0;const node={classList:{remove(){},add(c){assert.equal(c,'number-hop');count++;}},offsetWidth:1};
+ const document={hidden:false},lookup=()=>({querySelector(sel){assert.equal(sel,'.wagon.gap .wagon-number');return node;}});
+ const api=new Function('document','$','state','runId',html.slice(start,end)+';return {questionCue,set:(s,id)=>{state=s;runId=id;}}')(document,lookup,{round:0,solved:false},1);
+ const cue=api.questionCue();cue();cue();assert.equal(count,2);
+ document.hidden=true;cue();assert.equal(count,2);document.hidden=false;
+ api.set({round:0,solved:true},1);cue();assert.equal(count,2);
+ api.set({round:1,solved:false},1);cue();assert.equal(count,2);
+ api.set({round:0,solved:false},2);cue();assert.equal(count,2);
+ api.questionCue()();assert.equal(count,3);
+ assert.ok(html.includes('playPhase(words(),()=>{render();music();},questionCue())'));
+ assert.ok(html.includes('playPhase(text,after,onStart)'));
+ assert.ok(html.includes('pending===phase&&!document.hidden&&onStart'));
+ assert.ok(!html.includes('.wagon.gap .wagon-number,.wagon.fixed'));
+});
