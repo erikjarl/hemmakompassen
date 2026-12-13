@@ -41,9 +41,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – verifierad native autoplay i båda motorerna, separat test för alla introfiler.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – native 10/10 i båda motorerna, bakgrundningsskydd och tystläge/blockeringsregressioner.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – kontrollera separat native-autoplay-matris och eventuell fysisk iPhone; rätta faktiska fel.**
+**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – native 10/10 i båda motorerna verifierad; kontrollera nya tystläge/blockerings- och bakgrundningsregressioner. Fysisk iPhone kräver verklig enhet.**
 
 
 
@@ -65,7 +65,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-13 – SKOLA-FLODE-02: Oberoende start 49112347826 (f3d36fe1) success, logg verifierad: 96 grundtester och 67 ljudtester, 0 fel; verklig native menyautoplay/avbrott/automatisk nästa/retur i Ljusparken success i Chromium och WebKit, alla elva vanliga övningar och samtliga äventyr genomförda i båda motorerna, skolportalretur Chromium success. Föregående hjälpknappsändring 14280ec1 Pages 49113286384 och asset 49113287708 success; game-contracts success, School speech unit tests success, full senare browserkörning ännu pågår. Nytt: explicit autoplay-tillstånd i yttre skolportalens iframe, stäng gemensamt ljud vid pagehide, samt separat riktat native browser-test för 10/10 riktiga introfiler i båda motorerna, samma ljudspelare vid rättsvar/nästa och nästlad portalgeometri. Commit 9ca2e75b; syntax kontrollerad, ny körning/publicering ännu ej verifierad. Ingen ny Google TTS. Inkorg oförändrad: ett otydligt pending utan beskrivning/bild, inga accepted. Kvar verifiera separat native-test och faktisk fysisk iPhone innan markering klar. Bred visual i HK stoppad av orelaterade backendtester.
+**Senaste avslutningsnotis:** 2026-12-13 – SKOLA-FLODE-02: Separat native autoplay 49114734561 success, båda jobbloggar återlästa: riktiga Google-intro 10/10 i Chromium och 10/10 i WebKit utan extra tryck; korrekt retur, samma ljudspelare, Ljusparkens direkt svar/auto nästa även i nästlad portalgeometri. Föregående hjälpknappar full independent start 49113287713 success. Senaste portaländring publicerad (b89d4078 Pages 49114801902, assets 49114803253 success). Nytt skydd de60cc63: oövertaget introduktionsljud stoppas vid bakgrundning, dold sida avvaktar befintlig synlighetsreplay, redan övertaget ljud styrs av barnet; 13 isolerade assertions godkända och cacheversion 82/74. 1c223985 tillägger native browser-regression för tystläge/två auto-rundor och simulerad första autoplay-blockering, synlig reserv och manuell återstart med riktiga klipp; syntax godkänd, nya CI-körningar ej klara. Ingen ny Google-generering. Inkorg oförändrad: ett otydligt pending utan beskrivning/bild, inga accepted. Kvar verifiera nya regressioner och fysisk iPhone; den verkliga native matrisen är redan grön, gör inte om tidigare verifieringar utan anledning.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
