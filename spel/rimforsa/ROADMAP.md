@@ -47,9 +47,11 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 2026-12-13 – SKOLA-FLODE-02: Bokstavsskogen och Pärldykarna repeterar aktuell uppgift genom skyddad avbrytbar ljudfas, även vid blockerad uppspelning. Monsterposten repeterar aktuell jämförelse eller felledtråd; Talfabrikens uppgiftsknapp repeterar aktuell reparationshjälp och återgår till uppgiften när rättelse inte längre behövs. 22 isolerade assertions godkända och permanent regression tillagd. Föregående 00a361d7 Pages 49167031939, asset 49167033868, game-contracts 151248853736 och native autoplay 49167033964 success; bred visual 151248854045 failure, independent start 49167033857 pågår. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
 
+2026-12-13 – SKOLA-FLODE-02: Monsterpostens jämförelse spelar skyddad avbrytbar ljudfas och framhäver paketets respektive adressens bokstav vid uppläst segment; vid samma bokstav framhävs båda. Repetition bevarar segment-cue, skydd mot inaktuellt val, runda, omstart, dold sida och löst uppgift. 11 isolerade assertions godkända, 45 jämförelserepliker/261 segment kontrollerade i inspelningsprioriterad spelväg; 0 unika saknade segment. Föråldrad pärldykarsourceassertion rättad efter CI-fel 151253984313/151253984731; ny regression samt tidigare repetitionsfixture uppdaterad. Föregående Pages 49168638035, asset 49168639633 och native autoplay 49168639647 success; bred visual 151253984981 failure. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
+
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – de fyra återstående äventyrens repetitionsvägar.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Monsterpostens ljudsynkroniserade bokstavsjämförelse.**
 
 **NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och inventera återstående faktiska TTS-luckor i samtliga spel. Fysisk iPhone kräver verklig enhet.**
 

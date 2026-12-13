@@ -946,7 +946,7 @@ test('Every reachable pearl diving state uses recorded goals, directions, count 
 test('Pearl goal animation is tied to goal narration, not the return instruction',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
  assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},350,null,promptCue())'));
- assert.ok(html.includes('say(prompt(),null,promptCue())'));
+ assert.ok(html.includes('else if(s&&s.round<5&&!s.done)playPhase(prompt(),()=>{render();music();},350,null,promptCue())'));
  const block=html.split('\n').filter(l=>/^function (diveGoalSpeech|divePromptSpeech|pearlDeliverySpeech|prompt|promptCue|numberCue)\(/.test(l)).join('\n');
  let hits=0;const api=runInNewContext('let runId=0,s={round:0,picked:[]};const target=()=>2,full=()=>s.picked.length===target();'+block+';({prompt,promptCue,fill:()=>s.picked=[1,2],advance:()=>s.round++})',{$:()=>({offsetWidth:1,classList:{remove(){},add(){hits++;}}}),document:{hidden:false,documentElement:{dataset:{}}}});
  const cue=api.promptCue();assert.equal(typeof cue,'function');assert.ok(api.prompt().includes('2.'));cue(0);assert.equal(hits,0);cue(1);assert.equal(hits,1);cue(2);assert.equal(hits,1);cue(3);assert.equal(hits,2);cue(4);assert.equal(hits,2);
@@ -1199,7 +1199,7 @@ test('Forest, post and diving repeat through protected phases and factory repeat
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith(page==='talfabriken'?'function hear()':'function replayPhase()'));
   const calls=[],s={round:0,wrong:[],selected:null,solved:false,done:false},t={target:'apa',name:'A'};
-  const context={s,pending:null,comparing:false,task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',unlock(){},interruptInstruction(){}};
+  const context={s,pending:null,comparing:false,task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),comparisonCue:()=> 'compare-cue',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',unlock(){},interruptInstruction(){}};
   const action=page==='talfabriken'?'hear()':'replayPhase()';
   const replay=()=>runInNewContext(action,context);
   runInNewContext(fn,context);replay();
@@ -1215,4 +1215,19 @@ test('Forest, post and diving repeat through protected phases and factory repeat
   const count=calls.length;s.solved=true;s.done=true;context.solved=true;replay();assert.equal(calls.length,count);
   if(page!=='talfabriken'){context.pending={text:'current phase',after(){},minDelay:900,cue:null,segmentCue:'saved-cue'};replay();assert.equal(calls.at(-1)[0],'current phase');assert.equal(calls.at(-1).at(-1),'saved-cue');}
  }
+});
+
+
+test('Monster post comparison animates each spoken initial and ignores obsolete comparisons',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterpost.html',import.meta.url),'utf8');
+ const fn=html.split('\n').find(l=>l.startsWith('function comparisonCue('));
+ const hits=[],t={letter:'A'},s={round:0,selected:'bil',solved:false},document={hidden:false};
+ const context={s,document,runId:0,comparing:true,task:()=>t,letterCue:id=>()=>hits.push(id),compareInitial:(word,t)=>({matches:word[0].toUpperCase()===t.letter})};
+ runInNewContext(fn,context);
+ let cue=runInNewContext('comparisonCue(task())',context);
+ cue(0);assert.equal(hits.length,0);cue(3);assert.equal(hits.join(','),'selectedInitial');cue(5);assert.equal(hits.join(','),'selectedInitial,addressInitial');
+ s.selected='apa';cue(3);assert.equal(hits.length,2);
+ cue=runInNewContext('comparisonCue(task())',context);cue(3);assert.equal(hits.slice(-2).join(','),'selectedInitial,addressInitial');cue(5);assert.equal(hits.length,4);
+ document.hidden=true;cue(3);assert.equal(hits.length,4);document.hidden=false;context.comparing=false;cue(3);assert.equal(hits.length,4);context.comparing=true;s.solved=true;cue(3);assert.equal(hits.length,4);
+ s.solved=false;s.round++;cue(3);assert.equal(hits.length,4);s.round--;context.runId++;cue(3);assert.equal(hits.length,4);
 });
