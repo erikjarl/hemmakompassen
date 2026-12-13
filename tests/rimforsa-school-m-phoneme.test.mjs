@@ -806,3 +806,15 @@ test('Monsterpost narration overlaps delivery animation with safe reduced motion
   assert.equal(delay,want);assert.equal(done,0);timer();assert.equal(done,1);
  }
 });
+
+test('Light park grouped examples have a protected, repeatable narration with visible-only cue',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
+ assert.ok(html.includes("if(grouped)playPhase('Samma grupp två gånger."));
+ const block=html.split('\n').filter(l=>/^function (playPhase|replayPhase|groupCue|symbolCue)\(/.test(l)).join('\n');
+ let cb,start,timer,unlocked=0,cues=0;const node={querySelectorAll(sel){assert.equal(sel,'.pattern-group:not(:last-child) .symbol:not(.gap)');return [{isConnected:true,offsetWidth:5,classList:{remove(){},add(){cues++;}}},{isConnected:false,classList:{add(){assert.fail('detached symbol');}}}];}},s={round:0};
+ const api=runInNewContext('let grouped=true,pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,groupCue,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
+ api.playPhase('Samma grupp två gånger.',()=>unlocked++,350,api.groupCue);assert.ok(api.isPending());assert.equal(cues,0);start();assert.equal(cues,1);
+ const stale=cb;api.replayPhase();stale('ended');assert.equal(timer,undefined);
+ start();cb('ended');assert.equal(cues,2);assert.equal(unlocked,0);timer();assert.equal(unlocked,1);assert.equal(api.isPending(),false);
+ api.playPhase('Bra!',()=>unlocked++);cb('failed');assert.ok(api.isPending());assert.equal(unlocked,1);assert.equal(node.hidden,false);
+});
