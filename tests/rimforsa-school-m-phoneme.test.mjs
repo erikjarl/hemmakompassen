@@ -775,9 +775,9 @@ test('Forest rune playback animates only the still-current visible rune',()=>{
 test('Final pearl return narration locks movement and retains the playback cue when repeated',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
  assert.ok(html.includes("if(full())playPhase(pearlCountSpeech(s.picked.length,true)"));
- const block=html.split('\n').filter(l=>/^function (playPhase|replayPhase)\(/.test(l)).join('\n');
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase)\(/.test(l)).join('\n');
  let cb,start,timer,unlocked=0,cues=0;const node={},s={round:0};
- const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
+ const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
  api.playPhase('Fem. ... Simma hem till ubåten!',()=>unlocked++,350,()=>cues++);
  assert.ok(api.isPending());assert.equal(cues,0);start();assert.equal(cues,1);
  const stale=cb;api.replayPhase();stale('ended');assert.equal(timer,undefined);
@@ -828,4 +828,18 @@ test('Treasure count animation follows spoken number and ignores obsolete state'
  const api=runInNewContext(block+';({feedback,countCue})',{s,$:()=>node,say:(t,c)=>{spoken=t;cue=c;},document});
  api.feedback('Två i påsen.','2.',api.countCue(1,2));assert.equal(count,0);assert.equal(spoken,'2.');assert.equal(node.textContent,'Två i påsen.');cue();assert.equal(count,1);
  s.picked.push(3);cue();assert.equal(count,1);s.picked.pop();s.round=2;cue();assert.equal(count,1);s.round=1;s.opened=true;cue();assert.equal(count,1);s.opened=false;document.hidden=true;cue();assert.equal(count,1);document.hidden=false;node.isConnected=false;cue();assert.equal(count,1);
+});
+
+
+test('Forest and pearl delivery wait for outstanding animation, not its full duration after speech',()=>{
+ for(const name of ['bokstavsskogen','parldykarna']){
+ const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|skipPhase)\(/.test(l)).map(l=>l.startsWith('function skipPhase(')&&l.includes("}$('next')")?l.split("}$('next')")[0]+'}':l).join('\n');
+ for(const [solved,reduced,result,elapsed,want] of [[true,false,'muted',0,900],[true,false,'ended',500,400],[true,false,'ended',1600,350],[true,true,'muted',0,350],[false,false,'ended',0,350],[true,false,'skip',500,400],[true,false,'skip',1600,0]]){
+ let cb,timer,delay,done=0,now=0;const node={},s={round:0,done:solved};
+ const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
+ api.playPhase('Bra!',()=>done++,900);now=elapsed;if(result==='skip'){cb('failed');api.skipPhase();}else cb(result);
+ assert.equal(delay,want,name);assert.equal(done,0);timer();assert.equal(done,1);
+ }
+ }
 });
