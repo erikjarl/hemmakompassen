@@ -51,7 +51,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Monsterpostens ljudsynkroniserade bokstavsjämförelse.**
+2026-12-13 – SKOLA-FLODE-02: Monsterpostens valda paket får avbrytbar, repeterbar ordopläsning med animation vid ordets ljudsegment. Lyssna igen återger valt paket även efter färdigt ljud; skydd mot inaktuellt val, runda, omstart, jämförelse, löst uppgift och dold sida. 13 isolerade assertions och JS-syntax godkända; spelcommit b9138ea9, permanent regression 9837186a. Föregående 9f91a1d9 Pages 49170331703, asset 49170333031, native autoplay 49170333042 och game-contracts 151259401972 success; bred visual 151259401670 failure, independent start 49170333034 vid kontroll pågår. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
+
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Monsterpostens repeterbara paketord.**
 
 **NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och inventera återstående faktiska TTS-luckor i samtliga spel. Fysisk iPhone kräver verklig enhet.**
 
