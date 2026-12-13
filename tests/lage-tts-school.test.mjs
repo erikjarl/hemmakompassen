@@ -258,7 +258,7 @@ test('Restaurant orders, correction counts and plate counts use installed record
  let checked=0;function cover(t){checked++;if(audio.recordingFor(t))return;for(const x of audio.speechSegments(t))assert.ok(audio.recordingFor(x),t+' / '+x);}
  for(let n=0;n<=5;n++){cover(api.plateSpeech(n));if(n){cover(api.mealOrderSpeech(n));cover(api.mealCorrectionSpeech(n));cover(api.mealCorrectionSpeech(-n));}}cover('Mums! Tack! Precis rätt antal!');assert.equal(checked,22);
  assert.ok(html.includes("playPhase(orderWords(),()=>{drawPlate();startMusic();},350,numberCue('target'))"));
- assert.ok(html.includes('playPhase(text,after,minDelay,cue)'));
+ assert.ok(html.includes('playPhase(text,after,minDelay,cue,segmentCue)'));
 });
 
 test('Guarded narration cues fire once at actual playback and not in mute mode',()=>{
@@ -324,4 +324,23 @@ test('Magic solved letter hops at the letter segment and waits for its animation
  api.set({round:0,solved:true},2);cue(1);assert.equal(hits,2);
  assert.ok(html.includes('advanceRound,null,successLetterCue(t)'));
  assert.ok(!html.includes('.choices button.correct,.choices button.narration-hop'));
+});
+
+test('Restaurant correction count follows the spoken number and rejects stale plate state',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monstermat.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith('function correctionCue('));
+ const document={hidden:false};let hits=0;
+ const node={textContent:'2',offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'school-number-hop');hits++;}}};
+ const api=new Function('document','$','state','runId','target',line+';return {correctionCue,set:(s,id)=>{state=s;runId=id;}}')(document,()=>node,{index:0,count:1,served:false},1,()=>3);
+ const cue=api.correctionCue(2);cue(0);cue(2);assert.equal(hits,0);
+ cue(1);cue(1);assert.equal(hits,2);
+ api.set({index:0,count:2,served:false},1);cue(1);
+ api.set({index:0,count:1,served:true},1);cue(1);
+ api.set({index:1,count:1,served:false},1);cue(1);
+ api.set({index:0,count:1,served:false},1);document.hidden=true;cue(1);document.hidden=false;
+ node.textContent='1';cue(1);node.textContent='2';
+ api.set({index:0,count:1,served:false},2);cue(1);assert.equal(hits,2);
+ api.set({index:0,count:5,served:false},2);api.correctionCue(-2)(1);assert.equal(hits,3);
+ assert.ok(html.includes('350,null,correctionCue(diff)'));
+ assert.ok(html.includes('playPhase(text,after,minDelay,cue,segmentCue)'));
 });
