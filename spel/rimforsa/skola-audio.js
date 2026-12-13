@@ -1814,7 +1814,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  function clearTimer(){if(timer!==null){root.clearTimeout(timer);timer=null;}}
  function cancel(){reset(false);}
  function reset(keepActivity){token++;clearTimer();if(!keepActivity)setActivity(false);if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=old.onwaiting=old.onstalled=old.ontimeupdate=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}if(utterance){utterance.onend=null;utterance.onerror=null;utterance.onstart=null;utterance=null;try{synth?.cancel();}catch{}}}
- function playRecording(path,onFallback,onComplete){
+ function playRecording(path,onFallback,onComplete,onStart=()=>{}){
   const current=token;let settled=false;
   function fallback(){if(current!==token||settled)return;settled=true;clearTimer();if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=old.onwaiting=old.onstalled=old.ontimeupdate=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}return onFallback();}
   try{
@@ -1827,8 +1827,9 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    let lastPosition=0,waiting=false,watchdogEpoch=0;
    function arm(delay){clearTimer();const epoch=++watchdogEpoch;timer=root.setTimeout(()=>{if(active()&&epoch===watchdogEpoch)fallback();},delay);}
    // A playing notification alone does not establish progress; only timeupdate does.
-   a.onplaying=()=>{if(!active())return;};
-   a.ontimeupdate=()=>{if(!active())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);}};
+   let announced=false;const announce=()=>{if(!active()||announced)return;announced=true;try{onStart();}catch{}};
+   a.onplaying=announce;
+   a.ontimeupdate=()=>{if(!active())return;const position=Number(a.currentTime);if(Number.isFinite(position)&&position>lastPosition){lastPosition=position;waiting=false;arm(10000);announce();}};
    a.onwaiting=a.onstalled=()=>{if(!active()||waiting)return;waiting=true;arm(4000);};
    a.onended=()=>{if(!active())return;settled=true;clearTimer();recording=null;a.onplaying=a.onended=a.onerror=a.onwaiting=a.onstalled=a.ontimeupdate=null;onComplete();};
    a.onerror=()=>{if(active())fallback();};
@@ -1836,15 +1837,15 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    Promise.resolve(a.play()).catch(()=>{if(active())fallback();});return true;
   }catch{return fallback();}
  }
- function say(text,allowRecording=true){return start(text,allowRecording,null);}
+ function say(text,allowRecording=true,onStart=null){let started=false;const notify=()=>{if(started)return;started=true;if(typeof onStart==='function')onStart();};return start(text,allowRecording,null,null,notify);}
  function sayThen(text,done){return start(text,true,null,typeof done==='function'?done:null);}
- function start(text,allowRecording,skipPath,done=null){
+ function start(text,allowRecording,skipPath,done=null,onStart=()=>{}){
   function complete(result){setActivity(false);if(done){const cb=done;done=null;cb(result);}}
   // Preserve music ducking while a failed full recording is replaced.
   reset(skipPath!==null);
   if(muted){onStatus('');complete('muted');return false;}
   const path=allowRecording&&schoolRecording(text,records);
-  if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>start(text,true,path,done),()=>complete('ended'));
+  if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>start(text,true,path,done,onStart),()=>complete('ended'),onStart);
   const segments=speechSegments(standaloneNumber(text)||text);
   if(!segments.length){complete('failed');return false;}
   const available=listVoices();
@@ -1867,7 +1868,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
     usingFallback=true;clearTimer();
     if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}
     if(typeof root.Audio!=='function'){failed();return false;}
-    return playRecording('data:audio/wav;base64,'+M_CLIP,()=>{failed();return false;},()=>advance(index));
+    return playRecording('data:audio/wav;base64,'+M_CLIP,()=>{failed();return false;},()=>advance(index),onStart);
    }
    if(!clipContext||clipContext.state==='closed')return fallback();
    timer=root.setTimeout(fallback,10000);
@@ -1878,14 +1879,14 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
      if(current!==token||usingFallback||finished)return;
      if(!resumed||clipContext.state!=='running'){fallback();return;}
      const src=clipContext.createBufferSource();clipSource=src;src.buffer=buffer;src.connect(clipContext.destination);
-     src.onended=()=>{if(current!==token||clipSource!==src||finished)return;finished=true;clipSource=null;advance(index);};src.start();
+     src.onended=()=>{if(current!==token||clipSource!==src||finished)return;finished=true;clipSource=null;advance(index);};src.start();try{onStart();}catch{}
     }).catch(fallback);return true;
    }catch{return fallback();}
   }
   function play(index,allowSegmentRecording=true){
    if(current!==token)return false;
    if(segments[index]===M_TOKEN)return playM(index);
-   if(allowSegmentRecording&&segmentPaths[index])return playRecording(segmentPaths[index],()=>play(index,false),()=>advance(index));
+   if(allowSegmentRecording&&segmentPaths[index])return playRecording(segmentPaths[index],()=>play(index,false),()=>advance(index),onStart);
    if(!voice||!root.SpeechSynthesisUtterance){failed();return false;}
    try{
     const u=new root.SpeechSynthesisUtterance(standaloneNumber(segments[index])||segments[index]);utterance=u;
@@ -1893,7 +1894,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
     const active=()=>current===token&&utterance===u;
     let watchdogEpoch=0;
     function arm(delay){clearTimer();const epoch=++watchdogEpoch;timer=root.setTimeout(()=>{if(active()&&epoch===watchdogEpoch)failed();},delay);}
-    u.onstart=()=>{if(active())arm(30000);};
+    u.onstart=()=>{if(active()){arm(30000);try{onStart();}catch{}}};
     u.onend=()=>{
      if(!active())return;clearTimer();utterance=null;
      u.onstart=null;u.onend=null;u.onerror=null;
