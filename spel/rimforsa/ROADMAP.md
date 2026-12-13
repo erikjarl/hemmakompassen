@@ -41,9 +41,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – korrigerad äldre testassertion och nio inspelade paketord.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – segmentstyrd adressbokstav i Monsterposten.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera varierade paketord i Monsterposten, därefter återstående faktiska TTS-luckor. Fysisk iPhone kräver verklig enhet.**
+**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny segmentregression och återstående faktiska TTS-luckor. Fysisk iPhone kräver verklig enhet.**
 
 
 
@@ -65,7 +65,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-13 – SKOLA-FLODE-02: Föregående segmentanimation publicerad d7e55980 (Pages 49117800152, asset 49117801594 success); native autoplay 49117742851 success i Chromium/WebKit, 10/10 intro, nästlad portal, avbrott, automatisk nästa, tystläge och blockeringsreserv. Äldre källassertion för Ljusparkens korrigeringsfas hade 1 fel av 72 ljudtester; rättad 4e95d2fe, fem fasfall/40 isolerade kontroller godkända och game-contracts 49119214981 success. Ingen faktisk ändring av rättsvarsfasen. Monsterposten utökad från 5 till 9 varierade redan inspelade paketord (måne, sol, stjärna, blomma tillagda), bibehållen exakt en rätt första bokstav, befintliga klipp prioriterade även vid delvis tillgänglig katalog, lokalt reservval när inget klipp finns. Commit 821ac6f1, 1000 källkörda omgångar/5000 uppgifter, 166056 isolerade kontroller inklusive 63 unika leverans-/jämförelse-/ordfraser, alla segment inspelade eller M-fonem. Uppdaterad permanent regression. 11 direkta fasta repliker i alla tio äventyr katalogmatchade. Ingen ny Google TTS. Ny Pages/CI ännu ej klara vid kontroll. Inkorg oförändrad: ett otydligt pending utan beskrivning/bild, inga accepted. Kvar verifiera Monsterpostens nya regressioner och fysisk iPhone; fortsätt endast med faktiskt återstående TTS-luckor och pedagogiska förbättringar.
+**Senaste avslutningsnotis:** 2026-12-13 – SKOLA-FLODE-02: Monsterpostens adressbokstav animeras vid faktiskt uppläst bokstavssegment (även M-fonem), inte vid föregående inledningsfras; repetition behåller segmentcue, gammal fas/runda/omstart/dold sida skyddas. Spelcommit 9c7478ac, regression 6008ce8e; JS-syntax, fem faktiska segmentuppdelningar (ingen helfrasinspelning) och tio isolerade fasassertions godkända. Föregående paketordscommit 821ac6f1: Pages asset 49119644939, native autoplay 49119644992 och game-contracts success; oberoende start 49119644925 pågår. Bred visual 49119644962 röd med orelaterade HK-kontraktfel (53), inte ändrade här. Ingen ny Google TTS. Inkorg: ett otydligt pending utan beskrivning, inga accepted. Ny CI/Pages och fysisk iPhone kvar; fortsätt med faktisk TTS-lucka/pedagogisk förbättring, inte omarbete.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
