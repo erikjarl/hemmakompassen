@@ -12,6 +12,7 @@ export const entries=Object.freeze([
   ["pearl-right","Simma åt höger."],
   ["pearl-controls","Simma med pilarna eller tryck på en ruta bredvid dykaren."],
   ["pearl-more","Samla så här många pärlor till."],
+  ["factory-finish","Hurra! Alla fem robotar startade!"],
   ["park-word-sol","sol."],
   ["park-word-mane","måne."],
   ["park-word-stjarna","stjärna."],
