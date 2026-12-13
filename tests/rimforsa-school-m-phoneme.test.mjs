@@ -971,12 +971,12 @@ test('Every reachable treasure state uses recorded goals, counts and correction 
 
 test('Treasure goal cue survives narration replay and ignores obsolete runs',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
- assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},goalCue())'));
- const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|goalCue|hopNumber)\(/.test(l)).join('\n');
- let hits=0,start;const node={isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}},document={hidden:false,documentElement:{dataset:{}}};
- const api=runInNewContext('let runId=0,s={round:0,opened:false},pending=null,phaseTimer=null;const target=()=>2;function clearPhase(){pending=null;}'+block+';({goalCue,playPhase,replayPhase,restart:()=>runId++,advance:()=>s.round++})',{$:id=>id==='goal'?node:{},document,render(){},music(){},speech:{sayThen(t,c,k){start=k;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(){return 1;},clearTimeout(){}});
- api.playPhase('2.',()=>{},api.goalCue());assert.equal(hits,0);start();assert.equal(hits,1);const old=start;api.replayPhase();old();assert.equal(hits,1);start();assert.equal(hits,2);
- const cue=api.goalCue();api.restart();cue();assert.equal(hits,2);const cue2=api.goalCue();api.advance();cue2();assert.equal(hits,2);
+ assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},null,goalSegmentCue())'));
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|goalCue|goalSegmentCue|hopNumber)\(/.test(l)).join('\n');
+ let hits=0,start,seg;const node={isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}},document={hidden:false,documentElement:{dataset:{}}};
+ const api=runInNewContext('let runId=0,s={round:0,opened:false},pending=null,phaseTimer=null;const target=()=>2;function clearPhase(){pending=null;}'+block+';({goalCue,goalSegmentCue,playPhase,replayPhase,restart:()=>runId++,advance:()=>s.round++,solve:()=>s.opened=true})',{$:id=>id==='goal'?node:{},document,render(){},music(){},speech:{sayThen(t,c,k,g){start=k;seg=g;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(){return 1;},clearTimeout(){}});
+ api.playPhase('question',()=>{},null,api.goalSegmentCue());start();seg(0);assert.equal(hits,0);seg(1);assert.equal(hits,1);seg(2);assert.equal(hits,1);const old=seg;api.replayPhase();old(1);assert.equal(hits,1);seg(1);assert.equal(hits,2);document.hidden=true;seg(1);assert.equal(hits,2);document.hidden=false;
+ const cue=api.goalSegmentCue();api.restart();cue(1);assert.equal(hits,2);const cue2=api.goalSegmentCue();api.advance();cue2(1);assert.equal(hits,2);const cue3=api.goalSegmentCue();api.solve();cue3(1);assert.equal(hits,2);
 });
 
 test('The menu starts all ten exact saved intros and the shared media is not restarted',async()=>{
