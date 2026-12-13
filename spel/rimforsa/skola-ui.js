@@ -353,6 +353,9 @@ document.querySelectorAll('[data-adventure-preview]').forEach(button=>button.add
 const adventureIntroFiles=Object.freeze({"taltaget":"taltaget-intro","bokstavsmagi":"bokstavsmagi-intro","skattjakt":"skattjakt-intro","monsterraddning":"monsterraddning-intro","monstermat":"monstermat-intro","bokstavsskogen":"bokstavsskogen-intro","monsterpost":"monsterpost-intro","parldykarna":"parldykarna-intro","talfabriken":"factory-rules","ljusparken":"ljusparken-intro"});
 let adventureFrame=null,adventureAudio=null,adventureOverflow='';
 function closeAdventure(){if(!adventureFrame)return;const frame=adventureFrame;adventureFrame=null;try{adventureAudio?.pause();if(adventureAudio){adventureAudio.onplaying=adventureAudio.onended=adventureAudio.onerror=adventureAudio.onwaiting=adventureAudio.onstalled=adventureAudio.ontimeupdate=null;adventureAudio.removeAttribute('src');adventureAudio.load();}}catch{}delete window.LageSchoolAdventureMedia;frame.remove();adventureAudio=null;document.body.style.overflow=adventureOverflow;document.querySelector('main').hidden=false;}
+// A tap can start narration before the child page has loaded. On backgrounding, revoke only that unclaimed intro.
+function stopUnclaimedAdventureAudio(){const session=window.LageSchoolAdventureMedia;if(!session?.prime)return;session.prime=null;try{session.audio.pause();session.audio.removeAttribute('src');session.audio.load();}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopUnclaimedAdventureAudio();});
 function launchAdventure(url){
  if(adventureFrame)return;
  const destination=new URL(url,location.href);if(destination.origin!==location.origin||!/^skola-[a-z]+\.html$/.test(destination.pathname.split('/').pop()))return;

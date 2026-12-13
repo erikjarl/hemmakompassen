@@ -1853,6 +1853,8 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   function complete(result){setActivity(false);if(done){const cb=done;done=null;cb(result);}}
   // Preserve music ducking while a failed full recording is replaced.
   reset(skipPath!==null);
+  // A page loaded in a backgrounded tab must wait for its existing visibility replay.
+  if(root.document?.hidden){const session=adventureSession();if(session?.prime){session.prime=null;try{session.audio.pause();session.audio.removeAttribute('src');session.audio.load();}catch{}}complete('interrupted');return false;}
   if(muted){onStatus('');complete('muted');return false;}
   const path=allowRecording&&schoolRecording(text,records);
   if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>start(text,true,path,done,onStart),()=>complete('ended'),onStart);

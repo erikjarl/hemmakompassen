@@ -1051,3 +1051,25 @@ test('Train number wagons can interrupt instructions but an obsolete wagon canno
  api.setPending();current={gap:0,values:[2,3,4]};old.click();assert.equal(cancels,1);assert.equal(api.isPending(),true);
  const fresh=api.makeWagon(current,1,false);state.solved=true;fresh.click();assert.equal(cancels,1);assert.equal(api.isPending(),true);assert.equal(api.makeWagon(current,1,true).disabled,true);
 });
+
+test('Backgrounded adventure loading revokes the unclaimed intro and replays on visibility',()=>{
+ const make=(hidden)=>{
+  let pauses=0,loads=0,plays=0;const audio={src:'https://test.invalid/spel/rimforsa/school-audio/ljusparken-intro.wav',pause(){pauses++;},removeAttribute(){this.src='';},load(){loads++;},play(){plays++;return Promise.resolve();}};
+  const doc={hidden,addEventListener(){}};
+  const child={document:doc,location:{href:'https://test.invalid/spel/rimforsa/skola-ljusparken.html',pathname:'/spel/rimforsa/skola-ljusparken.html'},setTimeout:()=>1,clearTimeout(){},Audio(){assert.fail('Must reuse parent audio');}};
+  const session={frame:{contentWindow:child},audio,prime:{src:audio.src,promise:Promise.resolve()}};
+  child.parent={LageSchoolAdventureMedia:session};runInNewContext(source,{window:child,URL});
+  return {child,doc,session,audio,counts:()=>[pauses,loads,plays]};
+ };
+ const t=make(true),player=t.child.LageSchoolAudio.create(),done=[],text='Välkommen till ljusparken! Titta på symbolerna och lyssna på mönstret. Välj symbolen som kommer sedan. Då tänds en lykta.';
+ assert.equal(player.sayThen(text,r=>done.push(r)),false);
+ assert.deepEqual(done,['interrupted']);assert.equal(t.session.prime,null);assert.deepEqual(t.counts(),[1,1,0]);
+ assert.equal(player.isSpeaking(),false);
+ t.doc.hidden=false;assert.equal(player.sayThen(text,r=>done.push(r)),true);assert.equal(t.counts()[2],1);assert.ok(t.audio.src.endsWith('/ljusparken-intro.wav'));t.audio.onended();assert.deepEqual(done,['interrupted','ended']);
+ const menu=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const fn=menu.split('\n').find(l=>l.startsWith('function stopUnclaimedAdventureAudio('));
+ const t2=make(false),api=runInNewContext(fn+';stopUnclaimedAdventureAudio',{window:{LageSchoolAdventureMedia:t2.session}});
+ api();assert.equal(t2.session.prime,null);assert.deepEqual(t2.counts(),[1,1,0]);api();assert.deepEqual(t2.counts(),[1,1,0]);
+ // Once claimed, responsibility belongs to the child speech player, not the menu.
+ const t3=make(false);t3.session.prime=null;runInNewContext(fn+';stopUnclaimedAdventureAudio()',{window:{LageSchoolAdventureMedia:t3.session}});assert.deepEqual(t3.counts(),[0,0,0]);
+});
