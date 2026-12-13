@@ -57,7 +57,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 2026-12-13 – SKOLA-FLODE-02: Pärldykarnas navigationshjälp använder avbrytbar ljudfas, behåller synlig riktnings- och antalsledtråd vid omritning och kan repeteras efter avslutat ljud. Vid rörelse/omstart nollställs ledtråden; ändrat navigationsmål återgår till aktuell uppgiftsinstruktion. JS-syntax och 10 isolerade kontroller godkända; spelcommit cb6eca27, regression 3d99c17c inklusive uppdaterad testfixture. Föregående ae5d6d91 Pages 49173470278, asset 49173471332 och game-contracts 151269453447 success; bred visual 151269453183 failure, independent start 49173471283 vid kontroll pågår. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Pärldykarnas repeterbara navigationshjälp.**
+2026-12-13 – SKOLA-FLODE-02: Pärldykarna avbryter tidigare fri uppläsning även vid simning till tom ruta. Varje insamlad pärla och manuellt valt måltal/antal använder skyddad avbrytbar ljudfas; manuella antal tar bort gammal navigationsledtråd. Sifferanimation spärrad efter löst uppgift. JS-syntax och sju isolerade kontrollfall godkända; spelcommit 5f54cf4c, regression 2f9610a4. Föregående 6b9e73b6 Pages 49175035588 och asset 49175037082 success, game-contracts 151274456415 och start 151274456463 failure på föråldrad källassertion (nu rättad), bred visual 151274456570 failure. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
+
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Pärldykarnas avbrytbara antalsuppläsning.**
 
 **NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och inventera återstående faktiska TTS-luckor i samtliga spel. Fysisk iPhone kräver verklig enhet.**
 
