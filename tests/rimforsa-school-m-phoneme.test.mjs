@@ -1231,3 +1231,24 @@ test('Monster post comparison animates each spoken initial and ignores obsolete 
  document.hidden=true;cue(3);assert.equal(hits.length,4);document.hidden=false;context.comparing=false;cue(3);assert.equal(hits.length,4);context.comparing=true;s.solved=true;cue(3);assert.equal(hits.length,4);
  s.solved=false;s.round++;cue(3);assert.equal(hits.length,4);s.round--;context.runId++;cue(3);assert.equal(hits.length,4);
 });
+
+
+test('Monster post repeats selected parcel speech and animates only the current parcel',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterpost.html',import.meta.url),'utf8');
+ const lines=html.split('\n'),fn=lines.find(l=>l.startsWith('function selectedWordPhase(')),replay=lines.find(l=>l.startsWith('function replayPhase('));
+ let phase,hits=0,musicHits=0;
+ const s={round:0,selected:'apa',solved:false,wrong:[]},t={},document={hidden:false};
+ const button={dataset:{word:'apa'},classList:{remove(){},add(){hits++;}},offsetWidth:10};
+ const els={choices:{querySelector(){return button;}},next:{},listen:{}};
+ const context={s,document,runId:0,comparing:false,pending:null,task:()=>t,$:id=>els[id],playPhase:(...a)=>phase=a,music:()=>musicHits++};
+ runInNewContext(fn+'\n'+replay,context);runInNewContext('replayPhase()',context);
+ assert.equal(phase[0],'Lyssna på ordet: ... apa.');assert.equal(phase[2],350);
+ const cue=phase[4];cue(0);assert.equal(hits,0);cue(1);assert.equal(hits,1);
+ s.selected='anka';cue(1);assert.equal(hits,1);s.selected='apa';
+ document.hidden=true;cue(1);assert.equal(hits,1);document.hidden=false;
+ s.solved=true;cue(1);assert.equal(hits,1);s.solved=false;
+ context.comparing=true;cue(1);assert.equal(hits,1);context.comparing=false;
+ button.dataset.word='anka';cue(1);assert.equal(hits,1);button.dataset.word='apa';
+ s.round++;cue(1);assert.equal(hits,1);s.round--;context.runId++;cue(1);assert.equal(hits,1);
+ phase[1]();assert.equal(els.next.hidden,true);assert.equal(musicHits,1);
+});
