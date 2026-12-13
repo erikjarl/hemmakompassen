@@ -61,7 +61,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 2026-12-14 – SKOLA-FLODE-02: Skattjaktens insamling/återläggning och manuella antalsknappar använder skyddad avbrytbar ljudfas. Lyssna igen återger synligt aktuellt myntantal efter räkning; föråldrad rättelse återupptas inte. JS-syntax och sju isolerade kontroller godkända; spelcommit d0cdcc4e, regression 866bbce6 inklusive uppdaterade testfixturer. Föregående 3524b8ee Pages 49176610438, asset 49176612174 och game-contracts 151279468335 success; bred visual 151279468657 failure, independent start 49176612125 pågår vid kontroll. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Skattjaktens repeterbara myntantal.**
+2026-12-14 – SKOLA-FLODE-02: Monsterrestaurangens uppläggning/återläggning och manuella antalsknappar använder skyddad avbrytbar ljudfas. Lyssna igen återger synligt aktuellt tallriksantal efter räkning; föråldrad rättelse återupptas inte. Sifferanimation spärrad efter servering. JS-syntax och sju isolerade kontroller godkända; spelcommit abdfdb51, regression 1c50d9e7. Föregående 592db264 Pages 49179689062, asset 49179689847 och game-contracts 151289345427 success; bred visual 151289344871 failure, independent start 49179689887 pågår vid kontroll. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
+
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Monsterrestaurangens repeterbara tallriksantal.**
 
 **NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och inventera återstående faktiska TTS-luckor i samtliga spel. Fysisk iPhone kräver verklig enhet.**
 
