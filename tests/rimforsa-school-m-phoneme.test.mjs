@@ -851,3 +851,21 @@ test('Light park disables the same reward animation selectors for reduced motion
  assert.ok(html.includes(selectors+'{animation:lageLightHop .45s ease 2}'));
  assert.ok(html.includes('@media(prefers-reduced-motion:reduce){'+selectors+'{animation:none}}'));
 });
+
+
+test('Meal and factory number animation ignores obsolete values, rounds, restarts and hidden pages',()=>{
+ for(const name of ['monstermat','talfabriken']){
+ const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+ const meal=name==='monstermat',fn=html.split('\n').find(l=>l.startsWith(meal?'function numberCue(':'function digitCue('));assert.ok(fn);
+ const hits=[],document={hidden:false},$=id=>({classList:{remove(){},add(){hits.push(id);}},offsetWidth:1});
+ const model=meal?'let runId=0,state={index:0,count:2};const target=()=>3;':'let runId=0,round=0,mode="mission",digits=[2,3];';
+ const methods=meal?"({cue:()=>numberCue('plateCount'),change:()=>state.count++,advance:()=>state.index++,restart:()=>runId++})":"({cue:()=>digitCue('left','right'),change:()=>digits[1]++,advance:()=>round++,restart:()=>runId++})";
+ const api=runInNewContext(model+fn+';'+methods,{document,$});
+ let cb=api.cue();cb();assert.equal(hits.length,meal?1:2);const count=hits.length;
+ api.change();cb();assert.equal(hits.length,count);
+ cb=api.cue();api.advance();cb();assert.equal(hits.length,count);
+ cb=api.cue();api.restart();cb();assert.equal(hits.length,count);
+ cb=api.cue();document.hidden=true;cb();assert.equal(hits.length,count);
+ if(!meal)assert.ok(html.includes("speak(placeExplanationSpeech(digits[0],digits[1]),digitCue('left','right'))"));
+ }
+});
