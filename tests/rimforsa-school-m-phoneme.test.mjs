@@ -1321,3 +1321,18 @@ test('Treasure repeats the current counted coins without reviving obsolete corre
  s.picked.pop();correction.isConnected=true;correction.textContent='1';replay();assert.equal(calls.at(-1)[0],'missing1');
  s.opened=true;const length=calls.length;replay();assert.equal(calls.length,length);
 });
+
+
+test('Restaurant repeats the current plate count without reviving an obsolete correction',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monstermat.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (platePhase|plateSpeech|replayPhase)\(/.test(l)).join('\n');
+ const calls=[],state={index:0,count:2,served:false},node={textContent:'2 på tallriken'},correction={isConnected:false};
+ const context={state,pending:null,$:id=>id==='feedback'?node:correction,target:()=>3,numberCue:id=>id,playPhase:(...a)=>calls.push(a),drawPlate(){},startMusic(){},orderWords:()=>'goal',mealCorrectionSpeech:d=>'missing'+d,correctionCue:d=>'correction'+d};
+ runInNewContext(block,context);runInNewContext("platePhase(2,'plateCount')",context);
+ assert.equal(calls.at(-1)[0],'2');assert.equal(calls.at(-1)[3],'plateCount');
+ const replay=()=>runInNewContext('replayPhase()',context);
+ replay();assert.equal(calls.at(-1)[0],'2');assert.equal(calls.at(-1)[3],'plateCount');
+ state.count=3;replay();assert.equal(calls.at(-1)[0],'goal');
+ state.count=2;correction.isConnected=true;correction.textContent='1';replay();assert.equal(calls.at(-1)[0],'missing1');
+ state.served=true;const length=calls.length;replay();assert.equal(calls.length,length);
+});
