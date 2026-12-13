@@ -493,3 +493,22 @@ test('Number factory repair narration highlights only incorrect place labels',()
  api.set([1,4],true,false,false,0,2,'mission');both(2);assert.equal(hits.length,8);
  assert.ok(html.includes('playPhase(repairSpeech(digits,target()),unlock,350,repairSegmentCue())'));
 });
+
+test('Forest delivery highlights the spoken correct letter and waits for late animation',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsskogen.html',import.meta.url),'utf8');
+ const lines=html.split('\n').filter(l=>/^function (deliveredLetterCue|animateLetter)\(/.test(l)).join('\n');
+ const document={hidden:false},pending={animationUntil:900},hits=[];let now=1000,reduced=false;
+ const node=id=>({textContent:'M',isConnected:true,offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'letter-hop');hits.push(id);}}});
+ const nodes={goal:node('goal'),carry:node('carry')};
+ const api=new Function('document','$','pending','performance','window','let runId=1,s={round:0,done:true,carry:"M"};const task=()=>({id:"M"});'+lines+';return {deliveredLetterCue,set:(state,id)=>{s=state;runId=id;}}')(document,id=>nodes[id],pending,{now:()=>now},{matchMedia:()=>({matches:reduced})});
+ const cue=api.deliveredLetterCue();cue(0);cue(2);assert.deepEqual(hits,[]);
+ cue(1);assert.deepEqual(hits,['goal','carry']);assert.equal(pending.animationUntil,1450);
+ nodes.carry.textContent='A';now=2000;cue(1);assert.deepEqual(hits,['goal','carry','goal']);assert.equal(pending.animationUntil,2450);
+ reduced=true;now=3000;cue(1);assert.equal(pending.animationUntil,2450);
+ document.hidden=true;cue(1);document.hidden=false;
+ api.set({round:0,done:false,carry:'M'},1);cue(1);
+ api.set({round:0,done:true,carry:'A'},1);cue(1);
+ api.set({round:1,done:true,carry:'M'},1);cue(1);
+ api.set({round:0,done:true,carry:'M'},2);cue(1);assert.equal(hits.length,4);
+ assert.ok(html.includes('advanceRound,900,null,deliveredLetterCue()'));
+});
