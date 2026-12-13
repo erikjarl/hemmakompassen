@@ -784,3 +784,14 @@ test('Final pearl return narration locks movement and retains the playback cue w
  start();cb('ended');assert.equal(cues,2);assert.equal(unlocked,0);timer();assert.equal(unlocked,1);assert.equal(api.isPending(),false);
  api.playPhase('Bra!',()=>unlocked++);cb('failed');assert.ok(api.isPending());assert.equal(unlocked,1);assert.equal(node.hidden,false);
 });
+
+test('Rescue narration and animation overlap while retaining reduced motion and skip safety',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterraddning.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|skipPhase)\(/.test(l)).map(l=>l.startsWith("function skipPhase(")?l.split("}$('next')")[0]+"}":l).join('\n');
+ for(const [solved,reduced,result,elapsed,want] of [[true,false,'muted',0,1200],[true,false,'ended',500,700],[true,false,'ended',1600,350],[true,true,'muted',0,350],[false,false,'ended',0,350],[true,false,'skip',500,700],[true,false,'skip',1600,0]]){
+  let cb,timer,delay,done=0,now=0;const node={},s={round:0,solved};
+  const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
+  api.playPhase('Bra!',()=>done++,1200);now=elapsed;if(result==='skip'){cb('failed');api.skipPhase();}else cb(result);
+  assert.equal(delay,want);assert.equal(done,0);timer();assert.equal(done,1);
+ }
+});
