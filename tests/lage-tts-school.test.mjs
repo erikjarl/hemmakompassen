@@ -244,7 +244,7 @@ test('Factory place values, instructions, explanations and successful codes use 
  const names=['placeSpeech','factoryTaskSpeech','factorySuccessSpeech','placeExplanationSpeech'];
  const start=html.indexOf('function word(n)'),end=html.indexOf('\n}',start)+2;
  const api=new Function(html.slice(start,end)+'\n'+html.split('\n').filter(l=>names.some(n=>l.startsWith('function '+n+'('))).join('\n')+';return {word,'+names.join(',')+'}')();
- assert.ok(html.includes('factoryTaskSpeech(target())'));assert.ok(html.includes('playPhase(factorySuccessSpeech(value()),advanceRound,1300)'));assert.ok(html.includes('speak(placeExplanationSpeech(digits[0],digits[1]))'));
+ assert.ok(html.includes('factoryTaskSpeech(target())'));assert.ok(html.includes('playPhase(factorySuccessSpeech(value()),advanceRound,1300,successDigitCue())'));assert.ok(html.includes('speak(placeExplanationSpeech(digits[0],digits[1]),digitCue('left','right'))'));
  let checked=0;function cover(t){checked++;if(audio.recordingFor(t))return;for(const x of audio.speechSegments(t))assert.ok(audio.recordingFor(x)||audio.phonemeRecording(x),t+' / '+x);}
  for(let tens=0;tens<10;tens++){for(let i=0;i<2;i++)cover(api.placeSpeech(tens,i));for(let ones=0;ones<10;ones++){const n=tens*10+ones;cover(api.factoryTaskSpeech(n));cover(api.factorySuccessSpeech(n));cover(api.placeExplanationSpeech(tens,ones));}}
  assert.equal(checked,320);
@@ -435,4 +435,24 @@ test('Monster post success highlights delivered word and initial at their spoken
  api.set({round:0,solved:true,selected:'apa'},2);cue(3);
  assert.deepEqual(hits,['word','letter','letter']);
  assert.ok(html.includes('advanceRound,750,null,deliveredSegmentCue(t)'));
+});
+
+test('Number factory success highlights both digits at the spoken number and guards late phases',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
+ const lines=html.split('\n').filter(l=>/^function (digitCue|successDigitCue)\(/.test(l)).join('\n');
+ const document={hidden:false},pending={minDelay:1300,startedAt:100};let now=1500,reduced=false;
+ const hits=[],nodes={left:{offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'digit-hop');hits.push('left');}}},right:{offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'digit-hop');hits.push('right');}}}};
+ const api=new Function('document','$','pending','performance','window', 'let runId=1,round=0,mode="mission",solved=true,finished=false,digits=[2,3];const value=()=>digits[0]*10+digits[1],target=()=>23;'+lines+';return {successDigitCue,set:(d,s,f,r,id,m)=>{digits=d;solved=s;finished=f;round=r;runId=id;mode=m;}}')(document,id=>nodes[id],pending,{now:()=>now},{matchMedia:()=>({matches:reduced})});
+ const cue=api.successDigitCue();cue(0);cue(2);assert.deepEqual(hits,[]);
+ cue(1);assert.deepEqual(hits,['left','right']);assert.equal(pending.minDelay,1850);
+ reduced=true;now=3000;cue(1);assert.equal(pending.minDelay,1850);
+ document.hidden=true;cue(1);document.hidden=false;
+ api.set([2,4],true,false,0,1,'mission');cue(1);
+ api.set([2,3],false,false,0,1,'mission');cue(1);
+ api.set([2,3],true,true,0,1,'mission');cue(1);
+ api.set([2,3],true,false,1,1,'mission');cue(1);
+ api.set([2,3],true,false,0,1,'free');cue(1);
+ api.set([2,3],true,false,0,2,'mission');cue(1);
+ assert.deepEqual(hits,['left','right','left','right']);
+ assert.ok(html.includes('playPhase(text,after,baseDelay,segmentCue)'));
 });
