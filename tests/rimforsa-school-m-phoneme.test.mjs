@@ -652,3 +652,28 @@ test('Actual Monsterposten and Ljusparken generated rounds use recorded Google s
  }
  assert.equal(checked,1700);
 });
+
+
+test('All adventure intros and nine established finales have recorded audio; factory finale has recorded fallback',()=>{
+ const window={};runInNewContext(source,{window});
+ const audio=window.LageSchoolAudio;
+ for(const name of ['taltaget','bokstavsmagi','skattjakt','monsterraddning','monstermat','bokstavsskogen','ljusparken','monsterpost','parldykarna','talfabriken']){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+  const intro=html.split('\n').find(l=>l.startsWith('const introSpeech='));
+  const words=runInNewContext(intro+';introSpeech');
+  assert.ok(audio.recordingFor(words),name+' intro');
+  if(name!=='talfabriken'){
+   const finish=html.split('\n').find(l=>l.startsWith('function advanceRound('));
+   const line=finish.match(/(?:say|speak)\('([^']+)'\)/)?.[1];
+   assert.ok(line&&audio.recordingFor(line),name+' finale');
+  }else{
+   const block=html.slice(html.indexOf('const factoryFinishSpeech='),html.indexOf('\n',html.indexOf('function advanceRound()')));
+   for(const has of [false,true]){
+    const events=[],nodes={feedback:{},again:{focus(){events.push('focus');}}};
+    const context={LageSchoolAudio:{recordingFor:()=>has?'./school-audio/factory-finish.wav':null},$:id=>nodes[id],render:()=>events.push('render'),playPhase:(s,after,delay)=>{events.push(s,delay);after();},unlock:()=>events.push('unlock'),clear(){},showTask(){}};
+    const fn=runInNewContext('let solved=true,round=4,finished=false;'+block+';({advanceRound,isFinished:()=>finished})',context);
+    fn.advanceRound();assert.ok(fn.isFinished());assert.deepEqual(events,['render',has?'Hurra! Alla fem robotar startade!':'Bra!',350,'unlock','focus']);
+   }
+  }
+ }
+});
