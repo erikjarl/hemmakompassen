@@ -1152,3 +1152,20 @@ test('Rescue bridge numbers animate during the matching question and success seg
  const check=a=>assert.deepEqual(hits,a);
  api.playPhase('question',()=>{},350,api.bridgeNumberCue(api.task()));seg(0);seg(1);check([0,0,0]);seg(2);check([1,0,0]);seg(3);check([1,0,0]);seg(4);check([1,1,0]);seg(5);check([1,1,0]);const stale=seg;api.replayPhase();stale(2);check([1,1,0]);seg(2);check([2,1,0]);api.wrong();seg(4);check([2,1,0]);api.solve();api.playPhase('correct',()=>{},1200,api.bridgeNumberCue(api.task(),true));seg(1);check([3,1,0]);seg(3);check([3,1,1]);seg(5);check([3,2,1]);document.hidden=true;seg(1);check([3,2,1]);document.hidden=false;api.advance();seg(5);check([3,2,1]);
 });
+
+
+test('Train and lantern replay preserves the current correction and protected segment cues',()=>{
+ for(const page of ['taltaget','ljusparken']){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
+  const fn=html.split('\n').find(line=>line.startsWith('function replayPhase()'));
+  const calls=[],state={round:0,wrong:[],solved:false},task={target:'sun'};
+  const context={state,s:state,pending:null,task:()=>task,words:()=> 'question',question:()=> 'question',sequenceSpeech:(t,reveal)=>reveal?'revealed':'hidden',sequenceSegmentCue:()=> 'train-cue',questionSegmentCue:(t,offset=0)=>'question:'+offset,answerSymbolCue:()=> 'answer-cue',shapeSpeech:()=> 'sol.',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){}};
+  const replay=()=>runInNewContext('replayPhase()',context);
+  runInNewContext(fn,context);replay();
+  assert.equal(calls[0][0],'question');assert.equal(calls[0].at(-1),page==='taltaget'?'train-cue':'question:0');
+  state.wrong.push('A');replay();assert.equal(calls[1][0],page==='taltaget'?'Räkna i ordning: ... hidden':'Prova igen. Mönstret börjar om. ... question');assert.equal(calls[1].at(-1),page==='taltaget'?'train-cue':'question:1');
+  state.wrong.push('B');replay();assert.equal(calls[2][0],page==='taltaget'?'Räkna i ordning: ... revealed':'Titta på den markerade symbolen. ... sol.');assert.equal(calls[2].at(-1),page==='taltaget'?'train-cue':'answer-cue');
+  state.solved=true;replay();assert.equal(calls.length,3);
+  context.pending={text:'current phase',after(){},onStart:null,minDelay:900,cue:null,segmentCue:'saved-cue'};replay();assert.equal(calls[3][0],'current phase');assert.equal(calls[3].at(-1),'saved-cue');
+ }
+});

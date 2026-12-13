@@ -41,11 +41,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 2026-12-13 – SKOLA-FLODE-02: Bokstavsmagins Lyssna igen återger nu aktuell korrigering efter fel, inte den ursprungliga frågan; repetition använder skyddad avbrytbar ljudfas även efter avslutat ljud. Nio isolerade kontrollfall godkända; föråldrad källassertion i rimforsa-letter-magic-audio rättad till befintlig segment-cue, permanent repetitionsprov tillagt. Föregående Pages/asset 49157437661/49157439447 success, independent start 49157439320 success; spelkontrakt 49157439317 failure på gammal assertion, bred visual även röd av andra projektfel. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
 
+2026-12-13 – SKOLA-FLODE-02: Taltåget och Ljusparken repeterar aktuell korrigering efter fel även efter avslutat ljud; första fel visar/berättar inte facit, andra fel återger befintlig tydlig ledtråd. Repetition via avbrytbar ljudfas, segment-cues och skydd för redan löst uppgift. 18 isolerade assertions godkända, permanent gemensam regression tillagd. Föregående Bokstavsmagi ff24449b: Pages 49163852495, asset 49163853508, game-contracts 151238723878 och native autoplay 49163853635 success; bred visual 151238724176 failure i övriga projektkontrakt. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
+
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Bokstavsmagins skyddade korrigeringsrepetition.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Taltågets och Ljusparkens korrigeringsrepetition.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och inventera återstående faktiska TTS-luckor. Fysisk iPhone kräver verklig enhet.**
+**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och kontrollera resterande äventyrs repetitions- och TTS-vägar. Fysisk iPhone kräver verklig enhet.**
 
 
 
