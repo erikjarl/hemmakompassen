@@ -306,3 +306,22 @@ test('Magic narration cues never reveal the answer before the second mistake and
  fixture.set({round:0,wrong:['A','O'],solved:false},2);second();assert.equal(hint,1);
  assert.ok(html.includes('playPhase(text,after,onStart)'));assert.ok(html.includes('pending===phase&&!document.hidden&&onStart'));
 });
+
+test('Magic solved letter hops at the letter segment and waits for its animation',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsmagi.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith('function successLetterCue('));
+ const t={target:'M'},document={hidden:false},pending={animationUntil:500};
+ let now=1000,reduced=false,hits=0;
+ const node={dataset:{letter:'M'},offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'narration-hop');hits++;}}};
+ const api=new Function('document','$','state','runId','task','pending','window','performance',line+';return {successLetterCue,set:(s,id)=>{state=s;runId=id;}}')(document,()=>({querySelector:()=>node}),{round:0,solved:true},1,()=>t,pending,{matchMedia:()=>({matches:reduced})},{now:()=>now});
+ const cue=api.successLetterCue(t);[0,2,3].forEach(cue);assert.equal(hits,0);
+ cue(1);assert.equal(hits,1);assert.equal(pending.animationUntil,2300);
+ now=2000;reduced=true;cue(1);assert.equal(hits,2);assert.equal(pending.animationUntil,2300);
+ document.hidden=true;cue(1);document.hidden=false;
+ node.dataset.letter='A';cue(1);node.dataset.letter='M';
+ api.set({round:0,solved:false},1);cue(1);
+ api.set({round:1,solved:true},1);cue(1);
+ api.set({round:0,solved:true},2);cue(1);assert.equal(hits,2);
+ assert.ok(html.includes('advanceRound,null,successLetterCue(t)'));
+ assert.ok(!html.includes('.choices button.correct,.choices button.narration-hop'));
+});
