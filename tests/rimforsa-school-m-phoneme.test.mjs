@@ -421,7 +421,7 @@ test('Talfabriken robot repair uses recorded target and only incorrect place val
   if(ds[1]!==t%10)want.push('./school-audio/factory-ones.wav',number(t%10));
   assert.deepEqual(Array.from(api.speechSegments(repair(ds,t)),x=>api.recordingFor(x)),want);
  }
- assert.ok(page.includes('speak(repairSpeech(digits,target()));'));
+ assert.ok(page.includes('playPhase(repairSpeech(digits,target()),unlock);'));
 });
 
 
@@ -693,4 +693,19 @@ test('Factory repair guidance and finale replay are guarded audio phases',()=>{
  phase.restartPhase();assert.deepEqual(events.splice(0),['music','intro']);
  phase.finish();phase.restartPhase();assert.deepEqual(events.splice(0),['music','final','unlock','focus']);
  phase.repair();phase.restartPhase();assert.deepEqual(events,['music','repair','unlock']);
+});
+
+
+test('Five adventure correction paths wait for recorded guidance without advancing the round',()=>{
+ const cases=[['taltaget','state.round','render','music',"playPhase('Räkna i ordning: ... '+sequenceSpeech(t,state.wrong.length>=2),()=>{render();music();});"],['bokstavsmagi','state.round','render','music',"playPhase(help+' ... '+names[t.target]+'.',()=>{render();music();});"],['monstermat','state.index','drawPlate','startMusic',"playPhase((diff>0?'Lägg till så här många:':'Ta bort så här många:')+' ... '+Math.abs(diff)+'.',()=>{drawPlate();startMusic();});"],['ljusparken','s.round','render','music',"playPhase(help,()=>{render();music();});"],['monsterpost','s.round','render','music',"playPhase(help,()=>{render();music();});"]];
+ for(const [name,stateKey,draw,music,call] of cases){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+  assert.ok(html.includes(call),name+' correction waits');
+  const block=html.slice(html.indexOf('function playPhase('),html.indexOf('\n',html.indexOf('function playPhase(')));
+  let callback,timer,unlocked=false;const nodes={listen:{},next:{}};const [v,k]=stateKey.split('.');const model={[k]:2};
+  const ctx={[v]:model,document:{hidden:false},$:id=>nodes[id],[draw](){},[music](){},speech:{sayThen(t,cb){callback=cb;}},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}};
+  const phase=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout();phaseTimer=null;}pending=null;}'+block+';({playPhase,isPending:()=>!!pending})',ctx);
+  phase.playPhase('Bra!',()=>unlocked=true);assert.ok(phase.isPending());assert.equal(unlocked,false);callback('ended');assert.equal(unlocked,false);timer();assert.ok(unlocked);assert.equal(model[k],2);
+  unlocked=false;phase.playPhase('Bra!',()=>unlocked=true);callback('failed');assert.equal(nodes.next.hidden,false);assert.equal(unlocked,false);
+ }
 });
