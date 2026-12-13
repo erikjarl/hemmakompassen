@@ -960,10 +960,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   for(let i=0;i<5;i++){
    const target=Number(await page.locator('#goal').textContent());treasureTargets.push(target);
    for(const [id,n] of [['goalListen',target],['countListen',0]]){
-    await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#'+id).tap();
+    await page.evaluate(id=>{window.__schoolSpeech.length=0;document.getElementById(id).classList.remove('number-hop');},id==='goalListen'?'goal':'count');await page.locator('#'+id).tap();
     await page.waitForFunction(()=>window.__schoolSpeech.length>0);
     assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]);
-    assert(await page.locator(id==='goalListen'?'#goal':'#count').evaluate(el=>el.classList.contains('number-hop')));
+    await page.waitForFunction(id=>document.getElementById(id).classList.contains('number-hop'),id==='goalListen'?'goal':'count');
    }
    await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Du behöver/);
    await page.waitForFunction(()=>!document.getElementById('open').disabled);
