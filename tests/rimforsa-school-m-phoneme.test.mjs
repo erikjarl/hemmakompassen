@@ -544,7 +544,7 @@ test('Bridge auto progression waits for speech and crossing, handles stale callb
  const html=readFileSync(new URL('../spel/rimforsa/skola-monsterraddning.html',import.meta.url),'utf8');
  const block=html.slice(html.indexOf('let pending=null'),html.indexOf('function musicButton()'));
  const nodes={listen:{},next:{}},callbacks=[],timers=new Map();let seq=0,advances=0;
- const ctx={document:{hidden:false},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callbacks.push(cb);}},setTimeout(fn,ms){timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
+ const ctx={s:{round:0},document:{hidden:false},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callbacks.push(cb);}},setTimeout(fn,ms){timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
  const phase=runInNewContext(block+';({playPhase,clearPhase})',ctx);
  phase.playPhase('Bra!',()=>advances++,1200);assert.equal(advances,0);assert.equal(timers.size,0);
  callbacks[0]('ended');assert.equal(advances,0);assert.equal([...timers.values()][0].ms,1200);
@@ -681,4 +681,16 @@ test('All adventure intros and finales use recorded audio and replayable complet
    }
   }
  }
+});
+
+
+test('Factory repair guidance and finale replay are guarded audio phases',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
+ const line=name=>html.split('\n').find(l=>l.startsWith('function '+name+'('));
+ assert.match(html,/playPhase\(repairSpeech\(digits,target\(\)\),unlock\)/);
+ const events=[],ctx={introSpeech:'intro',music:()=>events.push('music'),speak:t=>events.push(t),finishWords:()=> 'final',playPhase:(t,after)=>{events.push(t);after();},unlock:()=>events.push('unlock'),$:()=>({focus:()=>events.push('focus')})};
+ const phase=runInNewContext('let pending=null,finished=false;'+line('restartPhase')+'\n'+line('finishReady')+';({restartPhase,finish:()=>finished=true,repair:()=>pending={text:"repair",after:()=>unlock(),minDelay:350}})',ctx);
+ phase.restartPhase();assert.deepEqual(events.splice(0),['music','intro']);
+ phase.finish();phase.restartPhase();assert.deepEqual(events.splice(0),['music','final','unlock','focus']);
+ phase.repair();phase.restartPhase();assert.deepEqual(events,['music','repair','unlock']);
 });
