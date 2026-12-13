@@ -544,7 +544,7 @@ test('Bridge auto progression waits for speech and crossing, handles stale callb
  const html=readFileSync(new URL('../spel/rimforsa/skola-monsterraddning.html',import.meta.url),'utf8');
  const block=html.slice(html.indexOf('let pending=null'),html.indexOf('function musicButton()'));
  const nodes={listen:{},next:{}},callbacks=[],timers=new Map();let seq=0,advances=0;
- const ctx={s:{round:0},document:{hidden:false},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callbacks.push(cb);}},setTimeout(fn,ms){timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
+ const ctx={s:{round:0,solved:true},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},document:{hidden:false},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callbacks.push(cb);}},setTimeout(fn,ms){timers.set(++seq,{fn,ms});return seq;},clearTimeout:id=>timers.delete(id)};
  const phase=runInNewContext(block+';({playPhase,clearPhase})',ctx);
  phase.playPhase('Bra!',()=>advances++,1200);assert.equal(advances,0);assert.equal(timers.size,0);
  callbacks[0]('ended');assert.equal(advances,0);assert.equal([...timers.values()][0].ms,1200);
@@ -792,6 +792,17 @@ test('Rescue narration and animation overlap while retaining reduced motion and 
   let cb,timer,delay,done=0,now=0;const node={},s={round:0,solved};
   const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
   api.playPhase('Bra!',()=>done++,1200);now=elapsed;if(result==='skip'){cb('failed');api.skipPhase();}else cb(result);
+  assert.equal(delay,want);assert.equal(done,0);timer();assert.equal(done,1);
+ }
+});
+
+test('Monsterpost narration overlaps delivery animation with safe reduced motion and skip',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterpost.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|skipPhase)\(/.test(l)).map(l=>l.startsWith("function skipPhase(")?l.split("}$('next')")[0]+"}":l).join('\n');
+ for(const [solved,reduced,result,elapsed,want] of [[true,false,'muted',0,750],[true,false,'ended',100,650],[true,false,'ended',900,350],[true,true,'muted',0,350],[false,false,'ended',0,350],[true,false,'skip',100,650],[true,false,'skip',900,0]]){
+  let cb,timer,delay,done=0,now=0;const node={},s={round:0,solved};
+  const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
+  api.playPhase('Bra!',()=>done++,750);now=elapsed;if(result==='skip'){cb('failed');api.skipPhase();}else cb(result);
   assert.equal(delay,want);assert.equal(done,0);timer();assert.equal(done,1);
  }
 });
