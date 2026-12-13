@@ -654,7 +654,7 @@ test('Actual Monsterposten and Ljusparken generated rounds use recorded Google s
 });
 
 
-test('All adventure intros and nine established finales have recorded audio; factory finale has recorded fallback',()=>{
+test('All adventure intros and finales use recorded audio and replayable completion phases',()=>{
  const window={};runInNewContext(source,{window});
  const audio=window.LageSchoolAudio;
  for(const name of ['taltaget','bokstavsmagi','skattjakt','monsterraddning','monstermat','bokstavsskogen','ljusparken','monsterpost','parldykarna','talfabriken']){
@@ -664,8 +664,13 @@ test('All adventure intros and nine established finales have recorded audio; fac
   assert.ok(audio.recordingFor(words),name+' intro');
   if(name!=='talfabriken'){
    const finish=html.split('\n').find(l=>l.startsWith('function advanceRound('));
-   const line=finish.match(/(?:say|speak)\('([^']+)'\)/)?.[1];
-   assert.ok(line&&audio.recordingFor(line),name+' finale');
+   const declaration=html.split('\n').find(l=>l.startsWith('const finishSpeech='));
+   assert.ok(declaration,name+' finale declaration');
+   const line=runInNewContext(declaration+';finishSpeech');
+   assert.ok(audio.recordingFor(line),name+' finale recording');
+   assert.match(finish,/playPhase\(finishSpeech,finishReady\)/,name+' waits for finale');
+   assert.match(html,/id="finishListen"/,name+' replay control');
+   assert.match(html,/id="finishSkip"/,name+' fallback control');
   }else{
    const block=html.slice(html.indexOf('const factoryFinishSpeech='),html.indexOf('\n',html.indexOf('function advanceRound()')));
    for(const has of [false,true]){
