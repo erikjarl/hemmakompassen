@@ -818,3 +818,14 @@ test('Light park grouped examples have a protected, repeatable narration with vi
  start();cb('ended');assert.equal(cues,2);assert.equal(unlocked,0);timer();assert.equal(unlocked,1);assert.equal(api.isPending(),false);
  api.playPhase('Bra!',()=>unlocked++);cb('failed');assert.ok(api.isPending());assert.equal(unlocked,1);assert.equal(node.hidden,false);
 });
+
+test('Treasure count animation follows spoken number and ignores obsolete state',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
+ assert.equal(html.split('coinCountSpeech(s.picked.length),countCue(s.round,s.picked.length)').length-1,2);
+ const block=html.split('\n').filter(l=>/^function (feedback|hopNumber|countCue)\(/.test(l)).join('\n');
+ let count=0,cue=null,spoken=null;const s={round:1,picked:[1,2],opened:false},document={hidden:false};
+ const node={isConnected:true,offsetWidth:5,classList:{remove(){},add(k){if(k==='number-hop')count++;}}};
+ const api=runInNewContext(block+';({feedback,countCue})',{s,$:()=>node,say:(t,c)=>{spoken=t;cue=c;},document});
+ api.feedback('Två i påsen.','2.',api.countCue(1,2));assert.equal(count,0);assert.equal(spoken,'2.');assert.equal(node.textContent,'Två i påsen.');cue();assert.equal(count,1);
+ s.picked.push(3);cue();assert.equal(count,1);s.picked.pop();s.round=2;cue();assert.equal(count,1);s.round=1;s.opened=true;cue();assert.equal(count,1);s.opened=false;document.hidden=true;cue();assert.equal(count,1);document.hidden=false;node.isConnected=false;cue();assert.equal(count,1);
+});
