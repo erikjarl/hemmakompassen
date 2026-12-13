@@ -1199,7 +1199,7 @@ test('Forest, post and diving repeat through protected phases and factory repeat
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith(page==='talfabriken'?'function hear()':'function replayPhase()'));
   const calls=[],s={round:0,wrong:[],selected:null,solved:false,done:false},t={target:'apa',name:'A'};
-  const context={s,pending:null,comparing:false,task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),comparisonCue:()=> 'compare-cue',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',unlock(){},interruptInstruction(){}};
+  const context={s,pending:null,activeHint:null,comparing:false,task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),comparisonCue:()=> 'compare-cue',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',unlock(){},interruptInstruction(){}};
   const action=page==='talfabriken'?'hear()':'replayPhase()';
   const replay=()=>runInNewContext(action,context);
   runInNewContext(fn,context);replay();
@@ -1272,4 +1272,20 @@ test('Forest repeats carried letter and ignores obsolete carried-letter animatio
  phase[1]();assert.equal(els.next.hidden,true);assert.equal(musicHits,1);
  s.carry=null;runInNewContext('replayPhase()',context);assert.equal(phase[0],'goal');
  s.done=true;const prior=phase;runInNewContext('carryPhase()',context);assert.equal(phase,prior);
+});
+
+
+test('Diving hint remains repeatable only for current navigation state',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (hintPhase|replayPhase)\(/.test(l)).join('\n');
+ let h={cell:2,remaining:3,returning:false},phase;
+ const context={s:{round:0,done:false},activeHint:null,pending:null,nextHint:()=>h,playPhase:(...a)=>phase=a,hintSpeech:x=>'hint '+x.remaining,diveHintCue:x=>x,prompt:()=>'goal',promptCue:()=>null,render(){},music(){}};
+ runInNewContext(block,context);runInNewContext('hintPhase(nextHint(s))',context);
+ assert.equal(phase[0],'hint 3');assert.equal(context.activeHint,h);assert.equal(phase[4],h);
+ runInNewContext('replayPhase()',context);assert.equal(phase[0],'hint 3');
+ h={cell:4,remaining:2,returning:false};runInNewContext('replayPhase()',context);assert.equal(phase[0],'goal');assert.equal(context.activeHint,null);
+ runInNewContext('hintPhase(nextHint(s))',context);assert.equal(phase[0],'hint 2');
+ h={cell:4,remaining:0,returning:true};runInNewContext('replayPhase()',context);assert.equal(phase[0],'goal');
+ assert.ok(html.includes('activeHint=null;interruptInstruction();render();'));
+ assert.ok(html.includes('if(activeHint&&!s.done)displayHint(activeHint)'));
 });
