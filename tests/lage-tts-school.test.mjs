@@ -270,22 +270,21 @@ test('Guarded narration cues fire once at actual playback and not in mute mode',
  voice.configure({muted:true});voice.sayThen('Bra!',()=>done++,()=>starts++);assert.equal(starts,1);assert.equal(done,2);
 });
 
-test('Train question cue follows actual narration and rejects stale rounds',()=>{
+test('Train segment cues follow narration in unsolved and solved rounds and reject stale phases',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-taltaget.html',import.meta.url),'utf8');
- const start=html.indexOf('function animateQuestion('),end=html.indexOf('function replayPhase(',start);
- let count=0;const node={classList:{remove(){},add(c){assert.equal(c,'number-hop');count++;}},offsetWidth:1};
- const document={hidden:false},lookup=()=>({querySelector(sel){assert.equal(sel,'.wagon.gap .wagon-number');return node;}});
- const api=new Function('document','$','state','runId',html.slice(start,end)+';return {questionCue,set:(s,id)=>{state=s;runId=id;}}')(document,lookup,{round:0,solved:false},1);
- const cue=api.questionCue();cue();cue();assert.equal(count,2);
- document.hidden=true;cue();assert.equal(count,2);document.hidden=false;
- api.set({round:0,solved:true},1);cue();assert.equal(count,2);
- api.set({round:1,solved:false},1);cue();assert.equal(count,2);
- api.set({round:0,solved:false},2);cue();assert.equal(count,2);
- api.questionCue()();assert.equal(count,3);
- assert.ok(html.includes('playPhase(words(),()=>{render();music();},questionCue())'));
- assert.ok(html.includes('playPhase(text,after,onStart)'));
- assert.ok(html.includes('pending===phase&&!document.hidden&&onStart'));
- assert.ok(!html.includes('.wagon.gap .wagon-number,.wagon.fixed'));
+ const line=html.split('\n').find(l=>l.startsWith('function sequenceSegmentCue('));
+ const t={values:[2,3,4],gap:1}, hits=[],document={hidden:false};
+ const nodes=['2','?','4'].map((textContent,i)=>({textContent,offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'number-hop');hits.push(i);}}}));
+ const api=new Function('document','$','state','runId','task',line+';return {sequenceSegmentCue,set:(s,id)=>{state=s;runId=id;}}')(document,()=>({querySelectorAll:()=>nodes}),{round:0,wrong:[],solved:false},1,()=>t);
+ const first=api.sequenceSegmentCue(t);[0,1,2,3,4].forEach(first);assert.deepEqual(hits,[0,1,2]);
+ api.set({round:0,wrong:[],solved:true},1);first(2);assert.equal(hits.length,3);
+ nodes[1].textContent='3';const solved=api.sequenceSegmentCue(t);[0,1,2,3,4].forEach(solved);assert.deepEqual(hits,[0,1,2,0,1,2]);
+ document.hidden=true;solved(2);document.hidden=false;assert.equal(hits.length,6);
+ nodes[1].textContent='?';solved(2);assert.equal(hits.length,6);
+ nodes[1].textContent='3';api.set({round:1,wrong:[],solved:true},1);solved(2);assert.equal(hits.length,6);
+ api.set({round:0,wrong:[],solved:true},2);solved(2);assert.equal(hits.length,6);
+ assert.ok(html.includes('advanceRound,null,sequenceSegmentCue(task())'));
+ assert.ok(html.includes('playPhase(text,after,onStart,segmentCue)'));
 });
 
 test('Magic narration cues never reveal the answer before the second mistake and all prompts use installed clips',()=>{
