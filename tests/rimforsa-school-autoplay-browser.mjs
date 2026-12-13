@@ -75,6 +75,57 @@ async function solveLightDuringIntro(menu,game){
  assert.equal(await game.locator('#next').isVisible(),false);
  assert.equal(await game.locator('[data-lantern].lit').count(),1);
 }
+
+async function verifyMutedAndBlocked(browser,name){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  await page.addInitScript(observeNativeMedia);
+  // No local Swedish voice: a failed recording must expose the manual reserve.
+  await page.addInitScript(()=>{Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],cancel(){}}});});
+  await page.goto(base+'skola.html');
+  await page.evaluate(()=>localStorage.setItem('lage-school-audio-v1',JSON.stringify({muted:true,rate:.88})));
+  await page.reload();
+  const open=async()=>{
+   await page.locator('#lightPark').tap();
+   await page.waitForFunction(()=>window.LageSchoolAdventureMedia?.frame?.contentWindow?.location.pathname.endsWith('/skola-ljusparken.html'));
+   const frame=await (await page.locator('iframe[title="Läräventyr"]').elementHandle()).contentFrame();
+   await frame.locator('#choices button').first().waitFor({state:'visible'});
+   return frame;
+  };
+  let game=await open();
+  await game.waitForFunction(()=>document.documentElement.dataset.narrationPending!=='1');
+  for(let i=0;i<2;i++){
+   const answer=await game.locator('#pattern .symbol:not(.gap)').first().getAttribute('aria-label');
+   await game.locator('#choices button[aria-label="'+answer+'"]').tap();
+   await game.waitForFunction(n=>document.querySelectorAll('[data-lantern].lit').length===n&&!!document.querySelector('#pattern .gap')&&document.documentElement.dataset.narrationPending!=='1',i+1);
+   assert.equal(await game.locator('#next').isVisible(),false);
+  }
+  assert.equal(await page.evaluate(()=>window.__nativePlayCalls.filter(x=>x.src.includes('/school-audio/')).length),0);
+  await closeAdventure(page,game,'lightPark');
+  console.log(name,'MUTED INTRO / TWO AUTOMATIC ROUNDS');
+  await page.evaluate(()=>localStorage.setItem('lage-school-audio-v1',JSON.stringify({muted:false,rate:.88})));
+  await page.reload();
+  await page.evaluate(()=>{
+   const real=HTMLMediaElement.prototype.play;
+   let blocked=false;
+   HTMLMediaElement.prototype.play=function(...args){
+    if(!blocked&&this.src.endsWith('/school-audio/ljusparken-intro.wav')){blocked=true;return Promise.reject(new DOMException('Test autoplay rejection','NotAllowedError'));}
+    return real.apply(this,args);
+   };
+  });
+  game=await open();
+  await game.locator('#next').waitFor({state:'visible'});
+  assert.equal(await game.locator('#next').textContent(),'Fortsätt utan ljud');
+  assert(!(await game.locator('#choices button').first().isDisabled()));
+  await game.locator('#listen').tap();
+  await page.waitForFunction(()=>{const a=window.LageSchoolAdventureMedia?.audio;return a&&a.currentSrc.endsWith('/school-audio/ljusparken-intro.wav')&&a.currentTime>.1&&!a.paused;},{},{timeout:12000});
+  assert.equal(await game.locator('#next').isVisible(),false);
+  await solveLightDuringIntro(page,game);
+  await closeAdventure(page,game,'lightPark');
+  console.log(name,'BLOCKED INTRO / MANUAL RETRY / AUTO NEXT');
+ }finally{await page.close();}
+}
+
 async function run(engine,name){
  const browser=await engine.launch({headless:true});
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
@@ -99,6 +150,7 @@ async function run(engine,name){
   await closeAdventure(menu,game,'lightPark');
   console.log(name,'NESTED PORTAL / NATIVE INTRO / INTERRUPT / AUTO NEXT');
   assert.deepEqual(errors,[]);
+  await verifyMutedAndBlocked(browser,name);
  }finally{await browser.close();}
 }
 const requested=process.argv[2];
