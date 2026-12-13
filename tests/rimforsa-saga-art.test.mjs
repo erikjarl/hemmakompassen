@@ -19,5 +19,8 @@ test('Saga has four original illustrations with accessible labels and no forced 
  assert.match(img,/width="320" height="180"/);
  assert.match(img,/object-fit:contain/);
  assert.match(img,/object-position:center/);
- assert.match(html,/art\.alt=scene\.alt\|\|'';if\(scene\.image\)art\.src='\.\/'\+scene\.image;else art\.removeAttribute\('src'\)/);
+ assert.match(html,/art\.alt=scene\?\.alt\|\|''/);
+ assert.match(html,/if\(!scene\?\.image\)\{art\.removeAttribute\('src'\);return;\}/);
+ assert.match(html,/art\.src='\.\/'\+scene\.image/);
+ assert.match(html,/if\(token!==revision\)return;\s*art\.hidden=true;fallback\.textContent=/);
 });
