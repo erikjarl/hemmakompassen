@@ -867,7 +867,7 @@ test('Meal and factory number animation ignores obsolete values, rounds, restart
  cb=api.cue();api.advance();cb();assert.equal(hits.length,count);
  cb=api.cue();api.restart();cb();assert.equal(hits.length,count);
  cb=api.cue();document.hidden=true;cb();assert.equal(hits.length,count);
- if(!meal)assert.ok(html.includes("speak(placeExplanationSpeech(digits[0],digits[1]),digitCue('left','right'))"));
+ if(!meal)assert.ok(html.includes("speak(placeExplanationSpeech(digits[0],digits[1]),null,placeSegmentCue('sum'))"));
  }
 });
 
