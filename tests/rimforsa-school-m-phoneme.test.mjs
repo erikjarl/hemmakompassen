@@ -874,12 +874,12 @@ test('Meal and factory number animation ignores obsolete values, rounds, restart
 
 test('Monster post automatic address narration retains a guarded visible-letter cue on replay',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-monsterpost.html',import.meta.url),'utf8');
- assert.ok(html.includes("playPhase(question(),()=>{render();music();},350,letterCue('letter'))"));
- const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|letterCue)\(/.test(l)).join('\n');
- let hits=0,cb,start,timer;const node={textContent:'A',classList:{remove(){},add(){hits++;}},offsetWidth:1},document={hidden:false,documentElement:{dataset:{}}};
- const api=runInNewContext('let runId=0,s={round:0,selected:"apa"},comparing=true,pending=null,phaseTimer=null;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({letterCue,playPhase,replayPhase,change:()=>s.selected="anka",advance:()=>s.round++,restart:()=>runId++,hide:()=>comparing=false})',{$:id=>['letter','selectedInitial','addressInitial'].includes(id)?node:{},document,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
- api.playPhase('A.',()=>{},350,api.letterCue('letter'));assert.equal(hits,0);start();assert.equal(hits,1);
- const stale=start;api.replayPhase();stale();assert.equal(hits,1);start();assert.equal(hits,2);
+ assert.ok(html.includes("playPhase(question(),()=>{render();music();},350,null,addressSegmentCue())"));
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|letterCue|addressSegmentCue)\(/.test(l)).join('\n');
+ let hits=0,cb,start,segment,timer;const node={textContent:'A',classList:{remove(){},add(){hits++;}},offsetWidth:1},document={hidden:false,documentElement:{dataset:{}}};
+ const api=runInNewContext('let runId=0,s={round:0,selected:"apa"},comparing=true,pending=null,phaseTimer=null;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({letterCue,addressSegmentCue,playPhase,replayPhase,change:()=>s.selected="anka",advance:()=>s.round++,restart:()=>runId++,hide:()=>comparing=false})',{$:id=>['letter','selectedInitial','addressInitial'].includes(id)?node:{},document,render(){},music(){},speech:{sayThen(t,c,k,g){cb=c;start=k;segment=g;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
+ api.playPhase('A.',()=>{},350,null,api.addressSegmentCue());assert.equal(hits,0);start();segment(0);assert.equal(hits,0);segment(1);assert.equal(hits,1);segment(2);assert.equal(hits,1);
+ const stale=segment;api.replayPhase();stale(1);assert.equal(hits,1);start();assert.equal(hits,1);segment(1);assert.equal(hits,2);
  let cue=api.letterCue('letter');node.textContent='M';cue();assert.equal(hits,2);
  cue=api.letterCue('selectedInitial');api.change();cue();assert.equal(hits,2);
  cue=api.letterCue('addressInitial');api.hide();cue();assert.equal(hits,2);
