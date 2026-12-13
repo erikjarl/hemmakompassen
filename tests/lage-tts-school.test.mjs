@@ -249,3 +249,23 @@ test('Factory place values, instructions, explanations and successful codes use 
  for(let tens=0;tens<10;tens++){for(let i=0;i<2;i++)cover(api.placeSpeech(tens,i));for(let ones=0;ones<10;ones++){const n=tens*10+ones;cover(api.factoryTaskSpeech(n));cover(api.factorySuccessSpeech(n));cover(api.placeExplanationSpeech(tens,ones));}}
  assert.equal(checked,320);
 });
+
+test('Restaurant orders, correction counts and plate counts use installed recordings',()=>{
+ const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const audio=window.LageSchoolAudio,html=readFileSync(new URL('../spel/rimforsa/skola-monstermat.html',import.meta.url),'utf8');
+ const names=['mealOrderSpeech','mealCorrectionSpeech','plateSpeech'];
+ const api=new Function(html.split('\n').filter(l=>names.some(n=>l.startsWith('function '+n+'('))).join('\n')+';return {'+names.join(',')+'}')();
+ let checked=0;function cover(t){checked++;if(audio.recordingFor(t))return;for(const x of audio.speechSegments(t))assert.ok(audio.recordingFor(x),t+' / '+x);}
+ for(let n=0;n<=5;n++){cover(api.plateSpeech(n));if(n){cover(api.mealOrderSpeech(n));cover(api.mealCorrectionSpeech(n));cover(api.mealCorrectionSpeech(-n));}}cover('Mums! Tack! Precis rätt antal!');assert.equal(checked,22);
+ assert.ok(html.includes("playPhase(orderWords(),()=>{drawPlate();startMusic();},350,numberCue('target'))"));
+ assert.ok(html.includes('playPhase(text,after,minDelay,cue)'));
+});
+
+test('Guarded narration cues fire once at actual playback and not in mute mode',()=>{
+ let last,starts=0,done=0;class Audio{constructor(){last=this;}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+ const window={Audio,setTimeout:()=>1,clearTimeout(){}};
+ new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const voice=window.LageSchoolAudio.create();
+ voice.sayThen('Bra!',()=>done++,()=>starts++);assert.equal(starts,0);last.onplaying();last.onplaying();assert.equal(starts,1);last.onended();assert.equal(done,1);
+ voice.configure({muted:true});voice.sayThen('Bra!',()=>done++,()=>starts++);assert.equal(starts,1);assert.equal(done,2);
+});
