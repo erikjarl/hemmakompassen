@@ -1811,7 +1811,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
  function configure(settings={}){cancel();preferred=typeof settings.voice==='string'?settings.voice:'';rate=[.75,.88,1].includes(settings.rate)?settings.rate:.88;muted=settings.muted===true;}
  function voices(){return [...new Map(listVoices().map(v=>[voiceKey(v),{id:voiceKey(v),name:v.name}])).values()];}
  function watchVoices(fn){root.speechSynthesis?.addEventListener?.('voiceschanged',fn);return ()=>root.speechSynthesis?.removeEventListener?.('voiceschanged',fn);}
- let utterance=null,token=0,timer=null,clipContext=null,clipBuffer=null,clipSource=null,recording=null;
+ let utterance=null,token=0,timer=null,clipContext=null,clipBuffer=null,clipSource=null,recording=null,reusableRecording=null;
  const synth=root.speechSynthesis;
  function clearTimer(){if(timer!==null){root.clearTimeout(timer);timer=null;}}
  function cancel(){reset(false);}
@@ -1820,7 +1820,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   const current=token;let settled=false;
   function fallback(){if(current!==token||settled)return;settled=true;clearTimer();if(recording){const old=recording;recording=null;old.onplaying=old.onended=old.onerror=old.onwaiting=old.onstalled=old.ontimeupdate=null;try{old.pause();old.removeAttribute('src');old.load();}catch{}}return onFallback();}
   try{
-   const shared=adventureMedia();const a=shared||new root.Audio(path);if(shared){a.pause();a.src=new URL(path,root.location.href).href;}recording=a;
+   const shared=adventureMedia(),reused=shared||reusableRecording;const a=reused||new root.Audio(path);if(reused){a.pause();a.src=new URL(path,root.location.href).href;}else if(root.HTMLAudioElement&&a instanceof root.HTMLAudioElement)reusableRecording=a;recording=a;
    a.playbackRate=rate/.88;
    if('preservesPitch' in a)a.preservesPitch=true;
    const active=()=>!settled&&current===token&&recording===a;
