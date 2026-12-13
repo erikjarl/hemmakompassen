@@ -50,3 +50,6 @@ park-word-sol,park-word-mane,park-word-stjarna,park-word-blomma,park-word-lov,pa
 
 # 2026-12-12: seven source-verified, previously unrecorded pearl-diving prompts. One request only; preserve raw artifact if segmentation fails.
 pearl-remaining,pearl-up,pearl-down,pearl-left,pearl-right,pearl-controls,pearl-more
+
+2026-12-13: one missing Talfabriken completion line, single Google request, preserve original, no automatic API retry.
+factory-finish
