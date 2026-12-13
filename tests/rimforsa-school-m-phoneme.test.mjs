@@ -822,11 +822,12 @@ test('Light park grouped examples have a protected, repeatable narration with vi
 
 test('Treasure count animation follows spoken number and ignores obsolete state',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
- assert.equal(html.split('coinCountSpeech(s.picked.length),countCue(s.round,s.picked.length)').length-1,3);
+ assert.equal(html.split('coinCountSpeech(s.picked.length),countCue(s.round,s.picked.length)').length-1,2);
+ assert.equal(html.split('playPhase(coinCountSpeech(s.picked.length),()=>{render();music();},countCue(s.round,s.picked.length))').length-1,2);
  const block=html.split('\n').filter(l=>/^function (feedback|hopNumber|countCue)\(/.test(l)).join('\n');
  let count=0,cue=null,spoken=null;const s={round:1,picked:[1,2],opened:false},document={hidden:false,documentElement:{dataset:{}}};
  const node={isConnected:true,offsetWidth:5,classList:{remove(){},add(k){if(k==='number-hop')count++;}}};
- const api=runInNewContext('let runId=0;'+block+';({feedback,countCue,restart:()=>runId++})',{s,$:()=>node,say:(t,c)=>{spoken=t;cue=c;},document});
+ const api=runInNewContext('let runId=0;'+block+';({feedback,countCue,restart:()=>runId++})',{s,$:()=>node,playPhase:(t,after,c)=>{spoken=t;cue=c;},document});
  api.feedback('Två i påsen.','2.',api.countCue(1,2));assert.equal(count,0);assert.equal(spoken,'2.');assert.equal(node.textContent,'Två i påsen.');cue();assert.equal(count,1);
  s.picked.push(3);cue();assert.equal(count,1);s.picked.pop();s.round=2;cue();assert.equal(count,1);s.round=1;s.opened=true;cue();assert.equal(count,1);s.opened=false;document.hidden=true;cue();assert.equal(count,1);document.hidden=false;node.isConnected=false;cue();assert.equal(count,1);node.isConnected=true;api.restart();cue();assert.equal(count,1);
 });
@@ -1176,7 +1177,7 @@ test('Bridge, meal and treasure repeat live corrections through a protected phas
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith('function replayPhase()'));
   const calls=[],state={round:0,index:0,wrong:[],solved:false,served:false,opened:false,count:1,picked:[0]},node={isConnected:false,textContent:'2'};
-  const context={state,s:state,pending:null,task:()=>({missing:2}),target:()=>3,question:()=> 'question',prompt:()=> 'question',orderWords:()=> 'question',bridgeHint:()=> 'bridge hint',bridgeNumberCue:()=> 'goal',numberCue:()=> 'goal',goalSegmentCue:()=> 'goal',mealCorrectionSpeech:d=>'diff:'+d,missingCoinSpeech:d=>'diff:'+d,correctionCue:d=>'cue:'+d,coinCorrectionCue:d=>'cue:'+d,$:()=>node,playPhase:(...args)=>calls.push(args),render(){},music(){},drawPlate(){},startMusic(){},finishSpeech:'finish',finishReady(){}};
+  const context={state,s:state,pending:null,number:n=>String(n),task:()=>({missing:2}),target:()=>3,question:()=> 'question',prompt:()=> 'question',orderWords:()=> 'question',bridgeHint:()=> 'bridge hint',bridgeNumberCue:()=> 'goal',numberCue:()=> 'goal',goalSegmentCue:()=> 'goal',mealCorrectionSpeech:d=>'diff:'+d,missingCoinSpeech:d=>'diff:'+d,correctionCue:d=>'cue:'+d,coinCorrectionCue:d=>'cue:'+d,$:()=>node,playPhase:(...args)=>calls.push(args),render(){},music(){},drawPlate(){},startMusic(){},finishSpeech:'finish',finishReady(){}};
   const replay=()=>runInNewContext('replayPhase()',context);
   runInNewContext(fn,context);replay();assert.equal(calls[0][0],'question');assert.equal(calls[0].at(-1),'goal');
   if(page==='monsterraddning'){
@@ -1304,4 +1305,19 @@ test('Diving movement cancels free narration, protects each count and permits im
  calls=[];move(3);assert.deepEqual(calls,['interrupt','render','2 home']);
  calls=[];move(0);assert.deepEqual(calls,['cancel','render','delivered 2']);
  calls=[];move(1);assert.deepEqual(calls,[]);
+});
+
+
+test('Treasure repeats the current counted coins without reviving obsolete correction',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (feedback|replayPhase)\(/.test(l)).join('\n');
+ const calls=[],s={round:0,picked:[1,2],opened:false},node={textContent:''},correction={isConnected:false};
+ const context={s,pending:null,$:id=>id==='feedback'?node:correction,number:n=>['noll','ett','två','tre'][n],target:()=>3,coinCountSpeech:n=>n+'.',countCue:(r,n)=>'count'+n,playPhase:(...a)=>calls.push(a),render(){},music(){},prompt:()=>'goal',goalSegmentCue:()=>'goalCue',missingCoinSpeech:d=>'missing'+d,coinCorrectionCue:d=>'correction'+d};
+ runInNewContext(block,context);runInNewContext("feedback('två i påsen.','2.','count2')",context);
+ assert.equal(calls.at(-1)[0],'2.');assert.equal(calls.at(-1)[2],'count2');
+ const replay=()=>runInNewContext('replayPhase()',context);
+ replay();assert.equal(calls.at(-1)[0],'2.');assert.equal(calls.at(-1)[2],'count2');
+ s.picked.push(3);replay();assert.equal(calls.at(-1)[0],'goal');
+ s.picked.pop();correction.isConnected=true;correction.textContent='1';replay();assert.equal(calls.at(-1)[0],'missing1');
+ s.opened=true;const length=calls.length;replay();assert.equal(calls.length,length);
 });
