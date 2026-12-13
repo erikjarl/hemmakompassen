@@ -1016,7 +1016,7 @@ test('All nine interrupt helpers cancel only unfinished narration; Light park pe
  const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
  const block=html.split('\n').filter(l=>/^function (step|choose|patternGroups|questionPatternSpeech)\(/.test(l)||l.startsWith('const shapeSpeech=')).join('\n');
  let cancelled=0,success=0;const node={};const s={round:0,wrong:[],solved:false,tasks:[{target:'sun',seq:['sun','moon','sun','moon'],options:['sun','moon','star']}]};
- const fixture=runInNewContext('let pending={},s=initial;const task=()=>s.tasks[s.round];'+block+';({choose,questionPatternSpeech,pending:()=>!!pending,state:()=>s})',{initial:s,$:()=>node,clearPhase(){},speech:{cancel(){cancelled++;}},music(){},render(){},shape:()=>({icon:'☀️'}),tone(){},playPhase(){success++;},advanceRound(){}});
+ const fixture=runInNewContext('let pending={},s=initial;const task=()=>s.tasks[s.round];'+block+';({choose,questionPatternSpeech,pending:()=>!!pending,state:()=>s})',{initial:s,$:()=>node,clearPhase(){},speech:{cancel(){cancelled++;}},music(){},render(){},shape:()=>({icon:'☀️'}),tone(){},playPhase(){success++;},advanceRound(){},questionSegmentCue(){}});
  fixture.choose('sun');assert.equal(cancelled,1);assert.ok(fixture.state().solved);assert.equal(success,1);fixture.choose('sun');assert.equal(success,1);
  assert.equal(fixture.questionPatternSpeech(s.tasks[0]),'sol. ... måne. ... Vilken symbol kommer sedan?');
  assert.ok(html.includes('b.disabled=s.solved||s.wrong.includes(id)'));
@@ -1033,7 +1033,7 @@ test('Light park symbol and group help interrupt unsolved narration without unlo
  let cancels=0,spoken=[],phases=[],musicStarts=0;
  const doc={hidden:false,documentElement:{dataset:{}},createElement:element,querySelectorAll:()=>[]};
  const block=['let s=initial,grouped=false,pending={},phaseTimer=null;const task=()=>s.tasks[s.round];',lines.find(l=>l.startsWith('const shapeSpeech=')),...['clearPhase','interruptInstruction','say','symbolCue','patternGroups','questionPatternSpeech','render'].map(take),groupListener,';({render,setPending:()=>pending={},isPending:()=>!!pending})'].join('\n');
- const api=runInNewContext(block,{initial:state,$,document:doc,shape:id=>({icon:id,name:id}),speech:{cancel(){cancels++;},say(text){spoken.push(text);}},music(){musicStarts++;},playPhase(text){phases.push(text);},groupCue(){},choose(){},clearTimeout(){}});
+ const api=runInNewContext(block,{initial:state,$,document:doc,shape:id=>({icon:id,name:id}),speech:{cancel(){cancels++;},say(text){spoken.push(text);}},music(){musicStarts++;},playPhase(text){phases.push(text);},groupCue(){},questionSegmentCue(){},choose(){},clearTimeout(){}});
  api.render();const first=$('pattern').children[0].children[0];assert.equal(first.disabled,false);assert.equal($('repeatGroup').disabled,false);
  first.click();assert.equal(cancels,1);assert.deepEqual(spoken,['sol.']);assert.equal(api.isPending(),false);
  api.setPending();$('repeatGroup').click();assert.equal(cancels,2);assert.deepEqual(phases,['Samma grupp två gånger. ... sol. ... måne. ... Vilken symbol kommer sedan?']);
@@ -1072,4 +1072,29 @@ test('Backgrounded adventure loading revokes the unclaimed intro and replays on 
  api();assert.equal(t2.session.prime,null);assert.deepEqual(t2.counts(),[1,1,0]);api();assert.deepEqual(t2.counts(),[1,1,0]);
  // Once claimed, responsibility belongs to the child speech player, not the menu.
  const t3=make(false);t3.session.prime=null;runInNewContext(fn+';stopUnclaimedAdventureAudio()',{window:{LageSchoolAdventureMedia:t3.session}});assert.deepEqual(t3.counts(),[0,0,0]);
+});
+
+test('Recorded segment starts report individual words once; cancelled clips cannot animate the next task',()=>{
+ const timers=new Map();let seq=0,plays=0;const media=[];
+ class Audio{constructor(path){this.path=path;this.currentTime=0;media.push(this);}play(){plays++;return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+ const w={Audio,setTimeout(fn,ms){timers.set(++seq,{fn,ms});return seq;},clearTimeout(id){timers.delete(id);},location:{pathname:'/spel/rimforsa/skola-ljusparken.html'}};
+ runInNewContext(source,{window:w});const player=w.LageSchoolAudio.create();const words=[],done=[];let starts=0;
+ player.sayThen('sol. ... måne.',r=>done.push(r),()=>starts++,(i,t)=>words.push([i,t]));
+ assert.equal(plays,1);media[0].onplaying();media[0].onplaying();assert.deepEqual(words,[[0,'sol.']]);assert.equal(starts,1);
+ media[0].onended();const next=[...timers.values()].find(x=>x.ms===120);assert.ok(next);next.fn();assert.equal(plays,2);
+ media[1].onplaying();assert.deepEqual(words,[[0,'sol.'],[1,'måne.']]);assert.equal(starts,1);
+ const stale=media[1].onplaying;player.cancel();stale();assert.deepEqual(words,[[0,'sol.'],[1,'måne.']]);assert.deepEqual(done,[]);
+});
+test('Light park segment animation follows both visible copies, never the answer, and ignores stale tasks',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8'),lines=html.split('\n');
+ const take=name=>lines.find(l=>l.startsWith('function '+name+'('));
+ const task={seq:['sun','sun','moon','sun','sun','moon'],target:'sun'},state={round:0,solved:false};
+ const moves=[],mk=id=>({id,isConnected:true,classList:{remove(){},add(){moves.push(id);}},offsetWidth:1});
+ const groups=[{children:[mk('a0'),mk('a1'),mk('a2')]},{children:[mk('b0'),mk('b1'),mk('b2')]},{children:[mk('answer')]}],gap=mk('gap');
+ const doc={hidden:false};let current=task;
+ const api=runInNewContext([lines.find(l=>l.startsWith('const shapeSpeech=')),take('symbolCue'),take('patternGroups'),take('questionSegmentCue'),';questionSegmentCue'].join('\n'),{s:state,task:()=>current,document:doc,$:()=>({querySelectorAll:()=>groups,querySelector:()=>gap})});
+ const cue=api(task);cue(0,'Samma grupp två gånger.');assert.deepEqual(moves,[]);
+ cue(1,'sol.');cue(2,'sol.');cue(3,'måne.');cue(4,'Vilken symbol kommer sedan?');assert.deepEqual(moves,['a0','b0','a1','b1','a2','b2','gap']);
+ const retry=api(task,1);retry(2,'sol.');assert.deepEqual(moves.slice(-2),['a0','b0']);const count=moves.length;
+ state.solved=true;cue(1,'sol.');state.solved=false;doc.hidden=true;cue(1,'sol.');doc.hidden=false;current={...task};cue(1,'sol.');assert.equal(moves.length,count);assert.ok(!moves.includes('answer'));
 });

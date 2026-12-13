@@ -1847,9 +1847,11 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
    Promise.resolve(a.play()).catch(()=>{if(active())fallback();});return true;
   }catch{return fallback();}
  }
- function say(text,allowRecording=true,onStart=null){let started=false;const notify=()=>{if(started)return;started=true;if(typeof onStart==='function')onStart();};return start(text,allowRecording,null,null,notify);}
- function sayThen(text,done,onStart=null){let started=false;const notify=()=>{if(started)return;started=true;if(typeof onStart==='function')onStart();};return start(text,true,null,typeof done==='function'?done:null,notify);}
- function start(text,allowRecording,skipPath,done=null,onStart=()=>{}){
+ function say(text,allowRecording=true,onStart=null,onSegment=null){let started=false;const notify=()=>{if(started)return;started=true;if(typeof onStart==='function')onStart();};return start(text,allowRecording,null,null,notify,onSegment);}
+ function sayThen(text,done,onStart=null,onSegment=null){let started=false;const notify=()=>{if(started)return;started=true;if(typeof onStart==='function')onStart();};return start(text,true,null,typeof done==='function'?done:null,notify,onSegment);}
+ function start(text,allowRecording,skipPath,done=null,onStart=()=>{},onSegment=null){
+  const announcedSegments=new Set();
+  function segmentStart(index,words){onStart();if(announcedSegments.has(index))return;announcedSegments.add(index);if(typeof onSegment==='function')try{onSegment(index,words);}catch{}}
   function complete(result){setActivity(false);if(done){const cb=done;done=null;cb(result);}}
   // Preserve music ducking while a failed full recording is replaced.
   reset(skipPath!==null);
@@ -1857,7 +1859,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   if(root.document?.hidden){const session=adventureSession();if(session?.prime){session.prime=null;try{session.audio.pause();session.audio.removeAttribute('src');session.audio.load();}catch{}}complete('interrupted');return false;}
   if(muted){onStatus('');complete('muted');return false;}
   const path=allowRecording&&schoolRecording(text,records);
-  if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>start(text,true,path,done,onStart),()=>complete('ended'),onStart);
+  if(path&&path!==skipPath&&typeof root.Audio==='function')return playRecording(path,()=>start(text,true,path,done,onStart,onSegment),()=>complete('ended'),()=>segmentStart(0,text));
   const segments=speechSegments(standaloneNumber(text)||text);
   if(!segments.length){complete('failed');return false;}
   const available=listVoices();
@@ -1880,7 +1882,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
     usingFallback=true;clearTimer();
     if(clipSource){const old=clipSource;clipSource=null;old.onended=null;try{old.stop();}catch{}}
     if(typeof root.Audio!=='function'){failed();return false;}
-    return playRecording('data:audio/wav;base64,'+M_CLIP,()=>{failed();return false;},()=>advance(index),onStart);
+    return playRecording('data:audio/wav;base64,'+M_CLIP,()=>{failed();return false;},()=>advance(index),()=>segmentStart(index,segments[index]));
    }
    if(adventureMedia()||!clipContext||clipContext.state==='closed')return fallback();
    timer=root.setTimeout(fallback,10000);
@@ -1891,14 +1893,14 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
      if(current!==token||usingFallback||finished)return;
      if(!resumed||clipContext.state!=='running'){fallback();return;}
      const src=clipContext.createBufferSource();clipSource=src;src.buffer=buffer;src.connect(clipContext.destination);
-     src.onended=()=>{if(current!==token||clipSource!==src||finished)return;finished=true;clipSource=null;advance(index);};src.start();try{onStart();}catch{}
+     src.onended=()=>{if(current!==token||clipSource!==src||finished)return;finished=true;clipSource=null;advance(index);};src.start();segmentStart(index,segments[index]);
     }).catch(fallback);return true;
    }catch{return fallback();}
   }
   function play(index,allowSegmentRecording=true){
    if(current!==token)return false;
    if(segments[index]===M_TOKEN)return playM(index);
-   if(allowSegmentRecording&&segmentPaths[index])return playRecording(segmentPaths[index],()=>play(index,false),()=>advance(index),onStart);
+   if(allowSegmentRecording&&segmentPaths[index])return playRecording(segmentPaths[index],()=>play(index,false),()=>advance(index),()=>segmentStart(index,segments[index]));
    if(!voice||!root.SpeechSynthesisUtterance){failed();return false;}
    try{
     const u=new root.SpeechSynthesisUtterance(standaloneNumber(segments[index])||segments[index]);utterance=u;
@@ -1906,7 +1908,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
     const active=()=>current===token&&utterance===u;
     let watchdogEpoch=0;
     function arm(delay){clearTimer();const epoch=++watchdogEpoch;timer=root.setTimeout(()=>{if(active()&&epoch===watchdogEpoch)failed();},delay);}
-    u.onstart=()=>{if(active()){arm(30000);try{onStart();}catch{}}};
+    u.onstart=()=>{if(active()){arm(30000);segmentStart(index,segments[index]);}};
     u.onend=()=>{
      if(!active())return;clearTimer();utterance=null;
      u.onstart=null;u.onend=null;u.onerror=null;
