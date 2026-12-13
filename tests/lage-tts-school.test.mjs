@@ -591,3 +591,25 @@ test('Treasure correction highlights only the spoken current difference',()=>{
  api.set({round:0,opened:false,picked:[1,2,3]},2);api.coinCorrectionCue(0)(1);assert.equal(hits.length,2);
  assert.ok(html.includes('null,coinCorrectionCue(delta)'));
 });
+
+test('Pearl navigation hint synchronizes remaining count and direction with their spoken segments',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith('function diveHintCue('));
+ const document={hidden:false},hits=[];
+ const node=(id,textContent)=>({isConnected:true,textContent,offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'count-hop');hits.push(id);}}});
+ const nodes={hintRemaining:node('remaining','2'),hintDirection:node('direction','Simma åt höger.')};
+ let hint={cell:5,direction:'åt höger',remaining:2,returning:false};
+ const api=new Function('document','$','nextHint','let runId=1,s={round:0,done:false,pos:4,picked:[1]};'+line+';return {diveHintCue,set:(state,id)=>{s=state;runId=id;}}')(document,id=>nodes[id],()=>hint);
+ const cue=api.diveHintCue(hint);[0,1,2,3].forEach(cue);assert.deepEqual(hits,['remaining','direction']);
+ document.hidden=true;cue(1);document.hidden=false;
+ api.set({round:0,done:false,pos:5,picked:[1]},1);cue(1);
+ api.set({round:0,done:false,pos:4,picked:[1,2]},1);cue(2);
+ api.set({round:1,done:false,pos:4,picked:[1]},1);cue(2);
+ api.set({round:0,done:true,pos:4,picked:[1]},1);cue(2);
+ api.set({round:0,done:false,pos:4,picked:[1]},1);const original=hint;hint={...hint,cell:6};cue(2);hint=original;
+ nodes.hintDirection.isConnected=false;cue(2);nodes.hintDirection.isConnected=true;
+ api.set({round:0,done:false,pos:4,picked:[1]},2);cue(2);assert.equal(hits.length,2);
+ hint={cell:5,direction:'åt höger',remaining:0,returning:true};
+ const homeCue=api.diveHintCue(hint);[0,1,2,3].forEach(homeCue);assert.deepEqual(hits,['remaining','direction','direction']);
+ assert.ok(html.includes('say(hintSpeech(h),null,diveHintCue(h))'));
+});
