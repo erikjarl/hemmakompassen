@@ -415,3 +415,24 @@ test('Restaurant correction count follows the spoken number and rejects stale pl
  assert.ok(html.includes('350,null,correctionCue(diff)'));
  assert.ok(html.includes('playPhase(text,after,minDelay,cue,segmentCue)'));
 });
+
+test('Monster post success highlights delivered word and initial at their spoken segments',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterpost.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith('function deliveredSegmentCue('));
+ const t={target:'apa',letter:'A'},document={hidden:false},pending={animationUntil:750};
+ let now=1000,reduced=false;const hits=[];
+ const node=id=>({dataset:{word:'apa'},textContent:'A',offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'letter-hop');hits.push(id);}}});
+ const word=node('word'),letter=node('letter');
+ const api=new Function('document','$','s','runId','task','pending','window','performance',line+';return {deliveredSegmentCue,set:(state,id)=>{s=state;runId=id;}}')(document,id=>id==='choices'?{querySelector:()=>word}:letter,{round:0,solved:true,selected:'apa'},1,()=>t,pending,{matchMedia:()=>({matches:reduced})},{now:()=>now});
+ const cue=api.deliveredSegmentCue(t);cue(0);cue(2);assert.deepEqual(hits,[]);
+ cue(1);now=2000;cue(3);assert.deepEqual(hits,['word','letter']);assert.equal(pending.animationUntil,2450);
+ reduced=true;now=3000;cue(3);assert.equal(pending.animationUntil,2450);
+ word.dataset.word='orm';cue(1);word.dataset.word='apa';letter.textContent='O';cue(3);letter.textContent='A';
+ document.hidden=true;cue(3);document.hidden=false;
+ api.set({round:0,solved:false,selected:'apa'},1);cue(1);
+ api.set({round:0,solved:true,selected:'orm'},1);cue(1);
+ api.set({round:1,solved:true,selected:'apa'},1);cue(1);
+ api.set({round:0,solved:true,selected:'apa'},2);cue(3);
+ assert.deepEqual(hits,['word','letter','letter']);
+ assert.ok(html.includes('advanceRound,750,null,deliveredSegmentCue(t)'));
+});
