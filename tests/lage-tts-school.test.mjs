@@ -275,7 +275,78 @@ test('Train segment cues follow narration in unsolved and solved rounds and reje
  const line=html.split('\n').find(l=>l.startsWith('function sequenceSegmentCue('));
  const t={values:[2,3,4],gap:1}, hits=[],document={hidden:false};
  const nodes=['2','?','4'].map((textContent,i)=>({textContent,offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'number-hop');hits.push(i);}}}));
- const api=new Function('document','$','state','runId','task',line+';return {sequenceSegmentCue,set:(s,id)=>{state=s;runId=id;}}')(document,()=>({querySelectorAll:()=>nodes}),{round:0,wrong:[],solved:false},1,()=>t);
+ let now=1500,reduced=false;const pending={animationUntil:1300};
+ const api=new Function('document','
+ const first=api.sequenceSegmentCue(t);[0,1,2,3,4].forEach(first);assert.deepEqual(hits,[0,1,2]);
+ api.set({round:0,wrong:[],solved:true},1);first(2);assert.equal(hits.length,3);
+ nodes[1].textContent='3';const solved=api.sequenceSegmentCue(t);[0,1,2,3,4].forEach(solved);assert.deepEqual(hits,[0,1,2,0,1,2]);
+ assert.equal(pending.animationUntil,1950);now=2200;solved(3);assert.equal(pending.animationUntil,2650);reduced=true;now=3000;solved(1);assert.equal(pending.animationUntil,2650);hits.splice(6);
+ document.hidden=true;solved(2);document.hidden=false;assert.equal(hits.length,6);
+ nodes[1].textContent='?';solved(2);assert.equal(hits.length,6);
+ nodes[1].textContent='3';api.set({round:1,wrong:[],solved:true},1);solved(2);assert.equal(hits.length,6);
+ api.set({round:0,wrong:[],solved:true},2);solved(2);assert.equal(hits.length,6);
+ assert.ok(html.includes('advanceRound,null,sequenceSegmentCue(task())'));
+ assert.ok(html.includes('playPhase(text,after,onStart,segmentCue)'));
+});
+
+test('Magic narration cues never reveal the answer before the second mistake and all prompts use installed clips',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsmagi.html',import.meta.url),'utf8');
+ const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const audio=window.LageSchoolAudio,names=['magicQuestionSpeech','magicHelpText','magicHelpSpeech','magicSuccessSpeech'];
+ const api=new Function(html.split('\n').filter(l=>l.startsWith('const letters=')||names.some(n=>l.startsWith('function '+n+'('))).join('\n')+';return {'+names.join(',')+'}')();
+ let checked=0;for(const letter of ['A','O','M','S','L'])for(const phrase of [api.magicQuestionSpeech(letter),api.magicSuccessSpeech(letter),api.magicHelpSpeech(letter,1),api.magicHelpSpeech(letter,2)]){
+  checked++;if(!audio.recordingFor(phrase))for(const seg of audio.speechSegments(phrase))assert.ok(seg==='[[phoneme-m]]'||audio.recordingFor(seg)||audio.phonemeRecording(seg),phrase+' / '+seg);
+ }assert.equal(checked,20);
+ let neutral=0,hint=0;const node=(isHint)=>({classList:{remove(){},add(c){assert.equal(c,'narration-hop');isHint?hint++:neutral++;}},offsetWidth:1});
+ const document={hidden:false};const fixture=new Function('document','$','state','runId',html.split('\n').find(l=>l.startsWith('function narrationCue('))+';return {narrationCue,set:(s,id)=>{state=s;runId=id;}}')(document,id=>id==='choices'?{querySelector(){return node(true);}}:node(false),{round:0,wrong:[],solved:false},1);
+ const first=fixture.narrationCue();first();assert.deepEqual([neutral,hint],[1,0]);
+ fixture.set({round:0,wrong:['A'],solved:false},1);first();assert.equal(neutral,1);fixture.narrationCue(true)();assert.deepEqual([neutral,hint],[2,0]);
+ fixture.set({round:0,wrong:['A','O'],solved:false},1);const second=fixture.narrationCue(true);second();assert.equal(hint,1);
+ document.hidden=true;second();assert.equal(hint,1);document.hidden=false;
+ fixture.set({round:1,wrong:['A','O'],solved:false},1);second();assert.equal(hint,1);
+ fixture.set({round:0,wrong:['A','O'],solved:true},1);second();assert.equal(hint,1);
+ fixture.set({round:0,wrong:['A','O'],solved:false},2);second();assert.equal(hint,1);
+ assert.ok(html.includes('playPhase(text,after,onStart)'));assert.ok(html.includes('pending===phase&&!document.hidden&&onStart'));
+});
+
+test('Magic solved letter hops at the letter segment and waits for its animation',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsmagi.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith('function successLetterCue('));
+ const t={target:'M'},document={hidden:false},pending={animationUntil:500};
+ let now=1000,reduced=false,hits=0;
+ const node={dataset:{letter:'M'},offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'narration-hop');hits++;}}};
+ const api=new Function('document','$','state','runId','task','pending','window','performance',line+';return {successLetterCue,set:(s,id)=>{state=s;runId=id;}}')(document,()=>({querySelector:()=>node}),{round:0,solved:true},1,()=>t,pending,{matchMedia:()=>({matches:reduced})},{now:()=>now});
+ const cue=api.successLetterCue(t);[0,2,3].forEach(cue);assert.equal(hits,0);
+ cue(1);assert.equal(hits,1);assert.equal(pending.animationUntil,2300);
+ now=2000;reduced=true;cue(1);assert.equal(hits,2);assert.equal(pending.animationUntil,2300);
+ document.hidden=true;cue(1);document.hidden=false;
+ node.dataset.letter='A';cue(1);node.dataset.letter='M';
+ api.set({round:0,solved:false},1);cue(1);
+ api.set({round:1,solved:true},1);cue(1);
+ api.set({round:0,solved:true},2);cue(1);assert.equal(hits,2);
+ assert.ok(html.includes('advanceRound,null,successLetterCue(t)'));
+ assert.ok(!html.includes('.choices button.correct,.choices button.narration-hop'));
+});
+
+test('Restaurant correction count follows the spoken number and rejects stale plate state',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monstermat.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith('function correctionCue('));
+ const document={hidden:false};let hits=0;
+ const node={textContent:'2',offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'school-number-hop');hits++;}}};
+ const api=new Function('document','$','state','runId','target',line+';return {correctionCue,set:(s,id)=>{state=s;runId=id;}}')(document,()=>node,{index:0,count:1,served:false},1,()=>3);
+ const cue=api.correctionCue(2);cue(0);cue(2);assert.equal(hits,0);
+ cue(1);cue(1);assert.equal(hits,2);
+ api.set({index:0,count:2,served:false},1);cue(1);
+ api.set({index:0,count:1,served:true},1);cue(1);
+ api.set({index:1,count:1,served:false},1);cue(1);
+ api.set({index:0,count:1,served:false},1);document.hidden=true;cue(1);document.hidden=false;
+ node.textContent='1';cue(1);node.textContent='2';
+ api.set({index:0,count:1,served:false},2);cue(1);assert.equal(hits,2);
+ api.set({index:0,count:5,served:false},2);api.correctionCue(-2)(1);assert.equal(hits,3);
+ assert.ok(html.includes('350,null,correctionCue(diff)'));
+ assert.ok(html.includes('playPhase(text,after,minDelay,cue,segmentCue)'));
+});
+,'state','runId','task','pending','window','performance',line+';return {sequenceSegmentCue,set:(s,id)=>{state=s;runId=id;}}')(document,()=>({querySelectorAll:()=>nodes}),{round:0,wrong:[],solved:false},1,()=>t,pending,{matchMedia:()=>({matches:reduced})},{now:()=>now});
  const first=api.sequenceSegmentCue(t);[0,1,2,3,4].forEach(first);assert.deepEqual(hits,[0,1,2]);
  api.set({round:0,wrong:[],solved:true},1);first(2);assert.equal(hits.length,3);
  nodes[1].textContent='3';const solved=api.sequenceSegmentCue(t);[0,1,2,3,4].forEach(solved);assert.deepEqual(hits,[0,1,2,0,1,2]);
