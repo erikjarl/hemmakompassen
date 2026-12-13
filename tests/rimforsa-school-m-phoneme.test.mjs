@@ -1252,3 +1252,24 @@ test('Monster post repeats selected parcel speech and animates only the current 
  s.round++;cue(1);assert.equal(hits,1);s.round--;context.runId++;cue(1);assert.equal(hits,1);
  phase[1]();assert.equal(els.next.hidden,true);assert.equal(musicHits,1);
 });
+
+
+test('Forest repeats carried letter and ignores obsolete carried-letter animation',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsskogen.html',import.meta.url),'utf8');
+ const lines=html.split('\n'),fns=['carryPhase','replayPhase','letterSegmentCue','letterCue','animateLetter'].map(n=>lines.find(l=>l.startsWith('function '+n+'('))).join('\n');
+ let phase,hits=0,musicHits=0;
+ const s={round:0,carry:'A',done:false},document={hidden:false};
+ const node={textContent:'A',isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}};
+ const els={carry:node,goal:node,next:{},listen:{}};
+ const context={s,runId:0,document,pending:null,$:id=>els[id],task:()=>({id:'A'}),name:x=>x.toLowerCase(),playPhase:(...a)=>phase=a,music:()=>musicHits++,render(){},question:()=>'goal'};
+ runInNewContext(fns,context);runInNewContext('replayPhase()',context);
+ assert.equal(phase[0],'Du bär bokstaven: ... a.');
+ const cue=phase[4];cue(0);assert.equal(hits,0);cue(1);assert.equal(hits,1);
+ s.carry='M';cue(1);assert.equal(hits,1);s.carry='A';
+ s.done=true;cue(1);assert.equal(hits,1);s.done=false;
+ document.hidden=true;cue(1);assert.equal(hits,1);document.hidden=false;
+ s.round++;cue(1);assert.equal(hits,1);s.round--;context.runId++;cue(1);assert.equal(hits,1);
+ phase[1]();assert.equal(els.next.hidden,true);assert.equal(musicHits,1);
+ s.carry=null;runInNewContext('replayPhase()',context);assert.equal(phase[0],'goal');
+ s.done=true;const prior=phase;runInNewContext('carryPhase()',context);assert.equal(phase,prior);
+});
