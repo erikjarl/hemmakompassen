@@ -713,7 +713,7 @@ test('Five adventure correction paths wait for recorded guidance without advanci
 
 
 test('Remaining adventure correction paths wait for recorded guidance on the same task',()=>{
- const cases=[['skattjakt',"playPhase(missingCoinSpeech(delta),()=>{render();music();});"],['monsterraddning',"function feedback(t,spoken=t){$('feedback').textContent=t;playPhase(spoken,()=>{render();music();});}"],['bokstavsskogen',"else playPhase('Prova en annan bokstav. Sök: ... '+task().name+'.',()=>{render();music();});"],['parldykarna',"playPhase(missingPearlSpeech(target()-s.picked.length),()=>{render();music();});"]];
+ const cases=[['skattjakt',"playPhase(missingCoinSpeech(delta),()=>{render();music();});"],['monsterraddning',"function feedback(t,spoken=t){$('feedback').textContent=t;playPhase(spoken,()=>{render();music();});}"],['bokstavsskogen',"else playPhase('Prova en annan bokstav. Sök: ... '+task().name+'.',()=>{render();music();},350,null,letterSegmentCue(letterCue('goal')));"],['parldykarna',"playPhase(missingPearlSpeech(target()-s.picked.length),()=>{render();music();});"]];
  for(const [name,call] of cases){
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');assert.ok(html.includes(call),name);
   const block=html.split('\n').filter(l=>l.startsWith('function remainingAnimation(')||l.startsWith('function playPhase(')).join('\n');
@@ -768,7 +768,7 @@ test('Forest rune playback animates only the still-current visible rune',()=>{
  const block=html.split('\n').filter(l=>/^function (animateLetter|letterCue|forestCellCue|tapForestCell)\(/.test(l)).join('\n');
  let count=0,cue=null;const el={isConnected:true,classList:{remove(){},add(k){if(k==='letter-hop')count++;}},offsetWidth:5};
  const cell={dataset:{letter:'A'},querySelector:()=>el},s={round:0,pos:2,done:false},tiles=[{pos:2,id:'A'},{pos:4,id:'M'}];
- const api=runInNewContext(block+';({forestCellCue,tapForestCell})',{s,task:()=>({tiles}),$:()=>({querySelector:()=>cell}),say:(t,c)=>{cue=c;},letterSpeech:x=>x,adjacent:()=>false,move(){},interruptInstruction(){},pending:null});
+ const api=runInNewContext(block+';({forestCellCue,tapForestCell})',{s,runId:0,document:{hidden:false},task:()=>({tiles}),$:()=>({querySelector:()=>cell}),say:(t,c)=>{cue=c;},letterSpeech:x=>x,adjacent:()=>false,move(){},interruptInstruction(){},pending:null});
  api.tapForestCell(2);assert.equal(count,0);assert.equal(typeof cue,'function');cue();assert.equal(count,1);
  cell.dataset.letter='M';cue();assert.equal(count,1);cell.dataset.letter='A';s.round=5;cue();assert.equal(count,1);s.round=0;el.isConnected=false;cue();assert.equal(count,1);
 });
@@ -1099,4 +1099,16 @@ test('Light park segment animation follows both visible copies, never the answer
  cue(1,'sol.');cue(2,'sol.');cue(3,'måne.');cue(4,'Vilken symbol kommer sedan?');assert.deepEqual(moves,['a0','b0','a1','b1','a2','b2','gap']);
  const retry=api(task,1);retry(2,'sol.');assert.deepEqual(moves.slice(-2),['a0','b0']);const count=moves.length;
  state.solved=true;cue(1,'sol.');state.solved=false;doc.hidden=true;cue(1,'sol.');doc.hidden=false;current={...task};cue(1,'sol.');assert.equal(moves.length,count);assert.ok(!moves.includes('answer'));
+});
+
+
+test('Forest valid movement interrupts previous free narration even on a silent cell',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsskogen.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith('function move('));assert.ok(line);
+ let cancels=0,interrupts=0,renders=0,spoken=0;
+ const api=runInNewContext('let s={round:0,pos:2,carry:null,done:false},pending=null;const home=15;'+line+';({move,setPending:()=>pending={},setDone:()=>s.done=true})',{speech:{cancel(){cancels++;}},step:(s,a,to)=>to===-1?s:{...s,pos:to},interruptInstruction(){interrupts++;},render(){renders++;},at:()=>null,say(){spoken++;}});
+ api.move(-1);assert.deepEqual([cancels,interrupts,renders],[0,0,0]);
+ api.move(3);assert.deepEqual([cancels,interrupts,renders,spoken],[1,0,1,0]);
+ api.setPending();api.move(4);assert.deepEqual([cancels,interrupts,renders],[1,1,2]);
+ api.setDone();api.move(5);assert.deepEqual([cancels,interrupts,renders],[1,1,2]);
 });
