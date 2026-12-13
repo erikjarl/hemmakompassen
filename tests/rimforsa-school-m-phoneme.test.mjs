@@ -698,7 +698,7 @@ test('Factory repair guidance and finale replay are guarded audio phases',()=>{
 
 
 test('Five adventure correction paths wait for recorded guidance without advancing the round',()=>{
- const cases=[['taltaget','state.round','render','music',"playPhase('Räkna i ordning: ... '+sequenceSpeech(t,state.wrong.length>=2),()=>{render();music();},null,sequenceSegmentCue(t));"],['bokstavsmagi','state.round','render','music',"playPhase(magicHelpSpeech(t.target,state.wrong.length),()=>{render();music();},null,letterSegmentCue(true));"],['monstermat','state.index','drawPlate','startMusic',"playPhase(mealCorrectionSpeech(diff),()=>{drawPlate();startMusic();},350,null,correctionCue(diff));"],['ljusparken','s.round','render','music',"playPhase(help,()=>{render();music();},350,null,s.wrong.length===2?null:questionSegmentCue(t,1));"],['monsterpost','s.round','render','music',"playPhase(help,()=>{render();music();});"]];
+ const cases=[['taltaget','state.round','render','music',"playPhase('Räkna i ordning: ... '+sequenceSpeech(t,state.wrong.length>=2),()=>{render();music();},null,sequenceSegmentCue(t));"],['bokstavsmagi','state.round','render','music',"playPhase(magicHelpSpeech(t.target,state.wrong.length),()=>{render();music();},null,letterSegmentCue(true));"],['monstermat','state.index','drawPlate','startMusic',"playPhase(mealCorrectionSpeech(diff),()=>{drawPlate();startMusic();},350,null,correctionCue(diff));"],['ljusparken','s.round','render','music',"playPhase(help,()=>{render();music();},350,null,s.wrong.length===2?answerSymbolCue(t,false):questionSegmentCue(t,1));"],['monsterpost','s.round','render','music',"playPhase(help,()=>{render();music();});"]];
  for(const [name,stateKey,draw,music,call] of cases){
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
   assert.ok(html.includes(call),name+' correction waits');
@@ -848,8 +848,8 @@ test('Forest, pearl and light park rewards wait for outstanding animation, not i
 
 test('Light park disables the same reward animation selectors for reduced motion',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
- const selectors='.choices .correct,.pattern:not(:has(.gap)) .pattern-group:last-child .symbol';
- assert.ok(html.includes(selectors+'{animation:lageLightHop .45s ease 2}'));
+ const selectors='.pattern .symbol.speech-hop,.choices button.speech-hop';
+ assert.ok(html.includes(selectors+'{animation:lageLightHop .45s ease 1}'));
  assert.ok(html.includes('@media(prefers-reduced-motion:reduce){'+selectors+'{animation:none}}'));
 });
 
