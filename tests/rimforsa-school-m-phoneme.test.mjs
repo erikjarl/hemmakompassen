@@ -1021,3 +1021,33 @@ test('All nine interrupt helpers cancel only unfinished narration; Light park pe
  assert.equal(fixture.questionPatternSpeech(s.tasks[0]),'sol. ... måne. ... Vilken symbol kommer sedan?');
  assert.ok(html.includes('b.disabled=s.solved||s.wrong.includes(id)'));
 });
+
+test('Light park symbol and group help interrupt unsolved narration without unlocking solved rounds',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
+ const lines=html.split('\n'),take=name=>lines.find(l=>l.startsWith('function '+name+'('));
+ const groupListener=lines.find(l=>l.startsWith("$('repeatGroup').addEventListener")).split(";$('listen')")[0]+';';
+ const nodes=new Map();
+ function element(){return {disabled:false,hidden:false,textContent:'',children:[],dataset:{},isConnected:true,offsetWidth:1,classList:{toggle(){},add(){},remove(){}},setAttribute(){},replaceChildren(){this.children=[];},append(x){this.children.push(x);},addEventListener(type,fn){this[type]=fn;}};}
+ const $=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);};
+ const state={round:0,wrong:[],solved:false,tasks:[{target:'sun',seq:['sun','moon','sun','moon'],options:['sun','moon','star']}]};
+ let cancels=0,spoken=[],phases=[],musicStarts=0;
+ const doc={hidden:false,documentElement:{dataset:{}},createElement:element,querySelectorAll:()=>[]};
+ const block=['let s=initial,grouped=false,pending={},phaseTimer=null;const task=()=>s.tasks[s.round];',lines.find(l=>l.startsWith('const shapeSpeech=')),...['clearPhase','interruptInstruction','say','symbolCue','patternGroups','questionPatternSpeech','render'].map(take),groupListener,';({render,setPending:()=>pending={},isPending:()=>!!pending})'].join('\n');
+ const api=runInNewContext(block,{initial:state,$,document:doc,shape:id=>({icon:id,name:id}),speech:{cancel(){cancels++;},say(text){spoken.push(text);}},music(){musicStarts++;},playPhase(text){phases.push(text);},groupCue(){},choose(){},clearTimeout(){}});
+ api.render();const first=$('pattern').children[0].children[0];assert.equal(first.disabled,false);assert.equal($('repeatGroup').disabled,false);
+ first.click();assert.equal(cancels,1);assert.deepEqual(spoken,['sol.']);assert.equal(api.isPending(),false);
+ api.setPending();$('repeatGroup').click();assert.equal(cancels,2);assert.deepEqual(phases,['Samma grupp två gånger. ... sol. ... måne. ... Vilken symbol kommer sedan?']);
+ state.solved=true;api.setPending();api.render();assert.equal($('repeatGroup').disabled,true);assert.equal($('pattern').children[0].children[0].disabled,true);$('pattern').children[0].children[0].click();$('repeatGroup').click();assert.equal(cancels,2);assert.equal(api.isPending(),true);
+});
+
+test('Train number wagons can interrupt instructions but an obsolete wagon cannot interrupt another task',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-taltaget.html',import.meta.url),'utf8');
+ const take=name=>html.split('\n').find(l=>l.startsWith('function '+name+'('));
+ let cancels=0,spoken=[],current={gap:1,values:[1,2,3]};
+ const state={solved:false},node={hidden:false};
+ const document={documentElement:{dataset:{}},createElement(){return {disabled:false,isConnected:true,offsetWidth:1,classList:{remove(){},add(){}},setAttribute(){},append(){},addEventListener(type,cb){this[type]=cb;}};}};
+ const api=runInNewContext('let pending={},phaseTimer=null;'+['clearPhase','interruptInstruction','speak','makeWagon'].map(take).join('\n')+';({makeWagon,setPending:()=>pending={},isPending:()=>!!pending})',{state,document,$:()=>node,task:()=>current,speech:{cancel(){cancels++;},say(t){spoken.push(t);}},music(){},wagonSpeech:(t,i)=>String(t.values[i])});
+ const old=api.makeWagon(current,0,false);assert.equal(old.disabled,false);old.click();assert.equal(cancels,1);assert.deepEqual(spoken,['1']);assert.equal(api.isPending(),false);
+ api.setPending();current={gap:0,values:[2,3,4]};old.click();assert.equal(cancels,1);assert.equal(api.isPending(),true);
+ const fresh=api.makeWagon(current,1,false);state.solved=true;fresh.click();assert.equal(cancels,1);assert.equal(api.isPending(),true);assert.equal(api.makeWagon(current,1,true).disabled,true);
+});
