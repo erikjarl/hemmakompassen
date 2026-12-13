@@ -512,3 +512,21 @@ test('Forest delivery highlights the spoken correct letter and waits for late an
  api.set({round:0,done:true,carry:'M'},2);cue(1);assert.equal(hits.length,4);
  assert.ok(html.includes('advanceRound,900,null,deliveredLetterCue()'));
 });
+
+test('Light park highlights the spoken correct symbol and only an already revealed hint',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith('function answerSymbolCue('));
+ const t={target:'star'},document={hidden:false},pending={animationUntil:900},hits=[];
+ let now=1000,reduced=false;
+ const choice={id:'choice',dataset:{symbol:'star'}},symbol={id:'symbol',textContent:'⭐'};
+ const api=new Function('document','$','pending','performance','window','task','shape','shapeSpeech','symbolCue','let runId=1,s={round:0,wrong:[],solved:true};'+line+';return {answerSymbolCue,set:(state,id)=>{s=state;runId=id;}}')(document,id=>({querySelector:()=>id==='choices'?choice:symbol}),pending,{now:()=>now},{matchMedia:()=>({matches:reduced})},()=>t,()=>({icon:'⭐'}),()=> 'Stjärna.',el=>()=>hits.push(el.id));
+ const cue=api.answerSymbolCue(t,true);cue(0,'Stjärna.');cue(1,'Cirkel.');assert.deepEqual(hits,[]);
+ cue(1,'Stjärna.');assert.deepEqual(hits,['choice','symbol']);assert.equal(pending.animationUntil,1450);
+ reduced=true;now=3000;cue(1,'Stjärna.');assert.equal(pending.animationUntil,1450);
+ api.set({round:0,wrong:[1],solved:false},1);api.answerSymbolCue(t,false)(1,'Stjärna.');assert.equal(hits.length,4);
+ api.set({round:0,wrong:[1,2],solved:false},1);const hint=api.answerSymbolCue(t,false);hint(1,'Stjärna.');assert.deepEqual(hits.slice(4),['choice']);
+ document.hidden=true;hint(1,'Stjärna.');document.hidden=false;
+ choice.dataset.symbol='circle';hint(1,'Stjärna.');choice.dataset.symbol='star';
+ api.set({round:0,wrong:[1,2],solved:false},2);hint(1,'Stjärna.');cue(1,'Stjärna.');assert.equal(hits.length,5);
+ assert.ok(html.includes('advanceRound,900,null,answerSymbolCue(t,true)'));
+});
