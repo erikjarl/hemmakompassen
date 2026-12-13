@@ -34,7 +34,7 @@ async function startMusic(){if(!started||!musicOn||document.hidden)return;try{co
 function updateMusic(){ $('music').textContent=musicOn?'🎵 Musik på':'🎵 Musik av';$('music').setAttribute('aria-pressed',String(musicOn));$('music').setAttribute('aria-label',musicOn?'Stäng av musiken':'Slå på musiken');}
 const speech=LageSchoolAudio.create(m=>$('audioStatus').textContent=m,active=>{if(ctx&&master&&musicOn&&!document.hidden)master.gain.setTargetAtTime(active?.09:.45,ctx.currentTime,.08);});
 function speak(words,cue){if(!pending)speech.say(words,true,cue);}
-function numberCue(id){return ()=>{const el=$(id);el.classList.remove('school-number-hop');void el.offsetWidth;el.classList.add('school-number-hop');};}
+function numberCue(id){const run=runId,index=state.index,n=id==='target'?target():state.count;return ()=>{if(document.hidden||run!==runId||state.index!==index||state.index>=5||n!==(id==='target'?target():state.count))return;const el=$(id);el.classList.remove('school-number-hop');void el.offsetWidth;el.classList.add('school-number-hop');};}
 let pending=null,phaseTimer=null,runId=0;
 const introSpeech='Välkommen till monsterrestaurangen! Lyssna på vad monstret vill ha. Lägg rätt antal på tallriken och tryck på Servera. Du kan ta bort mat om det blir för mycket.';
 function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}
