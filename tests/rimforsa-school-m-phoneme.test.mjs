@@ -771,3 +771,16 @@ test('Forest rune playback animates only the still-current visible rune',()=>{
  api.tapForestCell(2);assert.equal(count,0);assert.equal(typeof cue,'function');cue();assert.equal(count,1);
  cell.dataset.letter='M';cue();assert.equal(count,1);cell.dataset.letter='A';s.round=5;cue();assert.equal(count,1);s.round=0;el.isConnected=false;cue();assert.equal(count,1);
 });
+
+test('Final pearl return narration locks movement and retains the playback cue when repeated',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
+ assert.ok(html.includes("if(full())playPhase(pearlCountSpeech(s.picked.length,true)"));
+ const block=html.split('\n').filter(l=>/^function (playPhase|replayPhase)\(/.test(l)).join('\n');
+ let cb,start,timer,unlocked=0,cues=0;const node={},s={round:0};
+ const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
+ api.playPhase('Fem. ... Simma hem till ubåten!',()=>unlocked++,350,()=>cues++);
+ assert.ok(api.isPending());assert.equal(cues,0);start();assert.equal(cues,1);
+ const stale=cb;api.replayPhase();stale('ended');assert.equal(timer,undefined);
+ start();cb('ended');assert.equal(cues,2);assert.equal(unlocked,0);timer();assert.equal(unlocked,1);assert.equal(api.isPending(),false);
+ api.playPhase('Bra!',()=>unlocked++);cb('failed');assert.ok(api.isPending());assert.equal(unlocked,1);assert.equal(node.hidden,false);
+});
