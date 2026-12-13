@@ -421,7 +421,7 @@ test('Talfabriken robot repair uses recorded target and only incorrect place val
   if(ds[1]!==t%10)want.push('./school-audio/factory-ones.wav',number(t%10));
   assert.deepEqual(Array.from(api.speechSegments(repair(ds,t)),x=>api.recordingFor(x)),want);
  }
- assert.ok(page.includes('playPhase(repairSpeech(digits,target()),unlock);'));
+ assert.ok(page.includes('playPhase(repairSpeech(digits,target()),unlock,350,repairSegmentCue());'));
 });
 
 
@@ -688,7 +688,7 @@ test('All adventure intros and finales use recorded audio and replayable complet
 test('Factory repair guidance and finale replay are guarded audio phases',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
  const line=name=>html.split('\n').find(l=>l.startsWith('function '+name+'('));
- assert.match(html,/playPhase\(repairSpeech\(digits,target\(\)\),unlock\)/);
+ assert.match(html,/playPhase\(repairSpeech\(digits,target\(\)\),unlock,350,repairSegmentCue\(\)\)/);
  const events=[],ctx={introSpeech:'intro',music:()=>events.push('music'),speak:t=>events.push(t),finishWords:()=> 'final',playPhase:(t,after)=>{events.push(t);after();},unlock:()=>events.push('unlock'),$:()=>({focus:()=>events.push('focus')})};
  const phase=runInNewContext('let pending=null,finished=false;'+line('restartPhase')+'\n'+line('finishReady')+';({restartPhase,finish:()=>finished=true,repair:()=>pending={text:"repair",after:()=>unlock(),minDelay:350}})',ctx);
  phase.restartPhase();assert.deepEqual(events.splice(0),['music','intro']);
