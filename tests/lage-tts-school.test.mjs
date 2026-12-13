@@ -121,7 +121,7 @@ test('Treasure and pearl collection reuse standalone number recordings without c
  }
  assert.equal((coin.match(/coinCountSpeech\(s\.picked\.length\)/g)||[]).length,3); // pick, undo and replay
  assert.ok(coin.includes("$('countListen').addEventListener('click',()=>{if(!pending&&s&&s.round<5){say(coinCountSpeech(s.picked.length),()=>hopNumber('count'));}})"));
- assert.ok(pearl.includes('pearlCountSpeech(s.picked.length,full())'));
+ assert.ok(pearl.includes('playPhase(pearlCountSpeech(s.picked.length,true)'));assert.ok(pearl.includes('say(pearlCountSpeech(s.picked.length,false)'));
 });
 
 test('Twenty-four reusable numbers use one ordered request',()=>{const batch=selectBatch(Array.from({length:24},(_,i)=>'number-'+(i+3)).join(','));const body=schoolBatchRequest(batch);assert.deepEqual(body.input[0].content[0].text.split('\n'),batch.map(e=>e[1]));assert.match(body.input[0].content[0].annotations[0].style,/two full seconds/);assert.equal(entries.find(e=>e[0]==='number-24')[1],'Tjugofyra.');assert.equal(entries.find(e=>e[0]==='number-100')[1],'Hundra.');assert.throws(()=>selectBatch(Array.from({length:31},(_,i)=>'number-'+i).join(',')));});
