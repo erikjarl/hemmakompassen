@@ -287,3 +287,23 @@ test('Train question cue follows actual narration and rejects stale rounds',()=>
  assert.ok(html.includes('pending===phase&&!document.hidden&&onStart'));
  assert.ok(!html.includes('.wagon.gap .wagon-number,.wagon.fixed'));
 });
+
+test('Magic narration cues never reveal the answer before the second mistake and all prompts use installed clips',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsmagi.html',import.meta.url),'utf8');
+ const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const audio=window.LageSchoolAudio,names=['magicQuestionSpeech','magicHelpText','magicHelpSpeech','magicSuccessSpeech'];
+ const api=new Function(html.split('\n').filter(l=>l.startsWith('const letters=')||names.some(n=>l.startsWith('function '+n+'('))).join('\n')+';return {'+names.join(',')+'}')();
+ let checked=0;for(const letter of ['A','O','M','S','L'])for(const phrase of [api.magicQuestionSpeech(letter),api.magicSuccessSpeech(letter),api.magicHelpSpeech(letter,1),api.magicHelpSpeech(letter,2)]){
+  checked++;if(!audio.recordingFor(phrase))for(const seg of audio.speechSegments(phrase))assert.ok(seg==='[[phoneme-m]]'||audio.recordingFor(seg)||audio.phonemeRecording(seg),phrase+' / '+seg);
+ }assert.equal(checked,20);
+ let neutral=0,hint=0;const node=(isHint)=>({classList:{remove(){},add(c){assert.equal(c,'narration-hop');isHint?hint++:neutral++;}},offsetWidth:1});
+ const document={hidden:false};const fixture=new Function('document','$','state','runId',html.split('\n').find(l=>l.startsWith('function narrationCue('))+';return {narrationCue,set:(s,id)=>{state=s;runId=id;}}')(document,id=>id==='choices'?{querySelector(){return node(true);}}:node(false),{round:0,wrong:[],solved:false},1);
+ const first=fixture.narrationCue();first();assert.deepEqual([neutral,hint],[1,0]);
+ fixture.set({round:0,wrong:['A'],solved:false},1);first();assert.equal(neutral,1);fixture.narrationCue(true)();assert.deepEqual([neutral,hint],[2,0]);
+ fixture.set({round:0,wrong:['A','O'],solved:false},1);const second=fixture.narrationCue(true);second();assert.equal(hint,1);
+ document.hidden=true;second();assert.equal(hint,1);document.hidden=false;
+ fixture.set({round:1,wrong:['A','O'],solved:false},1);second();assert.equal(hint,1);
+ fixture.set({round:0,wrong:['A','O'],solved:true},1);second();assert.equal(hint,1);
+ fixture.set({round:0,wrong:['A','O'],solved:false},2);second();assert.equal(hint,1);
+ assert.ok(html.includes('playPhase(text,after,onStart)'));assert.ok(html.includes('pending===phase&&!document.hidden&&onStart'));
+});
