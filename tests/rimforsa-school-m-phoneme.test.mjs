@@ -1018,7 +1018,7 @@ test('All nine interrupt helpers cancel only unfinished narration; Light park pe
  const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
  const block=html.split('\n').filter(l=>/^function (step|choose|patternGroups|questionPatternSpeech)\(/.test(l)||l.startsWith('const shapeSpeech=')).join('\n');
  let cancelled=0,success=0;const node={};const s={round:0,wrong:[],solved:false,tasks:[{target:'sun',seq:['sun','moon','sun','moon'],options:['sun','moon','star']}]};
- const fixture=runInNewContext('let pending={},s=initial;const task=()=>s.tasks[s.round];'+block+';({choose,questionPatternSpeech,pending:()=>!!pending,state:()=>s})',{initial:s,$:()=>node,clearPhase(){},speech:{cancel(){cancelled++;}},music(){},render(){},shape:()=>({icon:'☀️'}),tone(){},playPhase(){success++;},advanceRound(){},questionSegmentCue(){}});
+ const fixture=runInNewContext('let pending={},s=initial;const task=()=>s.tasks[s.round];'+block+';({choose,questionPatternSpeech,pending:()=>!!pending,state:()=>s})',{initial:s,$:()=>node,clearPhase(){},speech:{cancel(){cancelled++;}},music(){},render(){},shape:()=>({icon:'☀️'}),tone(){},playPhase(){success++;},advanceRound(){},questionSegmentCue(){},answerSymbolCue(){}});
  fixture.choose('sun');assert.equal(cancelled,1);assert.ok(fixture.state().solved);assert.equal(success,1);fixture.choose('sun');assert.equal(success,1);
  assert.equal(fixture.questionPatternSpeech(s.tasks[0]),'sol. ... måne. ... Vilken symbol kommer sedan?');
  assert.ok(html.includes('b.disabled=s.solved||s.wrong.includes(id)'));
