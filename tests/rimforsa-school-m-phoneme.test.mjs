@@ -723,3 +723,12 @@ test('Remaining adventure correction paths wait for recorded guidance on the sam
   unlocked=false;phase.playPhase('Bra!',()=>unlocked=true);callback('failed');assert.equal(nodes.next.hidden,false);assert.equal(unlocked,false);
  }
 });
+
+
+test('Playback cue fires once on actual start or progress, never on request, cancellation or mute',()=>{
+ let last,starts=0;class Audio{constructor(){last=this;}play(){return Promise.resolve();}pause(){}removeAttribute(){}load(){}}
+ const window={Audio,setTimeout:()=>1,clearTimeout(){}};runInNewContext(source,{window});const audio=window.LageSchoolAudio.create();
+ audio.say('Bra!',true,()=>starts++);assert.equal(starts,0);const stale=last.onplaying;stale();stale();assert.equal(starts,1);audio.cancel();stale();assert.equal(starts,1);
+ audio.say('Bra!',true,()=>starts++);last.currentTime=.1;last.ontimeupdate();assert.equal(starts,2);last.onplaying();assert.equal(starts,2);
+ audio.configure({muted:true});audio.say('Bra!',true,()=>starts++);assert.equal(starts,2);
+});
