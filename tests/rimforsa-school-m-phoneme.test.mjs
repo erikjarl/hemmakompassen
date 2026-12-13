@@ -918,14 +918,14 @@ test('Every reachable pearl diving state uses recorded goals, directions, count 
  const window={};runInNewContext(source,{window});const audio=window.LageSchoolAudio;
  const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
  const lines=html.split('\n'),pick=prefix=>{const x=lines.find(l=>l.startsWith(prefix));assert.ok(x,prefix);return x;};
- const model=runInNewContext(['const W=','function adjacent(','function step(','function nextHint(','function hintSpeech(','function pearlCountSpeech(','function diveGoalSpeech(','function missingPearlSpeech('].map(pick).join('\n')+';({W,H,home,reef,beds,adjacent,step,nextHint,hintSpeech,pearlCountSpeech,diveGoalSpeech,missingPearlSpeech})');
+ const model=runInNewContext(['const W=','function adjacent(','function step(','function nextHint(','function hintSpeech(','function pearlCountSpeech(','function diveGoalSpeech(','function missingPearlSpeech(','function divePromptSpeech(','function pearlDeliverySpeech('].map(pick).join('\n')+';({W,H,home,reef,beds,adjacent,step,nextHint,hintSpeech,pearlCountSpeech,diveGoalSpeech,missingPearlSpeech,divePromptSpeech,pearlDeliverySpeech})');
  const all=new Set();let states=0,transitions=0,delivered=0;
  for(let target=1;target<=5;target++)for(const omitted of model.beds){
   const pearls=model.beds.filter(p=>p!==omitted),tasks=[{target,pearls}],queue=[{round:0,tasks,pos:model.home,picked:[],done:false}],seen=new Set();
   for(let i=0;i<queue.length;i++){
    const s=queue[i],key=s.pos+':'+s.picked.slice().sort((a,b)=>a-b).join(',')+':'+s.done;if(seen.has(key))continue;seen.add(key);states++;
-   const n=s.picked.length;all.add(n===target?'Simma hem till ubåten!':model.diveGoalSpeech(target,n));all.add(model.pearlCountSpeech(n,false));
-   if(s.done){delivered++;all.add('Bra! Antal pärlor levererade. ... '+target+'. ... Alla är i ubåten!');continue;}
+   const n=s.picked.length;all.add(model.divePromptSpeech(target,n));all.add(model.pearlCountSpeech(n,false));
+   if(s.done){delivered++;all.add(model.pearlDeliverySpeech(target));continue;}
    const h=model.nextHint(s);if(h)all.add(model.hintSpeech(h));
    for(const to of [s.pos-model.W,s.pos-1,s.pos+1,s.pos+model.W]){
     const next=model.step(s,'move',to);if(next===s)continue;transitions++;
@@ -936,4 +936,15 @@ test('Every reachable pearl diving state uses recorded goals, directions, count 
  }
  assert.equal(states,6018);assert.equal(transitions,13263);assert.equal(delivered,180);assert.equal(all.size,60);
  for(const t of all)for(const segment of audio.speechSegments(t))assert.ok(audio.recordingFor(segment)||audio.phonemeRecording(segment),segment);
+});
+
+
+test('Pearl goal animation is tied to goal narration, not the return instruction',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
+ assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},350,promptCue())'));
+ assert.ok(html.includes('say(prompt(),promptCue())'));
+ const block=html.split('\n').filter(l=>/^function (diveGoalSpeech|divePromptSpeech|pearlDeliverySpeech|prompt|promptCue|numberCue)\(/.test(l)).join('\n');
+ let hits=0;const api=runInNewContext('let runId=0,s={round:0,picked:[]};const target=()=>2,full=()=>s.picked.length===target();'+block+';({prompt,promptCue,fill:()=>s.picked=[1,2],advance:()=>s.round++})',{$:()=>({offsetWidth:1,classList:{remove(){},add(){hits++;}}}),document:{hidden:false}});
+ const cue=api.promptCue();assert.equal(typeof cue,'function');assert.ok(api.prompt().includes('2.'));cue();assert.equal(hits,1);
+ api.fill();assert.equal(api.promptCue(),null);assert.equal(api.prompt(),'Simma hem till ubåten!');api.advance();cue();assert.equal(hits,1);
 });
