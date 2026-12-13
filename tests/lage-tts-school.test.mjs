@@ -530,3 +530,23 @@ test('Light park highlights the spoken correct symbol and only an already reveal
  api.set({round:0,wrong:[1,2],solved:false},2);hint(1,'Stjärna.');cue(1,'Stjärna.');assert.equal(hits.length,5);
  assert.ok(html.includes('advanceRound,900,null,answerSymbolCue(t,true)'));
 });
+
+test('Pearl delivery highlights goal and collected amount at the spoken number',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith('function deliveredPearlCue('));
+ const document={hidden:false},pending={animationUntil:900},hits=[];let now=1000,reduced=false;
+ const node=id=>({textContent:'3',isConnected:true,offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'count-hop');hits.push(id);}}});
+ const nodes={goal:node('goal'),count:node('count')};
+ const api=new Function('document','$','pending','performance','window','let runId=1,s={round:0,done:true,picked:[1,2,3]},goal=3;const target=()=>goal;'+line+';return {deliveredPearlCue,set:(state,id,n=3)=>{s=state;runId=id;goal=n;}}')(document,id=>nodes[id],pending,{now:()=>now},{matchMedia:()=>({matches:reduced})});
+ const cue=api.deliveredPearlCue();cue(0);cue(2);assert.deepEqual(hits,[]);
+ cue(1);assert.deepEqual(hits,['goal','count']);assert.equal(pending.animationUntil,1450);
+ nodes.count.textContent='2';now=2000;cue(1);assert.deepEqual(hits,['goal','count','goal']);assert.equal(pending.animationUntil,2450);
+ reduced=true;now=3000;cue(1);assert.equal(pending.animationUntil,2450);
+ document.hidden=true;cue(1);document.hidden=false;
+ api.set({round:0,done:false,picked:[1,2,3]},1);cue(1);
+ api.set({round:0,done:true,picked:[1,2]},1);cue(1);
+ api.set({round:1,done:true,picked:[1,2,3]},1);cue(1);
+ api.set({round:0,done:true,picked:[1,2,3]},1,4);cue(1);
+ api.set({round:0,done:true,picked:[1,2,3]},2);cue(1);assert.equal(hits.length,4);
+ assert.ok(html.includes('advanceRound,900,null,deliveredPearlCue()'));
+});
