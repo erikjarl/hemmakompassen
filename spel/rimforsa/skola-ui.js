@@ -95,8 +95,8 @@ let modelSpeech='',pausedPhase=null;
 const lockedControls=new Set();
 function lockIntro(){exercise.setAttribute('aria-busy','true');for(const b of exercise.querySelectorAll('button:not(#homeButton):not(#repeat):not(#next)')){if(!b.disabled){b.disabled=true;lockedControls.add(b);}}}
 function unlockIntro(){for(const b of lockedControls)b.disabled=false;lockedControls.clear();exercise.removeAttribute('aria-busy');}
-function clearPhase(){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}phase=null;unlockIntro();}
-function runPhase(text,kind,after){clearPhase();const current={text,kind,after},epoch=phaseEpoch;phase=current;next.hidden=true;if(kind==='intro')exercise.removeAttribute('aria-busy');audio.sayThen(text,result=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;if(result==='failed'){next.textContent='Fortsätt utan ljud';next.hidden=false;return;}phaseTimer=setTimeout(()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;clearPhase();after();},kind==='intro'?0:result==='muted'?700:900);});}
+function clearPhase(){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}phase=null;delete exercise.dataset.narrationPending;unlockIntro();}
+function runPhase(text,kind,after){clearPhase();const current={text,kind,after},epoch=phaseEpoch;phase=current;exercise.dataset.narrationPending='1';next.hidden=true;if(kind==='intro')exercise.removeAttribute('aria-busy');audio.sayThen(text,result=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;if(result==='failed'){next.textContent='Fortsätt utan ljud';next.hidden=false;return;}phaseTimer=setTimeout(()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;clearPhase();after();},kind==='intro'?0:result==='muted'?700:900);});}
 function replayPhase(text){if(!phase)return false;const {kind,after}=phase;runPhase(text||phase.text,kind,after);return true;}
 function advanceQuestion(){if(!solved||!q||paused)return;if(++round>=roundLimit)showFinish();else makeQuestion();}
 function speak(text){if(phase&&phase.kind==='success'){replayPhase(text);return;}if(phase&&phase.kind==='intro')return;audio.say(text);}
@@ -367,7 +367,7 @@ function launchAdventure(url){
  }catch{closeAdventure();location.href=destination.href;}
 }
 window.addEventListener('message',event=>{if(adventureFrame&&event.origin===location.origin&&event.source===adventureFrame.contentWindow&&event.data==='lage-adventure-return')closeAdventure();});
-document.querySelectorAll('#adventures .adventure-feature').forEach(link=>link.addEventListener('click',event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();launchAdventure(link.href);}));
+document.querySelectorAll('#adventures .adventure-feature').forEach(link=>link.addEventListener('click',event=>{if((event.button!==undefined&&event.button!==0)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();launchAdventure(link.href);}));
 $('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(document.querySelectorAll('#adventures .adventure-feature'));if(links.length)launchAdventure(links[Math.floor(Math.random()*links.length)].href);});
 repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
 // A deliberate task interaction may interrupt unsolved instructions, never success feedback.

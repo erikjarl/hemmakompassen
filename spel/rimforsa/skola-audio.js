@@ -1859,7 +1859,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   const current=token,voice=resolveVoice(available,preferred)||available[0],speechRate=rate;
   // Start/resume on the user's gesture, but wait for the resume promise before playback.
   let clipReady=Promise.resolve(true);
-  if(segments.includes(M_TOKEN)){try{const C=root.AudioContext||root.webkitAudioContext;if(C){clipContext=clipContext||new C();if(clipContext.state!=='running')clipReady=Promise.resolve(clipContext.resume()).then(()=>true,()=>false);}}catch{clipReady=Promise.resolve(false);}}
+  if(segments.includes(M_TOKEN)&&!adventureMedia()){try{const C=root.AudioContext||root.webkitAudioContext;if(C){clipContext=clipContext||new C();if(clipContext.state!=='running')clipReady=Promise.resolve(clipContext.resume()).then(()=>true,()=>false);}}catch{clipReady=Promise.resolve(false);}}
   function failed(){if(current!==token)return;cancel();onStatus('Ljudet kunde inte spelas. Tryck på högtalaren för att prova igen.');complete('failed');}
   function advance(index){if(current!==token)return;clearTimer();if(index+1<segments.length){const nextTimer=root.setTimeout(()=>{if(current!==token||timer!==nextTimer)return;timer=null;play(index+1);},root.location?.pathname?.endsWith('/skola-ljusparken.html')?120:PAUSE_MS);timer=nextTimer;}else complete('ended');}
   function playM(index){
@@ -1872,7 +1872,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
     if(typeof root.Audio!=='function'){failed();return false;}
     return playRecording('data:audio/wav;base64,'+M_CLIP,()=>{failed();return false;},()=>advance(index),onStart);
    }
-   if(!clipContext||clipContext.state==='closed')return fallback();
+   if(adventureMedia()||!clipContext||clipContext.state==='closed')return fallback();
    timer=root.setTimeout(fallback,10000);
    try{
     const bytes=Uint8Array.from(root.atob(M_CLIP),c=>c.charCodeAt(0));
