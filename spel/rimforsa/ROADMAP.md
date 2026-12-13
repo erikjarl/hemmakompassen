@@ -55,7 +55,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 2026-12-13 – SKOLA-FLODE-02: Bokstavsskogens uppläsning av buren bokstav är avbrytbar och kan repeteras även efter avslutat ljud. Lyssna igen återgår till målbokstaven när ingen bokstav bärs. Animation synkad till bokstavssegment, skydd mot ändrad bokstav, runda, omstart, dold sida och löst uppgift. JS-syntax och 11 isolerade kontroller godkända; spelcommit b4ce4f0b, regression da00d21f. Föregående 506d6279 Pages 49171920488, asset 49171921656 och game-contracts 151264460112 success; bred visual 151264460440 failure, independent start 49171921646 vid kontroll pågår. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Bokstavsskogens repeterbara burna bokstav.**
+2026-12-13 – SKOLA-FLODE-02: Pärldykarnas navigationshjälp använder avbrytbar ljudfas, behåller synlig riktnings- och antalsledtråd vid omritning och kan repeteras efter avslutat ljud. Vid rörelse/omstart nollställs ledtråden; ändrat navigationsmål återgår till aktuell uppgiftsinstruktion. JS-syntax och 10 isolerade kontroller godkända; spelcommit cb6eca27, regression 3d99c17c inklusive uppdaterad testfixture. Föregående ae5d6d91 Pages 49173470278, asset 49173471332 och game-contracts 151269453447 success; bred visual 151269453183 failure, independent start 49173471283 vid kontroll pågår. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
+
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Pärldykarnas repeterbara navigationshjälp.**
 
 **NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och inventera återstående faktiska TTS-luckor i samtliga spel. Fysisk iPhone kräver verklig enhet.**
 
