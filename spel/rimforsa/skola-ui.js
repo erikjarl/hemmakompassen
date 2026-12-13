@@ -96,7 +96,7 @@ const lockedControls=new Set();
 function lockIntro(){exercise.setAttribute('aria-busy','true');for(const b of exercise.querySelectorAll('button:not(#homeButton):not(#repeat):not(#next)')){if(!b.disabled){b.disabled=true;lockedControls.add(b);}}}
 function unlockIntro(){for(const b of lockedControls)b.disabled=false;lockedControls.clear();exercise.removeAttribute('aria-busy');}
 function clearPhase(){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}phase=null;unlockIntro();}
-function runPhase(text,kind,after){clearPhase();const current={text,kind,after},epoch=phaseEpoch;phase=current;next.hidden=true;if(kind==='intro')lockIntro();audio.sayThen(text,result=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;if(result==='failed'){next.textContent='Fortsätt utan ljud';next.hidden=false;return;}phaseTimer=setTimeout(()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;clearPhase();after();},kind==='intro'?0:result==='muted'?700:900);});}
+function runPhase(text,kind,after){clearPhase();const current={text,kind,after},epoch=phaseEpoch;phase=current;next.hidden=true;if(kind==='intro')exercise.removeAttribute('aria-busy');audio.sayThen(text,result=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;if(result==='failed'){next.textContent='Fortsätt utan ljud';next.hidden=false;return;}phaseTimer=setTimeout(()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;clearPhase();after();},kind==='intro'?0:result==='muted'?700:900);});}
 function replayPhase(text){if(!phase)return false;const {kind,after}=phase;runPhase(text||phase.text,kind,after);return true;}
 function advanceQuestion(){if(!solved||!q||paused)return;if(++round>=roundLimit)showFinish();else makeQuestion();}
 function speak(text){if(phase&&phase.kind==='success'){replayPhase(text);return;}if(phase&&phase.kind==='intro')return;audio.say(text);}
@@ -335,7 +335,8 @@ function showSequenceModel(){
  modelSpeech=message;model.append(line,speaker);model.addEventListener('click',()=>speak(message));feedback.append(model);
 }
 function answer(option,button){
- if(phase||solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
+ if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
+ if(phase){if(phase.kind!=='intro')return;clearPhase();audio.cancel();next.hidden=true;}
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
  solved=true;modelSpeech='';$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();questionSpeech=[q.success,modelSpeech].filter(Boolean).join(' ... ');if(typeof button.animate==='function'&&!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))button.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:480});runPhase(questionSpeech,'success',advanceQuestion);
 }
@@ -347,9 +348,29 @@ $('listenHome').addEventListener('click',()=>speak(schoolWelcomeSpeech));
 const adventureDescriptions=Object.freeze({"pearlDivers":"Välkommen till pärldykarna! Lyssna på hur många pärlor du ska samla. Simma till pärlorna och räkna dem. När du har rätt antal simmar du tillbaka till ubåten.","letterForest":"Välkommen till bokstavsskogen! Lyssna på vilken bokstav trollkarlen söker. Gå fram till bokstaven och plocka upp den. Gå tillbaka till trollkarlen och lämna den.","numberFactory":"Talfabriken. Sätt ihop siffror, lyssna på tal och väck robotar.","monsterRestaurant":"Välkommen till monsterrestaurangen! Lyssna på vad monstret vill ha. Lägg rätt antal på tallriken och tryck på Servera. Du kan ta bort mat om det blir för mycket.","numberTrain":"Välkommen till taltåget! Tryck på en vagn för att höra dess nummer. Hitta numret som saknas och tryck på rätt vagn. Då kan tåget köra vidare till nästa station.","treasureHunt":"Välkommen till skattjakten! Lyssna på hur många guldmynt du behöver. Tryck på mynten för att lägga dem i påsen. När du har rätt antal kan du öppna kistan.","monsterRescue":"Välkommen till monsterräddningen! Tryck på luckorna i bron för att räkna dem. Välj så många plankor som saknas. När bron är färdig kan monstret gå hem.","letterMagic":"Välkommen till bokstavsmagin! Lyssna på bokstaven och tryck på den som passar. För varje rätt svar tänds en magisk kristall.","monsterPost":"Välkommen till monsterposten! Lyssna på bokstaven som monstret vill ha. Tryck på ett paket för att höra ordet. Välj paketet med rätt första bokstav och lämna posten.","lightPark":"Välkommen till ljusparken! Titta på symbolerna och lyssna på mönstret. Välj symbolen som kommer sedan. Då tänds en lykta."});
 $('adventureListen')?.addEventListener('click',()=>speak('Välj ett äventyr! Du kan dyka efter pärlor, gå i bokstavsskogen, mata monster, åka tåg, leta skatter, rädda monster, trolla med bokstäver, dela ut post eller tända lyktor. Om du vill kan jag välja ett äventyr åt dig. ... Du kan också bygga tal och väcka robotar i Talfabriken. Tryck på högtalaren bredvid ett äventyr för att höra mer.'));
 document.querySelectorAll('[data-adventure-preview]').forEach(button=>button.addEventListener('click',()=>{const description=adventureDescriptions[button.dataset.adventurePreview];if(description)speak(description);}));
-$('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(document.querySelectorAll('#adventures .adventure-feature'));if(links.length){audio.cancel();location.href=links[Math.floor(Math.random()*links.length)].href;}});
+// The menu click unlocks a persistent media element before the adventure loads.
+// Keep the menu document alive so Safari's per-element playback grant is not lost on navigation.
+let adventureFrame=null,adventureAudio=null,adventureOverflow='';
+function closeAdventure(){if(!adventureFrame)return;const frame=adventureFrame;adventureFrame=null;try{adventureAudio?.pause();}catch{}delete window.LageSchoolAdventureMedia;frame.remove();adventureAudio=null;document.body.style.overflow=adventureOverflow;document.querySelector('main').hidden=false;}
+function launchAdventure(url){
+ if(adventureFrame)return;
+ const destination=new URL(url,location.href);if(destination.origin!==location.origin||!/^skola-[a-z]+\.html$/.test(destination.pathname.split('/').pop()))return;
+ audio.cancel();
+ try{
+  // 50 ms silent PCM WAV; not muted, so the real media element receives the tap grant.
+  const bytes=new Uint8Array(844),view=new DataView(bytes.buffer);for(const [offset,label] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<label.length;i++)bytes[offset+i]=label.charCodeAt(i);
+  view.setUint32(4,836,true);view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,8000,true);view.setUint32(28,16000,true);view.setUint16(32,2,true);view.setUint16(34,16,true);view.setUint32(40,800,true);
+  adventureAudio=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...bytes)));
+  Promise.resolve(adventureAudio.play()).catch(()=>{});
+  const frame=document.createElement('iframe');frame.title='Läräventyr';frame.allow='autoplay';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#19354e';
+  frame.src=destination.href;adventureFrame=frame;window.LageSchoolAdventureMedia={frame,audio:adventureAudio};adventureOverflow=document.body.style.overflow;document.body.style.overflow='hidden';document.querySelector('main').hidden=true;document.body.append(frame);
+ }catch{closeAdventure();location.href=destination.href;}
+}
+window.addEventListener('message',event=>{if(adventureFrame&&event.origin===location.origin&&event.source===adventureFrame.contentWindow&&event.data==='lage-adventure-return')closeAdventure();});
+document.querySelectorAll('#adventures .adventure-feature').forEach(link=>link.addEventListener('click',event=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();launchAdventure(link.href);}));
+$('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(document.querySelectorAll('#adventures .adventure-feature'));if(links.length)launchAdventure(links[Math.floor(Math.random()*links.length)].href);});
 repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
-// Prevent input from interrupting the opening instructions, but keep home and repeat available.
-exercise.addEventListener('click',event=>{if(phase?.kind==='intro'&&!event.target.closest('#homeButton,#repeat,#next')){event.preventDefault();event.stopImmediatePropagation();}},true);
+// A deliberate task interaction may interrupt unsolved instructions, never success feedback.
+exercise.addEventListener('click',event=>{if(phase?.kind==='intro'&&event.target.closest('button:not(#homeButton):not(#repeat):not(#next):not(:disabled)')){clearPhase();audio.cancel();next.hidden=true;}},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.cancel();if(phase){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}}}else if(phase&&!paused)replayPhase();});window.addEventListener('pagehide',()=>{audio.cancel();if(phase){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}}});
 })();
