@@ -886,3 +886,29 @@ test('Monster post automatic address narration retains a guarded visible-letter 
  cue=api.letterCue('letter');api.restart();cue();assert.equal(hits,2);
  cue=api.letterCue('letter');document.hidden=true;cue();assert.equal(hits,2);
 });
+
+
+test('Forest automatic goal narration animates only the visible current goal on playback and replay',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsskogen.html',import.meta.url),'utf8');
+ assert.ok(html.includes("playPhase(question(),()=>{render();music();},350,letterCue('goal'))"));
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|letterCue|animateLetter)\(/.test(l)).join('\n');
+ let hits=0,start;const node={textContent:'A',isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}},document={hidden:false};
+ const api=runInNewContext('let runId=0,s={round:0,carry:"A"},pending=null,phaseTimer=null;const task=()=>({id:"A"});function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({letterCue,playPhase,replayPhase,change:()=>s.carry="M",advance:()=>s.round++,restart:()=>runId++})',{$:id=>['goal','carry'].includes(id)?node:{},document,render(){},music(){},speech:{sayThen(t,c,k){start=k;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(){return 1;},clearTimeout(){}});
+ api.playPhase('A.',()=>{},350,api.letterCue('goal'));assert.equal(hits,0);start();assert.equal(hits,1);
+ const stale=start;api.replayPhase();stale();assert.equal(hits,1);start();assert.equal(hits,2);
+ let cue=api.letterCue('carry');api.change();cue();assert.equal(hits,2);
+ cue=api.letterCue('goal');api.advance();cue();assert.equal(hits,2);
+ cue=api.letterCue('goal');api.restart();cue();assert.equal(hits,2);
+ cue=api.letterCue('goal');document.hidden=true;cue();assert.equal(hits,2);
+});
+
+test('Direct adventure speech literals and fixed concatenated prefixes have recorded audio',()=>{
+ const window={};runInNewContext(source,{window});const audio=window.LageSchoolAudio;
+ let checked=0;
+ for(const name of ['taltaget','bokstavsmagi','skattjakt','monsterraddning','monstermat','bokstavsskogen','ljusparken','monsterpost','parldykarna','talfabriken']){
+ const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+ const literals=[...new Set([...html.matchAll(/\b(?:say|speak|playPhase|feedback|sayThen)\(\s*(['"])((?:\\.|(?!\1)[^\\\n])*)\1\s*(?=[,)+])/g)].map(m=>m[2].replace(/(?:\s*\.\.\.\s*)$/,'')))];
+ for(const text of literals){checked++;for(const segment of audio.speechSegments(text))if(segment!=='[[phoneme-m]]')assert.ok(audio.recordingFor(segment)||audio.phonemeRecording(segment),name+': '+segment);}
+ }
+ assert.ok(checked>=22);
+});
