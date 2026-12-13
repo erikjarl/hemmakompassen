@@ -28,7 +28,8 @@ function say(words,cue){if(!pending)speech.say(words,true,cue);}
 let pending=null,phaseTimer=null,runId=0;
 const introSpeech='Välkommen till skattjakten! Lyssna på hur många guldmynt du behöver. Tryck på mynten för att lägga dem i påsen. När du har rätt antal kan du öppna kistan.';
 function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}
-function playPhase(text,after){clearPhase();const id=runId,phase={text,after};const final=s.round===5,listen=$(final?'finishListen':'listen'),skip=$(final?'finishSkip':'next');pending=phase;listen.textContent='🔊 Lyssna igen';render();speech.sayThen(text,result=>{if(id!==runId||pending!==phase||document.hidden)return;if(result==='failed'){listen.textContent='🔊 Spela upp ljudet';skip.hidden=false;skip.textContent='Fortsätt utan ljud';return;}phaseTimer=setTimeout(()=>{if(id!==runId||pending!==phase||document.hidden)return;clearPhase();after();},result==='muted'?350:900);});}
+function remainingAnimation(phase,now=performance.now()){return Math.max(0,phase.animationUntil-now);}
+function playPhase(text,after){clearPhase();const id=runId,phase={text,after,animationUntil:0};const final=s.round===5,listen=$(final?'finishListen':'listen'),skip=$(final?'finishSkip':'next');pending=phase;listen.textContent='🔊 Lyssna igen';render();phase.animationUntil=performance.now()+(s.round<5&&s.opened&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?450:0);speech.sayThen(text,result=>{if(id!==runId||pending!==phase||document.hidden)return;if(result==='failed'){listen.textContent='🔊 Spela upp ljudet';skip.hidden=false;skip.textContent='Fortsätt utan ljud';return;}phaseTimer=setTimeout(()=>{if(id!==runId||pending!==phase||document.hidden)return;clearPhase();after();},Math.max(result==='muted'?350:900,remainingAnimation(phase)));});}
 function replayPhase(){if(pending){const {text,after}=pending;music();playPhase(text,after);}else if(s&&s.round<5)say(prompt());else if(s.round===5)playPhase(finishSpeech,finishReady);}
 function musicButton(){$('music').textContent=enabled?'🎵 Musik på':'🎵 Musik av';$('music').setAttribute('aria-pressed',String(enabled));}
 const places=['Palmstranden','Smaragdgrottan','Flodbron','Månvikens ruin','Guldön'];
@@ -49,7 +50,7 @@ $('open').addEventListener('click',()=>{if(pending)return;const before=s;s=step(
 const finishSpeech='Hurra! Du hittade alla fem skatterna!';
 function finishReady(){render();$('again').focus();}
 function advanceRound(){const before=s;s=step(s,'next');if(s===before)return;if(s.round===5){$('play').hidden=true;$('finish').hidden=false;playPhase(finishSpeech,finishReady);return;}showTask();}
-function skipPhase(){if(!pending)return;const {after}=pending;speech.cancel();clearPhase();after();}$('next').addEventListener('click',skipPhase);$('finishSkip').addEventListener('click',skipPhase);$('finishListen').addEventListener('click',replayPhase);
+function skipPhase(){if(!pending)return;const phase=pending,id=runId;speech.cancel();if(phaseTimer!==null)clearTimeout(phaseTimer);$('next').hidden=true;$('finishSkip').hidden=true;phaseTimer=setTimeout(()=>{if(id!==runId||pending!==phase||document.hidden)return;clearPhase();phase.after();},remainingAnimation(phase));}$('next').addEventListener('click',skipPhase);$('finishSkip').addEventListener('click',skipPhase);$('finishListen').addEventListener('click',replayPhase);
 $('listen').addEventListener('click',replayPhase);
 $('goalListen').addEventListener('click',()=>{if(!pending&&s&&s.round<5){say(coinCountSpeech(target()),()=>hopNumber('goal'));}});
 $('countListen').addEventListener('click',()=>{if(!pending&&s&&s.round<5){say(coinCountSpeech(s.picked.length),()=>hopNumber('count'));}});
