@@ -746,3 +746,18 @@ test('Train, magic and treasure preserve finite success animation even when audi
   }
  }
 });
+
+
+test('Restaurant and factory overlap success animation with narration without redundant post-audio delay',()=>{
+ for(const [name,duration,draw] of [['monstermat',1600,'drawPlate'],['talfabriken',1300,'render']]){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'),lines=html.split('\n');
+  const play=lines.find(l=>l.startsWith('function playPhase('));
+  const skip=name==='monstermat'?lines.find(l=>l.startsWith('function skipPhase(')).split("}$('next')")[0]+'}':lines.find(l=>l.startsWith("$('next').onclick=")).split(";$('again')")[0].replace("$('next').onclick=()=>","function skipPhase()");
+  for(const [result,elapsed,want] of [['muted',0,duration],['ended',500,Math.max(350,duration-500)],['ended',duration+100,350],['skip',500,duration-500],['skip',duration+100,0]]){
+   let now=0,callback,timer,delay,done=0;const node={};
+   const ctx={state:{index:0,served:true},solved:true,performance:{now:()=>now},document:{hidden:false},$:()=>node,[draw](){},speech:{sayThen(t,cb){callback=cb;},cancel(){}},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}};
+   const phase=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout();phaseTimer=null;}pending=null;}'+play+'\n'+skip+';({playPhase,skipPhase})',ctx);
+   phase.playPhase('Bra!',()=>done++,duration);now=elapsed;if(result==='skip'){callback('failed');phase.skipPhase();}else callback(result);assert.equal(delay,want,name+' '+result);assert.equal(done,0);timer();assert.equal(done,1);
+  }
+ }
+});
