@@ -15,6 +15,23 @@ function speechStub({recordings=[],simulateRecordings=false}={}){
  window.__nativeSchoolAudio=[];
  window.Audio=function(path){
   const key=String(path||'').replace(/^\.\//,'');
+  // The menu owns a reusable element. Simulate its changing src, logging in the active child.
+  if(simulateRecordings&&String(path||'').startsWith('data:audio/wav;base64,')){
+   let timer=null;
+   return {src:path,playbackRate:1,preservesPitch:true,currentTime:0,
+    play(){
+     this.currentTime=0;
+     const child=window.LageSchoolAdventureMedia?.frame?.contentWindow;
+     const file=new URL(this.src,location.href).pathname.match(/school-audio\/[^/]+$/)?.[0];
+     const text=known.get(file);
+     const log=child?.__schoolSpeech||calls;
+     if(text)log.push({text,source:'recording-stub',at:performance.now(),rate:this.playbackRate*.88});
+     else if(child&&String(this.src).startsWith('data:audio/wav;base64,'))log.push({text:'M.',source:'phoneme-m-recording-stub',at:performance.now()});
+     timer=setTimeout(()=>{timer=null;this.onplaying?.();this.currentTime=.03;this.ontimeupdate?.();this.onended?.();},30);return Promise.resolve();
+    },
+    pause(){if(timer!==null)clearTimeout(timer);timer=null;},removeAttribute(name){if(name==='src')this.src='';},load(){}
+   };
+  }
   if(!known.has(key))return path===undefined?new NativeAudio():new NativeAudio(path);
   if(!simulateRecordings){
    const el=new NativeAudio(path);const entry={file:key,text:known.get(key),progress:0,playing:false};window.__nativeSchoolAudio.push(entry);
@@ -58,6 +75,32 @@ function speechStub({recordings=[],simulateRecordings=false}={}){
  }});
 }
 async function waitVisible(locator){await locator.waitFor({state:'visible',timeout:10000});}
+async function openAdventure(page,id,file=null){
+ await page.locator('#'+id).tap();
+ await page.waitForFunction(file=>{const frame=document.querySelector('iframe[title="Läräventyr"]');const url=frame?.contentWindow?.location.href;return !!url&&(file?url.endsWith('/'+file):/\/skola-[a-z]+\.html$/.test(url));},file,{timeout:15000});
+ const frame=page.frames().find(f=>f.parentFrame()===page.mainFrame()&&/\/skola-[a-z]+\.html$/.test(f.url()));
+ assert(frame,'Missing adventure iframe');await frame.waitForLoadState('domcontentloaded');return frame;
+}
+async function settleAdventure(frame){await frame.waitForFunction(()=>document.documentElement.dataset.narrationPending!=='1',{},{timeout:20000});}
+async function nativeAdventureAutoplay(browser,name){
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  await page.goto(base+'skola.html',{waitUntil:'load'});
+  const view=await openAdventure(page,'lightPark','skola-ljusparken.html');
+  // No gesture inside the adventure: the actual menu-owned recording must progress.
+  await page.waitForFunction(()=>{const a=window.LageSchoolAdventureMedia?.audio;return a&&a.currentSrc.includes('/school-audio/')&&a.currentTime>.1&&!a.paused;},{},{timeout:15000});
+  assert.equal(await view.locator('#start').isHidden(),true);
+  assert.equal(await view.locator('html').getAttribute('data-narration-pending'),'1');
+  const label=await view.locator('#pattern .symbol:not(.gap)').first().getAttribute('aria-label');
+  const answer=view.locator('#choices button[aria-label="'+label+'"]');assert(!(await answer.isDisabled()));
+  await answer.tap();assert.equal(await view.locator('[data-lantern].lit').count(),1);
+  assert(await view.locator('#next').isHidden());
+  await view.waitForFunction(()=>document.querySelectorAll('[data-lantern].lit').length===1&&!!document.querySelector('#pattern .gap'),{},{timeout:25000});
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#lightPark'));
+  assert.equal(await page.locator('iframe[title="Läräventyr"]').count(),0);
+  console.log('SCHOOL NATIVE MENU AUTOPLAY / INTERRUPT / AUTO NEXT / RETURN',name);
+ }finally{await page.close();}
+}
 // Wait for automatic advancement even if it already happened during feedback assertions.
 async function waitAutomaticNext(page){
  const done=await page.locator('#roundStars').textContent();
@@ -76,7 +119,7 @@ async function completeMode(page,mode){
   await page.locator('.count-apple').first().tap();
   assert.equal(await page.locator('.count-apple').first().getAttribute('aria-pressed'),'true');
  }else if(mode==='letter'||mode==='initial'){
-  await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+  await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await page.locator('#repeat').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
@@ -98,7 +141,7 @@ async function completeMode(page,mode){
    assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),second.text);
   }
  }else if(mode==='numberSound'){
-  await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+  await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await page.locator('#repeat').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
@@ -194,7 +237,7 @@ async function completeMode(page,mode){
  assert.equal(await retry.count(),0);
  assert.equal(await page.locator('#roundStars').textContent(),'☆☆☆☆☆');
  assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),beforeRetry);
- await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+ await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
  assert.equal(await correct.isEnabled(),true);
  assert.equal(await page.locator('#choices .hint').count(),0);
  assert.equal(await page.locator('[data-count-hint]').count(),0);
@@ -371,7 +414,7 @@ async function highNumberSound(page){
   await page.reload({waitUntil:'load'});
   await page.evaluate(target=>{let i=0;Math.random=()=>i++===0?.1:target===0?0:.99;},target);
   await page.locator('#numberSoundStart').tap();
-  await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+  await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await page.locator('#repeat').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
@@ -619,7 +662,7 @@ async function voluntaryHelp(page){
  const help=page.locator('#questionHelp'),choices=page.locator('#choices .answer');
  const replay=page.locator('#repeatTask');assert(!await replay.isVisible());
  assert(await help.isVisible());assert.equal(await page.locator('[data-count-hint]').count(),0);
- await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+ await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
  const originalSpeech=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
  await help.tap();
  assert(await replay.isVisible());await replay.tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),originalSpeech);
@@ -780,10 +823,10 @@ async function autoPracticeFlow(browser,name){
   await page.reload({waitUntil:'load'});
   await page.locator('#countStart').tap();
   const exercise=page.locator('#exercise');
-  assert.equal(await exercise.getAttribute('aria-busy'),'true');
-  assert(await page.locator('#choices .answer').first().isDisabled());
+  assert.equal(await exercise.getAttribute('data-narration-pending'),'1');
+  assert(!(await page.locator('#choices .answer').first().isDisabled()));
   for(let i=0;i<3;i++){
-   await page.waitForFunction(()=>!document.getElementById('exercise').hasAttribute('aria-busy'));
+   // Answer immediately, even while the opening or next question is being spoken.
    const n=await page.locator('.count-apple').count();
    await page.locator('#choices [data-option="'+n+'"]').tap();
    assert.equal(await page.locator('#roundStars').textContent(),'★'.repeat(i+1)+'☆'.repeat(2-i));
@@ -801,6 +844,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  try{
   await autoPracticeFlow(browser,name);
   await nativeRecordingSmoke(browser,name);
+  await nativeAdventureAutoplay(browser,name);
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(speechStub,{recordings:installed,simulateRecordings:true});
@@ -848,378 +892,388 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   console.log('SCHOOL HIGHER LEVEL / ADAPTIVE REVIEW',name);
   assert.deepEqual(errors,[]);
   await page.goto(base+'skola.html');
-  await page.locator('#monsterRestaurant').tap();await page.waitForURL('**/skola-monstermat.html');
-  await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
-  assert(await page.locator('#start').isHidden());
-  await page.waitForFunction(()=>!document.getElementById('serve').disabled);
+  let view=page;
+  view=await openAdventure(page,'monsterRestaurant','skola-monstermat.html');
+  await view.locator('#music').tap();assert.equal(await view.locator('#music').getAttribute('aria-pressed'),'false');
+  assert(await view.locator('#start').isHidden());
+  await view.waitForFunction(()=>!document.getElementById('serve').disabled);
   const served=[];
   for(let i=0;i<5;i++){
-   const target=Number(await page.locator('#target').textContent());served.push(target);
-   await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#targetListen').tap();
-   await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-   assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
-   await page.locator('#listen').tap();
-   assert.equal(await page.locator('#plate .filled').count(),0);
-   await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Lägg maten på tallriken.'));
-   await page.locator('#serve').tap();assert.match(await page.locator('#feedback').textContent(),/Nästan/);
-   await page.locator('#add').tap();await page.locator('#undo').tap();
-   for(let j=0;j<target;j++)await page.locator('#add').tap();
-   assert.equal(await page.locator('#plate .filled').count(),target);
-   assert.equal(await page.locator('#plateCount').textContent(),'🔊 '+target);
-   await page.evaluate(()=>window.__schoolSpeech.length=0);
-   await page.locator('#plateCount').tap();
-   await page.waitForFunction(()=>window.__schoolSpeech.length>=1);
-   assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
-   await page.locator('#serve').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('happy')));
-   assert.equal(await page.locator('#trail .done').count(),i+1);
-   assert(await page.locator('#add').isDisabled());
-   assert(await page.locator('#next').isHidden());
-   if(i<4)await page.waitForFunction(()=>!document.getElementById('serve').disabled&&!document.getElementById('serve').hidden);
+   await settleAdventure(view);
+   const target=Number(await view.locator('#target').textContent());served.push(target);
+   await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#targetListen').tap();
+   await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+   assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
+   await view.locator('#listen').tap();
+   assert.equal(await view.locator('#plate .filled').count(),0);
+   await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Lägg maten på tallriken.'));
+   await view.locator('#serve').tap();assert.match(await view.locator('#feedback').textContent(),/Nästan/);
+   await view.locator('#add').tap();await view.locator('#undo').tap();
+   for(let j=0;j<target;j++)await view.locator('#add').tap();
+   assert.equal(await view.locator('#plate .filled').count(),target);
+   assert.equal(await view.locator('#plateCount').textContent(),'🔊 '+target);
+   await view.evaluate(()=>window.__schoolSpeech.length=0);
+   await view.locator('#plateCount').tap();
+   await view.waitForFunction(()=>window.__schoolSpeech.length>=1);
+   assert.equal(await view.evaluate(()=>window.__schoolSpeech.at(-1).text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
+   await view.locator('#serve').tap();assert(await view.locator('#scene').evaluate(el=>el.classList.contains('happy')));
+   assert.equal(await view.locator('#trail .done').count(),i+1);
+   assert(await view.locator('#add').isDisabled());
+   assert(await view.locator('#next').isHidden());
+   if(i<4)await view.waitForFunction(()=>!document.getElementById('serve').disabled&&!document.getElementById('serve').hidden);
   }
   assert.deepEqual(served.sort((a,b)=>a-b),[1,2,3,4,5]);
-  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
-  assert.equal(await page.locator('#plate .filled').count(),0);
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  await waitVisible(view.locator('#finish'));await view.locator('#again').tap();
+  assert.equal(await view.locator('#plate .filled').count(),0);
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   assert.equal(await page.locator('#monsterRestaurant').count(),1);
   console.log('SCHOOL MONSTER RESTAURANT / COUNT / RETRY / RETURN',name);
-  await page.locator('#numberTrain').tap();await page.waitForURL('**/skola-taltaget.html');
-  await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
-  assert(await page.locator('#start').isHidden());
-  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
-  assert(await page.locator('#next').isHidden());
+  view=await openAdventure(page,'numberTrain','skola-taltaget.html');
+  await view.locator('#music').tap();assert.equal(await view.locator('#music').getAttribute('aria-pressed'),'false');
+  assert(await view.locator('#start').isHidden());
+  await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+  assert(await view.locator('#next').isHidden());
   for(let i=0;i<5;i++){
-   await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
-   const wagons=await page.locator('#train .wagon .wagon-number').allTextContents(),gap=wagons.indexOf('?');
+   await settleAdventure(view);
+   await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+   const wagons=await view.locator('#train .wagon .wagon-number').allTextContents(),gap=wagons.indexOf('?');
    assert(gap>=0);assert.equal(wagons.length,3);
    const known=wagons.findIndex(x=>x!=='?'),target=Number(wagons[known])+gap-known;
-   assert(await page.evaluate(()=>window.__schoolSpeech.some(x=>x.text==='Hitta den saknade vagnen.')));
-   await page.locator('#train .wagon').nth(gap).tap();
-   assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'Vilket tal saknas?');
-   await page.locator('#train .wagon').nth(known).tap();
-   assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][Number(wagons[known])]);
-   await page.locator('#choices button:not([data-number="'+target+'"])').first().tap();
-   assert.match(await page.locator('#feedback').textContent(),/Nästan/);
-   assert.equal(await page.locator('#train .gap').count(),1);
-   await page.locator('#choices [data-number="'+target+'"]').tap();
-   assert.equal(await page.locator('#train .fixed .wagon-number').textContent(),String(target));
-   assert(await page.locator('#scene').evaluate(el=>el.classList.contains('depart')));
-   assert.equal(await page.locator('#trail .done').count(),i+1);
-   assert(await page.locator('#next').isHidden());
-   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+   assert(await view.evaluate(()=>window.__schoolSpeech.some(x=>x.text==='Hitta den saknade vagnen.')));
+   await view.locator('#train .wagon').nth(gap).tap();
+   assert.equal(await view.evaluate(()=>window.__schoolSpeech.at(-1).text),'Vilket tal saknas?');
+   await view.locator('#train .wagon').nth(known).tap();
+   assert.equal(await view.evaluate(()=>window.__schoolSpeech.at(-1).text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][Number(wagons[known])]);
+   await view.locator('#choices button:not([data-number="'+target+'"])').first().tap();
+   assert.match(await view.locator('#feedback').textContent(),/Nästan/);
+   assert.equal(await view.locator('#train .gap').count(),1);
+   await view.locator('#choices [data-number="'+target+'"]').tap();
+   assert.equal(await view.locator('#train .fixed .wagon-number').textContent(),String(target));
+   assert(await view.locator('#scene').evaluate(el=>el.classList.contains('depart')));
+   assert.equal(await view.locator('#trail .done').count(),i+1);
+   assert(await view.locator('#next').isHidden());
+   if(i<4)await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
-  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
-  assert.equal(await page.locator('#trail .done').count(),0);
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Train horizontal overflow');
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  await waitVisible(view.locator('#finish'));await view.locator('#again').tap();
+  assert.equal(await view.locator('#trail .done').count(),0);
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Train horizontal overflow');
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL NUMBER TRAIN / ORDER / RETRY / RETURN',name);
-  await page.locator('#letterMagic').tap();await page.waitForURL('**/skola-bokstavsmagi.html');
-  await page.locator('#music').tap();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'false');
-  assert(await page.locator('#start').isHidden());
-  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
-  assert(await page.locator('#next').isHidden());
+  view=await openAdventure(page,'letterMagic','skola-bokstavsmagi.html');
+  await view.locator('#music').tap();assert.equal(await view.locator('#music').getAttribute('aria-pressed'),'false');
+  assert(await view.locator('#start').isHidden());
+  await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+  assert(await view.locator('#next').isHidden());
   const magicLetters=[];
   for(let i=0;i<5;i++){
-   await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+   await settleAdventure(view);
+   await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
    const cues=Object.fromEntries(['A','O','M','S','L'].map(letter=>[expectedLetterCue(letter),letter]));
-   await page.waitForFunction(keys=>keys.includes(window.__schoolSpeech.at(-1)?.text),Object.keys(cues));
-   const nameSpoken=await page.evaluate(()=>window.__schoolSpeech.at(-1).text);
+   await view.waitForFunction(keys=>keys.includes(window.__schoolSpeech.at(-1)?.text),Object.keys(cues));
+   const nameSpoken=await view.evaluate(()=>window.__schoolSpeech.at(-1).text);
    const target=cues[nameSpoken];magicLetters.push(target);
     if(target==='M'){
-     assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.source),'phoneme-m');
-     await page.evaluate(()=>window.__schoolSpeech.length=0);
-     await page.locator('#listen').tap();
-     await page.waitForFunction(()=>window.__schoolSpeech.at(-1)?.source==='phoneme-m');
-     assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),'M.');
+     assert(['phoneme-m','phoneme-m-recording-stub'].includes(await view.evaluate(()=>window.__schoolSpeech.at(-1)?.source)));
+     await view.evaluate(()=>window.__schoolSpeech.length=0);
+     await view.locator('#listen').tap();
+     await view.waitForFunction(()=>['phoneme-m','phoneme-m-recording-stub'].includes(window.__schoolSpeech.at(-1)?.source));
+     assert.equal(await view.evaluate(()=>window.__schoolSpeech.at(-1)?.text),'M.');
     }
-   assert.equal(await page.locator('[data-crystal].awake').count(),i);
-   await page.locator('#choices button:not([data-letter="'+target+'"])').first().tap();
-   assert.match(await page.locator('#feedback').textContent(),/Prova igen/);
-   assert.equal(await page.locator('[data-crystal].awake').count(),i);
-   await page.locator('#choices button:not([data-letter="'+target+'"]):not(:disabled)').tap();
-   assert.equal(await page.locator('.hint-letter').textContent(),target);
-   await page.locator('#choices [data-letter="'+target+'"]').tap();
-   assert.equal(await page.locator('[data-crystal].awake').count(),i+1);
-   assert.equal(await page.locator('#trail .done').count(),i+1);
-   assert(await page.locator('#next').isHidden());
-   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+   assert.equal(await view.locator('[data-crystal].awake').count(),i);
+   await view.locator('#choices button:not([data-letter="'+target+'"])').first().tap();
+   assert.match(await view.locator('#feedback').textContent(),/Prova igen/);
+   assert.equal(await view.locator('[data-crystal].awake').count(),i);
+   await view.locator('#choices button:not([data-letter="'+target+'"]):not(:disabled)').tap();
+   assert.equal(await view.locator('.hint-letter').textContent(),target);
+   await view.locator('#choices [data-letter="'+target+'"]').tap();
+   assert.equal(await view.locator('[data-crystal].awake').count(),i+1);
+   assert.equal(await view.locator('#trail .done').count(),i+1);
+   assert(await view.locator('#next').isHidden());
+   if(i<4)await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
   assert.equal(new Set(magicLetters).size,5);
-  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
-  assert.equal(await page.locator('[data-crystal].awake').count(),0);
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Magic horizontal overflow');
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  await waitVisible(view.locator('#finish'));await view.locator('#again').tap();
+  assert.equal(await view.locator('[data-crystal].awake').count(),0);
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Magic horizontal overflow');
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL LETTER MAGIC / CRYSTALS / RETRY / RETURN',name);
-  await page.locator('#treasureHunt').tap();await page.waitForURL('**/skola-skattjakt.html');
-  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  assert(await page.locator('#start').isHidden());
-  await page.waitForFunction(()=>!document.getElementById('open').disabled);
+  view=await openAdventure(page,'treasureHunt','skola-skattjakt.html');
+  if(await view.locator('#music').getAttribute('aria-pressed')==='true')await view.locator('#music').tap();
+  assert(await view.locator('#start').isHidden());
+  await view.waitForFunction(()=>!document.getElementById('open').disabled);
   const treasureTargets=[];
   for(let i=0;i<5;i++){
-   const target=Number(await page.locator('#goal').textContent());treasureTargets.push(target);
+   await settleAdventure(view);
+   const target=Number(await view.locator('#goal').textContent());treasureTargets.push(target);
    for(const [id,n] of [['goalListen',target],['countListen',0]]){
-    await page.evaluate(id=>{window.__schoolSpeech.length=0;document.getElementById(id).classList.remove('number-hop');},id==='goalListen'?'goal':'count');await page.locator('#'+id).tap();
-    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-    assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]);
-    await page.waitForFunction(id=>document.getElementById(id).classList.contains('number-hop'),id==='goalListen'?'goal':'count');
+    await view.evaluate(id=>{window.__schoolSpeech.length=0;document.getElementById(id).classList.remove('number-hop');},id==='goalListen'?'goal':'count');await view.locator('#'+id).tap();
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]);
+    await view.waitForFunction(id=>document.getElementById(id).classList.contains('number-hop'),id==='goalListen'?'goal':'count');
    }
-   await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Du behöver/);
-   await page.waitForFunction(()=>!document.getElementById('open').disabled);
+   await view.locator('#open').tap();assert.match(await view.locator('#feedback').textContent(),/Du behöver/);
+   await view.waitForFunction(()=>!document.getElementById('open').disabled);
    for(let j=0;j<target+1;j++){
-    await page.evaluate(()=>window.__schoolSpeech.length=0);
-    await page.locator('#coins button:not(:disabled)').first().tap();
+    await view.evaluate(()=>window.__schoolSpeech.length=0);
+    await view.locator('#coins button:not(:disabled)').first().tap();
     const expected=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.'][j+1];
-    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-    assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),expected);
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),expected);
    }
-   await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Lägg tillbaka/);
-   await page.waitForFunction(()=>!document.getElementById('open').disabled);
-   await page.locator('#undo').tap();assert.equal(Number(await page.locator('#count').textContent()),target);
-   await page.locator('#open').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('open')));
-   assert(await page.locator('#next').isHidden());
-   if(i<4)await page.waitForFunction(()=>!document.getElementById('open').disabled);
+   await view.locator('#open').tap();assert.match(await view.locator('#feedback').textContent(),/Lägg tillbaka/);
+   await view.waitForFunction(()=>!document.getElementById('open').disabled);
+   await view.locator('#undo').tap();assert.equal(Number(await view.locator('#count').textContent()),target);
+   await view.locator('#open').tap();assert(await view.locator('#scene').evaluate(el=>el.classList.contains('open')));
+   assert(await view.locator('#next').isHidden());
+   if(i<4)await view.waitForFunction(()=>!document.getElementById('open').disabled);
   }
-  assert.equal(new Set(treasureTargets).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
-  assert.equal(await page.locator('#count').textContent(),'0');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Treasure horizontal overflow');
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert.equal(new Set(treasureTargets).size,5);await waitVisible(view.locator('#finish'));await view.locator('#again').tap();
+  assert.equal(await view.locator('#count').textContent(),'0');assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Treasure horizontal overflow');
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   console.log('SCHOOL TREASURE / COUNT / UNDO / RETURN',name);
-  await page.locator('#monsterRescue').tap();await page.waitForURL('**/skola-monsterraddning.html');
-  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  assert(await page.locator('#start').isHidden());
-  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+  view=await openAdventure(page,'monsterRescue','skola-monsterraddning.html');
+  if(await view.locator('#music').getAttribute('aria-pressed')==='true')await view.locator('#music').tap();
+  assert(await view.locator('#start').isHidden());
+  await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   for(let i=0;i<5;i++){
-   const missing=await page.locator('#bridge .gap').count();
-   const existing=await page.locator('#bridge .filled').count();
-   assert.equal(Number(await page.locator('#total').textContent()),existing+missing);
-   assert.equal(Number(await page.locator('#base').textContent()),existing);
+   await settleAdventure(view);
+   const missing=await view.locator('#bridge .gap').count();
+   const existing=await view.locator('#bridge .filled').count();
+   assert.equal(Number(await view.locator('#total').textContent()),existing+missing);
+   assert.equal(Number(await view.locator('#base').textContent()),existing);
    for(const [id,n] of [['baseListen',existing],['totalListen',existing+missing],['gapCount',0]]){
-    await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#'+id).tap();
-    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-    assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][n]);
+    await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#'+id).tap();
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][n]);
    }
-   await page.locator('#bridge .gap').first().tap();
-   await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#gapCount').tap();
-   await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-   assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),'Ett.');
-   await page.locator('#choices button:not([data-amount="'+missing+'"])').first().tap();
-   assert.equal(await page.locator('#bridge .gap').count(),missing);
-   await page.locator('#choices button:not([data-amount="'+missing+'"]):not(:disabled)').tap();
-   assert.equal(await page.locator('#choices .hint').getAttribute('data-amount'),String(missing));
-   await page.locator('#choices [data-amount="'+missing+'"]').tap();
-   assert.equal(await page.locator('#bridge .gap').count(),0);
-   assert.equal(await page.locator('#bridge .filled').count(),existing+missing);
-   assert(await page.locator('#scene').evaluate(el=>el.classList.contains('rescued')));
-   assert(await page.locator('#next').isHidden());
-   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+   await view.locator('#bridge .gap').first().tap();
+   await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#gapCount').tap();
+   await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+   assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),'Ett.');
+   await view.locator('#choices button:not([data-amount="'+missing+'"])').first().tap();
+   assert.equal(await view.locator('#bridge .gap').count(),missing);
+   await view.locator('#choices button:not([data-amount="'+missing+'"]):not(:disabled)').tap();
+   assert.equal(await view.locator('#choices .hint').getAttribute('data-amount'),String(missing));
+   await view.locator('#choices [data-amount="'+missing+'"]').tap();
+   assert.equal(await view.locator('#bridge .gap').count(),0);
+   assert.equal(await view.locator('#bridge .filled').count(),existing+missing);
+   assert(await view.locator('#scene').evaluate(el=>el.classList.contains('rescued')));
+   assert(await view.locator('#next').isHidden());
+   if(i<4)await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
-  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
-  assert(await page.locator('#bridge .gap').count()>0);
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Rescue horizontal overflow');
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  await waitVisible(view.locator('#finish'));await view.locator('#again').tap();
+  assert(await view.locator('#bridge .gap').count()>0);
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Rescue horizontal overflow');
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL MONSTER RESCUE / BRIDGES / RETRY / RETURN',name);
-  await page.locator('#monsterPost').tap();await page.waitForURL('**/skola-monsterpost.html');
-  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  assert(await page.locator('#start').isHidden());
-  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+  view=await openAdventure(page,'monsterPost','skola-monsterpost.html');
+  if(await view.locator('#music').getAttribute('aria-pressed')==='true')await view.locator('#music').tap();
+  assert(await view.locator('#start').isHidden());
+  await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   const postLetters=[];
   for(let i=0;i<5;i++){
-   const letter=await page.locator('#letter').textContent();postLetters.push(letter);
-   const words=await page.locator('#choices button').evaluateAll(bs=>bs.map(b=>b.dataset.word));
+   await settleAdventure(view);
+   const letter=await view.locator('#letter').textContent();postLetters.push(letter);
+   const words=await view.locator('#choices button').evaluateAll(bs=>bs.map(b=>b.dataset.word));
    const target=words.find(w=>w[0].toUpperCase()===letter);
    assert(target);assert.equal(words.filter(w=>w[0].toUpperCase()===letter).length,1);
-   assert(await page.locator('#deliver').isDisabled());assert(await page.locator('#compare').isDisabled());
+   assert(await view.locator('#deliver').isDisabled());assert(await view.locator('#compare').isDisabled());
    for(const wrong of words.filter(w=>w!==target)){
-    await page.locator('#choices [data-word="'+wrong+'"]').tap();
-    assert.equal(await page.locator('#choices [data-word="'+wrong+'"]').getAttribute('aria-pressed'),'true');
-    await page.locator('#compare').tap();assert.equal(await page.locator('#selectedInitial').textContent(),wrong[0].toUpperCase());assert.equal(await page.locator('#addressInitial').textContent(),letter);assert.equal(await page.locator('#comparison').getAttribute('aria-label'),'Olika bokstäver');
-    await page.locator('#deliver').tap();assert.match(await page.locator('#feedback').textContent(),/Prova igen/);
-    assert(await page.locator('#deliver').isDisabled());
+    await view.locator('#choices [data-word="'+wrong+'"]').tap();
+    assert.equal(await view.locator('#choices [data-word="'+wrong+'"]').getAttribute('aria-pressed'),'true');
+    await view.locator('#compare').tap();assert.equal(await view.locator('#selectedInitial').textContent(),wrong[0].toUpperCase());assert.equal(await view.locator('#addressInitial').textContent(),letter);assert.equal(await view.locator('#comparison').getAttribute('aria-label'),'Olika bokstäver');
+    await view.locator('#deliver').tap();assert.match(await view.locator('#feedback').textContent(),/Prova igen/);
+    assert(await view.locator('#deliver').isDisabled());
    }
-   assert.equal(await page.locator('#choices .hint').getAttribute('data-word'),target);
-   await page.locator('#choices [data-word="'+target+'"]').tap();await page.locator('#compare').tap();assert.equal(await page.locator('#comparison').getAttribute('aria-label'),'Samma bokstav');await page.locator('#deliver').tap();
-   assert(await page.locator('#scene').evaluate(el=>el.classList.contains('delivered')));
-   assert(await page.locator('#next').isHidden());
-   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+   assert.equal(await view.locator('#choices .hint').getAttribute('data-word'),target);
+   await view.locator('#choices [data-word="'+target+'"]').tap();await view.locator('#compare').tap();assert.equal(await view.locator('#comparison').getAttribute('aria-label'),'Samma bokstav');await view.locator('#deliver').tap();
+   assert(await view.locator('#scene').evaluate(el=>el.classList.contains('delivered')));
+   assert(await view.locator('#next').isHidden());
+   if(i<4)await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
-  assert.equal(new Set(postLetters).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
-  assert(await page.locator('#deliver').isDisabled());
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Post horizontal overflow');
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert.equal(new Set(postLetters).size,5);await waitVisible(view.locator('#finish'));await view.locator('#again').tap();
+  assert(await view.locator('#deliver').isDisabled());
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Post horizontal overflow');
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL MONSTER POST / LISTEN / DELIVER / RETURN',name);
-  await page.locator('#lightPark').tap();await page.waitForURL('**/skola-ljusparken.html');
-  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  assert(await page.locator('#start').isHidden());
-  await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+  view=await openAdventure(page,'lightPark','skola-ljusparken.html');
+  if(await view.locator('#music').getAttribute('aria-pressed')==='true')await view.locator('#music').tap();
+  assert(await view.locator('#start').isHidden());
+  await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   for(let i=0;i<5;i++){
-   const labels=await page.locator('#pattern .symbol:not(.gap)').evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-label')));
+   await settleAdventure(view);
+   const labels=await view.locator('#pattern .symbol:not(.gap)').evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-label')));
    assert.deepEqual(labels.slice(0,labels.length/2),labels.slice(labels.length/2));
-   assert.equal(await page.locator('#repeatGroup').getAttribute('aria-pressed'),'false');
-   await page.locator('#repeatGroup').tap();
-   assert.equal(await page.locator('#repeatGroup').getAttribute('aria-pressed'),'true');
-   assert.equal(await page.locator('#pattern.grouped .pattern-group').count(),3);
-   assert.deepEqual(await page.locator('.pattern-group').nth(0).locator('.symbol').allTextContents(),await page.locator('.pattern-group').nth(1).locator('.symbol').allTextContents());
-   assert.equal(await page.locator('#pattern .gap').count(),1);
-   const target=labels[0];assert.equal(await page.locator('[data-lantern].lit').count(),i);
-   await page.locator('#choices button:not([aria-label="'+target+'"])').first().tap();
-   await page.locator('#choices button:not([aria-label="'+target+'"]):not(:disabled)').tap();
-   assert.equal(await page.locator('#choices .hint').getAttribute('aria-label'),target);
-   await page.locator('#choices [aria-label="'+target+'"]').tap();
-   assert.equal(await page.locator('#pattern .gap').count(),0);
-   assert.equal(await page.locator('#pattern .symbol').last().getAttribute('aria-label'),target);
-   assert.equal(await page.locator('[data-lantern].lit').count(),i+1);
-   assert(await page.locator('#next').isHidden());
-   if(i<4)await page.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
+   assert.equal(await view.locator('#repeatGroup').getAttribute('aria-pressed'),'false');
+   await view.locator('#repeatGroup').tap();
+   assert.equal(await view.locator('#repeatGroup').getAttribute('aria-pressed'),'true');
+   assert.equal(await view.locator('#pattern.grouped .pattern-group').count(),3);
+   assert.deepEqual(await view.locator('.pattern-group').nth(0).locator('.symbol').allTextContents(),await view.locator('.pattern-group').nth(1).locator('.symbol').allTextContents());
+   assert.equal(await view.locator('#pattern .gap').count(),1);
+   const target=labels[0];assert.equal(await view.locator('[data-lantern].lit').count(),i);
+   await view.locator('#choices button:not([aria-label="'+target+'"])').first().tap();
+   await view.locator('#choices button:not([aria-label="'+target+'"]):not(:disabled)').tap();
+   assert.equal(await view.locator('#choices .hint').getAttribute('aria-label'),target);
+   await view.locator('#choices [aria-label="'+target+'"]').tap();
+   assert.equal(await view.locator('#pattern .gap').count(),0);
+   assert.equal(await view.locator('#pattern .symbol').last().getAttribute('aria-label'),target);
+   assert.equal(await view.locator('[data-lantern].lit').count(),i+1);
+   assert(await view.locator('#next').isHidden());
+   if(i<4)await view.waitForFunction(()=>!!document.querySelector('#choices button:not(:disabled)'));
   }
-  await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
-  assert.equal(await page.locator('[data-lantern].lit').count(),0);
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Light park horizontal overflow');
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  await waitVisible(view.locator('#finish'));await view.locator('#again').tap();
+  assert.equal(await view.locator('[data-lantern].lit').count(),0);
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Light park horizontal overflow');
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL LIGHT PARK / PATTERNS / LANTERNS / RETURN',name);
-  await page.locator('#pearlDivers').tap();await page.waitForURL('**/skola-parldykarna.html');
-  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  assert(await page.locator('#start').isHidden());
-  await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
+  view=await openAdventure(page,'pearlDivers','skola-parldykarna.html');
+  if(await view.locator('#music').getAttribute('aria-pressed')==='true')await view.locator('#music').tap();
+  assert(await view.locator('#start').isHidden());
+  await view.waitForFunction(()=>!document.getElementById('goalListen').disabled);
   const diveTargets=[];
   const divePath=(start,goal,blocked)=>{const queue=[[start]],seen=new Set([start]);while(queue.length){const p=queue.shift(),last=p.at(-1);if(last===goal)return p.slice(1);for(let n=0;n<20;n++){if(Math.abs(n%5-last%5)+Math.abs(Math.floor(n/5)-Math.floor(last/5))===1&&!blocked.includes(n)&&!seen.has(n)){seen.add(n);queue.push([...p,n]);}}}throw Error('Unreachable dive cell');};
   for(let i=0;i<5;i++){
-   const target=Number(await page.locator('#goal').textContent());diveTargets.push(target);
+   await settleAdventure(view);
+   const target=Number(await view.locator('#goal').textContent());diveTargets.push(target);
    for(const [id,n] of [['goalListen',target],['countListen',0]]){
-    await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#'+id).tap();
-    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-    assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]);
+    await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#'+id).tap();
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]);
    }
-   assert.equal(await page.locator('#count').textContent(),'0');
-   const blocked=await page.locator('#board .reef').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
-   await page.locator('#hint').tap();
-   assert.equal(await page.locator('#board .hint-cell').count(),1);
-   const suggested=Number(await page.locator('#board .hint-cell').getAttribute('data-cell'));
+   assert.equal(await view.locator('#count').textContent(),'0');
+   const blocked=await view.locator('#board .reef').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
+   await view.locator('#hint').tap();
+   assert.equal(await view.locator('#board .hint-cell').count(),1);
+   const suggested=Number(await view.locator('#board .hint-cell').getAttribute('data-cell'));
    assert([10,16].includes(suggested)&&!blocked.includes(suggested));
-   assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
-   assert.equal(await page.locator('#count').textContent(),'0');
-   assert.match(await page.locator('#hintNote').textContent(),/Simma/);
-   await page.locator('[data-dir="right"]').tap();assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'16');
-   await page.locator('[data-dir="left"]').tap();assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
-   await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
-   while(Number(await page.locator('#count').textContent())<target){
-    const from=Number(await page.locator('#board .here').getAttribute('data-cell'));
-    const pearls=await page.locator('#board .pearl').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
+   assert.equal(await view.locator('#board .here').getAttribute('data-cell'),'15');
+   assert.equal(await view.locator('#count').textContent(),'0');
+   assert.match(await view.locator('#hintNote').textContent(),/Simma/);
+   await view.locator('[data-dir="right"]').tap();assert.equal(await view.locator('#board .here').getAttribute('data-cell'),'16');
+   await view.locator('[data-dir="left"]').tap();assert.equal(await view.locator('#board .here').getAttribute('data-cell'),'15');
+   await view.waitForFunction(()=>!document.getElementById('goalListen').disabled);
+   while(Number(await view.locator('#count').textContent())<target){
+    const from=Number(await view.locator('#board .here').getAttribute('data-cell'));
+    const pearls=await view.locator('#board .pearl').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
     assert(pearls.length>0);
     for(const n of divePath(from,pearls[0],blocked)){
-     if(Number(await page.locator('#count').textContent())===target)break;
-     const beforeCount=Number(await page.locator('#count').textContent());
-     await page.evaluate(()=>window.__schoolSpeech.length=0);
-     await page.locator('#board [data-cell="'+n+'"]').tap();
-     const afterCount=Number(await page.locator('#count').textContent());
+     if(Number(await view.locator('#count').textContent())===target)break;
+     const beforeCount=Number(await view.locator('#count').textContent());
+     await view.evaluate(()=>window.__schoolSpeech.length=0);
+     await view.locator('#board [data-cell="'+n+'"]').tap();
+     const afterCount=Number(await view.locator('#count').textContent());
      if(afterCount>beforeCount){
-      await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-      assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][afterCount]);
+      await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+      assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][afterCount]);
      }
     }
    }
-   assert.equal(Number(await page.locator('#count').textContent()),target);
-   const from=Number(await page.locator('#board .here').getAttribute('data-cell'));
-   await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
-   await page.locator('#hint').tap();
-   const returnHint=Number(await page.locator('#board .hint-cell').getAttribute('data-cell'));
+   assert.equal(Number(await view.locator('#count').textContent()),target);
+   const from=Number(await view.locator('#board .here').getAttribute('data-cell'));
+   await view.waitForFunction(()=>!document.getElementById('goalListen').disabled);
+   await view.locator('#hint').tap();
+   const returnHint=Number(await view.locator('#board .hint-cell').getAttribute('data-cell'));
    assert.equal(divePath(returnHint,15,blocked).length,divePath(from,15,blocked).length-1);
-   for(const n of divePath(from,15,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
-   assert(await page.locator('#hint').isDisabled());
-   assert(await page.locator('#next').isHidden());assert.equal(await page.locator('#board .here').getAttribute('data-cell'),'15');
-   assert.equal(Number(await page.locator('#count').textContent()),target);
-   if(i<4)await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
+   for(const n of divePath(from,15,blocked))await view.locator('#board [data-cell="'+n+'"]').tap();
+   assert(await view.locator('#hint').isDisabled());
+   assert(await view.locator('#next').isHidden());assert.equal(await view.locator('#board .here').getAttribute('data-cell'),'15');
+   assert.equal(Number(await view.locator('#count').textContent()),target);
+   if(i<4)await view.waitForFunction(()=>!document.getElementById('goalListen').disabled);
   }
-  assert.equal(new Set(diveTargets).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
-  assert.equal(await page.locator('#count').textContent(),'0');
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Pearl divers horizontal overflow');
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert.equal(new Set(diveTargets).size,5);await waitVisible(view.locator('#finish'));await view.locator('#again').tap();
+  assert.equal(await view.locator('#count').textContent(),'0');
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Pearl divers horizontal overflow');
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure menu horizontal overflow');
   console.log('SCHOOL PEARL DIVERS / MOVEMENT / COUNT / RETURN',name);
-  await page.locator('#letterForest').tap();await page.waitForURL('**/skola-bokstavsskogen.html');
-  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  assert(await page.locator('#start').isHidden());
-  await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
+  view=await openAdventure(page,'letterForest','skola-bokstavsskogen.html');
+  if(await view.locator('#music').getAttribute('aria-pressed')==='true')await view.locator('#music').tap();
+  assert(await view.locator('#start').isHidden());
+  await view.waitForFunction(()=>!document.getElementById('goalListen').disabled);
   const forestLetters=[];
   for(let i=0;i<5;i++){
-   const target=await page.locator('#goal').textContent();forestLetters.push(target);
-   const blocked=await page.locator('#board .tree').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
-   const tiles=await page.locator('#board [data-letter]').evaluateAll(bs=>bs.map(b=>({id:b.dataset.letter,pos:Number(b.dataset.cell)})));
-   assert.equal(tiles.length,3);assert.equal(await page.locator('#carry').textContent(),'–');
-   assert(await page.locator('#carryListen').isDisabled());
-   await page.evaluate(()=>window.__schoolSpeech.length=0);
-   await page.locator('#goalListen').tap();
-   await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+   await settleAdventure(view);
+   const target=await view.locator('#goal').textContent();forestLetters.push(target);
+   const blocked=await view.locator('#board .tree').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
+   const tiles=await view.locator('#board [data-letter]').evaluateAll(bs=>bs.map(b=>({id:b.dataset.letter,pos:Number(b.dataset.cell)})));
+   assert.equal(tiles.length,3);assert.equal(await view.locator('#carry').textContent(),'–');
+   assert(await view.locator('#carryListen').isDisabled());
+   await view.evaluate(()=>window.__schoolSpeech.length=0);
+   await view.locator('#goalListen').tap();
+   await view.waitForFunction(()=>window.__schoolSpeech.length>0);
    const forestSound=expectedLetterCue(target);
-   assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),forestSound.toLowerCase());
+   assert.equal((await view.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),forestSound.toLowerCase());
    for(const tile of [tiles.find(x=>x.id!==target),tiles.find(x=>x.id===target)]){
-    for(const n of divePath(15,tile.pos,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
-    assert.equal(await page.locator('#carry').textContent(),'–');
-    await page.locator('#action').tap();assert.equal(await page.locator('#carry').textContent(),tile.id);
-    assert(!(await page.locator('#carryListen').isDisabled()));
-    await page.evaluate(()=>window.__schoolSpeech.length=0);
-    await page.locator('#carryListen').tap();
-    await page.waitForFunction(()=>window.__schoolSpeech.length>0);
-    assert.equal((await page.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),expectedLetterCue(tile.id).toLowerCase());
-    for(const n of divePath(tile.pos,15,blocked))await page.locator('#board [data-cell="'+n+'"]').tap();
-    assert.equal(await page.locator('#carry').textContent(),tile.id);
-    await page.locator('#action').tap();
-    if(tile.id!==target){assert.equal(await page.locator('#carry').textContent(),'–');assert(await page.locator('#next').isHidden());}
-    else {assert(await page.locator('#next').isHidden());assert(await page.locator('#play').evaluate(el=>el.classList.contains('delivered')));}
+    for(const n of divePath(15,tile.pos,blocked))await view.locator('#board [data-cell="'+n+'"]').tap();
+    assert.equal(await view.locator('#carry').textContent(),'–');
+    await view.locator('#action').tap();assert.equal(await view.locator('#carry').textContent(),tile.id);
+    assert(!(await view.locator('#carryListen').isDisabled()));
+    await view.evaluate(()=>window.__schoolSpeech.length=0);
+    await view.locator('#carryListen').tap();
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal((await view.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),expectedLetterCue(tile.id).toLowerCase());
+    for(const n of divePath(tile.pos,15,blocked))await view.locator('#board [data-cell="'+n+'"]').tap();
+    assert.equal(await view.locator('#carry').textContent(),tile.id);
+    await view.locator('#action').tap();
+    if(tile.id!==target){assert.equal(await view.locator('#carry').textContent(),'–');assert(await view.locator('#next').isHidden());}
+    else {assert(await view.locator('#next').isHidden());assert(await view.locator('#play').evaluate(el=>el.classList.contains('delivered')));}
    }
-   if(i<4)await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
+   if(i<4)await view.waitForFunction(()=>!document.getElementById('goalListen').disabled);
   }
-  assert.equal(new Set(forestLetters).size,5);await waitVisible(page.locator('#finish'));await page.locator('#again').tap();
-  assert.equal(await page.locator('#carry').textContent(),'–');
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Letter forest horizontal overflow');
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert.equal(new Set(forestLetters).size,5);await waitVisible(view.locator('#finish'));await view.locator('#again').tap();
+  assert.equal(await view.locator('#carry').textContent(),'–');
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Letter forest horizontal overflow');
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   console.log('SCHOOL LETTER FOREST / PICKUP / DELIVERY / RETURN',name);
-  await page.locator('#numberFactory').tap();await page.waitForURL('**/skola-talfabriken.html');
-  if(await page.locator('#music').getAttribute('aria-pressed')==='true')await page.locator('#music').tap();
-  const factoryDigit=n=>page.locator('#digits button').nth(n);
-  await page.waitForFunction(()=>!!document.querySelector('#digits button:not(:disabled)'));
+  view=await openAdventure(page,'numberFactory','skola-talfabriken.html');
+  if(await view.locator('#music').getAttribute('aria-pressed')==='true')await view.locator('#music').tap();
+  const factoryDigit=n=>view.locator('#digits button').nth(n);
+  await view.waitForFunction(()=>!!document.querySelector('#digits button:not(:disabled)'));
   await factoryDigit(2).tap();await factoryDigit(4).tap();
-  assert.equal(await page.locator('#word').textContent(),'tjugofyra');
-  await page.evaluate(()=>window.__schoolSpeech.length=0);
-  await page.locator('#say').tap();
-  await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.toLowerCase()==='tjugofyra.'));
-  assert.equal(await page.locator('#tens .rod').count(),2);assert.equal(await page.locator('#ones .unit').count(),4);
-  assert.equal(await page.locator('#tens .rod b').count(),20);
-  assert.equal(await page.locator('#placeTotal').textContent(),'20 + 4 = 24');
-  await page.evaluate(()=>window.__schoolSpeech.length=0);
-  await page.locator('#tens').tap();
-  await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.toLowerCase()==='tjugo.'));
-  await page.locator('#swap').tap();
-  assert.equal(await page.locator('#placeTotal').textContent(),'40 + 2 = 42');
-  await page.locator('#swap').tap();
-  await page.locator('#swap').tap();assert.equal(await page.locator('#word').textContent(),'fyrtiotvå');
-  await page.locator('#clear').tap();assert.equal(await page.locator('#word').textContent(),'');
-  assert(await page.locator('#tens').isDisabled());assert(await page.locator('#explainPlace').isDisabled());
-  await factoryDigit(0).tap();await factoryDigit(9).tap();assert.equal(await page.locator('#placeTotal').textContent(),'0 + 9 = 9');
-  assert.equal(await page.locator('#tens .rod b').count(),0);assert.equal(await page.locator('#ones .unit').count(),9);
-  await page.locator('#clear').tap();
-  await page.locator('#mission').tap();await page.locator('#hint').tap();
-  const code=(await page.locator('#request').textContent()).match(/\d{2}/)[0];
+  assert.equal(await view.locator('#word').textContent(),'tjugofyra');
+  await view.evaluate(()=>window.__schoolSpeech.length=0);
+  await view.locator('#say').tap();
+  await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.toLowerCase()==='tjugofyra.'));
+  assert.equal(await view.locator('#tens .rod').count(),2);assert.equal(await view.locator('#ones .unit').count(),4);
+  assert.equal(await view.locator('#tens .rod b').count(),20);
+  assert.equal(await view.locator('#placeTotal').textContent(),'20 + 4 = 24');
+  await view.evaluate(()=>window.__schoolSpeech.length=0);
+  await view.locator('#tens').tap();
+  await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.toLowerCase()==='tjugo.'));
+  await view.locator('#swap').tap();
+  assert.equal(await view.locator('#placeTotal').textContent(),'40 + 2 = 42');
+  await view.locator('#swap').tap();
+  await view.locator('#swap').tap();assert.equal(await view.locator('#word').textContent(),'fyrtiotvå');
+  await view.locator('#clear').tap();assert.equal(await view.locator('#word').textContent(),'');
+  assert(await view.locator('#tens').isDisabled());assert(await view.locator('#explainPlace').isDisabled());
+  await factoryDigit(0).tap();await factoryDigit(9).tap();assert.equal(await view.locator('#placeTotal').textContent(),'0 + 9 = 9');
+  assert.equal(await view.locator('#tens .rod b').count(),0);assert.equal(await view.locator('#ones .unit').count(),9);
+  await view.locator('#clear').tap();
+  await view.locator('#mission').tap();await view.locator('#hint').tap();
+  const code=(await view.locator('#request').textContent()).match(/\d{2}/)[0];
   await factoryDigit(Number(code[0])).tap();await factoryDigit((Number(code[1])+1)%10).tap();
-  await page.locator('#send').tap();
-  assert(await page.locator('#left').evaluate(e=>e.classList.contains('correct-place')));
-  assert(await page.locator('#right').evaluate(e=>e.classList.contains('repair-place')));
-  assert.equal(await page.locator('#right').getAttribute('aria-pressed'),'true');
-  assert.match(await page.locator('#feedback').textContent(),/höger/);
+  await view.locator('#send').tap();
+  assert(await view.locator('#left').evaluate(e=>e.classList.contains('correct-place')));
+  assert(await view.locator('#right').evaluate(e=>e.classList.contains('repair-place')));
+  assert.equal(await view.locator('#right').getAttribute('aria-pressed'),'true');
+  assert.match(await view.locator('#feedback').textContent(),/höger/);
   await factoryDigit(Number(code[1])).tap();
-  assert.equal(await page.locator('#left').textContent(),code[0]);
-  assert.equal(await page.locator('#right').textContent(),code[1]);
-  assert.equal(await page.locator('.repair-place').count(),0);
-  await page.locator('#send').tap();assert(await page.locator('#next').isHidden());
-  assert.equal(await page.locator('#stars').textContent(),'⭐☆☆☆☆');
-  await page.waitForFunction(()=>!!document.querySelector('#digits button:not(:disabled)')&&document.getElementById('word').textContent==='');
-  assert.equal(await page.locator('#stars').textContent(),'⭐☆☆☆☆');
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Number factory horizontal overflow');
-  assert.equal(await page.locator('#word').evaluate(e=>getComputedStyle(e).userSelect||getComputedStyle(e).webkitUserSelect),'none');
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  assert.equal(await view.locator('#left').textContent(),code[0]);
+  assert.equal(await view.locator('#right').textContent(),code[1]);
+  assert.equal(await view.locator('.repair-place').count(),0);
+  await view.locator('#send').tap();assert(await view.locator('#next').isHidden());
+  assert.equal(await view.locator('#stars').textContent(),'⭐☆☆☆☆');
+  await view.waitForFunction(()=>!!document.querySelector('#digits button:not(:disabled)')&&document.getElementById('word').textContent==='');
+  assert.equal(await view.locator('#stars').textContent(),'⭐☆☆☆☆');
+  assert(await view.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Number factory horizontal overflow');
+  assert.equal(await view.locator('#word').evaluate(e=>getComputedStyle(e).userSelect||getComputedStyle(e).webkitUserSelect),'none');
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   console.log('SCHOOL NUMBER FACTORY / COMBINE / SWAP / ROBOT / RETURN',name);
   assert.equal(await page.locator('#adventures .adventure-group').count(),4);
   const adventureLinks=await page.locator('#adventures .adventure-feature').evaluateAll(as=>as.map(a=>a.href));
@@ -1235,9 +1289,9 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await page.locator('#adventureListen').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.includes('Välj ett äventyr')));
-  await page.locator('#adventureSurprise').tap();
-  await page.waitForURL(url=>adventureLinks.includes(url.href));
-  await page.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));
+  view=await openAdventure(page,'adventureSurprise');
+  assert(adventureLinks.includes(view.url()));
+  await view.locator('a[href="./skola.html"]').tap();await waitVisible(page.locator('#countStart'));view=page;
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Grouped menu horizontal overflow');
   console.log('SCHOOL GROUPED ADVENTURES / SPOKEN MENU / SURPRISE',name);
   const activity=await page.evaluate(async()=>{
