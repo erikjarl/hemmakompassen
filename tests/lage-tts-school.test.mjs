@@ -120,7 +120,7 @@ test('Treasure and pearl collection reuse standalone number recordings without c
   assert.equal(api.recordingFor(n+'.'),'./school-audio/number-'+n+'.wav');
  }
  assert.equal((coin.match(/coinCountSpeech\(s\.picked\.length\)/g)||[]).length,3); // pick, undo and replay
- assert.ok(coin.includes("$('countListen').addEventListener('click',()=>{if(s&&s.round<5)say(coinCountSpeech(s.picked.length));})"));
+ assert.ok(coin.includes("$('countListen').addEventListener('click',()=>{if(!pending&&s&&s.round<5){say(coinCountSpeech(s.picked.length),()=>hopNumber('count'));}})"));
  assert.ok(pearl.includes('pearlCountSpeech(s.picked.length,full())'));
 });
 
@@ -222,4 +222,17 @@ test('New fixed instruction batch is exactly the nine live phrases and contains 
  const batch=selectBatch("forest-here,forest-give,forest-delivered,forest-carry,forest-retry,park-repeat-group,pearl-delivered,pearl-all-home,factory-rules");
  assert.equal(batch.length,7);assert.equal(new Set(batch.map(e=>e[1])).size,7);assert.ok(batch.every(([id])=>!['forest-give','forest-delivered'].includes(id)));
  assert.equal(schoolBatchRequest(batch).input[0].content[0].text,batch.map(e=>e[1]).join('\n'));
+});
+
+
+test('Train actual task sequences and treasure/pearl progress prompts have recorded segments',()=>{
+ const window={};new Function('window',readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'))(window);
+ const audio=window.LageSchoolAudio,get=name=>readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
+ const extract=(html,names)=>new Function(html.split('\n').filter(l=>names.some(n=>l.startsWith('function '+n+'('))).join('\n')+';return {'+names.join(',')+'}')();
+ const train=extract(get('taltaget'),['shuffle','newRun','sequenceSpeech','wagonSpeech']);
+ const coin=extract(get('skattjakt'),['treasureGoalSpeech']);const pearl=extract(get('parldykarna'),['diveGoalSpeech']);
+ let checked=0;function cover(t){checked++;if(audio.recordingFor(t))return;for(const x of audio.speechSegments(t))assert.ok(x==='[[phoneme-m]]'||audio.recordingFor(x)||audio.phonemeRecording(x),t+' / '+x);}
+ for(let i=1;i<=5;i++){cover(coin.treasureGoalSpeech(i));cover('Rätt antal mynt. ... '+i+'. ... Kistan öppnas!');cover('Bra! Antal pärlor levererade. ... '+i+'. ... Alla är i ubåten!');for(let j=0;j<i;j++)cover(pearl.diveGoalSpeech(i,j));}
+ for(const t of train.newRun(()=>.3).tasks){cover('Hitta den saknade vagnen. ... '+train.sequenceSpeech(t));cover('Bra! ... '+train.sequenceSpeech(t,true)+' ... Tåget kan åka!');for(const reveal of [false,true]){cover('Räkna i ordning: ... '+train.sequenceSpeech(t,reveal));for(let i=0;i<3;i++)cover(train.wagonSpeech(t,i,reveal));}}
+ assert.equal(checked,80);
 });
