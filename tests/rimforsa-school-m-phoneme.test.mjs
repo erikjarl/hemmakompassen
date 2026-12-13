@@ -810,9 +810,9 @@ test('Monsterpost narration overlaps delivery animation with safe reduced motion
 test('Light park grouped examples have a protected, repeatable narration with visible-only cue',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
  assert.ok(html.includes("if(grouped)playPhase('Samma grupp två gånger."));
- const block=html.split('\n').filter(l=>/^function (playPhase|replayPhase|groupCue|symbolCue)\(/.test(l)).join('\n');
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|groupCue|symbolCue)\(/.test(l)).join('\n');
  let cb,start,timer,unlocked=0,cues=0;const node={querySelectorAll(sel){assert.equal(sel,'.pattern-group:not(:last-child) .symbol:not(.gap)');return [{isConnected:true,offsetWidth:5,classList:{remove(){},add(){cues++;}}},{isConnected:false,classList:{add(){assert.fail('detached symbol');}}}];}},s={round:0};
- const api=runInNewContext('let grouped=true,pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,groupCue,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
+ const api=runInNewContext('let grouped=true,pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,groupCue,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
  api.playPhase('Samma grupp två gånger.',()=>unlocked++,350,api.groupCue);assert.ok(api.isPending());assert.equal(cues,0);start();assert.equal(cues,1);
  const stale=cb;api.replayPhase();stale('ended');assert.equal(timer,undefined);
  start();cb('ended');assert.equal(cues,2);assert.equal(unlocked,0);timer();assert.equal(unlocked,1);assert.equal(api.isPending(),false);
@@ -831,15 +831,23 @@ test('Treasure count animation follows spoken number and ignores obsolete state'
 });
 
 
-test('Forest and pearl delivery wait for outstanding animation, not its full duration after speech',()=>{
- for(const name of ['bokstavsskogen','parldykarna']){
+test('Forest, pearl and light park rewards wait for outstanding animation, not its full duration after speech',()=>{
+ for(const name of ['bokstavsskogen','parldykarna','ljusparken']){
  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|skipPhase)\(/.test(l)).map(l=>l.startsWith('function skipPhase(')&&l.includes("}$('next')")?l.split("}$('next')")[0]+'}':l).join('\n');
  for(const [solved,reduced,result,elapsed,want] of [[true,false,'muted',0,900],[true,false,'ended',500,400],[true,false,'ended',1600,350],[true,true,'muted',0,350],[false,false,'ended',0,350],[true,false,'skip',500,400],[true,false,'skip',1600,0]]){
- let cb,timer,delay,done=0,now=0;const node={},s={round:0,done:solved};
+ let cb,timer,delay,done=0,now=0;const node={},s={round:0,done:solved,solved};
  const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,skipPhase})',{s,$:()=>node,render(){},speech:{sayThen(t,c){cb=c;},cancel(){}},document:{hidden:false},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;}});
  api.playPhase('Bra!',()=>done++,900);now=elapsed;if(result==='skip'){cb('failed');api.skipPhase();}else cb(result);
  assert.equal(delay,want,name);assert.equal(done,0);timer();assert.equal(done,1);
  }
  }
+});
+
+
+test('Light park disables the same reward animation selectors for reduced motion',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
+ const selectors='.choices .correct,.pattern:not(:has(.gap)) .pattern-group:last-child .symbol';
+ assert.ok(html.includes(selectors+'{animation:lageLightHop .45s ease 2}'));
+ assert.ok(html.includes('@media(prefers-reduced-motion:reduce){'+selectors+'{animation:none}}'));
 });
