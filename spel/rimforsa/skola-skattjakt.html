@@ -10,7 +10,7 @@
 <section id="intro" class="intro" hidden><p>Fem gömda kistor väntar. Samla precis rätt antal guldmynt för att öppna dem!</p><button id="introListen" type="button" class="wide" aria-label="Lyssna på spelreglerna">🔊 Hur spelar man?</button> <button id="start" class="wide" type="button">▶️ Börja skattjakten</button></section>
 <section id="play" class="panel" hidden><div id="trail" class="trail"></div><p id="place" class="place"></p><button id="listen" type="button" class="wide">🔊 Lyssna på uppdraget</button><div class="goalbar"><button type="button" id="goalListen"><span>🎯 Mål 🔊</span><strong id="goal"></strong></button><button type="button" id="countListen"><span>💰 Min påse 🔊</span><strong id="count"></strong></button></div><div class="coins" id="coins"><button type="button">🪙</button><button type="button">🪙</button><button type="button">🪙</button><button type="button">🪙</button><button type="button">🪙</button><button type="button">🪙</button></div><div class="controls"><button id="undo" type="button" aria-label="Lägg tillbaka senaste myntet">↩️ 🪙</button><button id="open" type="button">🔑 Öppna kistan</button></div><p id="feedback" class="status" role="status"></p><button id="next" class="wide" type="button" hidden>➡️ Nästa plats</button></section>
 <section id="finish" class="panel finish" hidden><h2>🏆 Alla fem skatter hittade!</h2><p>⭐ ⭐ ⭐ ⭐ ⭐</p><button id="finishListen" type="button" class="wide">🔊 Lyssna på avslutningen</button><button id="finishSkip" type="button" class="wide" hidden>Fortsätt utan ljud</button><button id="again" class="wide" type="button">🔄 Leta igen</button></section><p id="audioStatus" class="audio-note" role="status"></p></main>
-<script src="./skola-audio.js?v=77"></script><script>(function(){'use strict';
+<script src="./skola-audio.js?v=78"></script><script>(function(){'use strict';
 const nums=['noll','ett','två','tre','fyra','fem'];
 function newRun(rng=Math.random){const targets=[1,2,3,4,5];for(let i=4;i>0;i--){const j=Math.floor(rng()*(i+1));[targets[i],targets[j]]=[targets[j],targets[i]];}return {targets,round:0,picked:[],opened:false};}
 function step(s,action,id){if(s.round>=5)return s;if(action==='next')return s.opened?{...s,round:s.round+1,picked:[],opened:false}:s;if(s.opened)return s;if(action==='pick'&&Number.isInteger(id)&&id>=0&&id<6&&!s.picked.includes(id))return {...s,picked:[...s.picked,id]};if(action==='undo'&&s.picked.length)return {...s,picked:s.picked.slice(0,-1)};if(action==='open'&&s.picked.length===s.targets[s.round])return {...s,opened:true};return s;}
@@ -24,7 +24,7 @@ function tone(n,d=.3,v=.08,delay=0){if(!enabled||document.hidden||!ctx||ctx.stat
 function tick(){if(!enabled||document.hidden)return;let i=beat++%melody.length;tone(melody[i],.35,.055);if(i%4===0)tone(i<8?48:53,.75,.035);}
 async function music(){if(!started||!enabled||document.hidden)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ctx){ctx=new C();gain=ctx.createGain();gain.gain.value=.45;gain.connect(ctx.destination);}await ctx.resume();if(!enabled||document.hidden)return;gain.gain.setTargetAtTime(speech.isSpeaking()?.06:.45,ctx.currentTime,.04);if(timer===null){tick();timer=setInterval(tick,420);}}catch{}}
 function silence(){if(timer!==null){clearInterval(timer);timer=null;}if(ctx&&gain)gain.gain.setTargetAtTime(0,ctx.currentTime,.03);}
-function say(words){if(!pending)speech.say(words);}
+function say(words,cue){if(!pending)speech.say(words,true,cue);}
 let pending=null,phaseTimer=null,runId=0;
 const introSpeech='Välkommen till skattjakten! Lyssna på hur många guldmynt du behöver. Tryck på mynten för att lägga dem i påsen. När du har rätt antal kan du öppna kistan.';
 function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}
@@ -51,8 +51,8 @@ function finishReady(){render();$('again').focus();}
 function advanceRound(){const before=s;s=step(s,'next');if(s===before)return;if(s.round===5){$('play').hidden=true;$('finish').hidden=false;playPhase(finishSpeech,finishReady);return;}showTask();}
 function skipPhase(){if(!pending)return;const {after}=pending;speech.cancel();clearPhase();after();}$('next').addEventListener('click',skipPhase);$('finishSkip').addEventListener('click',skipPhase);$('finishListen').addEventListener('click',replayPhase);
 $('listen').addEventListener('click',replayPhase);
-$('goalListen').addEventListener('click',()=>{if(!pending&&s&&s.round<5){hopNumber('goal');say(coinCountSpeech(target()));}});
-$('countListen').addEventListener('click',()=>{if(!pending&&s&&s.round<5){hopNumber('count');say(coinCountSpeech(s.picked.length));}});
+$('goalListen').addEventListener('click',()=>{if(!pending&&s&&s.round<5){say(coinCountSpeech(target()),()=>hopNumber('goal'));}});
+$('countListen').addEventListener('click',()=>{if(!pending&&s&&s.round<5){say(coinCountSpeech(s.picked.length),()=>hopNumber('count'));}});
 $('introListen').addEventListener('click',()=>say('Välkommen till skattjakten! Lyssna på hur många guldmynt du behöver. Tryck på mynten för att lägga dem i påsen. När du har rätt antal kan du öppna kistan.'));$('start').addEventListener('click',begin);$('again').addEventListener('click',begin);
 $('music').addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem('lage-skattjakt-music-v1',enabled?'1':'0');}catch{}musicButton();if(enabled)music();else silence();});
 function suspend(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}speech.cancel();if(duck!==null){clearTimeout(duck);duck=null;}silence();}document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(pending)replayPhase();else music();});window.addEventListener('pagehide',suspend);musicButton();begin();
