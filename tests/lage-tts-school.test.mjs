@@ -244,7 +244,7 @@ test('Factory place values, instructions, explanations and successful codes use 
  const names=['placeSpeech','factoryTaskSpeech','factorySuccessSpeech','placeExplanationSpeech'];
  const start=html.indexOf('function word(n)'),end=html.indexOf('\n}',start)+2;
  const api=new Function(html.slice(start,end)+'\n'+html.split('\n').filter(l=>names.some(n=>l.startsWith('function '+n+'('))).join('\n')+';return {word,'+names.join(',')+'}')();
- assert.ok(html.includes('factoryTaskSpeech(target())'));assert.ok(html.includes('playPhase(factorySuccessSpeech(value()),advanceRound,1300,successDigitCue())'));assert.ok(html.includes('speak(placeExplanationSpeech(digits[0],digits[1]),digitCue('left','right'))'));
+ assert.ok(html.includes('factoryTaskSpeech(target())'));assert.ok(html.includes('playPhase(factorySuccessSpeech(value()),advanceRound,1300,successDigitCue())'));assert.ok(html.includes("speak(placeExplanationSpeech(digits[0],digits[1]),digitCue('left','right'))"));
  let checked=0;function cover(t){checked++;if(audio.recordingFor(t))return;for(const x of audio.speechSegments(t))assert.ok(audio.recordingFor(x)||audio.phonemeRecording(x),t+' / '+x);}
  for(let tens=0;tens<10;tens++){for(let i=0;i<2;i++)cover(api.placeSpeech(tens,i));for(let ones=0;ones<10;ones++){const n=tens*10+ones;cover(api.factoryTaskSpeech(n));cover(api.factorySuccessSpeech(n));cover(api.placeExplanationSpeech(tens,ones));}}
  assert.equal(checked,320);
