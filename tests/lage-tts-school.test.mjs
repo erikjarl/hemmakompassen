@@ -550,3 +550,23 @@ test('Pearl delivery highlights goal and collected amount at the spoken number',
  api.set({round:0,done:true,picked:[1,2,3]},2);cue(1);assert.equal(hits.length,4);
  assert.ok(html.includes('advanceRound,900,null,deliveredPearlCue()'));
 });
+
+test('Treasure delivery highlights both counts only at the spoken correct amount',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
+ const lines=html.split('\n').filter(l=>/^function (treasureDeliveredCue|hopNumber)\(/.test(l)).join('\n');
+ const document={hidden:false},pending={animationUntil:450},hits=[];let now=1000,reduced=false;
+ const node=id=>({textContent:'3',isConnected:true,offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'number-hop');hits.push(id);}}});
+ const nodes={goal:node('goal'),count:node('count')};
+ const api=new Function('document','$','pending','performance','window','let runId=1,s={round:0,opened:true,picked:[1,2,3]},goal=3;const target=()=>goal;'+lines+';return {treasureDeliveredCue,set:(state,id,n=3)=>{s=state;runId=id;goal=n;}}')(document,id=>nodes[id],pending,{now:()=>now},{matchMedia:()=>({matches:reduced})});
+ const cue=api.treasureDeliveredCue();cue(0);cue(2);assert.deepEqual(hits,[]);
+ cue(1);assert.deepEqual(hits,['goal','count']);assert.equal(pending.animationUntil,1450);
+ nodes.count.textContent='2';now=2000;cue(1);assert.deepEqual(hits,['goal','count','goal']);assert.equal(pending.animationUntil,2450);
+ reduced=true;now=3000;cue(1);assert.equal(pending.animationUntil,2450);
+ document.hidden=true;cue(1);document.hidden=false;
+ api.set({round:0,opened:false,picked:[1,2,3]},1);cue(1);
+ api.set({round:0,opened:true,picked:[1,2]},1);cue(1);
+ api.set({round:1,opened:true,picked:[1,2,3]},1);cue(1);
+ api.set({round:0,opened:true,picked:[1,2,3]},1,4);cue(1);
+ api.set({round:0,opened:true,picked:[1,2,3]},2);cue(1);assert.equal(hits.length,4);
+ assert.ok(html.includes('advanceRound,null,treasureDeliveredCue()'));
+});
