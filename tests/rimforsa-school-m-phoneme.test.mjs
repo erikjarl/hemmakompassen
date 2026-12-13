@@ -1169,3 +1169,26 @@ test('Train and lantern replay preserves the current correction and protected se
   context.pending={text:'current phase',after(){},onStart:null,minDelay:900,cue:null,segmentCue:'saved-cue'};replay();assert.equal(calls[3][0],'current phase');assert.equal(calls[3].at(-1),'saved-cue');
  }
 });
+
+
+test('Bridge, meal and treasure repeat live corrections through a protected phase',()=>{
+ for(const page of ['monsterraddning','monstermat','skattjakt']){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
+  const fn=html.split('\n').find(line=>line.startsWith('function replayPhase()'));
+  const calls=[],state={round:0,index:0,wrong:[],solved:false,served:false,opened:false,count:1,picked:[0]},node={isConnected:false,textContent:'2'};
+  const context={state,s:state,pending:null,task:()=>({missing:2}),target:()=>3,question:()=> 'question',prompt:()=> 'question',orderWords:()=> 'question',bridgeHint:()=> 'bridge hint',bridgeNumberCue:()=> 'goal',numberCue:()=> 'goal',goalSegmentCue:()=> 'goal',mealCorrectionSpeech:d=>'diff:'+d,missingCoinSpeech:d=>'diff:'+d,correctionCue:d=>'cue:'+d,coinCorrectionCue:d=>'cue:'+d,$:()=>node,playPhase:(...args)=>calls.push(args),render(){},music(){},drawPlate(){},startMusic(){},finishSpeech:'finish',finishReady(){}};
+  const replay=()=>runInNewContext('replayPhase()',context);
+  runInNewContext(fn,context);replay();assert.equal(calls[0][0],'question');assert.equal(calls[0].at(-1),'goal');
+  if(page==='monsterraddning'){
+   state.wrong.push(1);replay();assert.equal(calls[1][0],'Prova igen. Räkna luckorna i bron.');assert.equal(calls[1].at(-1),null);
+   state.wrong.push(3);replay();assert.equal(calls[2][0],'bridge hint');state.solved=true;
+  }else{
+   node.isConnected=true;replay();assert.equal(calls[1][0],'diff:2');assert.equal(calls[1].at(-1),'cue:2');
+   state.count=2;state.picked.push(1);replay();assert.equal(calls[2][0],'question');
+   state.count=4;state.picked.push(2,3);node.textContent='1';replay();assert.equal(calls[3][0],'diff:-1');assert.equal(calls[3].at(-1),'cue:-1');
+   node.isConnected=false;replay();assert.equal(calls[4][0],'question');state.served=true;state.opened=true;
+  }
+  const count=calls.length;replay();assert.equal(calls.length,count);
+  context.pending={text:'current phase',after(){},minDelay:900,cue:null,segmentCue:'saved-cue'};replay();assert.equal(calls.at(-1)[0],'current phase');assert.equal(calls.at(-1).at(-1),'saved-cue');
+ }
+});

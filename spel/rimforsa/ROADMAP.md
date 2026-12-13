@@ -43,11 +43,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 2026-12-13 – SKOLA-FLODE-02: Taltåget och Ljusparken repeterar aktuell korrigering efter fel även efter avslutat ljud; första fel visar/berättar inte facit, andra fel återger befintlig tydlig ledtråd. Repetition via avbrytbar ljudfas, segment-cues och skydd för redan löst uppgift. 18 isolerade assertions godkända, permanent gemensam regression tillagd. Föregående Bokstavsmagi ff24449b: Pages 49163852495, asset 49163853508, game-contracts 151238723878 och native autoplay 49163853635 success; bred visual 151238724176 failure i övriga projektkontrakt. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
 
+2026-12-13 – SKOLA-FLODE-02: Monsterräddningen, Monsterrestaurangen och Skattjakten repeterar aktuell korrigering via skyddad avbrytbar ljudfas. Restaurang/skatt återger aktuellt positivt/negativt antal bara om den synliga korrigeringen fortfarande gäller; annars ordinarie fråga. Bron återger befintlig hjälp efter ett respektive två fel. 30 isolerade assertions godkända och permanent regression tillagd. Föregående 98a7414b Pages 49165423507, asset 49165424922, game-contracts 151243711848 och native autoplay 49165424994 success; bred visual 151243711978 failure, independent start 49165424964 pågår. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
+
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Taltågets och Ljusparkens korrigeringsrepetition.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – bro-, mat- och myntspelens korrigeringsrepetition.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och kontrollera resterande äventyrs repetitions- och TTS-vägar. Fysisk iPhone kräver verklig enhet.**
+**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och granska Bokstavsskogen, Monsterposten, Pärldykarna och Talfabrikens repetitionsvägar. Fysisk iPhone kräver verklig enhet.**
 
 
 
