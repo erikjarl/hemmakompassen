@@ -963,8 +963,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#'+id).tap();
     await page.waitForFunction(()=>window.__schoolSpeech.length>0);
     assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]);
+    assert(await page.locator(id==='goalListen'?'#goal':'#count').evaluate(el=>el.classList.contains('number-hop')));
    }
    await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Du behöver/);
+   await page.waitForFunction(()=>!document.getElementById('open').disabled);
    for(let j=0;j<target+1;j++){
     await page.evaluate(()=>window.__schoolSpeech.length=0);
     await page.locator('#coins button:not(:disabled)').first().tap();
@@ -973,6 +975,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),expected);
    }
    await page.locator('#open').tap();assert.match(await page.locator('#feedback').textContent(),/Lägg tillbaka/);
+   await page.waitForFunction(()=>!document.getElementById('open').disabled);
    await page.locator('#undo').tap();assert.equal(Number(await page.locator('#count').textContent()),target);
    await page.locator('#open').tap();assert(await page.locator('#scene').evaluate(el=>el.classList.contains('open')));
    assert(await page.locator('#next').isHidden());
