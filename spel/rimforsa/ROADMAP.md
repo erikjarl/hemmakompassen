@@ -41,9 +41,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – segmentstyrt måltal i Skattjakten.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – segmentstyrda brotal i Monsterräddningen.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny skattregression och återstående faktiska TTS-luckor. Fysisk iPhone kräver verklig enhet.**
+**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny broregression och återstående faktiska TTS-luckor. Fysisk iPhone kräver verklig enhet.**
 
 
 
@@ -65,7 +65,7 @@ Prioriteringsregeln 6 december gäller före rotation och äldre dagsmål. Rotat
 
 **ÄGARBESLUT 2026-12-09 – BATCH-TTS:** Generera många fasta fraser per Gemini-anrop med långa pauser, dela automatiskt och återanvänd ljudbiblioteket för tal 0–100, svenska bokstavsnamn och fasta fraser. Ingen betald plan, provomgång eller manuell ljudkvalitetskontroll. Endast nödvändiga tekniska kontroller (WAV, antal segment, ordning, manifest, hash, inga överskrivningar). Behåll separat M-fonem. Spara alltid råinspelningen och integrera redan genererade klipp före nya anrop. Vid kvotfel eller osäker segmentering: stoppa utan automatiska omförsök.
 
-**Senaste avslutningsnotis:** 2026-12-13 – SKOLA-FLODE-02: Skattjakten synkar målsiffran med faktiskt uppläst tal, inte inledningsfras; repetition bevarar segmentcue, skydd mot inaktuella faser/rundor/omstart/dold sida/öppnad kista. Enskild taluppläsning och myntplock behåller befintliga cues. Spelcommit bbc264d5, regression b1ba6b19, JS-syntax, nio isolerade fasassertions och fem faktiska katalogmatchade målfraser/segmentpositioner godkända. Föregående pärlregression 0c74a30f: School speech unit tests i 49128622683 success, full start pågår; bred visual röd, Pages-kontroll avbruten. Inkorg oförändrad: ett otydligt pending utan beskrivning, inga accepted. Ingen ny Google TTS. Ny CI/Pages och fysisk iPhone kvar.
+**Senaste avslutningsnotis:** 2026-12-13 – SKOLA-FLODE-02: Monsterräddningen synkar antal befintliga plankor och totalt antal med respektive uppläst talsegment i fråga och rättsvarsåterkoppling; repetition bevarar segmentcue, skydd mot inaktuella faser/rundor/försök/dold sida och felaktigt visat tal. Saknat antal avslöjas inte av animationen. Spelcommit 55788053, regression b394e5da, JS-syntax, 13 isolerade fasassertions och 20 faktiska katalogmatchade fraser/segmentpositioner godkända. Föregående skattregression b1ba6b19: School speech unit tests i 49130197283 success, full start pågår; bred visual röd, Pages-kontroll avbruten. Inkorg oförändrad: ett otydligt pending utan beskrivning, inga accepted. Ingen ny Google TTS. Ny CI/Pages och fysisk iPhone kvar.
 
 ## Övriga kvarvarande punkter (totalt 10 aktiva inklusive ovanstående)
 
