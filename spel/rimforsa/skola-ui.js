@@ -350,8 +350,9 @@ $('adventureListen')?.addEventListener('click',()=>speak('Välj ett äventyr! Du
 document.querySelectorAll('[data-adventure-preview]').forEach(button=>button.addEventListener('click',()=>{const description=adventureDescriptions[button.dataset.adventurePreview];if(description)speak(description);}));
 // The menu click unlocks a persistent media element before the adventure loads.
 // Keep the menu document alive so Safari's per-element playback grant is not lost on navigation.
+const adventureIntroFiles=Object.freeze({"taltaget":"taltaget-intro","bokstavsmagi":"bokstavsmagi-intro","skattjakt":"skattjakt-intro","monsterraddning":"monsterraddning-intro","monstermat":"monstermat-intro","bokstavsskogen":"bokstavsskogen-intro","monsterpost":"monsterpost-intro","parldykarna":"parldykarna-intro","talfabriken":"factory-rules","ljusparken":"ljusparken-intro"});
 let adventureFrame=null,adventureAudio=null,adventureOverflow='';
-function closeAdventure(){if(!adventureFrame)return;const frame=adventureFrame;adventureFrame=null;try{adventureAudio?.pause();}catch{}delete window.LageSchoolAdventureMedia;frame.remove();adventureAudio=null;document.body.style.overflow=adventureOverflow;document.querySelector('main').hidden=false;}
+function closeAdventure(){if(!adventureFrame)return;const frame=adventureFrame;adventureFrame=null;try{adventureAudio?.pause();if(adventureAudio){adventureAudio.onplaying=adventureAudio.onended=adventureAudio.onerror=adventureAudio.onwaiting=adventureAudio.onstalled=adventureAudio.ontimeupdate=null;adventureAudio.removeAttribute('src');adventureAudio.load();}}catch{}delete window.LageSchoolAdventureMedia;frame.remove();adventureAudio=null;document.body.style.overflow=adventureOverflow;document.querySelector('main').hidden=false;}
 function launchAdventure(url){
  if(adventureFrame)return;
  const destination=new URL(url,location.href);if(destination.origin!==location.origin||!/^skola-[a-z]+\.html$/.test(destination.pathname.split('/').pop()))return;
@@ -361,9 +362,14 @@ function launchAdventure(url){
   const bytes=new Uint8Array(844),view=new DataView(bytes.buffer);for(const [offset,label] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<label.length;i++)bytes[offset+i]=label.charCodeAt(i);
   view.setUint32(4,836,true);view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,8000,true);view.setUint32(28,16000,true);view.setUint16(32,2,true);view.setUint16(34,16,true);view.setUint32(40,800,true);
   adventureAudio=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...bytes)));
-  Promise.resolve(adventureAudio.play()).catch(()=>{});
+  const game=destination.pathname.split('/').pop().slice(6,-5);let settings={};try{settings=JSON.parse(localStorage.getItem('lage-school-audio-v1')||'{}')||{};}catch{}
+  const introFile=adventureIntroFiles[game];let prime=null;
+  if(introFile&&settings.muted!==true){const src=new URL('./school-audio/'+introFile+'.wav',destination).href;adventureAudio.src=src;adventureAudio.playbackRate=([.75,.88,1].includes(settings.rate)?settings.rate:.88)/.88;prime={src,promise:null};}
   const frame=document.createElement('iframe');frame.title='Läräventyr';frame.allow='autoplay';frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#19354e';
-  frame.src=destination.href;adventureFrame=frame;window.LageSchoolAdventureMedia={frame,audio:adventureAudio};adventureOverflow=document.body.style.overflow;document.body.style.overflow='hidden';document.querySelector('main').hidden=true;document.body.append(frame);
+  frame.src=destination.href;adventureFrame=frame;window.LageSchoolAdventureMedia={frame,audio:adventureAudio,prime};
+  // Start the actual intro synchronously on the menu's trusted click, even before the iframe finishes loading.
+  let playing;try{playing=Promise.resolve(adventureAudio.play());}catch(error){playing=Promise.reject(error);}if(prime)prime.promise=playing;playing.catch(()=>{});
+  adventureOverflow=document.body.style.overflow;document.body.style.overflow='hidden';document.querySelector('main').hidden=true;document.body.append(frame);
  }catch{closeAdventure();location.href=destination.href;}
 }
 window.addEventListener('message',event=>{if(adventureFrame&&event.origin===location.origin&&event.source===adventureFrame.contentWindow&&event.data==='lage-adventure-return')closeAdventure();});

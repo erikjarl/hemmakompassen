@@ -17,19 +17,19 @@ function speechStub({recordings=[],simulateRecordings=false}={}){
   const key=String(path||'').replace(/^\.\//,'');
   // The menu owns a reusable element. Simulate its changing src, logging in the active child.
   if(simulateRecordings&&String(path||'').startsWith('data:audio/wav;base64,')){
-   let timer=null;
-   return {src:path,playbackRate:1,preservesPitch:true,currentTime:0,
+   let timer=null,currentSrc=path;
+   return {get src(){return currentSrc;},set src(value){currentSrc=value;this.currentTime=0;this.ended=false;},playbackRate:1,preservesPitch:true,currentTime:0,ended:false,paused:true,
     play(){
-     this.currentTime=0;
+     this.currentTime=0;this.ended=false;this.paused=false;
      const child=window.LageSchoolAdventureMedia?.frame?.contentWindow;
      const file=new URL(this.src,location.href).pathname.match(/school-audio\/[^/]+$/)?.[0];
      const text=known.get(file);
      const log=child?.__schoolSpeech||calls;
      if(text)log.push({text,source:'recording-stub',at:performance.now(),rate:this.playbackRate*.88});
      else if(child&&String(this.src).startsWith('data:audio/wav;base64,'))log.push({text:'M.',source:'phoneme-m-recording-stub',at:performance.now()});
-     timer=setTimeout(()=>{timer=null;this.onplaying?.();this.currentTime=.03;this.ontimeupdate?.();this.onended?.();},30);return Promise.resolve();
+     timer=setTimeout(()=>{timer=null;this.onplaying?.();this.currentTime=.03;this.ontimeupdate?.();this.ended=true;this.paused=true;this.onended?.();},30);return Promise.resolve();
     },
-    pause(){if(timer!==null)clearTimeout(timer);timer=null;},removeAttribute(name){if(name==='src')this.src='';},load(){}
+    pause(){this.paused=true;if(timer!==null)clearTimeout(timer);timer=null;},removeAttribute(name){if(name==='src'){this.src='';this.ended=false;this.currentTime=0;}},load(){}
    };
   }
   if(!known.has(key))return path===undefined?new NativeAudio():new NativeAudio(path);
