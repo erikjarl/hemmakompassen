@@ -570,3 +570,24 @@ test('Treasure delivery highlights both counts only at the spoken correct amount
  api.set({round:0,opened:true,picked:[1,2,3]},2);cue(1);assert.equal(hits.length,4);
  assert.ok(html.includes('advanceRound,null,treasureDeliveredCue()'));
 });
+
+test('Treasure correction highlights only the spoken current difference',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
+ const lines=html.split('\n').filter(l=>/^function (coinCorrectionCue|hopNumber)\(/.test(l)).join('\n');
+ const document={hidden:false},hits=[];
+ const node={textContent:'2',isConnected:true,offsetWidth:1,classList:{remove(){},add(c){assert.equal(c,'number-hop');hits.push(c);}}};
+ const api=new Function('document','$','let runId=1,s={round:0,opened:false,picked:[1]},goal=3;const target=()=>goal;'+lines+';return {coinCorrectionCue,set:(state,id,n=3)=>{s=state;runId=id;goal=n;}}')(document,id=>id==='correctionCount'?node:null);
+ const cue=api.coinCorrectionCue(2);cue(0);cue(2);assert.equal(hits.length,0);cue(1);assert.equal(hits.length,1);
+ node.textContent='1';cue(1);node.textContent='2';
+ node.isConnected=false;cue(1);node.isConnected=true;
+ document.hidden=true;cue(1);document.hidden=false;
+ api.set({round:0,opened:false,picked:[1,2]},1);cue(1);
+ api.set({round:0,opened:true,picked:[1]},1);cue(1);
+ api.set({round:0,opened:false,picked:[1]},1,4);cue(1);
+ api.set({round:1,opened:false,picked:[1]},1);cue(1);
+ api.set({round:0,opened:false,picked:[1]},2);cue(1);
+ assert.equal(hits.length,1);
+ api.set({round:0,opened:false,picked:[1,2,3,4,5]},2);api.coinCorrectionCue(-2)(1);assert.equal(hits.length,2);
+ api.set({round:0,opened:false,picked:[1,2,3]},2);api.coinCorrectionCue(0)(1);assert.equal(hits.length,2);
+ assert.ok(html.includes('null,coinCorrectionCue(delta)'));
+});
