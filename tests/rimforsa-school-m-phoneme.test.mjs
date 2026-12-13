@@ -713,7 +713,7 @@ test('Five adventure correction paths wait for recorded guidance without advanci
 
 
 test('Remaining adventure correction paths wait for recorded guidance on the same task',()=>{
- const cases=[['skattjakt',"playPhase(missingCoinSpeech(delta),()=>{render();music();});"],['monsterraddning',"function feedback(t,spoken=t){$('feedback').textContent=t;playPhase(spoken,()=>{render();music();});}"],['bokstavsskogen',"else playPhase('Prova en annan bokstav. Sök: ... '+task().name+'.',()=>{render();music();},350,null,letterSegmentCue(letterCue('goal')));"],['parldykarna',"playPhase(missingPearlSpeech(target()-s.picked.length),()=>{render();music();});"]];
+ const cases=[['skattjakt',"playPhase(missingCoinSpeech(delta),()=>{render();music();},null,coinCorrectionCue(delta));"],['monsterraddning',"function feedback(t,spoken=t){$('feedback').textContent=t;playPhase(spoken,()=>{render();music();});}"],['bokstavsskogen',"else playPhase('Prova en annan bokstav. Sök: ... '+task().name+'.',()=>{render();music();},350,null,letterSegmentCue(letterCue('goal')));"],['parldykarna',"playPhase(missingPearlSpeech(target()-s.picked.length),()=>{render();music();});"]];
  for(const [name,call] of cases){
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');assert.ok(html.includes(call),name);
   const block=html.split('\n').filter(l=>l.startsWith('function remainingAnimation(')||l.startsWith('function playPhase(')).join('\n');
