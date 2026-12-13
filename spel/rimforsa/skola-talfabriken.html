@@ -58,7 +58,7 @@ function factoryTaskSpeech(n){return 'Bygg talet. ... '+word(n)+'.';}
 function factorySuccessSpeech(n){return 'Rätt! ... '+word(n)+'. ... Roboten vaknar!';}
 function placeExplanationSpeech(tens,ones){return word(tens*10)+'. ... Plus. ... '+word(ones)+'. ... Blir. ... '+word(tens*10+ones)+'.';}
 function taskSpeech(){return factoryTaskSpeech(target());}
-function hear(){if(mode==='mission'&&!finished&&!solved){interruptInstruction();speak(taskSpeech());}}
+function hear(){if(mode==='mission'&&!finished&&!solved){interruptInstruction();if(repair)playPhase(repairSpeech(digits,target()),unlock,350,repairSegmentCue());else playPhase(taskSpeech(),unlock);}}
 function showTask(){playPhase(taskSpeech(),unlock);}
 function missionTargets(level,rng=Math.random){const pool=level==='easy'?Array.from({length:20},(_,i)=>10+i):Array.from({length:90},(_,i)=>10+i);for(let i=pool.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return pool.slice(0,5);}
 function newMission(level=difficulty){runId++;clearPhase();speech.cancel();difficulty=level;targets=missionTargets(level);round=0;mode='mission';clear();showTask();}

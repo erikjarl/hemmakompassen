@@ -1192,3 +1192,27 @@ test('Bridge, meal and treasure repeat live corrections through a protected phas
   context.pending={text:'current phase',after(){},minDelay:900,cue:null,segmentCue:'saved-cue'};replay();assert.equal(calls.at(-1)[0],'current phase');assert.equal(calls.at(-1).at(-1),'saved-cue');
  }
 });
+
+
+test('Forest, post and diving repeat through protected phases and factory repeats current repair',()=>{
+ for(const page of ['bokstavsskogen','monsterpost','parldykarna','talfabriken']){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
+  const fn=html.split('\n').find(line=>line.startsWith(page==='talfabriken'?'function hear()':'function replayPhase()'));
+  const calls=[],s={round:0,wrong:[],selected:null,solved:false,done:false},t={target:'apa',name:'A'};
+  const context={s,pending:null,comparing:false,task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',unlock(){},interruptInstruction(){}};
+  const action=page==='talfabriken'?'hear()':'replayPhase()';
+  const replay=()=>runInNewContext(action,context);
+  runInNewContext(fn,context);replay();
+  assert.equal(calls[0][0],page==='parldykarna'?'prompt':page==='talfabriken'?'task':'question');
+  if(page==='monsterpost'){
+   s.wrong.push('bil');replay();assert.equal(calls[1][0],'Prova igen. Lyssna på bokstaven: ... A.');
+   s.wrong.push('hus');replay();assert.equal(calls[2][0],'Lyssna på ordet: ... apa. ... Det börjar med bokstaven: ... A.');
+   s.selected='apa';context.comparing=true;replay();assert.equal(calls[3][0],'comparison');
+  }else if(page==='talfabriken'){
+   context.repair=true;replay();assert.equal(calls[1][0],'repair');assert.equal(calls[1].at(-1),'repair-cue');
+   context.repair=false;replay();assert.equal(calls[2][0],'task');
+  }else assert.equal(calls[0].at(-1),page==='parldykarna'?'count':'letter');
+  const count=calls.length;s.solved=true;s.done=true;context.solved=true;replay();assert.equal(calls.length,count);
+  if(page!=='talfabriken'){context.pending={text:'current phase',after(){},minDelay:900,cue:null,segmentCue:'saved-cue'};replay();assert.equal(calls.at(-1)[0],'current phase');assert.equal(calls.at(-1).at(-1),'saved-cue');}
+ }
+});

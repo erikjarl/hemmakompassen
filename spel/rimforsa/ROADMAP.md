@@ -45,11 +45,13 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 2026-12-13 – SKOLA-FLODE-02: Monsterräddningen, Monsterrestaurangen och Skattjakten repeterar aktuell korrigering via skyddad avbrytbar ljudfas. Restaurang/skatt återger aktuellt positivt/negativt antal bara om den synliga korrigeringen fortfarande gäller; annars ordinarie fråga. Bron återger befintlig hjälp efter ett respektive två fel. 30 isolerade assertions godkända och permanent regression tillagd. Föregående 98a7414b Pages 49165423507, asset 49165424922, game-contracts 151243711848 och native autoplay 49165424994 success; bred visual 151243711978 failure, independent start 49165424964 pågår. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
 
+2026-12-13 – SKOLA-FLODE-02: Bokstavsskogen och Pärldykarna repeterar aktuell uppgift genom skyddad avbrytbar ljudfas, även vid blockerad uppspelning. Monsterposten repeterar aktuell jämförelse eller felledtråd; Talfabrikens uppgiftsknapp repeterar aktuell reparationshjälp och återgår till uppgiften när rättelse inte längre behövs. 22 isolerade assertions godkända och permanent regression tillagd. Föregående 00a361d7 Pages 49167031939, asset 49167033868, game-contracts 151248853736 och native autoplay 49167033964 success; bred visual 151248854045 failure, independent start 49167033857 pågår. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
+
 ## Rotation
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – bro-, mat- och myntspelens korrigeringsrepetition.**
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – de fyra återstående äventyrens repetitionsvägar.**
 
-**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och granska Bokstavsskogen, Monsterposten, Pärldykarna och Talfabrikens repetitionsvägar. Fysisk iPhone kräver verklig enhet.**
+**NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och inventera återstående faktiska TTS-luckor i samtliga spel. Fysisk iPhone kräver verklig enhet.**
 
 
 
