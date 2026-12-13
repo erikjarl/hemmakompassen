@@ -709,3 +709,17 @@ test('Five adventure correction paths wait for recorded guidance without advanci
   unlocked=false;phase.playPhase('Bra!',()=>unlocked=true);callback('failed');assert.equal(nodes.next.hidden,false);assert.equal(unlocked,false);
  }
 });
+
+
+test('Remaining adventure correction paths wait for recorded guidance on the same task',()=>{
+ const cases=[['skattjakt',"playPhase(missingCoinSpeech(delta),()=>{render();music();});"],['monsterraddning',"function feedback(t,spoken=t){$('feedback').textContent=t;playPhase(spoken,()=>{render();music();});}"],['bokstavsskogen',"else playPhase('Prova en annan bokstav. Sök: ... '+task().name+'.',()=>{render();music();});"],['parldykarna',"playPhase(missingPearlSpeech(target()-s.picked.length),()=>{render();music();});"]];
+ for(const [name,call] of cases){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');assert.ok(html.includes(call),name);
+  const block=html.split('\n').find(l=>l.startsWith('function playPhase('));
+  let callback,timer,unlocked=false;const nodes={listen:{},next:{}},model={round:2};
+  const ctx={s:model,document:{hidden:false},$:id=>nodes[id],render(){},music(){},speech:{sayThen(t,cb){callback=cb;}},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}};
+  const phase=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout();phaseTimer=null;}pending=null;}'+block+';({playPhase,isPending:()=>!!pending})',ctx);
+  phase.playPhase('Bra!',()=>unlocked=true);assert.ok(phase.isPending());callback('ended');assert.equal(unlocked,false);timer();assert.ok(unlocked);assert.equal(model.round,2);
+  unlocked=false;phase.playPhase('Bra!',()=>unlocked=true);callback('failed');assert.equal(nodes.next.hidden,false);assert.equal(unlocked,false);
+ }
+});
