@@ -1838,7 +1838,7 @@ function create(onStatus=()=>{},onActivity=()=>{},records=approvedRecordings){
   }catch{return fallback();}
  }
  function say(text,allowRecording=true,onStart=null){let started=false;const notify=()=>{if(started)return;started=true;if(typeof onStart==='function')onStart();};return start(text,allowRecording,null,null,notify);}
- function sayThen(text,done){return start(text,true,null,typeof done==='function'?done:null);}
+ function sayThen(text,done,onStart=null){let started=false;const notify=()=>{if(started)return;started=true;if(typeof onStart==='function')onStart();};return start(text,true,null,typeof done==='function'?done:null,notify);}
  function start(text,allowRecording,skipPath,done=null,onStart=()=>{}){
   function complete(result){setActivity(false);if(done){const cb=done;done=null;cb(result);}}
   // Preserve music ducking while a failed full recording is replaced.
