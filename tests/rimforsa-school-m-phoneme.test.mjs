@@ -698,7 +698,7 @@ test('Factory repair guidance and finale replay are guarded audio phases',()=>{
 
 
 test('Five adventure correction paths wait for recorded guidance without advancing the round',()=>{
- const cases=[['taltaget','state.round','render','music',"playPhase('Räkna i ordning: ... '+sequenceSpeech(t,state.wrong.length>=2),()=>{render();music();});"],['bokstavsmagi','state.round','render','music',"playPhase(magicHelpSpeech(t.target,state.wrong.length),()=>{render();music();},narrationCue(true));"],['monstermat','state.index','drawPlate','startMusic',"playPhase(mealCorrectionSpeech(diff),()=>{drawPlate();startMusic();});"],['ljusparken','s.round','render','music',"playPhase(help,()=>{render();music();},350,null,s.wrong.length===2?null:questionSegmentCue(t,1));"],['monsterpost','s.round','render','music',"playPhase(help,()=>{render();music();});"]];
+ const cases=[['taltaget','state.round','render','music',"playPhase('Räkna i ordning: ... '+sequenceSpeech(t,state.wrong.length>=2),()=>{render();music();});"],['bokstavsmagi','state.round','render','music',"playPhase(magicHelpSpeech(t.target,state.wrong.length),()=>{render();music();},null,letterSegmentCue(true));"],['monstermat','state.index','drawPlate','startMusic',"playPhase(mealCorrectionSpeech(diff),()=>{drawPlate();startMusic();});"],['ljusparken','s.round','render','music',"playPhase(help,()=>{render();music();},350,null,s.wrong.length===2?null:questionSegmentCue(t,1));"],['monsterpost','s.round','render','music',"playPhase(help,()=>{render();music();});"]];
  for(const [name,stateKey,draw,music,call] of cases){
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
   assert.ok(html.includes(call),name+' correction waits');
@@ -1111,4 +1111,14 @@ test('Forest valid movement interrupts previous free narration even on a silent 
  api.move(3);assert.deepEqual([cancels,interrupts,renders,spoken],[1,0,1,0]);
  api.setPending();api.move(4);assert.deepEqual([cancels,interrupts,renders],[1,1,2]);
  api.setDone();api.move(5);assert.deepEqual([cancels,interrupts,renders],[1,1,2]);
+});
+
+
+test('Magic narration highlights the neutral listen button or an already revealed hint on the letter segment only',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-bokstavsmagi.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase|letterSegmentCue|narrationCue)\(/.test(l)).join('\n');
+ let hits=0,hints=0,seg,start;const node=counter=>({classList:{remove(){},add(){counter()}},offsetWidth:1});const listen=node(()=>hits++),hint=node(()=>hints++),document={hidden:false,documentElement:{dataset:{}}};
+ const api=runInNewContext('let runId=0,state={round:0,wrong:[],solved:false},pending=null,phaseTimer=null;function clearPhase(){pending=null;}'+block+';({playPhase,replayPhase,letterSegmentCue,wrong:()=>state.wrong.push("O"),advance:()=>state.round++,solve:()=>state.solved=true})',{$:id=>id==='listen'?listen:id==='choices'?{querySelector:()=>hint}:{},document,render(){},music(){},speech:{sayThen(t,c,k,g){start=k;seg=g;}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(){return 1;},clearTimeout(){}});
+ const check=(a,b)=>assert.deepEqual([hits,hints],[a,b]);
+ api.playPhase('question',()=>{},null,api.letterSegmentCue());start();seg(0);check(0,0);seg(1);check(1,0);const stale=seg;api.replayPhase();stale(1);check(1,0);seg(1);check(2,0);api.wrong();seg(1);check(2,0);api.wrong();api.playPhase('hint',()=>{},null,api.letterSegmentCue(true));seg(0);check(2,0);seg(1);check(2,1);document.hidden=true;seg(1);check(2,1);document.hidden=false;api.advance();seg(1);check(2,1);api.playPhase('hint',()=>{},null,api.letterSegmentCue(true));api.solve();seg(1);check(2,1);
 });
