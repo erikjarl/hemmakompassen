@@ -1123,6 +1123,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    }
    assert.equal(Number(await page.locator('#count').textContent()),target);
    const from=Number(await page.locator('#board .here').getAttribute('data-cell'));
+   await page.waitForFunction(()=>!document.getElementById('goalListen').disabled);
    await page.locator('#hint').tap();
    const returnHint=Number(await page.locator('#board .hint-cell').getAttribute('data-cell'));
    assert.equal(divePath(returnHint,15,blocked).length,divePath(from,15,blocked).length-1);
