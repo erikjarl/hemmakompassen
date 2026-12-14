@@ -1469,3 +1469,27 @@ test('Remaining six school adventures resume audio once after page restoration',
   assert.ok(html.includes("window.addEventListener('pageshow',event=>{if(event.persisted)resumeAudio();});"));
  }
 });
+
+
+test('Regular school exercises resume active narration exactly once after page restoration',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const block=ui.split('\n').filter(l=>['function clearPhase(','function runPhase(','function replayPhase(','let schoolAudioSuspended=','function suspendSchoolAudio(','function resumeSchoolAudio('].some(p=>l.startsWith(p))).join('\n');
+ const calls=[],document={hidden:false},exercise={hidden:false,dataset:{},removeAttribute(){}},next={};let cb,timer,count=0;
+ const ctx={document,exercise,next,unlockIntro(){},audio:{cancel:()=>calls.push('cancel'),sayThen:(text,done)=>{calls.push(text);cb=done;}},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;}};
+ const api=runInNewContext('let phase=null,phaseTimer=null,phaseEpoch=0,paused=false;'+block+'\n({runPhase,suspendSchoolAudio,resumeSchoolAudio,pause:v=>paused=v,phase:()=>phase})',ctx);
+ api.runPhase('task','intro',()=>count++);const old=cb;
+ api.suspendSchoolAudio();assert.equal(calls.filter(x=>x==='cancel').length,1);
+ api.suspendSchoolAudio();assert.equal(calls.filter(x=>x==='cancel').length,1);
+ old('ended');assert.ok(!timer);
+ document.hidden=true;api.resumeSchoolAudio();assert.equal(calls.filter(x=>x==='task').length,1);
+ document.hidden=false;api.resumeSchoolAudio();assert.equal(calls.filter(x=>x==='task').length,2);
+ api.resumeSchoolAudio();assert.equal(calls.filter(x=>x==='task').length,2);
+ old('ended');assert.ok(!timer);cb('ended');timer();assert.ok(count===1&&!api.phase());
+ api.runPhase('success','success',()=>count++);cb('ended');assert.ok(timer);
+ api.suspendSchoolAudio();assert.ok(!timer);
+ api.pause(true);api.resumeSchoolAudio();assert.equal(calls.filter(x=>x==='success').length,1);
+ api.pause(false);api.suspendSchoolAudio();exercise.hidden=true;api.resumeSchoolAudio();assert.equal(calls.filter(x=>x==='success').length,1);
+ exercise.hidden=false;api.suspendSchoolAudio();api.resumeSchoolAudio();assert.equal(calls.filter(x=>x==='success').length,2);
+ cb('ended');timer();assert.ok(count===2&&!api.phase());
+ assert.ok(ui.includes("window.addEventListener('pageshow',event=>{if(event.persisted)resumeSchoolAudio();});"));
+});
