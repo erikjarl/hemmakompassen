@@ -1399,3 +1399,24 @@ test('Factory target narration animates only the current unsolved mission prompt
  ctx.showTask();const call=hits.pop();assert.equal(call[0],'task');assert.equal(call[2],350);call[3](1);assert.equal(hits.pop(),'request-hop');
  assert.match(html,/@media\(prefers-reduced-motion:reduce\)\{\.slot\.digit-hop,\.place-label-hop,#request\.request-hop\{animation:none\}\}/);
 });
+
+
+test('Factory resumes suspended narration exactly once after page restoration',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8'),lines=html.split('\n');
+ const block=lines.filter(l=>l.startsWith('function clearPhase(')||l.startsWith('function playPhase(')||l.startsWith('let audioSuspended=')||l.startsWith('function suspend(')||l.startsWith('function resumeAudio(')).join('\n');
+ const calls=[],nodes={},document={hidden:false,documentElement:{dataset:{}}};let lastDone,lastCue,timer,count=0;
+ const ctx={document,performance:{now:()=>0},$:id=>nodes[id]??(nodes[id]={}),render(){},music:()=>calls.push('music'),silence:()=>calls.push('silence'),speech:{cancel:()=>calls.push('cancel'),sayThen:(text,done,start,cue)=>{calls.push(text);lastDone=done;lastCue=cue;}},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;}};
+ const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;'+block+'\nfunction restartPhase(){const {text,after,baseDelay,segmentCue}=pending;playPhase(text,after,baseDelay,segmentCue);}\n({playPhase,suspend,resumeAudio,pending:()=>pending})',ctx);
+ api.playPhase('task',()=>count++,350,()=>calls.push('cue'));
+ const oldDone=lastDone,oldCue=lastCue;
+ api.suspend();assert.ok(api.pending().suspended);assert.equal(calls.filter(x=>x==='cancel').length,1);
+ api.suspend();assert.equal(calls.filter(x=>x==='cancel').length,1);
+ oldDone('ended');oldCue(1);assert.ok(!timer&&!calls.includes('cue'));
+ document.hidden=true;api.resumeAudio();assert.equal(calls.filter(x=>x==='task').length,1);
+ document.hidden=false;api.resumeAudio();assert.equal(calls.filter(x=>x==='task').length,2);
+ api.resumeAudio();assert.equal(calls.filter(x=>x==='task').length,2);
+ oldDone('ended');assert.ok(!timer);
+ lastDone('ended');timer();assert.ok(count===1&&!api.pending());
+ api.suspend();api.resumeAudio();assert.equal(calls.at(-1),'music');
+ assert.ok(html.includes("window.addEventListener('pageshow',event=>{if(event.persisted)resumeAudio();});"));
+});
