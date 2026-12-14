@@ -904,6 +904,11 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#targetListen').tap();
    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
    assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
+   await view.evaluate(()=>window.__schoolSpeech.length=0);
+   await view.locator('#listen').tap();
+   await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+   assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
+   await settleAdventure(view);
    await view.locator('#listen').tap();
    assert.equal(await view.locator('#plate .filled').count(),0);
    await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Lägg maten på tallriken.'));
