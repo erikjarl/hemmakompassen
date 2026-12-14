@@ -1420,3 +1420,27 @@ test('Factory resumes suspended narration exactly once after page restoration',(
  api.suspend();api.resumeAudio();assert.equal(calls.at(-1),'music');
  assert.ok(html.includes("window.addEventListener('pageshow',event=>{if(event.persisted)resumeAudio();});"));
 });
+
+
+test('Light park, number train and letter magic resume audio exactly once after page restoration',()=>{
+ for(const name of ['ljusparken','taltaget','bokstavsmagi']){
+  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8'),lines=html.split('\n');
+  const block=lines.filter(l=>['function clearPhase(','function remainingAnimation(','function playPhase(','function replayPhase(','let audioSuspended=','function suspend(','function resumeAudio('].some(p=>l.startsWith(p))).join('\n');
+  const calls=[],nodes={},document={hidden:false,documentElement:{dataset:{}}},state={round:0,solved:false};let lastDone,lastStart,lastCue,timer,count=0;
+  const ctx={s:state,state,document,window:{matchMedia:()=>({matches:false})},performance:{now:()=>0},$:id=>nodes[id]??(nodes[id]={}),render(){},music:()=>calls.push('music'),silence:()=>calls.push('silence'),speech:{cancel:()=>calls.push('cancel'),sayThen:(text,done,start,cue)=>{calls.push(text);lastDone=done;lastStart=start;lastCue=cue;}},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;}};
+  const api=runInNewContext('let pending=null,phaseTimer=null,runId=0,duck=null,duckTimer=null;'+block+'\n({playPhase,suspend,resumeAudio,pending:()=>pending})',ctx);
+  const start=()=>calls.push('start'),cue=()=>calls.push('cue');
+  if(name==='ljusparken')api.playPhase('task',()=>count++,350,start,cue);else api.playPhase('task',()=>count++,start,cue);
+  const oldDone=lastDone,oldStart=lastStart,oldCue=lastCue;
+  api.suspend();assert.ok(api.pending().suspended);assert.equal(calls.filter(x=>x==='cancel').length,1);
+  api.suspend();assert.equal(calls.filter(x=>x==='cancel').length,1);
+  oldDone('ended');oldStart();oldCue(1);assert.ok(!timer&&!calls.includes('start')&&!calls.includes('cue'));
+  document.hidden=true;api.resumeAudio();assert.equal(calls.filter(x=>x==='task').length,1);
+  document.hidden=false;api.resumeAudio();assert.equal(calls.filter(x=>x==='task').length,2);
+  api.resumeAudio();assert.equal(calls.filter(x=>x==='task').length,2);
+  oldDone('ended');assert.ok(!timer);
+  lastDone('ended');timer();assert.ok(count===1&&!api.pending());
+  api.suspend();api.resumeAudio();assert.equal(calls.at(-1),'music');
+  assert.ok(html.includes("window.addEventListener('pageshow',event=>{if(event.persisted)resumeAudio();});"));
+ }
+});
