@@ -376,8 +376,10 @@ function launchAdventure(url){
  }catch{closeAdventure();location.href=destination.href;}
 }
 window.addEventListener('message',event=>{if(adventureFrame&&event.origin===location.origin&&event.source===adventureFrame.contentWindow&&event.data==='lage-adventure-return')closeAdventure();});
-// Stop parent-owned narration even if the outer Rimforsa dialog is closed mid-load.
-window.addEventListener('pagehide',closeAdventure);
+// Keep a cached adventure alive so its own pagehide/pageshow handlers can resume the same task.
+// A real navigation still disposes of the frame and its parent-owned media.
+function handleAdventurePageHide(event){if(event.persisted){stopUnclaimedAdventureAudio();return;}closeAdventure();}
+window.addEventListener('pagehide',handleAdventurePageHide);
 document.querySelectorAll('#adventures .adventure-feature').forEach(link=>link.addEventListener('click',event=>{if((event.button!==undefined&&event.button!==0)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();launchAdventure(link.href);}));
 $('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(document.querySelectorAll('#adventures .adventure-feature'));if(links.length)launchAdventure(links[Math.floor(Math.random()*links.length)].href);});
 repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
