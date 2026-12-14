@@ -383,5 +383,8 @@ $('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(doc
 repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
 // A deliberate task interaction may interrupt unsolved instructions, never success feedback.
 exercise.addEventListener('click',event=>{if(phase?.kind==='intro'&&event.target.closest('button:not(#homeButton):not(#repeat):not(#next):not(:disabled)')){clearPhase();audio.cancel();next.hidden=true;}},true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.cancel();if(phase){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}}}else if(phase&&!paused)replayPhase();});window.addEventListener('pagehide',()=>{audio.cancel();if(phase){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}}});
+let schoolAudioSuspended=false;
+function suspendSchoolAudio(){if(schoolAudioSuspended)return;schoolAudioSuspended=true;phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}audio.cancel();}
+function resumeSchoolAudio(){if(!schoolAudioSuspended||document.hidden)return;schoolAudioSuspended=false;if(phase&&!paused&&!exercise.hidden)replayPhase();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendSchoolAudio();else resumeSchoolAudio();});window.addEventListener('pagehide',suspendSchoolAudio);window.addEventListener('pageshow',event=>{if(event.persisted)resumeSchoolAudio();});if(document.hidden)suspendSchoolAudio();
 })();
