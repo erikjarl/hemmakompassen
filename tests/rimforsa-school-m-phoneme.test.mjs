@@ -1506,3 +1506,17 @@ test('School menu preserves adventure in page cache but disposes it on navigatio
  api({persisted:false});assert.deepEqual([stopped,closed],[1,1]);
  api({});assert.deepEqual([stopped,closed],[1,2]);
 });
+
+
+test('Ordinary school guidance and current task repeat use interruptible narration phases',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const block=ui.split('\n').filter(l=>['function speakQuestion(','function speakTask(','function repeatTask('].some(p=>l.startsWith(p))).join('\n');
+ const calls=[];
+ const api=runInNewContext("let q={prompt:'task'},solved=false,questionSpeech='',taskSpeech='task';"+block+'\n({speakQuestion,speakTask,repeatTask,solve:()=>solved=true,clear:()=>q=null,state:()=>({questionSpeech,taskSpeech})})',{runPhase:(t,k,done)=>calls.push([t,k,done]),speak:t=>calls.push([t,'plain'])});
+ api.speakQuestion('help');assert.deepEqual(calls.at(-1).slice(0,2),['help','intro']);assert.equal(api.state().questionSpeech,'help');
+ assert.ok(api.repeatTask());assert.equal(calls.at(-1)[0],'task');
+ api.speakTask('next step');assert.equal(calls.at(-1)[0],'next step');assert.equal(api.state().taskSpeech,'next step');
+ assert.ok(api.repeatTask());assert.equal(calls.at(-1)[0],'next step');
+ api.solve();api.speakQuestion('finished');assert.equal(calls.at(-1)[1],'plain');assert.ok(!api.repeatTask());api.clear();assert.ok(!api.repeatTask());
+ assert.ok(ui.includes("if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{});"));
+});
