@@ -100,9 +100,9 @@ function runPhase(text,kind,after){clearPhase();const current={text,kind,after},
 function replayPhase(text){if(!phase)return false;const {kind,after}=phase;runPhase(text||phase.text,kind,after);return true;}
 function advanceQuestion(){if(!solved||!q||paused)return;if(++round>=roundLimit)showFinish();else makeQuestion();}
 function speak(text){if(phase&&phase.kind==='success'){replayPhase(text);return;}if(phase&&phase.kind==='intro')return;audio.say(text);}
-function speakQuestion(text){questionSpeech=text;speak(text);}
+function speakQuestion(text){questionSpeech=text;if(q&&!solved)runPhase(text,'intro',()=>{});else speak(text);}
 function speakTask(text){taskSpeech=text;speakQuestion(text);}
-function repeatTask(){if(!q||solved||!taskSpeech)return false;speak(taskSpeech);return true;}
+function repeatTask(){if(!q||solved||!taskSpeech)return false;runPhase(taskSpeech,'intro',()=>{});return true;}
 $('repeatTask').addEventListener('click',repeatTask);
 function showHome(){clearPhase();pausedPhase=null;paused=false;$('schoolResume').hidden=true;const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
 function pauseRound(){
@@ -382,7 +382,7 @@ function handleAdventurePageHide(event){if(event.persisted){stopUnclaimedAdventu
 window.addEventListener('pagehide',handleAdventurePageHide);
 document.querySelectorAll('#adventures .adventure-feature').forEach(link=>link.addEventListener('click',event=>{if((event.button!==undefined&&event.button!==0)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();launchAdventure(link.href);}));
 $('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(document.querySelectorAll('#adventures .adventure-feature'));if(links.length)launchAdventure(links[Math.floor(Math.random()*links.length)].href);});
-repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q)audio.say(questionSpeech||q.prompt);});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
+repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q){if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{});else audio.say(questionSpeech||q.prompt);}});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
 // A deliberate task interaction may interrupt unsolved instructions, never success feedback.
 exercise.addEventListener('click',event=>{if(phase?.kind==='intro'&&event.target.closest('button:not(#homeButton):not(#repeat):not(#next):not(:disabled)')){clearPhase();audio.cancel();next.hidden=true;}},true);
 let schoolAudioSuspended=false;
