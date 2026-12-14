@@ -868,7 +868,7 @@ test('Meal and factory number animation ignores obsolete values, rounds, restart
  cb=api.cue();api.advance();cb();assert.equal(hits.length,count);
  cb=api.cue();api.restart();cb();assert.equal(hits.length,count);
  cb=api.cue();document.hidden=true;cb();assert.equal(hits.length,count);
- if(!meal)assert.ok(html.includes("speak(placeExplanationSpeech(digits[0],digits[1]),null,placeSegmentCue('sum'))"));
+ if(!meal)assert.ok(html.includes("playPhase(placeExplanationSpeech(digits[0],digits[1]),unlock,350,placeSegmentCue('sum'))"));
  }
 });
 
@@ -1335,4 +1335,18 @@ test('Restaurant repeats the current plate count without reviving an obsolete co
  state.count=3;replay();assert.equal(calls.at(-1)[0],'goal');
  state.count=2;correction.isConnected=true;correction.textContent='1';replay();assert.equal(calls.at(-1)[0],'missing1');
  state.served=true;const length=calls.length;replay();assert.equal(calls.length,length);
+});
+
+
+test('Factory place explanations are protected, interruptible and unavailable after solution',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
+ const line=html.split('\n').find(l=>l.startsWith("$('tens').onclick"));
+ const calls=[],elements={tens:{},ones:{},explainPlace:{}};
+ const context={$:id=>elements[id],digits:[2,3],solved:false,finished:false,interruptInstruction:()=>calls.push('interrupt'),playPhase:(...a)=>calls.push(a),placeSpeech:(n,i)=>n+':'+i,placeExplanationSpeech:(a,b)=>a+'+'+b,placeSegmentCue:k=>k,unlock(){},value:()=>context.digits.includes(null)?null:23};
+ runInNewContext(line,context);
+ for(const [id,kind,phrase] of [['tens','tens','2:0'],['ones','ones','3:1'],['explainPlace','sum','2+3']]){
+  elements[id].onclick();assert.equal(calls.at(-2),'interrupt');assert.equal(calls.at(-1)[0],phrase);assert.equal(calls.at(-1)[3],kind);
+ }
+ context.solved=true;const length=calls.length;elements.tens.onclick();elements.explainPlace.onclick();assert.equal(calls.length,length);
+ context.solved=false;context.digits[0]=null;elements.tens.onclick();elements.explainPlace.onclick();assert.equal(calls.length,length);
 });
