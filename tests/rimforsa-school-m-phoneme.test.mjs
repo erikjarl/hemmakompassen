@@ -1350,3 +1350,19 @@ test('Factory place explanations are protected, interruptible and unavailable af
  context.solved=true;const length=calls.length;elements.tens.onclick();elements.explainPlace.onclick();assert.equal(calls.length,length);
  context.solved=false;context.digits[0]=null;elements.tens.onclick();elements.explainPlace.onclick();assert.equal(calls.length,length);
 });
+
+
+test('Factory digit choices and complete numbers use the interruptible replay phase',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
+ const lines=html.split('\n'),calls=[];
+ const context={solved:false,finished:false,value:()=>null,word:String,unlock(){},digitCue:(...ids)=>()=>calls.push(ids),playPhase:(...a)=>calls.push(a)};
+ runInNewContext(lines.filter(l=>l.startsWith('function numberPhase(')||l.startsWith('function sayNumber(')).join('\n'),context);
+ context.numberPhase(2,'left');assert.equal(calls.at(-1)[0],'2.');
+ let cue=calls.at(-1)[3];cue(1);assert.equal(calls.length,1);cue(0);assert.equal(calls.at(-1)[0],'left');
+ context.value=()=>23;context.sayNumber();assert.equal(calls.at(-1)[0],'23.');
+ cue=calls.at(-1)[3];cue(0);assert.equal(calls.at(-1).join(','),'left,right');
+ context.solved=true;const length=calls.length;cue(0);context.sayNumber();assert.equal(calls.length,length);
+ context.solved=false;context.value=()=>null;context.sayNumber();assert.equal(calls.length,length);
+ context.finished=true;context.value=()=>23;context.sayNumber();assert.equal(calls.length,length);
+ assert.ok(html.includes("if(value()===null)numberPhase(n,chosen===0?'left':'right');else sayNumber();"));
+});
