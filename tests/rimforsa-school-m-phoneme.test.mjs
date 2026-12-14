@@ -1206,7 +1206,7 @@ test('Forest, post and diving repeat through protected phases and factory repeat
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith(page==='talfabriken'?'function hear()':'function replayPhase()'));
   const calls=[],s={round:0,wrong:[],selected:null,solved:false,done:false},t={target:'apa',name:'A'};
-  const context={s,pending:null,activeHint:null,comparing:false,task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),comparisonCue:()=> 'compare-cue',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',unlock(){},interruptInstruction(){}};
+  const context={s,pending:null,activeHint:null,comparing:false,task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),comparisonCue:()=> 'compare-cue',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',showTask:()=>calls.push(['task',null,350,'task-cue']),unlock(){},interruptInstruction(){}};
   const action=page==='talfabriken'?'hear()':'replayPhase()';
   const replay=()=>runInNewContext(action,context);
   runInNewContext(fn,context);replay();
@@ -1385,4 +1385,17 @@ test('Clearing factory digits restarts current guidance without restarting the m
  ['mission',true,false,[]],['mission',false,true,[]],['free',true,false,[]],['free',false,true,[]]
  ]){Object.assign(ctx,{mode,solved,finished});clearEntry();assert.deepEqual(calls.splice(0),expected);}
  assert.ok(html.includes("$('clear').onclick=clearEntry;"));
+});
+
+
+test('Factory target narration animates only the current unsolved mission prompt',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
+ const lines=html.split('\n'),hits=[];
+ const ctx={runId:0,round:0,mode:'mission',solved:false,finished:false,t:23,document:{hidden:false},target:()=>ctx.t,$:()=>({classList:{remove(){},add:x=>hits.push(x)},offsetWidth:1}),playPhase:(...a)=>hits.push(a),taskSpeech:()=>'task',unlock(){}};
+ runInNewContext(lines.filter(l=>l.startsWith('function taskSegmentCue(')||l.startsWith('function showTask(')).join('\n'),ctx);
+ const cue=ctx.taskSegmentCue();cue(0);assert.equal(hits.length,0);cue(1);assert.equal(hits.pop(),'request-hop');
+ for(const [key,value] of [['runId',1],['round',1],['mode','free'],['solved',true],['finished',true],['t',24]]){const old=ctx[key];ctx[key]=value;cue(1);assert.equal(hits.length,0);ctx[key]=old;}
+ ctx.document.hidden=true;cue(1);assert.equal(hits.length,0);ctx.document.hidden=false;
+ ctx.showTask();const call=hits.pop();assert.equal(call[0],'task');assert.equal(call[2],350);call[3](1);assert.equal(hits.pop(),'request-hop');
+ assert.match(html,/@media\(prefers-reduced-motion:reduce\)\{\.slot\.digit-hop,\.place-label-hop,#request\.request-hop\{animation:none\}\}/);
 });
