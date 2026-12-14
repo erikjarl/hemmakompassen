@@ -1372,3 +1372,17 @@ test('Factory digit choices and complete numbers use the interruptible replay ph
  context.finished=true;context.value=()=>23;context.sayNumber();assert.equal(calls.length,length);
  assert.ok(html.includes("if(value()===null)numberPhase(n,chosen===0?'left':'right');else sayNumber();"));
 });
+
+
+test('Clearing factory digits restarts current guidance without restarting the mission',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
+ const line=html.split('\n').map(l=>l.includes('function clearEntry(')?l.slice(l.indexOf('function clearEntry(')):l).find(l=>l.startsWith('function clearEntry('));
+ const calls=[],ctx={mode:'mission',solved:false,finished:false,interruptInstruction:()=>calls.push('interrupt'),speech:{cancel:()=>calls.push('cancel')},clear:()=>calls.push('clear'),showTask:()=>calls.push('task'),unlock(){},playPhase:t=>calls.push(t)};
+ const clearEntry=runInNewContext(line+';clearEntry',ctx);
+ for(const [mode,solved,finished,expected] of [
+ ['mission',false,false,['interrupt','cancel','clear','task']],
+ ['free',false,false,['interrupt','cancel','clear','Bygg vilket tal du vill!']],
+ ['mission',true,false,[]],['mission',false,true,[]],['free',true,false,[]],['free',false,true,[]]
+ ]){Object.assign(ctx,{mode,solved,finished});clearEntry();assert.deepEqual(calls.splice(0),expected);}
+ assert.ok(html.includes("$('clear').onclick=clearEntry;"));
+});
