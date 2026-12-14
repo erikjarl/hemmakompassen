@@ -1493,3 +1493,16 @@ test('Regular school exercises resume active narration exactly once after page r
  cb('ended');timer();assert.ok(count===2&&!api.phase());
  assert.ok(ui.includes("window.addEventListener('pageshow',event=>{if(event.persisted)resumeSchoolAudio();});"));
 });
+
+
+test('School menu preserves adventure in page cache but disposes it on navigation',()=>{
+ const menu=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const handler=menu.split('\n').find(l=>l.startsWith('function handleAdventurePageHide('));
+ assert.ok(handler);assert.ok(menu.includes("window.addEventListener('pagehide',handleAdventurePageHide);"));
+ assert.ok(!menu.includes("window.addEventListener('pagehide',closeAdventure);"));
+ let stopped=0,closed=0;
+ const api=runInNewContext(handler+';handleAdventurePageHide',{stopUnclaimedAdventureAudio:()=>stopped++,closeAdventure:()=>closed++});
+ api({persisted:true});assert.deepEqual([stopped,closed],[1,0]);
+ api({persisted:false});assert.deepEqual([stopped,closed],[1,1]);
+ api({});assert.deepEqual([stopped,closed],[1,2]);
+});
