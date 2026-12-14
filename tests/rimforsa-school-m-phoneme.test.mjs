@@ -689,9 +689,15 @@ test('Factory repair guidance and finale replay are guarded audio phases',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
  const line=name=>html.split('\n').find(l=>l.startsWith('function '+name+'('));
  assert.match(html,/playPhase\(repairSpeech\(digits,target\(\)\),unlock,350,repairSegmentCue\(\)\)/);
- const events=[],ctx={introSpeech:'intro',music:()=>events.push('music'),speak:t=>events.push(t),finishWords:()=> 'final',playPhase:(t,after)=>{events.push(t);after();},unlock:()=>events.push('unlock'),$:()=>({focus:()=>events.push('focus')})};
+ const events=[],ctx={introSpeech:'intro',music:()=>events.push('music'),finishWords:()=> 'final',playPhase:(t,after)=>{events.push(t);after();},unlock:()=>events.push('unlock'),$:()=>({focus:()=>events.push('focus')}),mode:'free',solved:false,digits:[null,null],value:()=>ctx.digits.every(Number.isInteger)?10*ctx.digits[0]+ctx.digits[1]:null,hear:()=>events.push('task'),sayNumber:()=>events.push(ctx.value()),numberPhase:(n,id)=>events.push(n+':'+id)};
  const phase=runInNewContext('let pending=null,finished=false;'+line('restartPhase')+'\n'+line('finishReady')+';({restartPhase,finish:()=>finished=true,repair:()=>pending={text:"repair",after:()=>unlock(),minDelay:350}})',ctx);
- phase.restartPhase();assert.deepEqual(events.splice(0),['music','intro']);
+ phase.restartPhase();assert.deepEqual(events.splice(0),['music','intro','unlock']);
+ ctx.digits=[2,null];phase.restartPhase();assert.deepEqual(events.splice(0),['music','2:left']);
+ ctx.digits=[null,0];phase.restartPhase();assert.deepEqual(events.splice(0),['music','0:right']);
+ ctx.digits=[2,3];phase.restartPhase();assert.deepEqual(events.splice(0),['music',23]);
+ ctx.mode='mission';phase.restartPhase();assert.deepEqual(events.splice(0),['music','task']);
+ ctx.solved=true;phase.restartPhase();assert.deepEqual(events.splice(0),['music']);
+ ctx.solved=false;
  phase.finish();phase.restartPhase();assert.deepEqual(events.splice(0),['music','final','unlock','focus']);
  phase.repair();phase.restartPhase();assert.deepEqual(events,['music','repair','unlock']);
 });
