@@ -63,7 +63,9 @@ Undantag: endast verkligt övergripande hinder (t.ex. nekad skrivbehörighet, sa
 
 2026-12-14 – SKOLA-FLODE-02: Monsterrestaurangens uppläggning/återläggning och manuella antalsknappar använder skyddad avbrytbar ljudfas. Lyssna igen återger synligt aktuellt tallriksantal efter räkning; föråldrad rättelse återupptas inte. Sifferanimation spärrad efter servering. JS-syntax och sju isolerade kontroller godkända; spelcommit abdfdb51, regression 1c50d9e7. Föregående 592db264 Pages 49179689062, asset 49179689847 och game-contracts 151289345427 success; bred visual 151289344871 failure, independent start 49179689887 pågår vid kontroll. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
 
-**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Monsterrestaurangens repeterbara tallriksantal.**
+2026-12-14 – SKOLA-FLODE-02: Talfabrikens tiotal, ental och platsvärdesförklaring använder skyddad avbrytbar ljudfas; aktuell uppläsning kan repeteras under pågående fas. JS-syntax och åtta isolerade kontrollfall godkända; spelcommit 13145aae, regression aed59431. Föregående 5e8f98ca Pages 49181224343, asset 49181225291 och game-contracts 151294343925 success; bred visual 151294343644 failure, independent start 151294343914 timeout i restaurangens gamla replay-förväntan (rad 909), webbläsartest nu anpassat till aktiv respektive avslutad ljudfas i cc5aabba. Ny CI/Pages och fysisk iPhone kvar. Inkorg: ett otydligt pending, inga accepted. Ingen ny Google TTS.
+
+**SENAST BEARBETAD HUVUDUPPGIFT: SKOLA-FLODE-02 – Talfabrikens avbrytbara platsvärdesförklaring.**
 
 **NÄSTA ROTATIONSPOSITION: SKOLA-FLODE-02 – verifiera ny CI och inventera återstående faktiska TTS-luckor i samtliga spel. Fysisk iPhone kräver verklig enhet.**
 
