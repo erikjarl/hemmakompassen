@@ -1520,3 +1520,20 @@ test('Ordinary school guidance and current task repeat use interruptible narrati
  api.solve();api.speakQuestion('finished');assert.equal(calls.at(-1)[1],'plain');assert.ok(!api.repeatTask());api.clear();assert.ok(!api.repeatTask());
  assert.ok(ui.includes("if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{});"));
 });
+
+
+test('Ordinary school tapped objects and models use cancellable, resumable cue narration',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const block=ui.split('\n').find(l=>l.startsWith('function speak('));
+ const calls=[];
+ const api=runInNewContext("let q={prompt:'task'},solved=false,paused=false,phase=null;const exercise={hidden:false};"+block+'\n({speak,set:(state)=>{if("q" in state)q=state.q;if("solved" in state)solved=state.solved;if("paused" in state)paused=state.paused;if("phase" in state)phase=state.phase;if("hidden" in state)exercise.hidden=state.hidden;}})',{runPhase:(t,k,done)=>calls.push([t,k,done]),replayPhase:t=>calls.push([t,'success']),audio:{say:t=>calls.push([t,'plain'])}});
+ api.speak('1');assert.deepEqual(calls.at(-1).slice(0,2),['1','intro']);
+ api.set({phase:{kind:'intro'}});api.speak('2');assert.deepEqual(calls.at(-1).slice(0,2),['2','intro']);
+ api.speak('M.');assert.deepEqual(calls.at(-1).slice(0,2),['M.','intro']);
+ api.set({solved:true,phase:{kind:'success'}});api.speak('Model');assert.deepEqual(calls.at(-1),['Model','success']);
+ api.set({solved:false,phase:null,paused:true,hidden:true});api.speak('Menu');assert.deepEqual(calls.at(-1),['Menu','plain']);
+ api.set({paused:false,hidden:false,q:null});api.speak('Welcome');assert.deepEqual(calls.at(-1),['Welcome','plain']);
+ assert.ok(ui.includes('speak(apple.dataset.tapCount);return;'));
+ assert.ok(ui.includes('speak(String(counted));'));
+ assert.ok(!ui.includes('audio.say(apple.dataset.tapCount)'));
+});
