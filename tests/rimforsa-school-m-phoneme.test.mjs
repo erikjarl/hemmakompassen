@@ -1537,3 +1537,24 @@ test('Ordinary school tapped objects and models use cancellable, resumable cue n
  assert.ok(ui.includes('speak(String(counted));'));
  assert.ok(!ui.includes('audio.say(apple.dataset.tapCount)'));
 });
+
+
+test('Ordinary school finish narration recovers once after backgrounding and can be skipped',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const block=ui.split('\n').filter(l=>['function clearPhase(','function runPhase(','function replayPhase(','function speakFinish(','function finishMessage(','let schoolAudioSuspended=','function suspendSchoolAudio(','function resumeSchoolAudio('].some(p=>l.startsWith(p))).join('\n');
+ const document={hidden:false},exercise={hidden:true,dataset:{},removeAttribute(){}},finish={hidden:false},next={hidden:true};const calls=[];let cb,timer;
+ const ctx={document,exercise,finish,next,unlockIntro(){},audio:{cancel:()=>calls.push('cancel'),sayThen:(t,done)=>{calls.push(t);cb=done;}},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;}};
+ const api=runInNewContext('let phase=null,phaseTimer=null,phaseEpoch=0,paused=false,roundLimit=5,surpriseSubject=null;'+block+'\n({speakFinish,suspendSchoolAudio,resumeSchoolAudio,clearPhase,phase:()=>phase,variant:(n,s)=>{roundLimit=n;surpriseSubject=s;},message:finishMessage})',ctx);
+ const message=api.message();api.speakFinish();assert.equal(api.phase().kind,'finish');assert.equal(calls.at(-1),message);
+ const stale=cb;api.suspendSchoolAudio();stale('ended');assert.ok(!timer);
+ document.hidden=true;api.resumeSchoolAudio();assert.equal(calls.filter(x=>x===message).length,1);
+ document.hidden=false;api.resumeSchoolAudio();api.resumeSchoolAudio();assert.equal(calls.filter(x=>x===message).length,2);
+ stale('ended');assert.ok(!timer);
+ cb('ended');timer();assert.equal(api.phase(),null);
+ api.speakFinish();cb('failed');assert.equal(api.phase(),null);assert.equal(next.hidden,true);
+ api.speakFinish();const previous=cb;api.clearPhase();finish.hidden=true;api.suspendSchoolAudio();api.resumeSchoolAudio();previous('ended');assert.equal(api.phase(),null);assert.ok(!timer);const before=calls.length;api.speakFinish();assert.equal(calls.length,before);
+ const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
+ const audioContext={};runInNewContext(audio,audioContext);for(const n of [3,5])for(const s of [null,'math']){api.variant(n,s);assert.equal(audioContext.LageSchoolAudio.recordingFor(api.message()),'./school-audio/finish-'+n+(s?'-surprise':'')+'.wav');}
+ assert.ok(ui.includes("$('finishAgain').focus();speakFinish();"));
+ assert.ok(ui.includes("$('finishListen').addEventListener('click',speakFinish);"));
+});
