@@ -1533,8 +1533,8 @@ test('Ordinary school tapped objects and models use cancellable, resumable cue n
  api.set({solved:true,phase:{kind:'success'}});api.speak('Model');assert.deepEqual(calls.at(-1),['Model','success']);
  api.set({solved:false,phase:null,paused:true,hidden:true});api.speak('Menu');assert.deepEqual(calls.at(-1),['Menu','plain']);
  api.set({paused:false,hidden:false,q:null});api.speak('Welcome');assert.deepEqual(calls.at(-1),['Welcome','plain']);
- assert.ok(ui.includes('speak(apple.dataset.tapCount);return;'));
- assert.ok(ui.includes('speak(String(counted));'));
+ assert.ok(ui.includes('speakCue(apple.dataset.tapCount,apple);return;'));
+ assert.ok(ui.includes('speakCue(String(counted),apple);'));
  assert.ok(!ui.includes('audio.say(apple.dataset.tapCount)'));
 });
 
@@ -1557,4 +1557,29 @@ test('Ordinary school finish narration recovers once after backgrounding and can
  const audioContext={};runInNewContext(audio,audioContext);for(const n of [3,5])for(const s of [null,'math']){api.variant(n,s);assert.equal(audioContext.LageSchoolAudio.recordingFor(api.message()),'./school-audio/finish-'+n+(s?'-surprise':'')+'.wav');}
  assert.ok(ui.includes("$('finishAgain').focus();speakFinish();"));
  assert.ok(ui.includes("$('finishListen').addEventListener('click',speakFinish);"));
+});
+
+
+test('Ordinary school cue motion starts with audio, replays safely and respects reduced motion',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const block=ui.split('\n').filter(l=>['function clearPhase(','function runPhase(','function replayPhase(','function speak(','function animateSchoolCue(','function speakCue(','let schoolAudioSuspended=','function suspendSchoolAudio(','function resumeSchoolAudio('].some(p=>l.startsWith(p))).join('\n');
+ let start,done,timer,animations=0,cancels=0,reduced=false;
+ const document={hidden:false},exercise={hidden:false,dataset:{},removeAttribute(){}},next={},finish={hidden:true};
+ const ctx={document,exercise,next,finish,window:{matchMedia:()=>({matches:reduced})},unlockIntro(){},audio:{cancel(){},sayThen:(text,end,onStart)=>{done=end;start=onStart;},say(){}},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;}};
+ const api=runInNewContext('let phase=null,phaseTimer=null,phaseEpoch=0,paused=false,q={prompt:"task"},solved=false;'+block+'\n({speakCue,replayPhase,clearPhase,suspendSchoolAudio,resumeSchoolAudio,phase:()=>phase})',ctx);
+ const el={isConnected:true,animate:()=>{animations++;return {cancel:()=>cancels++};}};
+ api.speakCue('1',el);const stale=start;assert.equal(animations,0);
+ start();start();assert.equal(animations,1);
+ api.speakCue('2',el);assert.equal(cancels,1);stale();assert.equal(animations,1);
+ start();assert.equal(animations,2);
+ api.replayPhase();assert.equal(cancels,2);start();assert.equal(animations,3);
+ const oldStart=start;api.suspendSchoolAudio();assert.equal(cancels,3);oldStart();assert.equal(animations,3);
+ document.hidden=true;api.resumeSchoolAudio();assert.equal(animations,3);
+ document.hidden=false;api.resumeSchoolAudio();start();assert.equal(animations,4);
+ api.replayPhase('other question');start();assert.equal(animations,4);
+ reduced=true;api.speakCue('3',el);start();assert.equal(animations,4);
+ reduced=false;el.isConnected=false;api.speakCue('4',el);start();assert.equal(animations,4);
+ el.isConnected=true;api.speakCue('5',el);done('muted');timer();assert.equal(animations,4);assert.equal(api.phase(),null);
+ assert.ok(ui.includes('runPhase(saved.text,saved.kind,saved.after,saved.onStart)'));
+ for(const marker of ['speakCue(String(counted),apple)','speakCue(numberTileSpeech(tile.textContent),tile)','speakCue(q.prompt,picture)','speakCue(q.prompt,ear)','speakCue(questionSpeech||q.prompt,cue)'])assert.ok(ui.includes(marker),marker);
 });
