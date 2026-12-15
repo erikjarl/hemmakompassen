@@ -95,11 +95,13 @@ let modelSpeech='',pausedPhase=null;
 const lockedControls=new Set();
 function lockIntro(){exercise.setAttribute('aria-busy','true');for(const b of exercise.querySelectorAll('button:not(#homeButton):not(#repeat):not(#next)')){if(!b.disabled){b.disabled=true;lockedControls.add(b);}}}
 function unlockIntro(){for(const b of lockedControls)b.disabled=false;lockedControls.clear();exercise.removeAttribute('aria-busy');}
-function clearPhase(){phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}phase=null;delete exercise.dataset.narrationPending;unlockIntro();}
-function runPhase(text,kind,after){clearPhase();const current={text,kind,after},epoch=phaseEpoch;phase=current;exercise.dataset.narrationPending='1';next.hidden=true;if(kind==='intro')exercise.removeAttribute('aria-busy');audio.sayThen(text,result=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;if(result==='failed'){if(kind==='finish'){clearPhase();return;}next.textContent='Fortsätt utan ljud';next.hidden=false;return;}phaseTimer=setTimeout(()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;clearPhase();after();},kind==='success'?(result==='muted'?700:900):0);});}
-function replayPhase(text){if(!phase)return false;const {kind,after}=phase;runPhase(text||phase.text,kind,after);return true;}
+function clearPhase(cancelCue=true){if(cancelCue)phase?.animation?.cancel();phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}phase=null;delete exercise.dataset.narrationPending;unlockIntro();}
+function runPhase(text,kind,after,onStart=null){clearPhase();const current={text,kind,after,onStart},epoch=phaseEpoch;phase=current;exercise.dataset.narrationPending='1';next.hidden=true;if(kind==='intro')exercise.removeAttribute('aria-busy');audio.sayThen(text,result=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;if(result==='failed'){if(kind==='finish'){clearPhase();return;}next.textContent='Fortsätt utan ljud';next.hidden=false;return;}phaseTimer=setTimeout(()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;clearPhase(false);after();},kind==='success'?(result==='muted'?700:900):0);},()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden||current.started)return;current.started=true;if(onStart)current.animation=onStart();});}
+function replayPhase(text,onStart=null){if(!phase)return false;const {kind,after}=phase,spoken=text||phase.text;runPhase(spoken,kind,after,onStart||(spoken===phase.text?phase.onStart:null));return true;}
 function advanceQuestion(){if(!solved||!q||paused)return;if(++round>=roundLimit)showFinish();else makeQuestion();}
-function speak(text){if(phase&&phase.kind==='success'){replayPhase(text);return;}if(q&&!solved&&!paused&&!exercise.hidden){runPhase(text,'intro',()=>{});return;}audio.say(text);}
+function speak(text,onStart=null){if(phase&&phase.kind==='success'){replayPhase(text,onStart);return;}if(q&&!solved&&!paused&&!exercise.hidden){runPhase(text,'intro',()=>{},onStart);return;}audio.say(text);}
+function animateSchoolCue(element){if(!element?.isConnected||typeof element.animate!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return null;return element.animate([{transform:'translateY(0)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:420});}
+function speakCue(text,element){speak(text,()=>animateSchoolCue(element));}
 function speakQuestion(text){questionSpeech=text;if(q&&!solved)runPhase(text,'intro',()=>{});else speak(text);}
 function speakTask(text){taskSpeech=text;speakQuestion(text);}
 function repeatTask(){if(!q||solved||!taskSpeech)return false;runPhase(taskSpeech,'intro',()=>{});return true;}
@@ -116,7 +118,7 @@ function pauseRound(){
 function resumeRound(){
  if(!paused||!q||!mode)return;
  paused=false;$('schoolResume').hidden=true;home.hidden=true;finish.hidden=true;exercise.hidden=false;
- const saved=pausedPhase;pausedPhase=null;repeat.focus();if(saved)runPhase(saved.text,saved.kind,saved.after);else if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion);else runPhase(questionSpeech||q.prompt,'intro',()=>{});
+ const saved=pausedPhase;pausedPhase=null;repeat.focus();if(saved)runPhase(saved.text,saved.kind,saved.after,saved.onStart);else if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion);else runPhase(questionSpeech||q.prompt,'intro',()=>{});
 }
 $('schoolResume').addEventListener('click',resumeRound);
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
@@ -133,7 +135,7 @@ function resetCount(){counted=0;countModel=false;for(const apple of objects.chil
 recount.addEventListener('click',()=>{if(!q||q.mode!=='count'||solved||!q.count)return;resetCount();speakQuestion('Räkna igen. Tryck på ett äpple i taget.');});
 function cueButton(text,style,label){
  const cue=document.createElement('button');cue.type='button';cue.className=style+' spoken-cue';cue.textContent=text;cue.setAttribute('aria-label',label);
- cue.addEventListener('click',()=>{if(q)speak(questionSpeech||q.prompt);});return cue;
+ cue.addEventListener('click',()=>{if(q)speakCue(questionSpeech||q.prompt,cue);});return cue;
 }
 function makeQuestion(retry=false){
  clearPhase();
@@ -144,12 +146,12 @@ function makeQuestion(retry=false){
  const arithmetic=q.mode==='add'||q.mode==='subtract';
  objects.hidden=q.mode==='compare';choices.classList.toggle('compare',q.mode==='compare');choices.classList.toggle('quantity',q.mode==='quantity'||q.mode==='equal');choices.hidden=arithmetic;helpButton.hidden=arithmetic;$('changeFruit').hidden=!arithmetic;$('changeFruit').disabled=false;if(arithmetic)renderFruitButton();
  objects.setAttribute('aria-label',q.mode==='count'?'Räkna äpplena':'Lyssna efter bokstaven');
- if(q.mode==='count'){if(q.count>0)objects.dataset.layout=groupLayout(0,variant);objects.setAttribute('role','group');for(let i=0;i<q.count;i++){const apple=document.createElement('button');apple.type='button';apple.className='count-apple';apple.textContent='🍎';apple.setAttribute('aria-label','Räkna ett äpple');apple.setAttribute('aria-pressed','false');apple.addEventListener('click',()=>{if(solved||countModel){if(apple.dataset.countHint)speak(apple.dataset.countHint);return;}if(apple.dataset.tapCount){speak(apple.dataset.tapCount);return;}counted++;apple.dataset.tapCount=String(counted);apple.setAttribute('aria-label','Lyssna på talet '+counted);apple.setAttribute('aria-pressed','true');apple.classList.add('counted');speak(String(counted));});objects.append(apple);}if(q.count===0)objects.append(emptyBasket());}else if(arithmetic){paintArithmetic(); }else if((q.mode==='initial'||q.mode==='letter')&&q.picture){
+ if(q.mode==='count'){if(q.count>0)objects.dataset.layout=groupLayout(0,variant);objects.setAttribute('role','group');for(let i=0;i<q.count;i++){const apple=document.createElement('button');apple.type='button';apple.className='count-apple';apple.textContent='🍎';apple.setAttribute('aria-label','Räkna ett äpple');apple.setAttribute('aria-pressed','false');apple.addEventListener('click',()=>{if(solved||countModel){if(apple.dataset.countHint)speakCue(apple.dataset.countHint,apple);return;}if(apple.dataset.tapCount){speakCue(apple.dataset.tapCount,apple);return;}counted++;apple.dataset.tapCount=String(counted);apple.setAttribute('aria-label','Lyssna på talet '+counted);apple.setAttribute('aria-pressed','true');apple.classList.add('counted');speakCue(String(counted),apple);});objects.append(apple);}if(q.count===0)objects.append(emptyBasket());}else if(arithmetic){paintArithmetic(); }else if((q.mode==='initial'||q.mode==='letter')&&q.picture){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Bildstöd');
   const picture=document.createElement('button');picture.type='button';picture.className='word-picture';picture.setAttribute('aria-label',q.mode==='letter'?'Lyssna på bokstaven och ordet '+q.word:'Lyssna på ordet '+q.word);
   const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent=q.picture;glyph.setAttribute('aria-hidden','true');picture.append(glyph);
   const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');picture.append(speaker);
-  picture.addEventListener('click',()=>speak(q.prompt));objects.append(picture);
+  picture.addEventListener('click',()=>speakCue(q.prompt,picture));objects.append(picture);
  }else if(q.mode==='equal'){
   objects.setAttribute('role','group');objects.setAttribute('aria-label',fruitLabel(q.count)+' att jämföra med');
   const group=document.createElement('div');group.className='equal-reference';if(q.count>0)group.dataset.layout=groupLayout(0,variant);
@@ -159,14 +161,14 @@ function makeQuestion(retry=false){
  }else if(q.mode==='sequence'){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Talrad med ett saknat tal');
   const line=document.createElement('div');line.className='number-line';
-  for(const n of q.display){const tile=document.createElement('button');tile.type='button';tile.className='number-tile';updateNumberTile(tile,n===null?'?':n);if(n===null)tile.classList.add('number-gap');tile.addEventListener('click',()=>speak(numberTileSpeech(tile.textContent)));line.append(tile);}
+  for(const n of q.display){const tile=document.createElement('button');tile.type='button';tile.className='number-tile';updateNumberTile(tile,n===null?'?':n);if(n===null)tile.classList.add('number-gap');tile.addEventListener('click',()=>speakCue(numberTileSpeech(tile.textContent),tile));line.append(tile);}
   objects.append(line);
  }else if(q.mode==='numberSound'){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Lyssna på talet');
   const ear=document.createElement('button');ear.type='button';ear.className='word-picture number-listen';ear.setAttribute('aria-label','Lyssna på frågan igen');
   const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent='👂';glyph.setAttribute('aria-hidden','true');ear.append(glyph);
   const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');ear.append(speaker);
-  ear.addEventListener('click',()=>speak(q.prompt));objects.append(ear);
+  ear.addEventListener('click',()=>speakCue(q.prompt,ear));objects.append(ear);
  }else if(q.mode==='quantity'){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Siffra att matcha: '+q.cue);
   objects.append(cueButton(q.cue,'case-cue quantity-cue','Lyssna på talet '+q.cue+' och frågan'));
@@ -387,7 +389,7 @@ repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?que
 // A deliberate task interaction may interrupt unsolved instructions, never success feedback.
 exercise.addEventListener('click',event=>{if(phase?.kind==='intro'&&event.target.closest('button:not(#homeButton):not(#repeat):not(#next):not(:disabled)')){clearPhase();audio.cancel();next.hidden=true;}},true);
 let schoolAudioSuspended=false;
-function suspendSchoolAudio(){if(schoolAudioSuspended)return;schoolAudioSuspended=true;phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}audio.cancel();}
+function suspendSchoolAudio(){if(schoolAudioSuspended)return;schoolAudioSuspended=true;phase?.animation?.cancel();phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}audio.cancel();}
 function resumeSchoolAudio(){if(!schoolAudioSuspended||document.hidden)return;schoolAudioSuspended=false;if(phase&&!paused&&(phase.kind==='finish'?!finish.hidden:!exercise.hidden))replayPhase();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspendSchoolAudio();else resumeSchoolAudio();});window.addEventListener('pagehide',suspendSchoolAudio);window.addEventListener('pageshow',event=>{if(event.persisted)resumeSchoolAudio();});if(document.hidden)suspendSchoolAudio();
 })();
