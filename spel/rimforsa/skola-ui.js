@@ -91,15 +91,15 @@ $('schoolOverview').addEventListener('toggle',()=>{if($('schoolOverview').open)r
 refreshSchoolOverview();
 // A phase owns its completion callback. Replays replace it; stale callbacks cannot advance a question.
 let phase=null,phaseTimer=null,phaseEpoch=0;
-let modelSpeech='',pausedPhase=null;
+let modelSpeech='',modelSegmentCue=null,pausedPhase=null;
 const lockedControls=new Set();
 function lockIntro(){exercise.setAttribute('aria-busy','true');for(const b of exercise.querySelectorAll('button:not(#homeButton):not(#repeat):not(#next)')){if(!b.disabled){b.disabled=true;lockedControls.add(b);}}}
 function unlockIntro(){for(const b of lockedControls)b.disabled=false;lockedControls.clear();exercise.removeAttribute('aria-busy');}
 function clearPhase(cancelCue=true){if(cancelCue)phase?.animation?.cancel();phaseEpoch++;if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}phase=null;delete exercise.dataset.narrationPending;unlockIntro();}
-function runPhase(text,kind,after,onStart=null){clearPhase();const current={text,kind,after,onStart},epoch=phaseEpoch;phase=current;exercise.dataset.narrationPending='1';next.hidden=true;if(kind==='intro')exercise.removeAttribute('aria-busy');audio.sayThen(text,result=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;if(result==='failed'){if(kind==='finish'){clearPhase();return;}next.textContent='Fortsätt utan ljud';next.hidden=false;return;}phaseTimer=setTimeout(()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;clearPhase(false);after();},kind==='success'?(result==='muted'?700:900):0);},()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden||current.started)return;current.started=true;if(onStart)current.animation=onStart();});}
-function replayPhase(text,onStart=null){if(!phase)return false;const {kind,after}=phase,spoken=text||phase.text;runPhase(spoken,kind,after,onStart||(spoken===phase.text?phase.onStart:null));return true;}
+function runPhase(text,kind,after,onStart=null,onSegment=null){clearPhase();const current={text,kind,after,onStart,onSegment},epoch=phaseEpoch;phase=current;exercise.dataset.narrationPending='1';next.hidden=true;if(kind==='intro')exercise.removeAttribute('aria-busy');audio.sayThen(text,result=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;if(result==='failed'){if(kind==='finish'){clearPhase();return;}next.textContent='Fortsätt utan ljud';next.hidden=false;return;}phaseTimer=setTimeout(()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;clearPhase(false);after();},kind==='success'?(result==='muted'?700:900):0);},()=>{if(phase!==current||epoch!==phaseEpoch||paused||document.hidden||current.started)return;current.started=true;if(onStart)current.animation=onStart();},(index,words)=>{if(!onSegment||phase!==current||epoch!==phaseEpoch||paused||document.hidden)return;const animation=onSegment(index,words,text);if(animation){current.animation?.cancel();current.animation=animation;}});}
+function replayPhase(text,onStart=null,onSegment=null){if(!phase)return false;const {kind,after}=phase,spoken=text||phase.text;runPhase(spoken,kind,after,onStart||(spoken===phase.text?phase.onStart:null),onSegment||phase.onSegment);return true;}
 function advanceQuestion(){if(!solved||!q||paused)return;if(++round>=roundLimit)showFinish();else makeQuestion();}
-function speak(text,onStart=null){if(phase&&phase.kind==='success'){replayPhase(text,onStart);return;}if(q&&!solved&&!paused&&!exercise.hidden){runPhase(text,'intro',()=>{},onStart);return;}audio.say(text);}
+function speak(text,onStart=null,onSegment=null){if(phase&&phase.kind==='success'){replayPhase(text,onStart,onSegment);return;}if(q&&!solved&&!paused&&!exercise.hidden){runPhase(text,'intro',()=>{},onStart,onSegment);return;}audio.say(text);}
 function animateSchoolCue(element){if(!element?.isConnected||typeof element.animate!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return null;return element.animate([{transform:'translateY(0)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:420});}
 function speakCue(text,element){speak(text,()=>animateSchoolCue(element));}
 function speakQuestion(text){questionSpeech=text;if(q&&!solved)runPhase(text,'intro',()=>{});else speak(text);}
@@ -118,7 +118,7 @@ function pauseRound(){
 function resumeRound(){
  if(!paused||!q||!mode)return;
  paused=false;$('schoolResume').hidden=true;home.hidden=true;finish.hidden=true;exercise.hidden=false;
- const saved=pausedPhase;pausedPhase=null;repeat.focus();if(saved)runPhase(saved.text,saved.kind,saved.after,saved.onStart);else if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion);else runPhase(questionSpeech||q.prompt,'intro',()=>{});
+ const saved=pausedPhase;pausedPhase=null;repeat.focus();if(saved)runPhase(saved.text,saved.kind,saved.after,saved.onStart,saved.onSegment);else if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion,null,modelSegmentCue);else runPhase(questionSpeech||q.prompt,'intro',()=>{});
 }
 $('schoolResume').addEventListener('click',resumeRound);
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
@@ -140,7 +140,7 @@ function cueButton(text,style,label){
 function makeQuestion(retry=false){
  clearPhase();
  if(!retry){q=LageSchoolContent.question(mode,progress.get(mode).level,Math.random,previous,text=>!!window.LageSchoolAudio?.recordingFor?.(text));previous=[...previous,q.key||q.target].slice(-2);}
- modelSpeech='';transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';$('repeatTask').hidden=true;next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
+ modelSpeech='';modelSegmentCue=null;transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';$('repeatTask').hidden=true;next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
  const variant=Math.floor(Math.random()*3);
  $('round').textContent='Övning '+(round+1)+' av '+roundLimit;$('roundStars').textContent=roundStars(round);prompt.textContent=q.visualPrompt||q.prompt;
  const arithmetic=q.mode==='add'||q.mode==='subtract';
@@ -260,12 +260,17 @@ function showHelp(wrong=false){
 }
 helpButton.addEventListener('click',()=>showHelp());
 // Connect the concrete change to a symbolic equation only after a correct answer.
+// Match only the five spoken calculation segments at the end of the actual utterance.
+// A full recorded sentence cannot supply individual segment timing; do not guess.
+function arithmeticSegmentCue(parts,nodes){return (index,words,spoken)=>{const segments=LageSchoolAudio.speechSegments(spoken),offset=segments.length-parts.length;if(offset<0||index<offset||index>=segments.length||segments[index]!==words||!parts.every((part,i)=>segments[offset+i]===part))return null;return animateSchoolCue(nodes[index-offset]);};}
 function showArithmeticModel(){
  const add=q.mode==='add',operator=add?'+':'−';
  const message=q.initial+(add?' plus ':' minus ')+q.change+' är lika med '+q.total+'.';
- const model=document.createElement('button');model.type='button';model.className='arithmetic-model';model.textContent=q.initial+' '+operator+' '+q.change+' = '+q.total+' 🔊';
- model.setAttribute('aria-label','Lyssna: '+message);
- modelSpeech=[q.initial+'.',add?'Plus.':'Minus.',q.change+'.','Blir.',q.total+'.'].join(' ... ');model.addEventListener('click',()=>speak([q.initial+'.',add?'Plus.':'Minus.',q.change+'.','Blir.',q.total+'.'].join(' ... ')));feedback.append(model);
+ const model=document.createElement('button');model.type='button';model.className='arithmetic-model';
+ const parts=[q.initial+'.',add?'Plus.':'Minus.',q.change+'.','Blir.',q.total+'.'];
+ const nodes=[q.initial,operator,q.change,'=',q.total].map(value=>{const span=document.createElement('span');span.style.display='inline-block';span.textContent=String(value);span.setAttribute('aria-hidden','true');model.append(span,document.createTextNode(' '));return span;});
+ model.append(document.createTextNode('🔊'));model.setAttribute('aria-label','Lyssna: '+message);
+ const spoken=parts.join(' ... '),cue=arithmeticSegmentCue(parts,nodes);modelSpeech=spoken;modelSegmentCue=cue;model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
 }
 // One-to-one correspondence: every apple gets exactly one pear after a correct answer.
 function showEqualityModel(){
@@ -340,7 +345,7 @@ function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
  if(phase){if(phase.kind!=='intro')return;clearPhase();audio.cancel();next.hidden=true;}
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
- solved=true;modelSpeech='';$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();questionSpeech=[q.success,modelSpeech].filter(Boolean).join(' ... ');if(typeof button.animate==='function'&&!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))button.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:480});runPhase(questionSpeech,'success',advanceQuestion);
+ solved=true;modelSpeech='';modelSegmentCue=null;$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();questionSpeech=[q.success,modelSpeech].filter(Boolean).join(' ... ');if(typeof button.animate==='function'&&!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))button.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:480});runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue);
 }
 function speakFinish(){if(!finish.hidden)runPhase(finishMessage(),'finish',()=>{});}
 function showFinish(){clearPhase();audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishSurprise').hidden=!surpriseSubject;$('finishAgain').focus();speakFinish();}
