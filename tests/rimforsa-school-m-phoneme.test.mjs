@@ -1580,6 +1580,42 @@ test('Ordinary school cue motion starts with audio, replays safely and respects 
  reduced=true;api.speakCue('3',el);start();assert.equal(animations,4);
  reduced=false;el.isConnected=false;api.speakCue('4',el);start();assert.equal(animations,4);
  el.isConnected=true;api.speakCue('5',el);done('muted');timer();assert.equal(animations,4);assert.equal(api.phase(),null);
- assert.ok(ui.includes('runPhase(saved.text,saved.kind,saved.after,saved.onStart)'));
+ assert.ok(ui.includes('runPhase(saved.text,saved.kind,saved.after,saved.onStart,saved.onSegment)'));
  for(const marker of ['speakCue(String(counted),apple)','speakCue(numberTileSpeech(tile.textContent),tile)','speakCue(q.prompt,picture)','speakCue(q.prompt,ear)','speakCue(questionSpeech||q.prompt,cue)'])assert.ok(ui.includes(marker),marker);
+});
+
+
+test('Ordinary calculation model lights the exact heard term without revealing a new answer',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
+ const audioCtx={};runInNewContext(audio,audioCtx);
+ const line=ui.split('\n').find(l=>l.startsWith('function arithmeticSegmentCue('));
+ const hits=[];const api=runInNewContext(line+';arithmeticSegmentCue',{LageSchoolAudio:audioCtx.LageSchoolAudio,animateSchoolCue:n=>{hits.push(n);return n;}});
+ for(const [parts,nodes] of [[['2.','Plus.','3.','Blir.','5.'],['2','+','3','=','5']],[['5.','Minus.','2.','Blir.','3.'],['5','−','2','=','3']],[['2.','Plus.','2.','Blir.','4.'],['first','+','second','=','4']]]){
+  const cue=api(parts,nodes),spoken=parts.join(' ... '),full='Bra! ... '+spoken;
+  for(const [i,s] of audioCtx.LageSchoolAudio.speechSegments(full).entries())cue(i,s,full);
+  assert.deepEqual(hits.splice(0),nodes);
+  for(const [i,s] of audioCtx.LageSchoolAudio.speechSegments(spoken).entries())cue(i,s,spoken);
+  assert.deepEqual(hits.splice(0),nodes);
+  cue(0,full,full);cue(0,'wrong',spoken);cue(9,'5.',spoken);cue(0,'2.','2.');assert.equal(hits.length,0);
+  assert.equal(audioCtx.LageSchoolAudio.recordingFor(spoken),null);
+  for(const part of parts)assert.ok(audioCtx.LageSchoolAudio.recordingFor(part),part);
+ }
+ assert.ok(ui.includes("runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue)"));
+ assert.ok(ui.includes("model.addEventListener('click',()=>speak(spoken,null,cue))"));
+ assert.ok(ui.includes("modelSpeech='';modelSegmentCue=null;transformed=false"));
+});
+test('Ordinary calculation segment events remain guarded on replay, pause and replacement',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const block=ui.split('\n').filter(l=>['function clearPhase(','function runPhase(','function replayPhase(','let schoolAudioSuspended=','function suspendSchoolAudio(','function resumeSchoolAudio('].some(p=>l.startsWith(p))).join('\n');
+ const document={hidden:false},exercise={hidden:false,dataset:{},removeAttribute(){}},finish={hidden:true},next={};let segment, count=0,cancels=0;
+ const ctx={document,exercise,finish,next,unlockIntro(){},audio:{cancel(){},sayThen:(t,d,s,onSegment)=>{segment=onSegment;}},setTimeout:()=>1,clearTimeout(){}};
+ const api=runInNewContext('let phase=null,phaseTimer=null,phaseEpoch=0,paused=false;'+block+'\n({runPhase,replayPhase,suspendSchoolAudio,resumeSchoolAudio,clearPhase})',ctx);
+ const cue=()=>{count++;return {cancel:()=>cancels++};};
+ api.runPhase('model','success',()=>{},null,cue);let obsolete=segment;segment(0,'2.');assert.equal(count,1);
+ segment(1,'Plus.');assert.equal(count,2);assert.equal(cancels,1);
+ api.replayPhase();obsolete(2,'3.');assert.equal(count,2);segment(0,'2.');assert.equal(count,3);
+ obsolete=segment;api.suspendSchoolAudio();obsolete(1,'Plus.');assert.equal(count,3);
+ document.hidden=true;api.resumeSchoolAudio();assert.equal(count,3);document.hidden=false;api.resumeSchoolAudio();segment(0,'2.');assert.equal(count,4);
+ obsolete=segment;api.runPhase('new question','intro',()=>{});obsolete(1,'Plus.');segment(0,'new question');assert.equal(count,4);api.clearPhase();
 });
