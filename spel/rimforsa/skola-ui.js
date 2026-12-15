@@ -100,7 +100,7 @@ function runPhase(text,kind,after,onStart=null,onSegment=null){clearPhase();cons
 function replayPhase(text,onStart=null,onSegment=null){if(!phase)return false;const {kind,after}=phase,spoken=text||phase.text;runPhase(spoken,kind,after,onStart||(spoken===phase.text?phase.onStart:null),onSegment||phase.onSegment);return true;}
 function advanceQuestion(){if(!solved||!q||paused)return;if(++round>=roundLimit)showFinish();else makeQuestion();}
 function speak(text,onStart=null,onSegment=null){if(phase&&phase.kind==='success'){replayPhase(text,onStart,onSegment);return;}if(q&&!solved&&!paused&&!exercise.hidden){runPhase(text,'intro',()=>{},onStart,onSegment);return;}audio.say(text);}
-function animateSchoolCue(element){if(!element?.isConnected||typeof element.animate!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return null;return element.animate([{transform:'translateY(0)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:420});}
+function animateSchoolCue(element){if(Array.isArray(element)){const active=element.map(animateSchoolCue).filter(Boolean);return active.length?{cancel(){for(const animation of active)animation.cancel();}}:null;}if(!element?.isConnected||typeof element.animate!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return null;return element.animate([{transform:'translateY(0)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:420});}
 function speakCue(text,element){speak(text,()=>animateSchoolCue(element));}
 function speakQuestion(text){questionSpeech=text;if(q&&!solved)runPhase(text,'intro',()=>{});else speak(text);}
 function speakTask(text){taskSpeech=text;speakQuestion(text);}
@@ -260,57 +260,58 @@ function showHelp(wrong=false){
 }
 helpButton.addEventListener('click',()=>showHelp());
 // Connect the concrete change to a symbolic equation only after a correct answer.
-// Match only the five spoken calculation segments at the end of the actual utterance.
+// Match only the explicitly mapped model segments at the end of the actual utterance.
 // A full recorded sentence cannot supply individual segment timing; do not guess.
-function arithmeticSegmentCue(parts,nodes){return (index,words,spoken)=>{const segments=LageSchoolAudio.speechSegments(spoken),offset=segments.length-parts.length;if(offset<0||index<offset||index>=segments.length||segments[index]!==words||!parts.every((part,i)=>segments[offset+i]===part))return null;return animateSchoolCue(nodes[index-offset]);};}
+function modelSpeechSegmentCue(parts,nodes){return (index,words,spoken)=>{const segments=LageSchoolAudio.speechSegments(spoken),offset=segments.length-parts.length;if(offset<0||index<offset||index>=segments.length||segments[index]!==words||!parts.every((part,i)=>segments[offset+i]===part))return null;const target=nodes[index-offset];return target?animateSchoolCue(target):null;};}
+function modelCueSpan(value){const span=document.createElement('span');span.style.display='inline-block';span.textContent=String(value);span.setAttribute('aria-hidden','true');return span;}
 function showArithmeticModel(){
  const add=q.mode==='add',operator=add?'+':'−';
  const message=q.initial+(add?' plus ':' minus ')+q.change+' är lika med '+q.total+'.';
  const model=document.createElement('button');model.type='button';model.className='arithmetic-model';
  const parts=[q.initial+'.',add?'Plus.':'Minus.',q.change+'.','Blir.',q.total+'.'];
- const nodes=[q.initial,operator,q.change,'=',q.total].map(value=>{const span=document.createElement('span');span.style.display='inline-block';span.textContent=String(value);span.setAttribute('aria-hidden','true');model.append(span,document.createTextNode(' '));return span;});
+ const nodes=[q.initial,operator,q.change,'=',q.total].map(value=>{const span=modelCueSpan(value);model.append(span,document.createTextNode(' '));return span;});
  model.append(document.createTextNode('🔊'));model.setAttribute('aria-label','Lyssna: '+message);
- const spoken=parts.join(' ... '),cue=arithmeticSegmentCue(parts,nodes);modelSpeech=spoken;modelSegmentCue=cue;model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
+ const spoken=parts.join(' ... '),cue=modelSpeechSegmentCue(parts,nodes);modelSpeech=spoken;modelSegmentCue=cue;model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
 }
 // One-to-one correspondence: every apple gets exactly one pear after a correct answer.
 function showEqualityModel(){
  const n=q.count,model=document.createElement('button');model.type='button';model.className='equality-model';
  const message=n===0?'Båda korgarna är tomma. Noll är lika med noll.':'Ett päron till varje äpple. Inget blir över. Det är lika många.';
- const spoken=['Antal äpplen i korgen:',n+'.','Antal päron:',n+'.','Det är lika många!'].join(' ... ');
+ const parts=['Antal äpplen i korgen:',n+'.','Antal päron:',n+'.','Det är lika många!'],spoken=parts.join(' ... ');
  model.setAttribute('aria-label','Lyssna: '+message);
  const pairs=document.createElement('span');pairs.className='equality-pairs';pairs.setAttribute('aria-hidden','true');
  for(let i=0;i<n;i++){const pair=document.createElement('span');pair.className='equality-pair';pair.textContent='🍎↔🍐';pairs.append(pair);}
  if(n===0){const pair=document.createElement('span');pair.className='equality-empty';pair.textContent='🧺 = 🧺';pairs.append(pair);}
- const equation=document.createElement('span');equation.className='equality-equation';equation.textContent=n+' = '+n+' 🔊';
- modelSpeech=spoken;model.append(pairs,equation);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
+ const equation=document.createElement('span');equation.className='equality-equation';const appleNumber=modelCueSpan(n),equals=modelCueSpan('='),pearNumber=modelCueSpan(n);equation.append(appleNumber,document.createTextNode(' '),equals,document.createTextNode(' '),pearNumber,document.createTextNode(' 🔊'));
+ const cue=modelSpeechSegmentCue(parts,[null,appleNumber,null,pearNumber,[equals,pairs]]);modelSpeech=spoken;modelSegmentCue=cue;model.append(pairs,equation);model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
 }
 // Explain the comparison by matching the original left and right baskets.
 function showComparisonModel(){
  const [left,right]=q.groups,matched=Math.min(left,right),extra=Math.abs(left-right),larger=left>right?'vänstra':'högra',smaller=left>right?'högra':'vänstra';
  const message='Ett äpple i varje korg bildar ett par. '+fruitLabel(extra)+' blir över i den '+larger+' korgen. Den har flest. Den '+smaller+' korgen har färst.';
- const spoken=['Antal äpplen i vänstra korgen:',left+'.','Antal äpplen i högra korgen:',right+'.','Skillnaden är:',extra+'.',left>right?'Den vänstra korgen har flest.':'Den högra korgen har flest.','Ett äpple i varje korg bildar ett par.'].join(' ... ');
+ const parts=['Antal äpplen i vänstra korgen:',left+'.','Antal äpplen i högra korgen:',right+'.','Skillnaden är:',extra+'.',left>right?'Den vänstra korgen har flest.':'Den högra korgen har flest.','Ett äpple i varje korg bildar ett par.'],spoken=parts.join(' ... ');
  const model=document.createElement('button');model.type='button';model.className='comparison-model';model.setAttribute('aria-label','Lyssna: '+message);
- const pairs=document.createElement('span');pairs.className='comparison-pairs';pairs.setAttribute('aria-hidden','true');
+ const pairs=document.createElement('span');pairs.className='comparison-pairs';pairs.setAttribute('aria-hidden','true');const matchedRows=[],extraRows=[];
  for(let i=0;i<Math.max(left,right);i++){
   const row=document.createElement('span');row.className='comparison-pair'+(i>=matched?' unmatched':'');
   for(const size of [left,right]){const cell=document.createElement('span');cell.className='comparison-cell';cell.textContent=i<size?'🍎':'–';row.append(cell);}
-  pairs.append(row);
+  pairs.append(row);(i<matched?matchedRows:extraRows).push(row);
  }
- const caption=document.createElement('span');caption.className='comparison-caption';caption.textContent=left+'   |   '+right+' 🔊';
- modelSpeech=spoken;model.append(pairs,caption);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
+ const caption=document.createElement('span');caption.className='comparison-caption';const leftNumber=modelCueSpan(left),rightNumber=modelCueSpan(right);caption.append(leftNumber,document.createTextNode('   |   '),rightNumber,document.createTextNode(' 🔊'));
+ const cue=modelSpeechSegmentCue(parts,[null,leftNumber,null,rightNumber,null,extraRows,left>right?leftNumber:rightNumber,matchedRows]);modelSpeech=spoken;modelSegmentCue=cue;model.append(pairs,caption);model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
 }
 // Link the chosen basket back to the numeral after an independent or supported answer.
 function showQuantityModel(){
  const n=q.count,model=document.createElement('button');model.type='button';model.className='quantity-model';
  const message=n===0?'Siffran noll betyder inga äpplen. Korgen är tom.':'Siffran '+n+' visar hur många äpplen det finns. '+fruitLabel(n)+'.';
- const spoken=['Titta på siffran:',n+'.',...(n===0?['Ja! Noll äpplen. Korgen är tom.']:['Antal äpplen i korgen:',n+'.'])].join(' ... ');
+ const parts=['Titta på siffran:',n+'.',...(n===0?['Ja! Noll äpplen. Korgen är tom.']:['Antal äpplen i korgen:',n+'.'])],spoken=parts.join(' ... ');
  model.setAttribute('aria-label','Lyssna: '+message);
  const numeral=document.createElement('span');numeral.className='quantity-model-digit';numeral.textContent=String(n);
  const group=document.createElement('span');group.className='quantity-model-fruits';group.setAttribute('aria-hidden','true');
  for(let i=0;i<n;i++){const fruit=document.createElement('span');fruit.textContent='🍎';fruit.dataset.countHint=String(i+1);group.append(fruit);}
  if(n===0){const empty=document.createElement('span');empty.className='quantity-model-empty';empty.textContent='🧺';group.append(empty);}
  const speaker=document.createElement('span');speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');
- modelSpeech=spoken;model.append(numeral,group,speaker);model.addEventListener('click',()=>speak(spoken));feedback.append(model);
+ const cue=modelSpeechSegmentCue(parts,n===0?[null,numeral,group]:[null,numeral,null,group]);modelSpeech=spoken;modelSegmentCue=cue;model.append(numeral,group,speaker);model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
 }
 // Keep the child's own counting order and complete the remaining labels after success.
 function completeCountingModel(){
