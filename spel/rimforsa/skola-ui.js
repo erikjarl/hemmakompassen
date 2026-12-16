@@ -135,9 +135,13 @@ function numberTileSpeech(value){return value==='?'?'Vilket tal saknas?':String(
 function updateNumberTile(tile,value){tile.textContent=value;tile.setAttribute('aria-label',value==='?'?'Lyssna: här saknas ett tal':'Lyssna på talet '+value);}
 function resetCount(){counted=0;countModel=false;for(const apple of objects.children){if(!apple.classList.contains('count-apple'))continue;apple.setAttribute('aria-label','Räkna ett äpple');apple.setAttribute('aria-pressed','false');apple.classList.remove('counted');delete apple.dataset.countHint;delete apple.dataset.tapCount;}}
 recount.addEventListener('click',()=>{if(!q||q.mode!=='count'||solved||!q.count)return;resetCount();modelSegmentCue=null;speakQuestion('Räkna igen. Tryck på ett äpple i taget.');});
+function speakReferenceQuestion(text,element){
+ const cue=q&&text===q.prompt?referenceQuestionSegmentCue(q,element):null;
+ if(cue)speak(text,null,cue);else speakCue(text,element);
+}
 function cueButton(text,style,label){
  const cue=document.createElement('button');cue.type='button';cue.className=style+' spoken-cue';cue.textContent=text;cue.setAttribute('aria-label',label);
- cue.addEventListener('click',()=>{if(q)speakCue(questionSpeech||q.prompt,cue);});return cue;
+ cue.addEventListener('click',()=>{if(q)speakReferenceQuestion(questionSpeech||q.prompt,cue);});return cue;
 }
 function makeQuestion(retry=false){
  clearPhase();
@@ -153,7 +157,7 @@ function makeQuestion(retry=false){
   const picture=document.createElement('button');picture.type='button';picture.className='word-picture';picture.setAttribute('aria-label',q.mode==='letter'?'Lyssna på bokstaven och ordet '+q.word:'Lyssna på ordet '+q.word);
   const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent=q.picture;glyph.setAttribute('aria-hidden','true');picture.append(glyph);
   const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');picture.append(speaker);
-  picture.addEventListener('click',()=>speakCue(q.prompt,picture));objects.append(picture);
+  picture.addEventListener('click',()=>speakReferenceQuestion(q.prompt,picture));objects.append(picture);
  }else if(q.mode==='equal'){
   objects.setAttribute('role','group');objects.setAttribute('aria-label',fruitLabel(q.count)+' att jämföra med');
   const group=document.createElement('div');group.className='equal-reference';if(q.count>0)group.dataset.layout=groupLayout(0,variant);
@@ -170,12 +174,13 @@ function makeQuestion(retry=false){
   const ear=document.createElement('button');ear.type='button';ear.className='word-picture number-listen';ear.setAttribute('aria-label','Lyssna på frågan igen');
   const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent='👂';glyph.setAttribute('aria-hidden','true');ear.append(glyph);
   const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');ear.append(speaker);
-  ear.addEventListener('click',()=>speakCue(q.prompt,ear));objects.append(ear);
+  ear.addEventListener('click',()=>speakReferenceQuestion(q.prompt,ear));objects.append(ear);
  }else if(q.mode==='quantity'){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Siffra att matcha: '+q.cue);
   objects.append(cueButton(q.cue,'case-cue quantity-cue','Lyssna på talet '+q.cue+' och frågan'));
  }else if(q.mode==='case'){objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstav att matcha: '+q.cue);objects.append(cueButton(q.cue,'case-cue','Lyssna på frågan om stor och liten bokstav'));}else{objects.setAttribute('role','group');objects.setAttribute('aria-label','Lyssna på bokstaven');objects.append(cueButton('👂','word-picture letter-listen','Lyssna på bokstaven igen'));}
  for(const option of q.options){const b=document.createElement('button');b.type='button';b.className='answer';b.dataset.option=option;if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){b.classList.add('basket');const count=q.mode==='compare'?q.groups[option==='left'?0:1]:Number(option);b.setAttribute('aria-label',q.mode==='equal'?(count===1?'ett päron':count+' päron'):q.mode==='quantity'?fruitLabel(count):(option==='left'?'Vänster':'Höger')+' korg, '+fruitLabel(count));for(let i=0;i<count;i++){const fruit=document.createElement('span');fruit.textContent=q.mode==='equal'?'🍐':'🍎';fruit.setAttribute('aria-hidden','true');b.append(fruit);}if(count===0)b.append(emptyBasket());else b.dataset.layout=groupLayout(choices.children.length+1,variant);}else b.textContent=q.mode==='case'&&!q.lowerCue?option.toLocaleLowerCase('sv-SE'):option;b.addEventListener('click',()=>answer(option,b));choices.append(b);}
+ if(!taskSegmentCue){taskSegmentCue=referenceQuestionSegmentCue(q,objects.firstElementChild);modelSegmentCue=taskSegmentCue;}
  taskSpeech=q.prompt;questionSpeech=q.prompt;runPhase(activityDescriptions[q.mode]+' ... '+q.prompt,'intro',()=>{},null,taskSegmentCue);
 }
 function fruitLabel(n){return n===0?'noll äpplen':n===1?'ett äpple':n+' äpplen';}
@@ -282,6 +287,23 @@ helpButton.addEventListener('click',()=>showHelp());
 // Match only the explicitly mapped model segments at the end of the actual utterance.
 // A full recorded sentence cannot supply individual segment timing; do not guess.
 function modelSpeechSegmentCue(parts,nodes){return (index,words,spoken)=>{const segments=LageSchoolAudio.speechSegments(spoken),offset=segments.length-parts.length;if(offset<0||index<offset||index>=segments.length||segments[index]!==words||!parts.every((part,i)=>segments[offset+i]===part))return null;const target=nodes[index-offset];return target?animateSchoolCue(target):null;};}
+// The question cue is the already-visible reference, never a choice or a revealed answer.
+function referenceQuestionSegmentCue(question,reference){
+ if(!reference)return null;
+ const parts=LageSchoolAudio.speechSegments(question.prompt);
+ let heard;
+ switch(question.mode){
+  case 'quantity':heard=question.cue+'.';break;
+  case 'numberSound':heard=question.name+'.';break;
+  case 'initial':heard=question.word+'.';break;
+  case 'letter':heard=question.picture?question.word+'.':question.target+'.';break;
+  case 'case':heard=question.prompt;break;
+  default:return null;
+ }
+ const position=parts.indexOf(LageSchoolAudio.speechSegments(heard)[0]);
+ if(position<0)return null;
+ return modelSpeechSegmentCue(parts,parts.map((_,i)=>i===position?reference:null));
+}
 function sequenceQuestionSegmentCue(question,tiles){
  const parts=['Titta på talraden.',...question.display.map(n=>n===null?'Här saknas ett tal.':n+'.'),'Vilket tal saknas?'];
  const gap=tiles[question.gap],cue=modelSpeechSegmentCue(parts,[null,...tiles,gap]);
