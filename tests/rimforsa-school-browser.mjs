@@ -779,7 +779,7 @@ async function comparisonAndQuantityFeedback(page){
   await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
   await page.evaluate(n=>{
    const original=window.LageSchoolContent.question;
-   window.LageSchoolContent.question=(mode,...rest)=>mode==='quantity'?{mode,target:String(n),count:n,cue:String(n),options:[String(n),String((n+1)%11),String((n+2)%11)],prompt:'Välj rätt mängd.',guide:'Räkna äpplena.',success:'Ja!'}:original(mode,...rest);
+   window.LageSchoolContent.question=(mode,...rest)=>mode==='quantity'?{mode,target:String(n),count:n,cue:String(n),options:[String(n),String((n+1)%11),String((n+2)%11)],prompt:'Välj rätt mängd.',guide:'Räkna äpplena.',success:n===0?'Ja! Noll äpplen. Korgen är tom.':n===1?'Ja! Ett äpple.':'Ja! Antal äpplen: ... '+n+'.'}:original(mode,...rest);
   },n);
   await page.locator('#quantityStart').tap();
   const model=page.locator('.quantity-model');assert.equal(await model.count(),0);
@@ -788,6 +788,15 @@ async function comparisonAndQuantityFeedback(page){
   assert.equal(await model.locator('[data-count-hint]').count(),n);
   assert.equal(await model.locator('.quantity-model-empty').count(),n===0?1:0);
   const before=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+  if(n===0){
+   const line='Ja! Noll äpplen. Korgen är tom.';
+   await page.waitForFunction(line=>window.__schoolSpeech.some(x=>x.text===line),line);
+   await waitAutomaticNext(page);
+   const heard=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),at=heard.lastIndexOf(line);
+   assert.equal(heard.filter(x=>x===line).length,1);
+   assert.notEqual(heard[at+1],'Titta på siffran:','No duplicate model narration before advancing');
+   assert.equal(await model.count(),0);continue;
+  }
   await page.evaluate(()=>window.__schoolSpeech.length=0);await model.tap();
   await page.waitForFunction(n=>window.__schoolSpeech.length>=(n===0?3:4),n);
   const spoken=await page.evaluate(n=>window.__schoolSpeech.slice(0,n===0?3:4),n);
@@ -814,6 +823,15 @@ async function equalityPairs(page){
   assert.equal(await model.locator('.equality-empty').count(),n===0?1:0);
   assert.equal(await model.locator('.equality-equation').textContent(),n+' = '+n+' 🔊');
   const saved=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+  if(n===0){
+   await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Det är lika många!'));
+   await waitAutomaticNext(page);
+   const heard=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),at=heard.lastIndexOf('Ja! Antal äpplen:');
+   assert(at>=0);
+   assert.deepEqual(heard.slice(at,at+5),['Ja! Antal äpplen:','Noll.','Antal päron:','Noll.','Det är lika många!']);
+   assert.notEqual(heard[at+5],'Antal äpplen i korgen:');
+   assert.equal(await model.count(),0);continue;
+  }
   await page.evaluate(()=>window.__schoolSpeech.length=0);await model.tap();await page.waitForFunction(()=>window.__schoolSpeech.length>=5);
   const spoken=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));const name=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][n];
   assert.deepEqual(spoken,['Antal äpplen i korgen:',name,'Antal päron:',name,'Det är lika många!']);
