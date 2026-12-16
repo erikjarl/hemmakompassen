@@ -310,9 +310,9 @@ test('adventure menu uses existing recorded introductions for nine adventures',(
 
 test('letter and sequence models isolate recorded cues',()=>{
  const window={};runInNewContext(source,{window});runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),{window});const {recordingFor,speechSegments}=window.LageSchoolAudio;
- const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const letterLine=ui.split('\n').find(x=>x.includes("const message=(q.mode==='initial'||q.mode==='letter')"));const seqLine=ui.split('\n').find(x=>x.includes('const message=(before?'));const cue=(text,id)=>id==='M'?speechSegments(text).includes('[[phoneme-m]]'):speechSegments(text).some(x=>x===id+'.'&&recordingFor(x));let seed=123456;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const letterLine=ui.split('\n').find(x=>x.includes("const message=(q.mode==='initial'||q.mode==='letter')"));const seqCode=ui.slice(ui.indexOf('function showSequenceModel(){'),ui.indexOf('function answer(option'));const node=()=>({append(){},setAttribute(){},addEventListener(){}});const seqModel=runInNewContext('let q,modelSpeech,modelSegmentCue;'+seqCode+';question=>{q=question;showSequenceModel();return modelSpeech;}',{document:{createElement:node},feedback:{append(){}},modelSpeechSegmentCue:()=>()=>null,speak(){}});const cue=(text,id)=>id==='M'?speechSegments(text).includes('[[phoneme-m]]'):speechSegments(text).some(x=>x===id+'.'&&recordingFor(x));let seed=123456;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  for(const mode of ['case','initial'])for(let level=1;level<=5;level++)for(let i=0;i<100;i++){const q=window.LageSchoolContent.question(mode,level,rng),spoken=runInNewContext(letterLine+';message',{q});assert.ok(cue(spoken,q.target));if(mode==='case')assert.ok(cue(q.guide,q.target));else assert.equal(recordingFor(speechSegments(spoken)[0]),'./school-audio/initial-question-intro.wav');}
- for(let level=1;level<=3;level++)for(let i=0;i<100;i++){const q=window.LageSchoolContent.question('sequence',level,rng),values=q.display.map((n,j)=>j===q.gap?q.target:String(n)),before=values[q.gap-1],after=values[q.gap+1],seg=speechSegments(runInNewContext(seqLine+';message',{q,values,before,after}));for(const n of values)assert.ok(seg.some(x=>recordingFor(x)==='./school-audio/number-'+n+'.wav'));assert.equal(seg.filter(x=>recordingFor(x)==='./school-audio/number-'+q.target+'.wav').length,1+Number(!!before)+Number(!!after));}
+ for(let level=1;level<=3;level++)for(let i=0;i<100;i++){const q=window.LageSchoolContent.question('sequence',level,rng),values=q.display.map((n,j)=>j===q.gap?q.target:String(n)),before=values[q.gap-1],after=values[q.gap+1],seg=speechSegments(seqModel(q));for(const n of values)assert.ok(seg.some(x=>recordingFor(x)==='./school-audio/number-'+n+'.wav'));assert.equal(seg.filter(x=>recordingFor(x)==='./school-audio/number-'+q.target+'.wav').length,1+Number(!!before)+Number(!!after));}
 });
 
 
@@ -1518,7 +1518,7 @@ test('Ordinary school guidance and current task repeat use interruptible narrati
  api.speakTask('next step');assert.equal(calls.at(-1)[0],'next step');assert.equal(api.state().taskSpeech,'next step');
  assert.ok(api.repeatTask());assert.equal(calls.at(-1)[0],'next step');
  api.solve();api.speakQuestion('finished');assert.equal(calls.at(-1)[1],'plain');assert.ok(!api.repeatTask());api.clear();assert.ok(!api.repeatTask());
- assert.ok(ui.includes("if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{},null,q.mode==='sequence'?modelSegmentCue:null);"));
+ assert.ok(ui.includes("if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{},null,modelSegmentCue);"));
 });
 
 
@@ -1647,6 +1647,35 @@ test('Ordinary number sequence gives spoken-position cues in the visible explana
   feedback.model.click();assert.equal(speeches.at(-1)[0],built.text);assert.equal(speeches.at(-1)[2],built.cue);
   for(const segment of [...audio.speechSegments(built.text),...audio.speechSegments(guide)])assert.ok(audio.recordingFor(segment),segment);
  }
- assert.ok(ui.includes("speakQuestion(q.guide,q.mode==='sequence'?modelSegmentCue:null)"));
+ assert.ok(ui.includes("speakQuestion(q.guide,modelSegmentCue)"));
+ assert.ok(ui.includes("runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue)"));
+});
+
+test('Ordinary letter models animate the heard letter or example, including the dedicated M phoneme',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const audioCtx={};runInNewContext(source,audioCtx);const audio=audioCtx.LageSchoolAudio;
+ const helper=ui.split('\n').find(l=>l.startsWith('function modelSpeechSegmentCue('));
+ const model=ui.slice(ui.indexOf('function showLetterModel(){'),ui.indexOf('function showHelp'));
+ const hits=[],speeches=[],objects={setAttribute(){},replaceChildren(node){this.model=node;}};
+ const node=()=>({children:[],setAttribute(){},append(...nodes){this.children.push(...nodes);},addEventListener(_,fn){this.click=fn;}});
+ const api=runInNewContext('let q,modelSpeech,modelSegmentCue;'+helper+'\n'+model+'\n({build(question){q=question;showLetterModel();return {text:modelSpeech,cue:modelSegmentCue};}})',{LageSchoolAudio:audio,document:{createElement:node,createTextNode:text=>({textContent:text})},objects,speak:(...args)=>speeches.push(args),animateSchoolCue:n=>{hits.push(...(Array.isArray(n)?n:[n]).map(x=>x.className));return n;}});
+ for(const c of [
+  {mode:'case',target:'M',guide:'Stor och liten bokstav hör ihop. Bokstaven: ... M. ... Titta på paret och försök igen.'},
+  {mode:'initial',target:'M',word:'mus',picture:'🐭',guide:'Lyssna på ordet: ... mus. ... Det börjar med bokstaven: ... M. ... Titta på bokstaven och försök igen.'},
+  {mode:'letter',target:'Q',word:'quokka',picture:'🐹',guide:'Titta här. Bokstaven: ... Q. ... Lyssna på ordet: ... quokka. ... Hitta samma bokstav.'},
+  {mode:'case',target:'Å',guide:'Stor och liten bokstav hör ihop. Bokstaven: ... Å. ... Titta på paret och försök igen.'},
+  {mode:'initial',target:'S',word:'sol',guide:'Lyssna på ordet: ... sol. ... Det börjar med bokstaven: ... S. ... Titta på bokstaven och försök igen.'}
+ ]){
+  const built=api.build(c),letter='letter-shapes',word=c.word?['letter-example',...(c.picture?['word-glyph']:[])]:[];
+  const play=text=>{for(const [i,segment] of audio.speechSegments(text).entries())built.cue(i,segment,text);return hits.splice(0);};
+  assert.deepEqual(play(built.text),[...word,letter]);
+  assert.deepEqual(play('Rätt! ... '+built.text),[...word,letter]);
+  assert.deepEqual(play(c.guide),c.mode==='letter'?[letter,...word]:[...word,letter]);
+  assert.deepEqual(play('Vilken bokstav hör du?'),[]);
+  built.cue(99,c.target+'.',built.text);assert.deepEqual(hits,[]);
+  objects.model.click();assert.equal(speeches.at(-1)[0],built.text);assert.equal(speeches.at(-1)[2],built.cue);
+  for(const segment of audio.speechSegments(built.text))if(segment==='[[phoneme-m]]')assert.equal(c.target,'M');else if(!c.word||segment!==c.word+'.')assert.ok(audio.recordingFor(segment),segment);
+ }
+ assert.ok(ui.includes("speakQuestion(q.guide,modelSegmentCue)"));
  assert.ok(ui.includes("runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue)"));
 });
