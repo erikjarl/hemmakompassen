@@ -124,6 +124,7 @@ async function completeMode(page,mode){
   await page.locator('#repeat').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
   const calls=await page.evaluate(()=>window.__schoolSpeech.slice());
+  await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
   const first=calls[0],second=calls[1];
   assert(second.at-first.at>=490,'Expected explicit speech pause');
   assert.equal(await page.locator('#prompt').textContent(),mode==='letter'?'Lyssna! Vilken bokstav hör du?':'Lyssna! Vilken bokstav kommer först?');
