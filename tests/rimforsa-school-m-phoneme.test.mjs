@@ -1054,10 +1054,10 @@ test('Train number wagons can interrupt instructions but an obsolete wagon canno
  const html=readFileSync(new URL('../spel/rimforsa/skola-taltaget.html',import.meta.url),'utf8');
  const take=name=>html.split('\n').find(l=>l.startsWith('function '+name+'('));
  let cancels=0,spoken=[],current={gap:1,values:[1,2,3]};
- const state={solved:false},node={hidden:false};
+ const state={round:0,solved:false},node={hidden:false};
  const document={documentElement:{dataset:{}},createElement(){return {disabled:false,isConnected:true,offsetWidth:1,classList:{remove(){},add(){}},setAttribute(){},append(){},addEventListener(type,cb){this[type]=cb;}};}};
- const api=runInNewContext('let pending={},phaseTimer=null;'+['clearPhase','interruptInstruction','speak','makeWagon'].map(take).join('\n')+';({makeWagon,setPending:()=>pending={},isPending:()=>!!pending})',{state,document,$:()=>node,task:()=>current,speech:{cancel(){cancels++;},say(t){spoken.push(t);}},music(){},wagonSpeech:(t,i)=>String(t.values[i])});
- const old=api.makeWagon(current,0,false);assert.equal(old.disabled,false);old.click();assert.equal(cancels,1);assert.deepEqual(spoken,['1']);assert.equal(api.isPending(),false);
+ const api=runInNewContext('let pending={},phaseTimer=null,activeWagon=null,runId=0;'+['clearPhase','interruptInstruction','wagonSpeech','wagonPhase','makeWagon'].map(take).join('\n')+';({makeWagon,setPending:()=>pending={},isPending:()=>!!pending})',{state,document,$:()=>node,task:()=>current,speech:{cancel(){cancels++;},say(t){spoken.push(t);}},music(){},playPhase(t){spoken.push(t);}});
+ const old=api.makeWagon(current,0,false);assert.equal(old.disabled,false);old.click();assert.equal(cancels,1);assert.deepEqual(spoken,['1.']);assert.equal(api.isPending(),false);
  api.setPending();current={gap:0,values:[2,3,4]};old.click();assert.equal(cancels,1);assert.equal(api.isPending(),true);
  const fresh=api.makeWagon(current,1,false);state.solved=true;fresh.click();assert.equal(cancels,1);assert.equal(api.isPending(),true);assert.equal(api.makeWagon(current,1,true).disabled,true);
 });
@@ -1167,7 +1167,7 @@ test('Train and lantern replay preserves the current correction and protected se
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith('function replayPhase()'));
   const calls=[],state={round:0,wrong:[],solved:false},task={target:'sun'};
-  const context={state,s:state,pending:null,activeSymbol:null,task:()=>task,words:()=> 'question',question:()=> 'question',sequenceSpeech:(t,reveal)=>reveal?'revealed':'hidden',sequenceSegmentCue:()=> 'train-cue',questionSegmentCue:(t,offset=0)=>'question:'+offset,answerSymbolCue:()=> 'answer-cue',shapeSpeech:()=> 'sol.',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){}};
+  const context={state,s:state,pending:null,activeSymbol:null,activeWagon:null,task:()=>task,words:()=> 'question',question:()=> 'question',sequenceSpeech:(t,reveal)=>reveal?'revealed':'hidden',sequenceSegmentCue:()=> 'train-cue',questionSegmentCue:(t,offset=0)=>'question:'+offset,answerSymbolCue:()=> 'answer-cue',shapeSpeech:()=> 'sol.',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){}};
   const replay=()=>runInNewContext('replayPhase()',context);
   runInNewContext(fn,context);replay();
   assert.equal(calls[0][0],'question');assert.equal(calls[0].at(-1),page==='taltaget'?'train-cue':'question:0');
@@ -2050,4 +2050,25 @@ test('Light park individual symbols use protected replay, current DOM and record
  api.clearPhase();reduced=true;now=100;api.symbolPhase(t,0,0);start();assert.equal(api.pending().animationUntil,100);
  const old=start,n=hits.length;api.restart();old();assert.equal(hits.length,n);assert.equal(hits.at(-1),'a0');state.solved=true;api.symbolPhase(t,1,0);assert.equal(hits.length,n);state.solved=false;current={...t};api.symbolPhase(t,0,0);assert.equal(hits.length,n);assert.equal(api.active().t,t);
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'),ctx={};runInNewContext(audio,ctx);for(const line of speeches)assert.ok(ctx.LageSchoolAudio.recordingFor(line),line);
+});
+
+test('Train individual wagon uses protected replay and never reads the hidden numeral',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-taltaget.html',import.meta.url),'utf8'),lines=html.split('\n'),take=name=>lines.find(l=>l.startsWith('function '+name+'('));
+ const t={values:[1,2,3],gap:1,target:2},state={round:0,solved:false,wrong:[]},hits=[],speeches=[];
+ let current=t,callback,start,timer,delay,now=0,nodes=[],cancels=0,reduced=false;
+ const mk=(text,i)=>({textContent:text,isConnected:true,offsetWidth:5,classList:{remove(){},add(){hits.push(i);}}});
+ const ui={listen:{},next:{},train:{querySelectorAll:()=>nodes}},document={hidden:false,documentElement:{dataset:{}}};
+ const render=()=>{nodes.forEach(n=>n.isConnected=false);nodes=['1','?','3'].map(mk);};
+ const block=['clearPhase','interruptInstruction','remainingAnimation','playPhase','replayPhase','wagonSpeech','wagonPhase'].map(take).join('\n');
+ const api=runInNewContext('let pending=null,phaseTimer=null,runId=0,activeWagon=null;'+block+'\n({wagonPhase,replayPhase,clearPhase,pending:()=>pending,restart:()=>runId++})',{state,task:()=>current,document,$:id=>ui[id],render,music(){},speech:{cancel(){cancels++;},sayThen(text,done,onStart){speeches.push(text);callback=done;start=onStart;}},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;},words:()=> 'question',sequenceSegmentCue:()=>null});
+ api.wagonPhase(t,1);assert.equal(speeches.at(-1),'Vilket tal saknas?');assert.equal(hits.length,0);
+ const oldStart=start;start();assert.deepEqual(hits,[1]);assert.equal(nodes[1].textContent,'?');assert.equal(api.pending().animationUntil,450);
+ callback('ended');assert.equal(delay,500);timer();assert.equal(api.pending(),null);
+ api.replayPhase();assert.equal(speeches.at(-1),'Vilket tal saknas?');oldStart();assert.deepEqual(hits,[1]);start();assert.deepEqual(hits,[1,1]);
+ const stale=start;api.wagonPhase(t,2);assert.equal(cancels,1);assert.equal(speeches.at(-1),'3.');stale();start();assert.deepEqual(hits,[1,1,2]);
+ callback('failed');assert.equal(ui.next.hidden,false);api.replayPhase();assert.equal(speeches.at(-1),'3.');document.hidden=true;start();assert.equal(hits.length,3);document.hidden=false;start();assert.equal(hits.at(-1),2);
+ api.clearPhase();reduced=true;now=100;api.wagonPhase(t,0);start();assert.equal(api.pending().animationUntil,100);
+ const old=start,n=hits.length;api.restart();old();assert.equal(hits.length,n);state.solved=true;api.wagonPhase(t,2);state.solved=false;current={...t};api.wagonPhase(t,2);assert.equal(hits.length,n);
+ const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'),ctx={};runInNewContext(audio,ctx);for(const line of speeches)assert.ok(ctx.LageSchoolAudio.recordingFor(line),line);
+ assert.ok(!speeches.includes('2.'));
 });
