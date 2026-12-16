@@ -704,7 +704,7 @@ test('Factory repair guidance and finale replay are guarded audio phases',()=>{
 
 
 test('Five adventure correction paths wait for recorded guidance without advancing the round',()=>{
- const cases=[['taltaget','state.round','render','music',"playPhase('Räkna i ordning: ... '+sequenceSpeech(t,state.wrong.length>=2),()=>{render();music();},null,sequenceSegmentCue(t));"],['bokstavsmagi','state.round','render','music',"playPhase(magicHelpSpeech(t.target,state.wrong.length),()=>{render();music();},null,letterSegmentCue(true));"],['monstermat','state.index','drawPlate','startMusic',"playPhase(mealCorrectionSpeech(diff),()=>{drawPlate();startMusic();},350,null,correctionCue(diff));"],['ljusparken','s.round','render','music',"playPhase(help,()=>{render();music();},350,null,s.wrong.length===2?answerSymbolCue(t,false):questionSegmentCue(t,1));"],['monsterpost','s.round','render','music',"playPhase(help,()=>{render();music();});"]];
+ const cases=[['taltaget','state.round','render','music',"playPhase('Räkna i ordning: ... '+sequenceSpeech(t,state.wrong.length>=2),()=>{render();music();},null,sequenceSegmentCue(t));"],['bokstavsmagi','state.round','render','music',"playPhase(magicHelpSpeech(t.target,state.wrong.length),()=>{render();music();},null,letterSegmentCue(true));"],['monstermat','state.index','drawPlate','startMusic',"playPhase(mealCorrectionSpeech(diff),()=>{drawPlate();startMusic();},350,null,correctionCue(diff));"],['ljusparken','s.round','render','music',"playPhase(help,()=>{render();music();},350,null,s.wrong.length===2?answerSymbolCue(t,false):questionSegmentCue(t,1));"],['monsterpost','s.round','render','music',"playPhase(help,()=>{render();music();},350,null,postCorrectionCue(t));"]];
  for(const [name,stateKey,draw,music,call] of cases){
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
   assert.ok(html.includes(call),name+' correction waits');
@@ -2071,4 +2071,34 @@ test('Train individual wagon uses protected replay and never reads the hidden nu
  const old=start,n=hits.length;api.restart();old();assert.equal(hits.length,n);state.solved=true;api.wagonPhase(t,2);state.solved=false;current={...t};api.wagonPhase(t,2);assert.equal(hits.length,n);
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'),ctx={};runInNewContext(audio,ctx);for(const line of speeches)assert.ok(ctx.LageSchoolAudio.recordingFor(line),line);
  assert.ok(!speeches.includes('2.'));
+});
+
+test('Monster post correction cues follow recorded speech, not a moving touch target',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterpost.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (postCorrectionCue|postCorrectionSpeech|replayPhase)\(/.test(l)).join('\n');
+ const hits=[],t={letter:'A',name:'a',target:'apa'},s={round:0,wrong:['bil'],selected:null,solved:false};
+ const makeNode=(data)=>({isConnected:true,offsetWidth:1,...data,classList:{remove(){},add(){hits.push(data.dataset?'package':'address');}}});
+ const letter=makeNode({textContent:'A'}),parcel=makeNode({dataset:{word:'apa'}}),els={letter,choices:{querySelector(){return parcel;}}};
+ const document={hidden:false};let phase;
+ const ctx={s,document,runId:0,task:()=>t,$:id=>els[id],comparing:false,pending:null,playPhase:(...a)=>phase=a};
+ runInNewContext(block,ctx);runInNewContext('replayPhase()',ctx);
+ assert.equal(phase[0],'Prova igen. Lyssna på bokstaven: ... a.');
+ let cue=phase[4];cue(0);assert.deepEqual(hits,[]);cue(1);assert.deepEqual(hits,['address']);
+ s.wrong.push('boll');cue(1);assert.equal(hits.length,1);
+ runInNewContext('replayPhase()',ctx);cue=phase[4];assert.equal(phase[0],'Lyssna på ordet: ... apa. ... Det börjar med bokstaven: ... a.');
+ cue(0);cue(1);cue(2);cue(3);assert.deepEqual(hits,['address','package','address']);
+ parcel.dataset.word='anka';cue(1);parcel.dataset.word='apa';document.hidden=true;cue(1);document.hidden=false;
+ s.selected='apa';cue(1);s.selected=null;s.solved=true;cue(3);s.solved=false;s.round++;cue(3);s.round--;ctx.runId++;cue(1);assert.equal(hits.length,3);
+ assert.match(html,/\.choices button\.letter-hop \.parcel-icon/);
+ assert.match(html,/\.letter-hop:not\(button\)/);
+ assert.match(html,/\.parcel-icon\{display:inline-block;pointer-events:none\}/);
+ const window={};runInNewContext(source,{window});
+ for(const [letter,name,target] of [['A','a','apa'],['M','em','mus'],['S','ess','säl'],['B','be','björn'],['K','kå','katt']]){
+  for(const wrong of [1,2]){
+   const voice=runInNewContext(block+';postCorrectionSpeech(t,wrong)',{...ctx,t:{letter,name,target},wrong});
+   const parts=window.LageSchoolAudio.speechSegments(voice);
+   assert.equal(parts.length,wrong===1?2:4);
+   for(const p of parts)assert.ok(p==='[[phoneme-m]]'||window.LageSchoolAudio.recordingFor(p),p);
+  }
+ }
 });
