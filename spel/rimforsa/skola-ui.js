@@ -127,12 +127,14 @@ rearrange.addEventListener('click',()=>{
  if(!solved||!q||q.mode!=='count'||q.count<2)return;
  objects.dataset.layout=nextLayout(objects.dataset.layout);
  const message='Äpplena ligger på ett nytt sätt. Det är fortfarande '+fruitLabel(q.count)+'.';
- feedback.textContent='⭐ '+message;speakQuestion(message);
+ feedback.textContent='⭐ '+message;
+ const spoken='Det är lika många! ... Antal äpplen i korgen: ... '+q.count+'.';
+ modelSegmentCue=countingModelSegmentCue(spoken,'total');speakQuestion(spoken,modelSegmentCue);
 });
 function numberTileSpeech(value){return value==='?'?'Vilket tal saknas?':String(value);}
 function updateNumberTile(tile,value){tile.textContent=value;tile.setAttribute('aria-label',value==='?'?'Lyssna: här saknas ett tal':'Lyssna på talet '+value);}
 function resetCount(){counted=0;countModel=false;for(const apple of objects.children){if(!apple.classList.contains('count-apple'))continue;apple.setAttribute('aria-label','Räkna ett äpple');apple.setAttribute('aria-pressed','false');apple.classList.remove('counted');delete apple.dataset.countHint;delete apple.dataset.tapCount;}}
-recount.addEventListener('click',()=>{if(!q||q.mode!=='count'||solved||!q.count)return;resetCount();speakQuestion('Räkna igen. Tryck på ett äpple i taget.');});
+recount.addEventListener('click',()=>{if(!q||q.mode!=='count'||solved||!q.count)return;resetCount();modelSegmentCue=null;speakQuestion('Räkna igen. Tryck på ett äpple i taget.');});
 function cueButton(text,style,label){
  const cue=document.createElement('button');cue.type='button';cue.className=style+' spoken-cue';cue.textContent=text;cue.setAttribute('aria-label',label);
  cue.addEventListener('click',()=>{if(q)speakCue(questionSpeech||q.prompt,cue);});return cue;
@@ -204,8 +206,8 @@ $('changeFruit').addEventListener('click',()=>{
 });
 // Count labels appear only after a mistake and stay for that question.
 function showCountingModel(){
- if(q.mode==='count'){resetCount();countModel=true;}
- if(q.mode==='count'||q.mode==='add'||q.mode==='subtract'){
+ if(q.mode==='count'){completeCountingModel();countModel=true;return;}
+ if(q.mode==='add'||q.mode==='subtract'){
   Array.from(objects.children).forEach((item,i)=>{item.dataset.countHint=item.classList.contains('empty-basket')?'0':String(i+1);if(item.classList.contains('count-apple')){item.setAttribute('aria-label','Lyssna på talet '+item.dataset.countHint);item.setAttribute('aria-pressed','true');}});
  }else if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){
   if(q.mode==='equal')Array.from(objects.querySelectorAll('.equal-reference span')).forEach((item,i)=>{item.dataset.countHint=item.classList.contains('empty-basket')?'0':String(i+1);});
@@ -256,7 +258,7 @@ function showLetterModel(){
 }
 function showHelp(wrong=false){
  if(!q||solved||(['add','subtract'].includes(q.mode)&&!transformed))return;
- assisted=true;showCountingModel();feedback.textContent=(wrong?'Försök igen! ':'💡 ')+q.guide;if(q.mode==='numberSound'){showNumberSoundModel();Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('hint');}Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='letter'||q.mode==='initial'||q.mode==='case'){showLetterModel();}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);}
+ assisted=true;showCountingModel();feedback.textContent=(wrong?'Försök igen! ':'💡 ')+q.guide;if(q.mode==='numberSound'){showNumberSoundModel();Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('hint');}Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){Array.from(choices.children).find(b=>b.dataset.option===q.target)?.classList.add('hint');}else if(q.mode==='letter'||q.mode==='initial'||q.mode==='case'){showLetterModel();}else{const model=document.createElement('span');model.className='model';model.textContent=q.target;feedback.append(model);if(q.mode==='count')modelSegmentCue=countingModelSegmentCue(q.guide,'help',model);}
  // Offer the same concrete, tappable explanation during guided practice, not only after success.
  if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();
  else if(q.mode==='equal')showEqualityModel();
@@ -340,6 +342,15 @@ function completeCountingModel(){
   delete apple.dataset.tapCount;apple.classList.add('counted');apple.setAttribute('aria-pressed','true');apple.setAttribute('aria-label','Lyssna på talet '+apple.dataset.countHint);
  }
 }
+// Link the recorded counting sequence to the child's own numbered apples.
+function countingModelSegmentCue(text,kind,digit=null){
+ const items=Array.from(objects.children).filter(el=>el.dataset.countHint!==undefined).sort((a,b)=>Number(a.dataset.countHint)-Number(b.dataset.countHint));
+ if(items.length!==(q.count||1))return null;
+ const parts=LageSchoolAudio.speechSegments(text);
+ const nodes=kind==='help'?(q.count>1?[null,...items,null,digit]:[items,digit]):parts.map((_,i)=>i===parts.length-1?items:null);
+ if(nodes.length!==parts.length)return null;
+ return modelSpeechSegmentCue(parts,nodes);
+}
 // Explain the missing number using its immediate neighbours, after the answer.
 function showSequenceModel(){
  const values=q.display.map((n,i)=>i===q.gap?q.target:String(n)),before=values[q.gap-1],after=values[q.gap+1];
@@ -365,7 +376,7 @@ function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
  if(phase){if(phase.kind!=='intro')return;clearPhase();audio.cancel();next.hidden=true;}
  if(option!==q.target){button.disabled=true;showHelp(true);return;}
- solved=true;modelSpeech='';modelSegmentCue=null;$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count')completeCountingModel();if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();questionSpeech=[q.success,modelSpeech].filter(Boolean).join(' ... ');if(typeof button.animate==='function'&&!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))button.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:480});runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue);
+ solved=true;modelSpeech='';modelSegmentCue=null;$('repeatTask').hidden=true;recount.hidden=true;helpButton.hidden=true;if(q.mode==='count'){completeCountingModel();modelSegmentCue=countingModelSegmentCue(q.success,'total');}if(q.mode==='numberSound')showNumberSoundModel();else if(['letter','initial','case'].includes(q.mode))showLetterModel();if(q.mode==='sequence'){const gap=objects.querySelector('.number-gap');if(gap){updateNumberTile(gap,q.target);gap.classList.add('correct');}}rearrange.hidden=q.mode!=='count'||q.count<2;$('roundStars').textContent=roundStars(round+1);progress.record(mode,!assisted);refreshSchoolOverview();for(const b of choices.children)b.disabled=true;button.classList.add('correct');feedback.textContent='⭐ '+q.success;if(q.mode==='add'||q.mode==='subtract')showArithmeticModel();else if(q.mode==='equal')showEqualityModel();else if(q.mode==='compare')showComparisonModel();else if(q.mode==='quantity')showQuantityModel();else if(q.mode==='sequence')showSequenceModel();questionSpeech=[q.success,modelSpeech].filter(Boolean).join(' ... ');if(typeof button.animate==='function'&&!(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches))button.animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:480});runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue);
 }
 function speakFinish(){if(!finish.hidden)runPhase(finishMessage(),'finish',()=>{});}
 function showFinish(){clearPhase();audio.cancel();q=null;solved=false;questionSpeech='';exercise.hidden=true;home.hidden=true;finish.hidden=false;$('finishStars').textContent=roundStars(roundLimit);$('finishStars').setAttribute('aria-label',roundLimit+' av '+roundLimit+' frågor klara');$('finishCount').textContent='Du har klarat '+(roundLimit===3?'tre':'fem')+' frågor!';$('finishSurprise').hidden=!surpriseSubject;$('finishAgain').focus();speakFinish();}
