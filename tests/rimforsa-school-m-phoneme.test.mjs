@@ -1649,7 +1649,7 @@ test('Ordinary reference questions cue the heard number, picture or letter witho
  }
  assert.deepEqual([...seen].sort(),['case','ear','initial','numberSound','picture','quantity']);
  assert.equal(api.cue({mode:'compare',prompt:'Vilken korg har flest äpplen?'},el),null);
- assert.ok(ui.includes('taskSegmentCue=referenceQuestionSegmentCue(q,objects.firstElementChild);modelSegmentCue=taskSegmentCue;'));
+ assert.ok(ui.includes("taskSegmentCue=mathQuestionSegmentCue(q,objects,$('changeFruit'))||referenceQuestionSegmentCue(q,objects.firstElementChild);modelSegmentCue=taskSegmentCue;"));
  assert.ok(ui.includes("runPhase(activityDescriptions[q.mode]+' ... '+q.prompt,'intro',()=>{},null,taskSegmentCue)"));
 });
 
@@ -1869,4 +1869,28 @@ test('Ordinary arithmetic actions use short recorded remaining-step cues and nev
  assert.equal(api.arithmeticActionCue('För många ... segment ... här.','add',false),null);
  assert.ok(ui.includes("speakTask(spoken,arithmeticActionCue(spoken,q.mode,false))"));
  assert.ok(ui.includes("speakTask(prompt.textContent,arithmeticActionCue(prompt.textContent,q.mode,true))"));
+});
+
+test('Ordinary initial math prompts highlight the visible amount and action at the actual segment start',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const audioCtx={};runInNewContext(source,audioCtx);const audio=audioCtx.LageSchoolAudio;
+ const helper=ui.slice(ui.indexOf('function modelSpeechSegmentCue('),ui.indexOf('function sequenceQuestionSegmentCue('));
+ const hits=[],amount={name:'amount'},action={name:'action'};
+ const cueFor=runInNewContext(helper+'\nmathQuestionSegmentCue',{LageSchoolAudio:audio,animateSchoolCue:n=>{hits.push(n);return n;}});
+ const contentCtx={};runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),contentCtx);
+ const descriptions=JSON.parse(ui.match(/const activityDescriptions=(\{[^\n]+\});/)[1]);
+ let seed=381;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(const mode of ['count','equal','add','subtract'])for(let level=1;level<=3;level++)for(let i=0;i<100;i++){
+  const q=contentCtx.LageSchoolContent.question(mode,level,rng,[],text=>!!audio.recordingFor(text));
+  const cue=cueFor(q,amount,action);assert.equal(typeof cue,'function',q.prompt);
+  const expected=['add','subtract'].includes(mode)?[amount,action,action]:[amount];
+  const play=text=>{for(const [index,segment] of audio.speechSegments(text).entries())cue(index,segment,text);return hits.splice(0);};
+  assert.deepEqual(play(q.prompt),expected);
+  assert.deepEqual(play(descriptions[mode]+' ... '+q.prompt),expected);
+  assert.deepEqual(play(q.guide),[]);
+  assert.deepEqual(play(q.success),[]);
+  assert.ok(audio.recordingFor(q.prompt)||audio.speechSegments(q.prompt).every(part=>audio.recordingFor(part)),q.prompt);
+ }
+ assert.equal(cueFor({mode:'compare',prompt:'Vilken korg har flest äpplen?'},amount,action),null);
+ assert.ok(ui.includes("mathQuestionSegmentCue(q,objects,$('changeFruit'))||referenceQuestionSegmentCue"));
 });
