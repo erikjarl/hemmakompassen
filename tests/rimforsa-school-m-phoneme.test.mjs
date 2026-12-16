@@ -327,7 +327,7 @@ test('five math guidance paths reuse recorded phrases and numbers',()=>{
  const {recordingFor,speechSegments}=window.LageSchoolAudio;
  let seed=1271;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  for(const mode of ['numberSound','equal','quantity','add','subtract'])for(let level=1;level<=3;level++)for(let i=0;i<100;i++){
-  const q=window.LageSchoolContent.question(mode,level,rng);if((mode==='quantity'||mode==='equal')&&q.count===0||mode==='subtract'&&q.total===0){assert.doesNotMatch(q.guide,/ett äpple i taget/);assert.match(q.guide,/(?:Noll|0)\./);}
+  const q=window.LageSchoolContent.question(mode,level,rng);if((mode==='quantity'||mode==='equal'||mode==='numberSound')&&q.count===0||mode==='subtract'&&q.total===0){assert.doesNotMatch(q.guide,/ett äpple i taget/);assert.match(q.guide,/(?:Noll|0)\./);}
   for(const segment of speechSegments(q.guide))assert.ok(recordingFor(segment),mode+': '+segment);
  }
 });
@@ -1676,6 +1676,40 @@ test('Ordinary letter models animate the heard letter or example, including the 
   objects.model.click();assert.equal(speeches.at(-1)[0],built.text);assert.equal(speeches.at(-1)[2],built.cue);
   for(const segment of audio.speechSegments(built.text))if(segment==='[[phoneme-m]]')assert.equal(c.target,'M');else if(!c.word||segment!==c.word+'.')assert.ok(audio.recordingFor(segment),segment);
  }
+ assert.ok(ui.includes("speakQuestion(q.guide,modelSegmentCue)"));
+ assert.ok(ui.includes("runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue)"));
+});
+
+test('Ordinary spoken-number model links the numeral and visible amount without repeating correct feedback',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const audioCtx={};runInNewContext(source,audioCtx);
+ runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),audioCtx);
+ const audio=audioCtx.LageSchoolAudio,content=audioCtx.LageSchoolContent;
+ const helper=ui.split('\n').find(l=>l.startsWith('function modelSpeechSegmentCue('));
+ const model=ui.slice(ui.indexOf('function showNumberSoundModel(){'),ui.indexOf('// A tappable model'));
+ const hits=[],speeches=[],objects={setAttribute(){},replaceChildren(node){this.model=node;}};
+ const node=()=>({children:[],dataset:{},setAttribute(){},append(...nodes){this.children.push(...nodes);},addEventListener(_,fn){this.click=fn;}});
+ const emptyBasket=()=>Object.assign(node(),{className:'empty-basket',textContent:'🧺'});
+ const api=runInNewContext('let q,modelSpeech,modelSegmentCue;'+helper+'\n'+model+'\n({build(question){q=question;showNumberSoundModel();return {text:modelSpeech,cue:modelSegmentCue};}})',{LageSchoolAudio:audio,document:{createElement:node},objects,emptyBasket,speak:(...args)=>speeches.push(args),animateSchoolCue:n=>{hits.push(...(Array.isArray(n)?n:[n]).map(x=>x.className));return n;}});
+ let seed=71123;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const seen=new Set(),digit='letter-shapes',group='number-sound-fruits';
+ for(let level=1;level<=3;level++)for(let i=0;i<100;i++){
+  const q=content.question('numberSound',level,rng);seen.add(q.count);
+  const built=api.build(q),[number,fruits]=objects.model.children;
+  assert.equal(number.textContent,q.target);
+  assert.equal(fruits.children.length,q.count||1);
+  if(q.count===0){assert.equal(fruits.children[0].className,'empty-basket');assert.doesNotMatch(q.guide,/ett äpple i taget/);}
+  else for(let j=0;j<q.count;j++)assert.equal(fruits.children[j].dataset.countHint,String(j+1));
+  assert.equal(built.text,'','The correct-answer recording already names the number.');
+  const play=text=>{for(const [i,segment] of audio.speechSegments(text).entries())built.cue(i,segment,text);return hits.splice(0);};
+  assert.deepEqual(play(q.guide),[digit,group]);
+  assert.deepEqual(play(q.success),[digit,group]);
+  assert.deepEqual(play(q.prompt),[]);
+  built.cue(0,q.guide,q.guide);built.cue(99,q.name+'.',q.guide);assert.deepEqual(hits,[]);
+  objects.model.click();assert.equal(speeches.at(-1)[0],q.guide);assert.equal(speeches.at(-1)[2],built.cue);
+  for(const segment of [...audio.speechSegments(q.guide),...audio.speechSegments(q.success)])assert.ok(audio.recordingFor(segment),segment);
+ }
+ assert.deepEqual([...seen].sort((a,b)=>a-b),Array.from({length:11},(_,i)=>i));
  assert.ok(ui.includes("speakQuestion(q.guide,modelSegmentCue)"));
  assert.ok(ui.includes("runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue)"));
 });
