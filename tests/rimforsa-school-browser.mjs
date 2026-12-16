@@ -1363,6 +1363,19 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
    const forestSound=expectedLetterCue(target);
    assert.equal((await view.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),forestSound.toLowerCase());
+   if(i===0){
+    await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal((await view.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),forestSound.toLowerCase());
+    await settleAdventure(view);
+    const distant=tiles.find(t=>Math.abs(t.pos%5-15%5)+Math.abs(Math.floor(t.pos/5)-3)>1);
+    assert.ok(distant);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#board [data-cell="'+distant.pos+'"]').tap();
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal((await view.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),expectedLetterCue(distant.id).toLowerCase());
+    await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal((await view.evaluate(()=>window.__schoolSpeech.at(-1).text)).toLowerCase(),expectedLetterCue(distant.id).toLowerCase());
+   }
    for(const tile of [tiles.find(x=>x.id!==target),tiles.find(x=>x.id===target)]){
     for(const n of divePath(15,tile.pos,blocked))await view.locator('#board [data-cell="'+n+'"]').tap();
     assert.equal(await view.locator('#carry').textContent(),'–');
