@@ -361,6 +361,12 @@ async function highSequence(page){
   await page.reload({waitUntil:'load'});
   // Choose newly unlocked range, last start, then specific gap.
   await page.evaluate(g=>{const values=[.1,.99,(g+.1)/3];let i=0;Math.random=()=>values[i++]??.5;},gapIndex);
+  const checkPromptCues=level===2&&gapIndex===0;
+  if(checkPromptCues)await page.evaluate(()=>{
+   window.__sequencePromptCues=[];
+   const animate=Element.prototype.animate;
+   Element.prototype.animate=function(...args){if(this.matches('.number-tile'))window.__sequencePromptCues.push(this.textContent);return animate.apply(this,args);};
+  });
   await page.locator('#sequenceStart').tap();
   const tiles=page.locator('.number-tile'),labels=await tiles.allTextContents();
   assert.equal(labels.length,3);assert.equal(labels.indexOf('?'),gapIndex);
@@ -369,6 +375,15 @@ async function highSequence(page){
   assert.equal(await page.locator('.sequence-model').count(),0);
   assert.equal(Number(target),[3,5,10][level-1]-2+gapIndex);
   const known=tiles.nth(knownIndex),gap=tiles.nth(gapIndex);
+  if(checkPromptCues){
+   await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
+   assert.deepEqual(await page.evaluate(()=>window.__sequencePromptCues),[...labels,'?']);
+   await page.evaluate(()=>window.__sequencePromptCues.length=0);
+   await page.locator('#repeat').tap();
+   await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
+   assert.deepEqual(await page.evaluate(()=>window.__sequencePromptCues),[...labels,'?']);
+   assert.equal(await gap.textContent(),'?');
+  }
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await gap.tap();
   assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text),'Vilket tal saknas?');
