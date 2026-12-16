@@ -1727,16 +1727,33 @@ test('Ordinary letter models animate the heard letter or example, including the 
   {mode:'case',target:'Å',guide:'Stor och liten bokstav hör ihop. Bokstaven: ... Å. ... Titta på paret och försök igen.'},
   {mode:'initial',target:'S',word:'sol',guide:'Lyssna på ordet: ... sol. ... Det börjar med bokstaven: ... S. ... Titta på bokstaven och försök igen.'}
  ]){
-  const built=api.build(c),letter='letter-shapes',word=c.word?['letter-example',...(c.picture?['word-glyph']:[])]:[];
+  const built=api.build(c);assert.equal(built.text,'');objects.model.click();const explanation=speeches.at(-1)[0],letter='letter-shapes',word=c.word?['letter-example',...(c.picture?['word-glyph']:[])]:[];
   const play=text=>{for(const [i,segment] of audio.speechSegments(text).entries())built.cue(i,segment,text);return hits.splice(0);};
-  assert.deepEqual(play(built.text),[...word,letter]);
-  assert.deepEqual(play('Rätt! ... '+built.text),[...word,letter]);
+  assert.deepEqual(play(explanation),[...word,letter]);
+  assert.deepEqual(play('Rätt! ... '+explanation),[...word,letter]);
   assert.deepEqual(play(c.guide),c.mode==='letter'?[letter,...word]:[...word,letter]);
   assert.deepEqual(play('Vilken bokstav hör du?'),[]);
-  built.cue(99,c.target+'.',built.text);assert.deepEqual(hits,[]);
-  objects.model.click();assert.equal(speeches.at(-1)[0],built.text);assert.equal(speeches.at(-1)[2],built.cue);
-  for(const segment of audio.speechSegments(built.text))if(segment==='[[phoneme-m]]')assert.equal(c.target,'M');else if(!c.word||segment!==c.word+'.')assert.ok(audio.recordingFor(segment),segment);
+  built.cue(99,c.target+'.',explanation);assert.deepEqual(hits,[]);
+  objects.model.click();assert.equal(speeches.at(-1)[0],explanation);assert.equal(speeches.at(-1)[2],built.cue);
+  for(const segment of audio.speechSegments(explanation))if(segment==='[[phoneme-m]]')assert.equal(c.target,'M');else if(!c.word||segment!==c.word+'.')assert.ok(audio.recordingFor(segment),segment);
  }
+ const contentCtx={};runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),contentCtx);
+ let seed=76234;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const seen=new Set();
+ for(const mode of ['case','initial','letter'])for(let level=1;level<=5;level++)for(let n=0;n<100;n++){
+  const q=contentCtx.LageSchoolContent.question(mode,level,rng,[],text=>!!audio.recordingFor(text));
+  const built=api.build(q),letter='letter-shapes',word=q.word?['letter-example',...(q.picture?['word-glyph']:[])]:[];
+  assert.equal(built.text,'','Do not append a second explanation to success feedback');
+  const success=[q.success,built.text].filter(Boolean).join(' ... ');
+  assert.equal(success,q.success);
+  for(const [i,segment] of audio.speechSegments(success).entries()){
+   built.cue(i,segment,success);
+   assert.ok(audio.recordingFor(segment)||audio.phonemeRecording(segment)||segment==='[[phoneme-m]]',segment);
+  }
+  assert.deepEqual(hits.splice(0),mode==='initial'?[...word,letter]:[letter,...word]);
+  seen.add(q.target);
+ }
+ assert.equal(seen.size,29);
  assert.ok(ui.includes("speakQuestion(q.guide,modelSegmentCue)"));
  assert.ok(ui.includes("runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue)"));
 });
