@@ -829,7 +829,7 @@ test('Light park grouped examples have a protected, repeatable narration with vi
 test('Treasure count animation follows spoken number and ignores obsolete state',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
  assert.equal(html.split('coinCountSpeech(s.picked.length),countCue(s.round,s.picked.length)').length-1,2);
- assert.equal(html.split('playPhase(coinCountSpeech(s.picked.length),()=>{render();music();},countCue(s.round,s.picked.length))').length-1,2);
+ assert.equal(html.split('playPhase(coinCountSpeech(s.picked.length),()=>{render();music();},countCue(s.round,s.picked.length))').length-1,1);assert.ok(html.includes("playPhase(coinCountSpeech(value),()=>{render();music();},id==='goal'?goalCue():countCue(s.round,value))"));
  const block=html.split('\n').filter(l=>/^function (feedback|hopNumber|countCue)\(/.test(l)).join('\n');
  let count=0,cue=null,spoken=null;const s={round:1,picked:[1,2],opened:false},document={hidden:false,documentElement:{dataset:{}}};
  const node={isConnected:true,offsetWidth:5,classList:{remove(){},add(k){if(k==='number-hop')count++;}}};
@@ -1319,7 +1319,7 @@ test('Treasure repeats the current counted coins without reviving obsolete corre
  const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
  const block=html.split('\n').filter(l=>/^function (feedback|replayPhase)\(/.test(l)).join('\n');
  const calls=[],s={round:0,picked:[1,2],opened:false},node={textContent:''},correction={isConnected:false};
- const context={s,pending:null,$:id=>id==='feedback'?node:correction,number:n=>['noll','ett','två','tre'][n],target:()=>3,coinCountSpeech:n=>n+'.',countCue:(r,n)=>'count'+n,playPhase:(...a)=>calls.push(a),render(){},music(){},prompt:()=>'goal',goalSegmentCue:()=>'goalCue',missingCoinSpeech:d=>'missing'+d,coinCorrectionCue:d=>'correction'+d};
+ const context={s,pending:null,manualMeasure:null,runId:0,$:id=>id==='feedback'?node:correction,number:n=>['noll','ett','två','tre'][n],target:()=>3,coinCountSpeech:n=>n+'.',countCue:(r,n)=>'count'+n,playPhase:(...a)=>calls.push(a),render(){},music(){},prompt:()=>'goal',goalSegmentCue:()=>'goalCue',missingCoinSpeech:d=>'missing'+d,coinCorrectionCue:d=>'correction'+d};
  runInNewContext(block,context);runInNewContext("feedback('två i påsen.','2.','count2')",context);
  assert.equal(calls.at(-1)[0],'2.');assert.equal(calls.at(-1)[2],'count2');
  const replay=()=>runInNewContext('replayPhase()',context);
@@ -2178,4 +2178,41 @@ test('Restaurant manual target and plate counts replay the latest selection, inc
  state.served=true;const length=calls.length;run('manualMeasurePhase("plateCount")');assert.equal(calls.length,length);
  assert.ok(!hits.includes('whole button'));assert.match(html,/id="plateCountValue"/);assert.match(html,/#plateCountValue\{display:inline-block;pointer-events:none\}/);assert.doesNotMatch(html,/#plateCount\.school-number-hop/);
  const window={};runInNewContext(source,{window});for(let n=0;n<=5;n++)assert.ok(window.LageSchoolAudio.recordingFor(String(n)));
+});
+
+test('Treasure manual goal and bag count repeat the latest selected quantity, including zero and six',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (manualMeasurePhase|coinCountSpeech|replayPhase|goalCue|countCue|hopNumber)\(/.test(l)).join('\n');
+ const s={round:0,picked:[],opened:false},hits=[],calls=[],document={hidden:false};
+ const make=(id,value)=>({textContent:String(value),isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits.push(id);}}});
+ const nodes={goal:make('goal numeral',4),count:make('bag numeral',0),feedback:{textContent:'Du behöver 4 till.'},correctionCount:{textContent:'4',isConnected:true}};
+ const context={s,document,runId:0,pending:null,manualMeasure:null,target:()=>4,$:id=>nodes[id],interruptInstruction(){},playPhase:(...a)=>calls.push(a),render(){},music(){},number:n=>String(n),missingCoinSpeech:d=>'missing'+d,coinCorrectionCue:d=>'correction'+d,prompt:()=>'question',goalSegmentCue:()=>'goal segment'};
+ const run=expr=>runInNewContext(expr,context);run(block);
+ run('manualMeasurePhase("goal")');assert.equal(calls.at(-1)[0],'4.');calls.at(-1)[2]();assert.equal(hits.at(-1),'goal numeral');
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'4.');calls.at(-1)[2]();assert.equal(hits.at(-1),'goal numeral');
+ run('manualMeasurePhase("count")');assert.equal(calls.at(-1)[0],'0.');calls.at(-1)[2]();assert.equal(hits.at(-1),'bag numeral');
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'0.');const stale=calls.at(-1)[2];stale();assert.equal(hits.at(-1),'bag numeral');
+ let prior=hits.length;s.picked=[0,1,2,3,4,5];nodes.count.textContent='6';nodes.feedback.textContent='6 i påsen.';nodes.correctionCount.isConnected=false;stale();assert.equal(hits.length,prior);
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'6.');calls.at(-1)[2]();assert.equal(hits.at(-1),'bag numeral');
+ run('manualMeasurePhase("count")');run('replayPhase()');assert.equal(calls.at(-1)[0],'6.');
+ s.round++;s.picked=[];nodes.feedback.textContent='';run('replayPhase()');assert.equal(calls.at(-1)[0],'question');
+ s.opened=true;prior=calls.length;run('manualMeasurePhase("count")');assert.equal(calls.length,prior);
+ const window={};runInNewContext(source,{window});for(let i=0;i<=6;i++)assert.ok(window.LageSchoolAudio.recordingFor(i+'.'));
+});
+
+test('Treasure correction highlights all available coins or the return button at the action segment, then the amount',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-skattjakt.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (coinCorrectionCue|missingCoinSpeech|hopNumber)\(/.test(l)).join('\n');
+ const s={round:0,picked:[0],opened:false},hits=[],document={hidden:false};
+ const make=(id,value,disabled=false)=>({textContent:String(value),isConnected:true,disabled,offsetWidth:1,classList:{remove(){},add(cls){hits.push(id+':'+cls);}}});
+ const available=[make('coin0','',true),make('coin1',''),make('coin2',''),make('coin3',''),make('coin4',''),make('coin5','')],undo=make('undo',''),amount=make('amount',2);
+ const context={s,document,runId:0,manualMeasure:null,target:()=>3,$:id=>id==='coins'?{querySelectorAll:()=>available}:id==='undo'?undo:amount};
+ const run=expr=>runInNewContext(expr,context);run(block);
+ const add=run('coinCorrectionCue(2)');add(0);assert.deepEqual(hits,['coin1:coin-action-cue','coin2:coin-action-cue','coin3:coin-action-cue','coin4:coin-action-cue','coin5:coin-action-cue']);add(1);assert.equal(hits.at(-1),'amount:number-hop');
+ s.picked=[0,1,2,3];amount.textContent='1';add(0);assert.equal(hits.length,6);
+ const remove=run('coinCorrectionCue(-1)');remove(0);assert.equal(hits.at(-1),'undo:coin-action-cue');remove(1);assert.equal(hits.at(-1),'amount:number-hop');
+ const before=hits.length;document.hidden=true;remove(0);document.hidden=false;context.manualMeasure={};remove(1);context.manualMeasure=null;s.opened=true;remove(0);s.opened=false;s.round++;remove(1);s.round--;context.runId++;remove(0);assert.equal(hits.length,before);
+ undo.disabled=true;run('coinCorrectionCue(-1)')(0);assert.equal(hits.length,before);
+ assert.match(html,/button\.coin-action-cue\{outline:/);assert.match(html,/prefers-reduced-motion:reduce\)\{button\.coin-action-cue\{animation:none\}/);
+ const window={};runInNewContext(source,{window});for(const delta of [-5,-4,-3,-2,-1,1,2,3,4,5])for(const words of window.LageSchoolAudio.speechSegments(run('missingCoinSpeech('+delta+')')))assert.ok(window.LageSchoolAudio.recordingFor(words),words);
 });

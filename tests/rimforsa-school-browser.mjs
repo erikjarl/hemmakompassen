@@ -1139,6 +1139,17 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     await view.waitForFunction(id=>document.getElementById(id).classList.contains('number-hop'),id==='goalListen'?'goal':'count');
    }
    await view.locator('#open').tap();assert.match(await view.locator('#feedback').textContent(),/Du behöver/);
+   if(i===0){
+    await view.waitForFunction(()=>document.querySelectorAll('#coins button.coin-action-cue').length===6);
+    await view.waitForFunction(()=>document.querySelector('#correctionCount.number-hop'));await settleAdventure(view);
+    await view.locator('#countListen').tap();await settleAdventure(view);
+    await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();await settleAdventure(view);
+    assert.deepEqual(await view.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),['Noll.']);
+    assert.equal(await view.locator('#coins button.coin-action-cue').count(),0);
+    await view.locator('#goalListen').tap();await settleAdventure(view);
+    await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();await settleAdventure(view);
+    assert.deepEqual(await view.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),[['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]]);
+   }
    await view.waitForFunction(()=>!document.getElementById('open').disabled);
    for(let j=0;j<target+1;j++){
     await view.evaluate(()=>window.__schoolSpeech.length=0);
@@ -1148,6 +1159,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),expected);
    }
    await view.locator('#open').tap();assert.match(await view.locator('#feedback').textContent(),/Lägg tillbaka/);
+   if(i===0){await view.waitForFunction(()=>document.querySelector('#undo.coin-action-cue'));assert.equal(await view.locator('#coins button.coin-action-cue').count(),0);}
    await view.waitForFunction(()=>!document.getElementById('open').disabled);
    await view.locator('#undo').tap();assert.equal(Number(await view.locator('#count').textContent()),target);
    await view.locator('#open').tap();assert(await view.locator('#scene').evaluate(el=>el.classList.contains('open')));
