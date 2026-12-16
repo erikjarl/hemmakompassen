@@ -164,7 +164,7 @@ function makeQuestion(retry=false){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Talrad med ett saknat tal');
   const line=document.createElement('div');line.className='number-line';
   for(const n of q.display){const tile=document.createElement('button');tile.type='button';tile.className='number-tile';updateNumberTile(tile,n===null?'?':n);if(n===null)tile.classList.add('number-gap');tile.addEventListener('click',()=>speakCue(numberTileSpeech(tile.textContent),tile));line.append(tile);}
-  objects.append(line);
+  objects.append(line);taskSegmentCue=sequenceQuestionSegmentCue(q,Array.from(line.children));modelSegmentCue=taskSegmentCue;
  }else if(q.mode==='numberSound'){
   objects.setAttribute('role','group');objects.setAttribute('aria-label','Lyssna på talet');
   const ear=document.createElement('button');ear.type='button';ear.className='word-picture number-listen';ear.setAttribute('aria-label','Lyssna på frågan igen');
@@ -176,7 +176,7 @@ function makeQuestion(retry=false){
   objects.append(cueButton(q.cue,'case-cue quantity-cue','Lyssna på talet '+q.cue+' och frågan'));
  }else if(q.mode==='case'){objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstav att matcha: '+q.cue);objects.append(cueButton(q.cue,'case-cue','Lyssna på frågan om stor och liten bokstav'));}else{objects.setAttribute('role','group');objects.setAttribute('aria-label','Lyssna på bokstaven');objects.append(cueButton('👂','word-picture letter-listen','Lyssna på bokstaven igen'));}
  for(const option of q.options){const b=document.createElement('button');b.type='button';b.className='answer';b.dataset.option=option;if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){b.classList.add('basket');const count=q.mode==='compare'?q.groups[option==='left'?0:1]:Number(option);b.setAttribute('aria-label',q.mode==='equal'?(count===1?'ett päron':count+' päron'):q.mode==='quantity'?fruitLabel(count):(option==='left'?'Vänster':'Höger')+' korg, '+fruitLabel(count));for(let i=0;i<count;i++){const fruit=document.createElement('span');fruit.textContent=q.mode==='equal'?'🍐':'🍎';fruit.setAttribute('aria-hidden','true');b.append(fruit);}if(count===0)b.append(emptyBasket());else b.dataset.layout=groupLayout(choices.children.length+1,variant);}else b.textContent=q.mode==='case'&&!q.lowerCue?option.toLocaleLowerCase('sv-SE'):option;b.addEventListener('click',()=>answer(option,b));choices.append(b);}
- taskSpeech=q.prompt;questionSpeech=q.prompt;runPhase(activityDescriptions[q.mode]+' ... '+q.prompt,'intro',()=>{});
+ taskSpeech=q.prompt;questionSpeech=q.prompt;runPhase(activityDescriptions[q.mode]+' ... '+q.prompt,'intro',()=>{},null,taskSegmentCue);
 }
 function fruitLabel(n){return n===0?'noll äpplen':n===1?'ett äpple':n+' äpplen';}
 function emptyBasket(){const empty=document.createElement('span');empty.className='empty-basket';empty.textContent='🧺';empty.setAttribute('aria-label','Tom korg');return empty;}
@@ -282,6 +282,12 @@ helpButton.addEventListener('click',()=>showHelp());
 // Match only the explicitly mapped model segments at the end of the actual utterance.
 // A full recorded sentence cannot supply individual segment timing; do not guess.
 function modelSpeechSegmentCue(parts,nodes){return (index,words,spoken)=>{const segments=LageSchoolAudio.speechSegments(spoken),offset=segments.length-parts.length;if(offset<0||index<offset||index>=segments.length||segments[index]!==words||!parts.every((part,i)=>segments[offset+i]===part))return null;const target=nodes[index-offset];return target?animateSchoolCue(target):null;};}
+function sequenceQuestionSegmentCue(question,tiles){
+ const parts=['Titta på talraden.',...question.display.map(n=>n===null?'Här saknas ett tal.':n+'.'),'Vilket tal saknas?'];
+ const gap=tiles[question.gap],cue=modelSpeechSegmentCue(parts,[null,...tiles,gap]);
+ // Do not highlight a formerly missing tile if guidance has already revealed it.
+ return (index,words,spoken)=>((words==='Här saknas ett tal.'||words==='Vilket tal saknas?')&&gap?.textContent!=='?')?null:cue(index,words,spoken);
+}
 function modelCueSpan(value){const span=document.createElement('span');span.style.display='inline-block';span.textContent=String(value);span.setAttribute('aria-hidden','true');return span;}
 function showArithmeticModel(){
  const add=q.mode==='add',operator=add?'+':'−';
