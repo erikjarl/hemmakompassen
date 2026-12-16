@@ -1518,7 +1518,7 @@ test('Ordinary school guidance and current task repeat use interruptible narrati
  api.speakTask('next step');assert.equal(calls.at(-1)[0],'next step');assert.equal(api.state().taskSpeech,'next step');
  assert.ok(api.repeatTask());assert.equal(calls.at(-1)[0],'next step');
  api.solve();api.speakQuestion('finished');assert.equal(calls.at(-1)[1],'plain');assert.ok(!api.repeatTask());api.clear();assert.ok(!api.repeatTask());
- assert.ok(ui.includes("if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{});"));
+ assert.ok(ui.includes("if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{},null,q.mode==='sequence'?modelSegmentCue:null);"));
 });
 
 
@@ -1589,8 +1589,8 @@ test('Ordinary calculation model lights the exact heard term without revealing a
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
  const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8');
  const audioCtx={};runInNewContext(audio,audioCtx);
- const line=ui.split('\n').find(l=>l.startsWith('function arithmeticSegmentCue('));
- const hits=[];const api=runInNewContext(line+';arithmeticSegmentCue',{LageSchoolAudio:audioCtx.LageSchoolAudio,animateSchoolCue:n=>{hits.push(n);return n;}});
+ const line=ui.split('\n').find(l=>l.startsWith('function modelSpeechSegmentCue('));
+ const hits=[];const api=runInNewContext(line+';modelSpeechSegmentCue',{LageSchoolAudio:audioCtx.LageSchoolAudio,animateSchoolCue:n=>{hits.push(n);return n;}});
  for(const [parts,nodes] of [[['2.','Plus.','3.','Blir.','5.'],['2','+','3','=','5']],[['5.','Minus.','2.','Blir.','3.'],['5','−','2','=','3']],[['2.','Plus.','2.','Blir.','4.'],['first','+','second','=','4']]]){
   const cue=api(parts,nodes),spoken=parts.join(' ... '),full='Bra! ... '+spoken;
   for(const [i,s] of audioCtx.LageSchoolAudio.speechSegments(full).entries())cue(i,s,full);
@@ -1618,4 +1618,35 @@ test('Ordinary calculation segment events remain guarded on replay, pause and re
  obsolete=segment;api.suspendSchoolAudio();obsolete(1,'Plus.');assert.equal(count,3);
  document.hidden=true;api.resumeSchoolAudio();assert.equal(count,3);document.hidden=false;api.resumeSchoolAudio();segment(0,'2.');assert.equal(count,4);
  obsolete=segment;api.runPhase('new question','intro',()=>{});obsolete(1,'Plus.');segment(0,'new question');assert.equal(count,4);api.clearPhase();
+});
+
+test('Ordinary number sequence gives spoken-position cues in the visible explanation and guide',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const audioCtx={};runInNewContext(source,audioCtx);
+ const audio=audioCtx.LageSchoolAudio;
+ const helper=ui.split('\n').find(l=>l.startsWith('function modelSpeechSegmentCue('));
+ const model=ui.slice(ui.indexOf('function showSequenceModel(){'),ui.indexOf('function answer(option'));
+ const hits=[],speeches=[],feedback={append(node){this.model=node;}};
+ const createElement=()=>({children:[],setAttribute(){},append(...nodes){this.children.push(...nodes);},addEventListener(_,fn){this.click=fn;}});
+ const api=runInNewContext('let q,modelSpeech,modelSegmentCue;'+helper+'\n'+model+'\n({build(question){q=question;showSequenceModel();return {text:modelSpeech,cue:modelSegmentCue};}})',{LageSchoolAudio:audio,document:{createElement},feedback,speak:(...args)=>speeches.push(args),animateSchoolCue:n=>{hits.push(n.textContent);return n;}});
+ for(const [display,gap,target,expected] of [
+  [['1',null],1,'2',['1','2','1','2']],
+  [[null,'2','3'],0,'1',['2','1','1','2','3']],
+  [['1',null,'3'],1,'2',['1','2','3','2','1','2','3']],
+  [['8','9',null],2,'10',['9','10','8','9','10']]
+ ]){
+  const values=display.map((n,i)=>i===gap?target:n);
+  const guide='Räkna i ordning: ... '+values.map(n=>n+'.').join(' ... ')+' ... Talet som saknas är: ... '+target+'.';
+  const built=api.build({display,gap,target});
+  const play=text=>{for(const [i,words] of audio.speechSegments(text).entries())built.cue(i,words,text);return hits.splice(0);};
+  assert.deepEqual(play(built.text),expected);
+  assert.deepEqual(play('Rätt! ... '+values.map(n=>n+'.').join(' ... ')+' ... '+built.text),expected);
+  assert.deepEqual(play(guide),[...values,target]);
+  assert.deepEqual(play('Vilket tal saknas?'),[]);
+  built.cue(0,built.text,built.text);built.cue(99,target+'.',built.text);assert.deepEqual(hits,[]);
+  feedback.model.click();assert.equal(speeches.at(-1)[0],built.text);assert.equal(speeches.at(-1)[2],built.cue);
+  for(const segment of [...audio.speechSegments(built.text),...audio.speechSegments(guide)])assert.ok(audio.recordingFor(segment),segment);
+ }
+ assert.ok(ui.includes("speakQuestion(q.guide,q.mode==='sequence'?modelSegmentCue:null)"));
+ assert.ok(ui.includes("runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue)"));
 });
