@@ -719,7 +719,7 @@ test('Five adventure correction paths wait for recorded guidance without advanci
 
 
 test('Remaining adventure correction paths wait for recorded guidance on the same task',()=>{
- const cases=[['skattjakt',"playPhase(missingCoinSpeech(delta),()=>{render();music();},null,coinCorrectionCue(delta));"],['monsterraddning',"function feedback(t,spoken=t,segmentCue=null){$('feedback').textContent=t;playPhase(spoken,()=>{render();music();},350,segmentCue);}"],['bokstavsskogen',"else playPhase('Prova en annan bokstav. Sök: ... '+task().name+'.',()=>{render();music();},350,null,letterSegmentCue(letterCue('goal')));"],['parldykarna',"playPhase(missingPearlSpeech(target()-s.picked.length),()=>{render();music();});"]];
+ const cases=[['skattjakt',"playPhase(missingCoinSpeech(delta),()=>{render();music();},null,coinCorrectionCue(delta));"],['monsterraddning',"function feedback(t,spoken=t,segmentCue=null){$('feedback').textContent=t;playPhase(spoken,()=>{render();music();},350,segmentCue);}"],['bokstavsskogen',"else playPhase('Prova en annan bokstav. Sök: ... '+task().name+'.',()=>{render();music();},350,null,letterSegmentCue(letterCue('goal')));"],['parldykarna',"else if(s.pos===home){diveReadPhase('remaining');}"]];
  for(const [name,call] of cases){
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');assert.ok(html.includes(call),name);
   const block=html.split('\n').filter(l=>l.startsWith('function remainingAnimation(')||l.startsWith('function playPhase(')).join('\n');
@@ -781,7 +781,7 @@ test('Forest rune playback animates only the still-current visible rune',()=>{
 
 test('Final pearl return narration can be repeated until a movement interrupts it',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
- assert.ok(html.includes("if(full())playPhase(pearlCountSpeech(s.picked.length,true)"));
+ assert.ok(html.includes("pearlCountSpeech(kind==='goal'?read.goal:read.count,kind==='collected'&&read.count===read.goal)"));
  const block=html.split('\n').filter(l=>/^function (remainingAnimation|playPhase|replayPhase)\(/.test(l)).join('\n');
  let cb,start,timer,unlocked=0,cues=0;const node={},s={round:0};
  const api=runInNewContext('let pending=null,phaseTimer=null,runId=0;function clearPhase(){if(phaseTimer!==null){clearTimeout(phaseTimer);phaseTimer=null;}pending=null;}'+block+';({playPhase,replayPhase,isPending:()=>!!pending})',{s,$:()=>node,render(){},music(){},speech:{sayThen(t,c,k){cb=c;start=k;}},document:{hidden:false,documentElement:{dataset:{}}},performance:{now:()=>0},window:{matchMedia:()=>({matches:false})},setTimeout(fn){timer=fn;return 1;},clearTimeout(){timer=null;}});
@@ -954,7 +954,7 @@ test('Every reachable pearl diving state uses recorded goals, directions, count 
 test('Pearl goal animation is tied to goal narration, not the return instruction',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
  assert.ok(html.includes('playPhase(prompt(),()=>{render();music();},350,null,promptCue())'));
- assert.ok(html.includes('if(activeHint)hintPhase(activeHint);else playPhase(prompt(),()=>{render();music();},350,null,promptCue())'));
+ assert.ok(html.includes('if(activeHint)hintPhase(activeHint);else if(activeRead&&readIsCurrent(activeRead))diveReadPhase(activeRead.kind);else{activeRead=null;playPhase(prompt(),()=>{render();music();},350,null,promptCue())'));
  const block=html.split('\n').filter(l=>/^function (diveGoalSpeech|divePromptSpeech|pearlDeliverySpeech|prompt|promptCue|numberCue)\(/.test(l)).join('\n');
  let hits=0;const api=runInNewContext('let runId=0,s={round:0,picked:[]};const target=()=>2,full=()=>s.picked.length===target();'+block+';({prompt,promptCue,fill:()=>s.picked=[1,2],advance:()=>s.round++})',{$:()=>({offsetWidth:1,classList:{remove(){},add(){hits++;}}}),document:{hidden:false,documentElement:{dataset:{}}}});
  const cue=api.promptCue();assert.equal(typeof cue,'function');assert.ok(api.prompt().includes('2.'));cue(0);assert.equal(hits,0);cue(1);assert.equal(hits,1);cue(2);assert.equal(hits,1);cue(3);assert.equal(hits,2);cue(4);assert.equal(hits,2);
@@ -1207,7 +1207,7 @@ test('Forest, post and diving repeat through protected phases and factory repeat
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith(page==='talfabriken'?'function hear()':'function replayPhase()'));
   const calls=[],s={round:0,wrong:[],selected:null,solved:false,done:false},t={target:'apa',name:'A'};
-  const context={s,pending:null,activeHint:null,comparing:false,postCorrectionCue:()=> 'post-correction-cue',task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),comparisonCue:()=> 'compare-cue',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',showTask:()=>calls.push(['task',null,350,'task-cue']),unlock(){},interruptInstruction(){}};
+  const context={s,pending:null,activeHint:null,activeRead:null,comparing:false,postCorrectionCue:()=> 'post-correction-cue',task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),comparisonCue:()=> 'compare-cue',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',showTask:()=>calls.push(['task',null,350,'task-cue']),unlock(){},interruptInstruction(){}};
   const action=page==='talfabriken'?'hear()':'replayPhase()';
   const replay=()=>runInNewContext(action,context);
   runInNewContext((page==='monsterpost'?html.split('\n').find(l=>l.startsWith('function postCorrectionSpeech('))+'\n':'')+fn,context);replay();
@@ -1287,14 +1287,14 @@ test('Diving hint remains repeatable only for current navigation state',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
  const block=html.split('\n').filter(l=>/^function (hintPhase|replayPhase)\(/.test(l)).join('\n');
  let h={cell:2,remaining:3,returning:false},phase;
- const context={s:{round:0,done:false},activeHint:null,pending:null,nextHint:()=>h,playPhase:(...a)=>phase=a,hintSpeech:x=>'hint '+x.remaining,diveHintCue:x=>x,prompt:()=>'goal',promptCue:()=>null,render(){},music(){}};
+ const context={s:{round:0,done:false},activeHint:null,activeRead:null,pending:null,nextHint:()=>h,playPhase:(...a)=>phase=a,hintSpeech:x=>'hint '+x.remaining,diveHintCue:x=>x,prompt:()=>'goal',promptCue:()=>null,render(){},music(){}};
  runInNewContext(block,context);runInNewContext('hintPhase(nextHint(s))',context);
  assert.equal(phase[0],'hint 3');assert.equal(context.activeHint,h);assert.equal(phase[4],h);
  runInNewContext('replayPhase()',context);assert.equal(phase[0],'hint 3');
  h={cell:4,remaining:2,returning:false};runInNewContext('replayPhase()',context);assert.equal(phase[0],'goal');assert.equal(context.activeHint,null);
  runInNewContext('hintPhase(nextHint(s))',context);assert.equal(phase[0],'hint 2');
  h={cell:4,remaining:0,returning:true};runInNewContext('replayPhase()',context);assert.equal(phase[0],'goal');
- assert.ok(html.includes('activeHint=null;if(pending&&!s.done)interruptInstruction();else speech.cancel();render();'));
+ assert.ok(html.includes('activeHint=null;activeRead=null;if(pending&&!s.done)interruptInstruction();else speech.cancel();render();'));
  assert.ok(html.includes('if(activeHint&&!s.done)displayHint(activeHint)'));
 });
 
@@ -1303,11 +1303,11 @@ test('Diving movement cancels free narration, protects each count and permits im
  const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
  const fn=html.split('\n').find(l=>l.startsWith('function move('));
  let calls=[];
- const context={s:{round:0,pos:1,picked:[],done:false},home:0,pending:null,activeHint:{cell:2},speech:{cancel(){calls.push('cancel');}},interruptInstruction(){calls.push('interrupt');},render(){calls.push('render');},step:(s,a,to)=>to===-1?s:{...s,pos:to,picked:to===2?[2]:to===3?[2,3]:s.picked,done:to===0&&s.picked.length===2},target:()=>2,full:()=>context.s.picked.length===2,tone(){},playPhase:(...a)=>calls.push(a[0]),pearlCountSpeech:(n,b)=>n+(b?' home':''),numberCue:()=>null,music(){},pearlDeliverySpeech:n=>'delivered '+n,advanceRound(){},deliveredPearlCue:()=>null,missingPearlSpeech:n=>'missing '+n};
+ const context={s:{round:0,pos:1,picked:[],done:false},home:0,pending:null,activeHint:{cell:2},activeRead:{kind:'goal'},speech:{cancel(){calls.push('cancel');}},interruptInstruction(){calls.push('interrupt');},render(){calls.push('render');},step:(s,a,to)=>to===-1?s:{...s,pos:to,picked:to===2?[2]:to===3?[2,3]:s.picked,done:to===0&&s.picked.length===2},target:()=>2,full:()=>context.s.picked.length===2,tone(){},playPhase:(...a)=>calls.push(a[0]),pearlCountSpeech:(n,b)=>n+(b?' home':''),numberCue:()=>null,music(){},pearlDeliverySpeech:n=>'delivered '+n,advanceRound(){},deliveredPearlCue:()=>null,missingPearlSpeech:n=>'missing '+n,diveReadPhase:kind=>calls.push(kind==='remaining'?'missing '+(2-context.s.picked.length):context.s.picked.length+(context.s.picked.length===2?' home':''))};
  runInNewContext(fn,context);
  const move=to=>runInNewContext('move('+to+')',context);
  move(-1);assert.deepEqual(calls,[]);
- move(4);assert.deepEqual(calls,['cancel','render']);assert.equal(context.activeHint,null);
+ move(4);assert.deepEqual(calls,['cancel','render']);assert.equal(context.activeHint,null);assert.equal(context.activeRead,null);
  calls=[];context.pending={};move(2);assert.deepEqual(calls,['interrupt','render','1']);
  calls=[];move(3);assert.deepEqual(calls,['interrupt','render','2 home']);
  calls=[];move(0);assert.deepEqual(calls,['cancel','render','delivered 2']);
@@ -2215,4 +2215,28 @@ test('Treasure correction highlights all available coins or the return button at
  undo.disabled=true;run('coinCorrectionCue(-1)')(0);assert.equal(hits.length,before);
  assert.match(html,/button\.coin-action-cue\{outline:/);assert.match(html,/prefers-reduced-motion:reduce\)\{button\.coin-action-cue\{animation:none\}/);
  const window={};runInNewContext(source,{window});for(const delta of [-5,-4,-3,-2,-1,1,2,3,4,5])for(const words of window.LageSchoolAudio.speechSegments(run('missingCoinSpeech('+delta+')')))assert.ok(window.LageSchoolAudio.recordingFor(words),words);
+});
+
+test('Diving retains current manual counts, last collected pearl and early return correction through replay',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-parldykarna.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (readIsCurrent|diveReadCue|diveReadPhase|selectDiveRead|replayPhase|pearlCountSpeech|missingPearlSpeech)\(/.test(l)).join('\n');
+ const s={round:0,pos:15,picked:[],done:false},hits=[],calls=[],document={hidden:false};
+ const make=(id,value)=>({textContent:String(value),isConnected:true,offsetWidth:1,classList:{remove(){},add(cls){hits.push(id+':'+cls);}}});
+ const homeNode=make('home',''),nodes={goal:make('goal',2),count:make('count',0),missingPearlCount:make('remaining',2),board:{querySelector:()=>homeNode}};
+ const context={s,document,home:15,runId:0,activeHint:{cell:10},activeRead:null,pending:null,target:()=>2,full:()=>s.picked.length===2,$:id=>nodes[id],interruptInstruction(){},playPhase:(...a)=>calls.push(a),render(){},music(){},prompt:()=>'question',promptCue:()=>null,hintPhase:h=>calls.push(['hint',h])};
+ const run=expr=>runInNewContext(expr,context);run(block);
+ run('selectDiveRead("count")');assert.equal(context.activeHint,null);assert.equal(calls.at(-1)[0],'0.');const zero=calls.at(-1)[4];zero(1);assert.deepEqual(hits,[]);zero(0);assert.equal(hits.at(-1),'count:count-hop');
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'0.');let n=hits.length;zero(0);assert.equal(hits.length,n);calls.at(-1)[4](0);assert.equal(hits.length,n+1);
+ run('selectDiveRead("goal")');assert.equal(calls.at(-1)[0],'2.');calls.at(-1)[4](0);assert.equal(hits.at(-1),'goal:count-hop');
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'2.');
+ run('diveReadPhase("remaining")');assert.equal(calls.at(-1)[0],'Samla så här många pärlor till. ... 2.');const missing=calls.at(-1)[4];n=hits.length;missing(0);assert.equal(hits.length,n);missing(1);assert.equal(hits.at(-1),'remaining:count-hop');
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'Samla så här många pärlor till. ... 2.');
+ s.pos=10;s.picked=[10];nodes.count.textContent='1';n=hits.length;missing(1);assert.equal(hits.length,n);run('replayPhase()');assert.equal(calls.at(-1)[0],'question');assert.equal(context.activeRead,null);
+ run('diveReadPhase("collected")');assert.equal(calls.at(-1)[0],'1.');run('replayPhase()');assert.equal(calls.at(-1)[0],'1.');
+ s.pos=11;s.picked=[10,11];nodes.count.textContent='2';run('diveReadPhase("collected")');assert.equal(calls.at(-1)[0],'2. ... Simma hem till ubåten!');const last=calls.at(-1)[4];n=hits.length;last(0);assert.equal(hits.at(-1),'count:count-hop');last(1);assert.equal(hits.at(-1),'home:return-cue');assert.equal(hits.length,n+2);
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'2. ... Simma hem till ubåten!');
+ const cue=calls.at(-1)[4];n=hits.length;document.hidden=true;cue(1);document.hidden=false;context.runId++;cue(0);context.runId--;s.round++;cue(1);s.round--;s.done=true;cue(1);assert.equal(hits.length,n);
+ n=calls.length;run('selectDiveRead("count")');assert.equal(calls.length,n);
+ assert.match(html,/missingPearlCount\.count-hop/);assert.match(html,/\.board\.return \.home\.return-cue\{box-shadow:/);assert.match(html,/\.board\.return \.home\.return-cue\{animation:none\}/);
+ const window={};runInNewContext(source,{window});for(let i=0;i<=5;i++){for(const words of window.LageSchoolAudio.speechSegments(run('pearlCountSpeech('+i+','+(i>0)+')')))assert.ok(window.LageSchoolAudio.recordingFor(words),words);if(i>0)for(const words of window.LageSchoolAudio.speechSegments(run('missingPearlSpeech('+i+')')))assert.ok(window.LageSchoolAudio.recordingFor(words),words);}
 });

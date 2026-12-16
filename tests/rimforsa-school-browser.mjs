@@ -1296,6 +1296,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#'+id).tap();
     await view.waitForFunction(()=>window.__schoolSpeech.length>0);
     assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]);
+    if(i===0){await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();await settleAdventure(view);assert.deepEqual(await view.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),[['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][n]]);}
    }
    assert.equal(await view.locator('#count').textContent(),'0');
    const blocked=await view.locator('#board .reef').evaluateAll(bs=>bs.map(b=>Number(b.dataset.cell)));
@@ -1308,6 +1309,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.match(await view.locator('#hintNote').textContent(),/Simma/);
    await view.locator('[data-dir="right"]').tap();assert.equal(await view.locator('#board .here').getAttribute('data-cell'),'16');
    await view.locator('[data-dir="left"]').tap();assert.equal(await view.locator('#board .here').getAttribute('data-cell'),'15');
+   if(i===0){await view.waitForFunction(()=>document.querySelector('#missingPearlCount.count-hop')?.textContent);assert.equal(await view.locator('#missingPearlCount').textContent(),String(target));await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();await view.waitForFunction(()=>document.querySelector('#missingPearlCount.count-hop'));await settleAdventure(view);assert.deepEqual(await view.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),['Samla så här många pärlor till.',['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]]);}
    await view.waitForFunction(()=>!document.getElementById('goalListen').disabled);
    while(Number(await view.locator('#count').textContent())<target){
     const from=Number(await view.locator('#board .here').getAttribute('data-cell'));
@@ -1326,6 +1328,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     }
    }
    assert.equal(Number(await view.locator('#count').textContent()),target);
+   if(i===0){await view.waitForFunction(()=>document.querySelector('#board .home.return-cue'));await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();await view.waitForFunction(()=>document.querySelector('#board .home.return-cue'));await settleAdventure(view);assert.deepEqual(await view.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),[['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target],'Simma hem till ubåten!']);}
    const from=Number(await view.locator('#board .here').getAttribute('data-cell'));
    await view.waitForFunction(()=>!document.getElementById('goalListen').disabled);
    await view.locator('#hint').tap();
