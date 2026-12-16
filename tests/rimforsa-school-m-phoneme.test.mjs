@@ -856,7 +856,8 @@ test('Forest, pearl and light park rewards wait for outstanding animation, not i
 test('Light park disables the same reward animation selectors for reduced motion',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
  const selectors='.pattern .symbol.speech-hop,.choices button.speech-hop';
- assert.ok(html.includes(selectors+'{animation:lageLightHop .45s ease 1}'));
+ assert.ok(html.includes(selectors+'{animation:lageLightPulse .45s ease 1}'));
+ const pulse=html.match(/@keyframes lageLightPulse\{[^\n]+/)[0];assert.ok(pulse.includes('box-shadow'));assert.ok(!pulse.includes('transform'));
  assert.ok(html.includes('@media(prefers-reduced-motion:reduce){'+selectors+'{animation:none}}'));
 });
 
@@ -1025,7 +1026,7 @@ test('All nine interrupt helpers cancel only unfinished narration; Light park pe
  const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8');
  const block=html.split('\n').filter(l=>/^function (step|choose|patternGroups|questionPatternSpeech)\(/.test(l)||l.startsWith('const shapeSpeech=')).join('\n');
  let cancelled=0,success=0;const node={};const s={round:0,wrong:[],solved:false,tasks:[{target:'sun',seq:['sun','moon','sun','moon'],options:['sun','moon','star']}]};
- const fixture=runInNewContext('let pending={},s=initial;const task=()=>s.tasks[s.round];'+block+';({choose,questionPatternSpeech,pending:()=>!!pending,state:()=>s})',{initial:s,$:()=>node,clearPhase(){},speech:{cancel(){cancelled++;}},music(){},render(){},shape:()=>({icon:'☀️'}),tone(){},playPhase(){success++;},advanceRound(){},questionSegmentCue(){},answerSymbolCue(){}});
+ const fixture=runInNewContext('let pending={},activeSymbol=null,s=initial;const task=()=>s.tasks[s.round];'+block+';({choose,questionPatternSpeech,pending:()=>!!pending,state:()=>s})',{initial:s,$:()=>node,clearPhase(){},speech:{cancel(){cancelled++;}},music(){},render(){},shape:()=>({icon:'☀️'}),tone(){},playPhase(){success++;},advanceRound(){},questionSegmentCue(){},answerSymbolCue(){}});
  fixture.choose('sun');assert.equal(cancelled,1);assert.ok(fixture.state().solved);assert.equal(success,1);fixture.choose('sun');assert.equal(success,1);
  assert.equal(fixture.questionPatternSpeech(s.tasks[0]),'sol. ... måne. ... Vilken symbol kommer sedan?');
  assert.ok(html.includes('b.disabled=s.solved||s.wrong.includes(id)'));
@@ -1041,11 +1042,11 @@ test('Light park symbol and group help interrupt unsolved narration without unlo
  const state={round:0,wrong:[],solved:false,tasks:[{target:'sun',seq:['sun','moon','sun','moon'],options:['sun','moon','star']}]};
  let cancels=0,spoken=[],phases=[],musicStarts=0;
  const doc={hidden:false,documentElement:{dataset:{}},createElement:element,querySelectorAll:()=>[]};
- const block=['let s=initial,grouped=false,pending={},phaseTimer=null;const task=()=>s.tasks[s.round];',lines.find(l=>l.startsWith('const shapeSpeech=')),...['clearPhase','interruptInstruction','say','symbolCue','patternGroups','questionPatternSpeech','render'].map(take),groupListener,';({render,setPending:()=>pending={},isPending:()=>!!pending})'].join('\n');
+ const block=['let s=initial,grouped=false,pending={},phaseTimer=null,activeSymbol=null,runId=0;const task=()=>s.tasks[s.round];',lines.find(l=>l.startsWith('const shapeSpeech=')),...['clearPhase','interruptInstruction','say','symbolCue','patternGroups','symbolAt','symbolPhase','questionPatternSpeech','render'].map(take),groupListener,';({render,setPending:()=>pending={},isPending:()=>!!pending})'].join('\n');
  const api=runInNewContext(block,{initial:state,$,document:doc,shape:id=>({icon:id,name:id}),speech:{cancel(){cancels++;},say(text){spoken.push(text);}},music(){musicStarts++;},playPhase(text){phases.push(text);},groupCue(){},questionSegmentCue(){},choose(){},clearTimeout(){}});
  api.render();const first=$('pattern').children[0].children[0];assert.equal(first.disabled,false);assert.equal($('repeatGroup').disabled,false);
- first.click();assert.equal(cancels,1);assert.deepEqual(spoken,['sol.']);assert.equal(api.isPending(),false);
- api.setPending();$('repeatGroup').click();assert.equal(cancels,2);assert.deepEqual(phases,['Samma grupp två gånger. ... sol. ... måne. ... Vilken symbol kommer sedan?']);
+ first.click();assert.equal(cancels,1);assert.deepEqual(spoken,[]);assert.deepEqual(phases,['sol.']);assert.equal(api.isPending(),false);
+ api.setPending();$('repeatGroup').click();assert.equal(cancels,2);assert.deepEqual(phases,['sol.','Samma grupp två gånger. ... sol. ... måne. ... Vilken symbol kommer sedan?']);
  state.solved=true;api.setPending();api.render();assert.equal($('repeatGroup').disabled,true);assert.equal($('pattern').children[0].children[0].disabled,true);$('pattern').children[0].children[0].click();$('repeatGroup').click();assert.equal(cancels,2);assert.equal(api.isPending(),true);
 });
 
@@ -1166,7 +1167,7 @@ test('Train and lantern replay preserves the current correction and protected se
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith('function replayPhase()'));
   const calls=[],state={round:0,wrong:[],solved:false},task={target:'sun'};
-  const context={state,s:state,pending:null,task:()=>task,words:()=> 'question',question:()=> 'question',sequenceSpeech:(t,reveal)=>reveal?'revealed':'hidden',sequenceSegmentCue:()=> 'train-cue',questionSegmentCue:(t,offset=0)=>'question:'+offset,answerSymbolCue:()=> 'answer-cue',shapeSpeech:()=> 'sol.',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){}};
+  const context={state,s:state,pending:null,activeSymbol:null,task:()=>task,words:()=> 'question',question:()=> 'question',sequenceSpeech:(t,reveal)=>reveal?'revealed':'hidden',sequenceSegmentCue:()=> 'train-cue',questionSegmentCue:(t,offset=0)=>'question:'+offset,answerSymbolCue:()=> 'answer-cue',shapeSpeech:()=> 'sol.',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){}};
   const replay=()=>runInNewContext('replayPhase()',context);
   runInNewContext(fn,context);replay();
   assert.equal(calls[0][0],'question');assert.equal(calls[0].at(-1),page==='taltaget'?'train-cue':'question:0');
@@ -2028,4 +2029,25 @@ test('Ordinary school button cues pulse without moving their touch hitboxes',()=
  assert.equal(hits[2].frames[1].transform,'translateY(-7px)');
  group.cancel();assert.equal(cancels,3);
  reduced=true;assert.equal(cue(apple),null);reduced=false;apple.isConnected=false;assert.equal(cue(apple),null);assert.equal(hits.length,3);
+});
+
+test('Light park individual symbols use protected replay, current DOM and recorded audio',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-ljusparken.html',import.meta.url),'utf8'),lines=html.split('\n');
+ const take=name=>lines.find(l=>l.startsWith('function '+name+'('));
+ const t={seq:['sun','moon','sun','moon'],target:'sun'},state={round:0,solved:false,wrong:[]},hits=[],speeches=[];
+ let current=t,callback,start,timer,delay,now=0,groups=[],cancels=0,reduced=false;
+ const mk=(text,id)=>({textContent:text,isConnected:true,offsetWidth:5,classList:{remove(){},add(){hits.push(id);}}});
+ const nodes={listen:{},next:{},pattern:{querySelectorAll:()=>groups}};
+ const doc={hidden:false,documentElement:{dataset:{}}};
+ const render=()=>{for(const g of groups)for(const e of g.children)e.isConnected=false;groups=[{children:[mk('sun','a0'),mk('moon','a1')]},{children:[mk('sun','b0'),mk('moon','b1')]},{children:[mk('?','gap')]}];};
+ const block=lines.find(l=>l.startsWith('const shapeSpeech='))+'\n'+['clearPhase','interruptInstruction','symbolCue','remainingAnimation','playPhase','replayPhase','patternGroups','symbolAt','symbolPhase'].map(take).join('\n');
+ const api=runInNewContext('let pending=null,phaseTimer=null,runId=0,activeSymbol=null,paused=false;'+block+'\n({symbolPhase,replayPhase,clearPhase,active:()=>activeSymbol,pending:()=>pending,restart:()=>runId++})',{s:state,task:()=>current,document:doc,$:id=>nodes[id],shape:id=>({icon:id}),render,music(){},speech:{cancel(){cancels++;},sayThen(text,done,onStart){speeches.push(text);callback=done;start=onStart;}},window:{matchMedia:()=>({matches:reduced})},performance:{now:()=>now},setTimeout(fn,ms){timer=fn;delay=ms;return 1;},clearTimeout(){timer=null;},question:()=> 'question',questionSegmentCue:()=>null});
+ api.symbolPhase(t,1,1);assert.equal(speeches.at(-1),'måne.');assert.equal(hits.length,0);const firstStart=start;start();assert.deepEqual(hits,['b1']);assert.equal(api.pending().animationUntil,450);
+ callback('ended');assert.equal(delay,450);timer();assert.equal(api.pending(),null);
+ api.replayPhase();assert.equal(speeches.at(-1),'måne.');firstStart();assert.deepEqual(hits,['b1']);start();assert.deepEqual(hits,['b1','b1']);
+ const stale=start;api.symbolPhase(t,2,0);assert.equal(speeches.at(-1),'Vilken symbol kommer sedan?');assert.equal(cancels,1);stale();start();assert.deepEqual(hits,['b1','b1','gap']);callback('failed');assert.equal(nodes.next.hidden,false);
+ api.replayPhase();assert.equal(speeches.at(-1),'Vilken symbol kommer sedan?');doc.hidden=true;start();assert.equal(hits.length,3);doc.hidden=false;start();assert.equal(hits.at(-1),'gap');
+ api.clearPhase();reduced=true;now=100;api.symbolPhase(t,0,0);start();assert.equal(api.pending().animationUntil,100);
+ const old=start,n=hits.length;api.restart();old();assert.equal(hits.length,n);assert.equal(hits.at(-1),'a0');state.solved=true;api.symbolPhase(t,1,0);assert.equal(hits.length,n);state.solved=false;current={...t};api.symbolPhase(t,0,0);assert.equal(hits.length,n);assert.equal(api.active().t,t);
+ const audio=readFileSync(new URL('../spel/rimforsa/skola-audio.js',import.meta.url),'utf8'),ctx={};runInNewContext(audio,ctx);for(const line of speeches)assert.ok(ctx.LageSchoolAudio.recordingFor(line),line);
 });
