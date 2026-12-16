@@ -1512,11 +1512,11 @@ test('Ordinary school guidance and current task repeat use interruptible narrati
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
  const block=ui.split('\n').filter(l=>['function speakQuestion(','function speakTask(','function repeatTask('].some(p=>l.startsWith(p))).join('\n');
  const calls=[];
- const api=runInNewContext("let q={prompt:'task'},solved=false,questionSpeech='',taskSpeech='task';"+block+'\n({speakQuestion,speakTask,repeatTask,solve:()=>solved=true,clear:()=>q=null,state:()=>({questionSpeech,taskSpeech})})',{runPhase:(t,k,done)=>calls.push([t,k,done]),speak:t=>calls.push([t,'plain'])});
+ const api=runInNewContext("let q={prompt:'task'},solved=false,questionSpeech='',taskSpeech='task',modelSegmentCue=null,taskSegmentCue=null;"+block+'\n({speakQuestion,speakTask,repeatTask,solve:()=>solved=true,clear:()=>q=null,state:()=>({questionSpeech,taskSpeech,taskSegmentCue,modelSegmentCue})})',{runPhase:(t,k,done,onStart,onSegment)=>calls.push([t,k,done,onStart,onSegment]),speak:t=>calls.push([t,'plain'])});
  api.speakQuestion('help');assert.deepEqual(calls.at(-1).slice(0,2),['help','intro']);assert.equal(api.state().questionSpeech,'help');
  assert.ok(api.repeatTask());assert.equal(calls.at(-1)[0],'task');
- api.speakTask('next step');assert.equal(calls.at(-1)[0],'next step');assert.equal(api.state().taskSpeech,'next step');
- assert.ok(api.repeatTask());assert.equal(calls.at(-1)[0],'next step');
+ const stepCue=()=>{};api.speakTask('next step',stepCue);assert.equal(calls.at(-1)[0],'next step');assert.equal(api.state().taskSpeech,'next step');assert.equal(api.state().modelSegmentCue,stepCue);
+ assert.ok(api.repeatTask());assert.equal(calls.at(-1)[0],'next step');assert.equal(calls.at(-1)[4],stepCue);
  api.solve();api.speakQuestion('finished');assert.equal(calls.at(-1)[1],'plain');assert.ok(!api.repeatTask());api.clear();assert.ok(!api.repeatTask());
  assert.ok(ui.includes("if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{},null,modelSegmentCue);"));
 });
@@ -1603,7 +1603,7 @@ test('Ordinary calculation model lights the exact heard term without revealing a
  }
  assert.ok(ui.includes("runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue)"));
  assert.ok(ui.includes("model.addEventListener('click',()=>speak(spoken,null,cue))"));
- assert.ok(ui.includes("modelSpeech='';modelSegmentCue=null;transformed=false"));
+ assert.ok(ui.includes("modelSpeech='';modelSegmentCue=null;taskSegmentCue=null;transformed=false"));
 });
 test('Ordinary calculation segment events remain guarded on replay, pause and replacement',()=>{
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
@@ -1778,4 +1778,34 @@ test('Actual ordinary school question, guidance and feedback paths plus menu pre
  assert.equal(audio.recordingFor(adventures.numberFactory),'./school-audio/factory-rules.wav');
  // Only explicit adult comparison buttons are allowed to request the fallback voice.
  assert.ok(ui.includes("audio.say(selectedPreviewSpeech(),false)"));
+});
+
+test('Ordinary arithmetic actions use short recorded remaining-step cues and never animate the hidden answer',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const audioCtx={};runInNewContext(source,audioCtx);const audio=audioCtx.LageSchoolAudio;
+ const helper=ui.split('\n').find(l=>l.startsWith('function modelSpeechSegmentCue('));
+ const block=ui.slice(ui.indexOf('function arithmeticStepSpeech('),ui.indexOf('function renderFruitButton('));
+ const hits=[],apple={id:'last-added'},objects={id:'basket',lastElementChild:apple},button={id:'remaining'};
+ const api=runInNewContext(helper+'\n'+block+'\n({arithmeticStepSpeech,arithmeticActionCue})',{LageSchoolAudio:audio,objects,$:id=>{assert.equal(id,'changeFruit');return button;},animateSchoolCue:n=>{hits.push(n.id);return n;}});
+ const play=(cue,text)=>{for(const [i,segment] of audio.speechSegments(text).entries())cue(i,segment,text);return hits.splice(0);};
+ for(const mode of ['add','subtract']){
+  for(let n=1;n<10;n++){
+   const text=api.arithmeticStepSpeech(mode,n),parts=audio.speechSegments(text);
+   assert.equal(parts.length,2,'A step should not repeat the opening instruction.');
+   assert.equal(parts[1],n+'.');
+   for(const segment of parts)assert.ok(audio.recordingFor(segment),segment);
+   const cue=api.arithmeticActionCue(text,mode,false);
+   assert.deepEqual(play(cue,text),[mode==='add'?'last-added':'basket','remaining']);
+   assert.deepEqual(play(cue,'Hur många äpplen är kvar?'),[]);
+   cue(0,text,text);assert.deepEqual(hits,[]);
+  }
+  const last=mode==='add'?'Hur många äpplen finns nu tillsammans?':'Hur många äpplen är kvar?';
+  assert.ok(audio.recordingFor(last));
+  const ending=api.arithmeticActionCue(last,mode,true);
+  assert.deepEqual(play(ending,last),['basket']);
+  assert.deepEqual(play(ending,'Ja! Antal äpplen: ... 3.'),[]);
+ }
+ assert.equal(api.arithmeticActionCue('För många ... segment ... här.','add',false),null);
+ assert.ok(ui.includes("speakTask(spoken,arithmeticActionCue(spoken,q.mode,false))"));
+ assert.ok(ui.includes("speakTask(prompt.textContent,arithmeticActionCue(prompt.textContent,q.mode,true))"));
 });
