@@ -343,8 +343,12 @@ async function zeroAndRearrange(page){
   assert.equal(await fruits.first().getAttribute('aria-pressed'),'true');
   assert.equal(await page.evaluate(()=>localStorage.getItem('lage-school-local-v1')),saved);
   assert((await page.locator('#feedback').textContent()).includes('fortfarande 3'));
+  await page.evaluate(()=>window.__schoolSpeech.length=0);
   await page.locator('#repeat').tap();
-  assert((await page.evaluate(()=>window.__schoolSpeech.at(-1)?.text)).includes('fortfarande 3'));
+  await page.waitForFunction(()=>window.__schoolSpeech.slice(-3).map(x=>x.text).join('|')==='Det är lika många!|Antal äpplen i korgen:|Tre.');
+  const spoken=await page.evaluate(()=>window.__schoolSpeech.slice(-3));
+  assert.deepEqual(spoken.map(x=>x.text),['Det är lika många!','Antal äpplen i korgen:','Tre.']);
+  assert(spoken.every(x=>x.source==='recording-stub'));
  }
  assert.equal(patterns.size,3);
  assert.equal(await page.locator('#objects').getAttribute('data-layout'),initial);
@@ -1289,7 +1293,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   const menuURL=page.url();
   await page.locator('[data-adventure-preview="numberFactory"]').tap();
-  await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.includes('väck robotar')));
+  await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.includes('I robotuppdrag lyssnar du på koden och bygger rätt tal.')&&x.source==='recording-stub'));
   assert.equal(page.url(),menuURL);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Adventure preview buttons overflow');
   await page.evaluate(()=>window.__schoolSpeech.length=0);
