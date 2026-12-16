@@ -345,7 +345,13 @@ function showEqualityModel(){
  for(let i=0;i<n;i++){const pair=document.createElement('span');pair.className='equality-pair';pair.textContent='🍎↔🍐';pairs.append(pair);}
  if(n===0){const pair=document.createElement('span');pair.className='equality-empty';pair.textContent='🧺 = 🧺';pairs.append(pair);}
  const equation=document.createElement('span');equation.className='equality-equation';const appleNumber=modelCueSpan(n),equals=modelCueSpan('='),pearNumber=modelCueSpan(n);equation.append(appleNumber,document.createTextNode(' '),equals,document.createTextNode(' '),pearNumber,document.createTextNode(' 🔊'));
- const cue=modelSpeechSegmentCue(parts,[null,appleNumber,null,pearNumber,[equals,pairs]]);modelSpeech=spoken;modelSegmentCue=cue;model.append(pairs,equation);model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
+ const nodes=[null,appleNumber,null,pearNumber,[equals,pairs]];
+ const explanationCue=modelSpeechSegmentCue(parts,nodes),successParts=LageSchoolAudio.speechSegments(q.success||''),guideParts=LageSchoolAudio.speechSegments(q.guide||'');
+ const successCue=successParts.length===5?modelSpeechSegmentCue(successParts,nodes):()=>null;
+ const guideCue=guideParts.length===3?modelSpeechSegmentCue(guideParts,[null,appleNumber,[equals,pairs]]):()=>null;
+ const cue=(index,words,text)=>explanationCue(index,words,text)||successCue(index,words,text)||guideCue(index,words,text);
+ // The success recording already explains both counts and their equality.
+ modelSpeech='';modelSegmentCue=cue;model.append(pairs,equation);model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
 }
 // Explain the comparison by matching the original left and right baskets.
 function showComparisonModel(){
@@ -373,7 +379,13 @@ function showQuantityModel(){
  for(let i=0;i<n;i++){const fruit=document.createElement('span');fruit.textContent='🍎';fruit.dataset.countHint=String(i+1);group.append(fruit);}
  if(n===0){const empty=document.createElement('span');empty.className='quantity-model-empty';empty.textContent='🧺';group.append(empty);}
  const speaker=document.createElement('span');speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');
- const cue=modelSpeechSegmentCue(parts,n===0?[null,numeral,group]:[null,numeral,null,group]);modelSpeech=spoken;modelSegmentCue=cue;model.append(numeral,group,speaker);model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
+ const explanationCue=modelSpeechSegmentCue(parts,n===0?[null,numeral,group]:[null,numeral,null,group]);
+ const successParts=LageSchoolAudio.speechSegments(q.success||''),guideParts=LageSchoolAudio.speechSegments(q.guide||'');
+ const successCue=modelSpeechSegmentCue(successParts,successParts.map((_,i)=>i===successParts.length-1?[numeral,group]:null));
+ const guideCue=guideParts.length===5?modelSpeechSegmentCue(guideParts,[null,numeral,null,group,null]):()=>null;
+ const cue=(index,words,text)=>explanationCue(index,words,text)||successCue(index,words,text)||guideCue(index,words,text);
+ // Link the visible numeral and amount in one correct-answer cue, with the longer explanation on tap.
+ modelSpeech='';modelSegmentCue=cue;model.append(numeral,group,speaker);model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
 }
 // Keep the child's own counting order and complete the remaining labels after success.
 function completeCountingModel(){
