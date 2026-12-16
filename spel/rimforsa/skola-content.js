@@ -38,7 +38,7 @@ function question(mode,level=1,rng=Math.random,previous=null,hasRecording=null){
   const target=choose(pool,previous,x=>x,x=>Number(x)===0||Number(x)>prior,rng),count=Number(target);
   const names=['Noll','Ett','Två','Tre','Fyra','Fem','Sex','Sju','Åtta','Nio','Tio'],name=names[count];
   const options=shuffle([target,...shuffle(pool.filter(x=>x!==target),rng).slice(0,2)],rng);
-  return {mode,target,options,count,name,visualPrompt:'Lyssna! Vilken siffra hör du?',prompt:numberQuestionIntro+' ... '+name+'.',guide:['Titta på siffran:',name+'.','Räkna ett äpple i taget. Antal äpplen:',name+'.'].join(' ... '),success:'Rätt! ... '+name+'.'};
+  return {mode,target,options,count,name,visualPrompt:'Lyssna! Vilken siffra hör du?',prompt:numberQuestionIntro+' ... '+name+'.',guide:['Titta på siffran:',name+'.',count===0?'Antal äpplen i korgen:':'Räkna ett äpple i taget. Antal äpplen:',name+'.'].join(' ... '),success:'Rätt! ... '+name+'.'};
  }
  if(mode==='sequence'){
   const max=[3,5,10][tier-1],prior=tier>1?[3,5,10][tier-2]:0,pool=Array.from({length:max-1},(_,i)=>i+1);
