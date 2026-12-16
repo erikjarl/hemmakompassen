@@ -180,7 +180,7 @@ function makeQuestion(retry=false){
   objects.append(cueButton(q.cue,'case-cue quantity-cue','Lyssna på talet '+q.cue+' och frågan'));
  }else if(q.mode==='case'){objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstav att matcha: '+q.cue);objects.append(cueButton(q.cue,'case-cue','Lyssna på frågan om stor och liten bokstav'));}else{objects.setAttribute('role','group');objects.setAttribute('aria-label','Lyssna på bokstaven');objects.append(cueButton('👂','word-picture letter-listen','Lyssna på bokstaven igen'));}
  for(const option of q.options){const b=document.createElement('button');b.type='button';b.className='answer';b.dataset.option=option;if(q.mode==='compare'||q.mode==='quantity'||q.mode==='equal'){b.classList.add('basket');const count=q.mode==='compare'?q.groups[option==='left'?0:1]:Number(option);b.setAttribute('aria-label',q.mode==='equal'?(count===1?'ett päron':count+' päron'):q.mode==='quantity'?fruitLabel(count):(option==='left'?'Vänster':'Höger')+' korg, '+fruitLabel(count));for(let i=0;i<count;i++){const fruit=document.createElement('span');fruit.textContent=q.mode==='equal'?'🍐':'🍎';fruit.setAttribute('aria-hidden','true');b.append(fruit);}if(count===0)b.append(emptyBasket());else b.dataset.layout=groupLayout(choices.children.length+1,variant);}else b.textContent=q.mode==='case'&&!q.lowerCue?option.toLocaleLowerCase('sv-SE'):option;b.addEventListener('click',()=>answer(option,b));choices.append(b);}
- if(!taskSegmentCue){taskSegmentCue=referenceQuestionSegmentCue(q,objects.firstElementChild);modelSegmentCue=taskSegmentCue;}
+ if(!taskSegmentCue){taskSegmentCue=mathQuestionSegmentCue(q,objects,$('changeFruit'))||referenceQuestionSegmentCue(q,objects.firstElementChild);modelSegmentCue=taskSegmentCue;}
  taskSpeech=q.prompt;questionSpeech=q.prompt;runPhase(activityDescriptions[q.mode]+' ... '+q.prompt,'intro',()=>{},null,taskSegmentCue);
 }
 function fruitLabel(n){return n===0?'noll äpplen':n===1?'ett äpple':n+' äpplen';}
@@ -303,6 +303,19 @@ function referenceQuestionSegmentCue(question,reference){
  const position=parts.indexOf(LageSchoolAudio.speechSegments(heard)[0]);
  if(position<0)return null;
  return modelSpeechSegmentCue(parts,parts.map((_,i)=>i===position?reference:null));
+}
+// Animate the existing amount and the action, never an answer choice or the unseen result.
+function mathQuestionSegmentCue(question,amount,action){
+ const parts=LageSchoolAudio.speechSegments(question.prompt);
+ if(question.mode==='add'||question.mode==='subtract'){
+  if(parts.length!==5||!amount||!action)return null;
+  return modelSpeechSegmentCue(parts,[null,amount,null,action,action]);
+ }
+ if(question.mode==='count'||question.mode==='equal'){
+  if(!amount||parts.length!==1)return null;
+  return modelSpeechSegmentCue(parts,[amount]);
+ }
+ return null;
 }
 function sequenceQuestionSegmentCue(question,tiles){
  const parts=['Titta på talraden.',...question.display.map(n=>n===null?'Här saknas ett tal.':n+'.'),'Vilket tal saknas?'];
