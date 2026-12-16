@@ -733,6 +733,18 @@ async function positiveLetterFeedback(page){
   if(mode==='initial'){assert.equal(await model.locator('.letter-example strong').textContent(),'A');assert(await model.locator('.word-glyph').isVisible());}
   const saved=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
   assert.equal(JSON.parse(saved)[mode].streak,1);
+  // A correct case answer must finish after one spoken letter, not a second explanation.
+  if(mode==='case'){
+   await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Ja! Stor och liten bokstav:'));
+   await waitAutomaticNext(page);
+   const calls=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text));
+   const start=calls.lastIndexOf('Ja! Stor och liten bokstav:');
+   assert(start>=0);
+   assert.equal(calls[start+1],expectedLetterCue('A'));
+   assert.notEqual(calls[start+2],expectedLetterCue('A'));
+   assert.equal(await page.locator('.letter-model').count(),0);
+   continue;
+  }
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await model.tap();await page.waitForFunction(n=>window.__schoolSpeech.length>=n,mode==='initial'?2:1);
   if(mode!=='initial')assert.equal(await page.evaluate(()=>window.__schoolSpeech[0].text),expectedLetterCue('A'));
