@@ -1184,7 +1184,7 @@ test('Bridge, meal and treasure repeat live corrections through a protected phas
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith('function replayPhase()'));
   const calls=[],state={round:0,index:0,wrong:[],solved:false,served:false,opened:false,count:1,picked:[0]},node={isConnected:false,textContent:'2'};
-  const context={state,s:state,pending:null,number:n=>String(n),task:()=>({missing:2}),target:()=>3,question:()=> 'question',prompt:()=> 'question',orderWords:()=> 'question',bridgeHint:()=> 'bridge hint',bridgeNumberCue:()=> 'goal',numberCue:()=> 'goal',goalSegmentCue:()=> 'goal',mealCorrectionSpeech:d=>'diff:'+d,missingCoinSpeech:d=>'diff:'+d,correctionCue:d=>'cue:'+d,coinCorrectionCue:d=>'cue:'+d,$:()=>node,playPhase:(...args)=>calls.push(args),render(){},music(){},drawPlate(){},startMusic(){},finishSpeech:'finish',finishReady(){}};
+  const context={state,s:state,pending:null,activeGap:null,number:n=>String(n),task:()=>({missing:2}),target:()=>3,question:()=> 'question',prompt:()=> 'question',orderWords:()=> 'question',bridgeHint:()=> 'bridge hint',bridgeNumberCue:()=> 'goal',numberCue:()=> 'goal',goalSegmentCue:()=> 'goal',mealCorrectionSpeech:d=>'diff:'+d,missingCoinSpeech:d=>'diff:'+d,correctionCue:d=>'cue:'+d,coinCorrectionCue:d=>'cue:'+d,$:()=>node,playPhase:(...args)=>calls.push(args),render(){},music(){},drawPlate(){},startMusic(){},finishSpeech:'finish',finishReady(){}};
   const replay=()=>runInNewContext('replayPhase()',context);
   runInNewContext(fn,context);replay();assert.equal(calls[0][0],'question');assert.equal(calls[0].at(-1),'goal');
   if(page==='monsterraddning'){
@@ -1207,13 +1207,13 @@ test('Forest, post and diving repeat through protected phases and factory repeat
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith(page==='talfabriken'?'function hear()':'function replayPhase()'));
   const calls=[],s={round:0,wrong:[],selected:null,solved:false,done:false},t={target:'apa',name:'A'};
-  const context={s,pending:null,activeHint:null,comparing:false,task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),comparisonCue:()=> 'compare-cue',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',showTask:()=>calls.push(['task',null,350,'task-cue']),unlock(){},interruptInstruction(){}};
+  const context={s,pending:null,activeHint:null,comparing:false,postCorrectionCue:()=> 'post-correction-cue',task:()=>t,question:()=> 'question',prompt:()=> 'prompt',letterCue:()=> 'letter',letterSegmentCue:x=>x,addressSegmentCue:()=> 'address',promptCue:()=> 'count',compareInitial:()=>({words:'comparison'}),comparisonCue:()=> 'compare-cue',playPhase:(...args)=>calls.push(args),render(){},music(){},finishSpeech:'finish',finishReady(){},mode:'mission',finished:false,solved:false,repair:false,digits:[1,2],target:()=>13,repairSpeech:()=> 'repair',repairSegmentCue:()=> 'repair-cue',taskSpeech:()=> 'task',showTask:()=>calls.push(['task',null,350,'task-cue']),unlock(){},interruptInstruction(){}};
   const action=page==='talfabriken'?'hear()':'replayPhase()';
   const replay=()=>runInNewContext(action,context);
-  runInNewContext(fn,context);replay();
+  runInNewContext((page==='monsterpost'?html.split('\n').find(l=>l.startsWith('function postCorrectionSpeech('))+'\n':'')+fn,context);replay();
   assert.equal(calls[0][0],page==='parldykarna'?'prompt':page==='talfabriken'?'task':'question');
   if(page==='monsterpost'){
-   s.wrong.push('bil');replay();assert.equal(calls[1][0],'Prova igen. Lyssna på bokstaven: ... A.');
+   s.wrong.push('bil');replay();assert.equal(calls[1][0],'Prova igen. Lyssna på bokstaven: ... A.');assert.equal(calls[1].at(-1),'post-correction-cue');
    s.wrong.push('hus');replay();assert.equal(calls[2][0],'Lyssna på ordet: ... apa. ... Det börjar med bokstaven: ... A.');
    s.selected='apa';context.comparing=true;replay();assert.equal(calls[3][0],'comparison');
   }else if(page==='talfabriken'){
@@ -2101,4 +2101,22 @@ test('Monster post correction cues follow recorded speech, not a moving touch ta
    for(const p of parts)assert.ok(p==='[[phoneme-m]]'||window.LageSchoolAudio.recordingFor(p),p);
   }
  }
+});
+
+test('Rescue gaps count once, replay the last counted gap and animate only its numeral',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterraddning.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (countGap|gapPhase|replayPhase|numberCue)\(/.test(l)).join('\n');
+ const t={base:2,missing:3},s={round:0,wrong:[],solved:false};
+ let phase,hits=0,interrupts=0;const node={textContent:'1',isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits++;}}},document={hidden:false};
+ const context={s,document,runId:0,activeGap:null,countedGaps:[],task:()=>t,pending:null,interruptInstruction(){interrupts++;},playPhase:(...a)=>phase=a,$:id=>id==='bridge'?{querySelector:selector=>selector.includes('data-gap="2"')?node:null}:{},music(){},window:{matchMedia:()=>({matches:false})},performance:{now:()=>10}};
+ runInNewContext(block+';gapPhase(task(),2)',context);assert.equal(context.countedGaps.join(','),'2');assert.equal(phase[0],'1.');assert.equal(interrupts,1);
+ let cue=phase[3];cue(1);assert.equal(hits,0);cue(0);assert.equal(hits,1);
+ runInNewContext('replayPhase()',context);assert.equal(phase[0],'1.');assert.equal(context.countedGaps.join(','),'2');cue(0);assert.equal(hits,1);
+ phase[3](0);assert.equal(hits,2);node.textContent='2';phase[3](0);assert.equal(hits,2);node.textContent='1';
+ document.hidden=true;phase[3](0);document.hidden=false;assert.equal(hits,2);
+ runInNewContext('gapPhase(task(),0)',context);assert.equal(context.countedGaps.join(','),'2,0');assert.equal(phase[0],'2.');
+ runInNewContext('gapPhase(task(),2)',context);assert.equal(context.countedGaps.join(','),'2,0');assert.equal(phase[0],'1.');
+ s.solved=true;phase[3](0);assert.equal(hits,2);s.solved=false;s.round++;phase[3](0);assert.equal(hits,2);
+ assert.match(html,/\.gap-number\{display:inline-block;pointer-events:none\}/);assert.doesNotMatch(html,/\.gap\.counted\{animation:/);assert.match(html,/numberCue\(number\)\(\)/);
+ const window={};runInNewContext(source,{window});for(let i=1;i<=5;i++)assert.ok(window.LageSchoolAudio.recordingFor(i+'.'));
 });
