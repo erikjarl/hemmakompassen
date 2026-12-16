@@ -693,6 +693,16 @@ async function countTapOrder(page){
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.tapCount||'')),['2','','1']);
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),['Lyssna på talet 2','Räkna ett äpple','Lyssna på talet 1']);
  assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'Ett.');
+ await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
+ await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#repeat').tap();
+ await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+ assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'Ett.');
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.tapCount||'')),['2','','1']);
+ assert(await page.locator('#repeatTask').isVisible());await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
+ await page.evaluate(()=>window.__schoolSpeech.length=0);await page.locator('#repeatTask').tap();
+ await page.waitForFunction(()=>window.__schoolSpeech.length>0);
+ assert.notEqual(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'Ett.');
+ await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
  await page.locator('#recountFruit').tap();
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.tapCount||'')),['','','']);
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),Array(3).fill('Räkna ett äpple'));

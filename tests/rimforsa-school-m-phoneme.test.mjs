@@ -1513,13 +1513,13 @@ test('Ordinary school guidance and current task repeat use interruptible narrati
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
  const block=ui.split('\n').filter(l=>['function speakQuestion(','function speakTask(','function repeatTask('].some(p=>l.startsWith(p))).join('\n');
  const calls=[];
- const api=runInNewContext("let q={prompt:'task'},solved=false,questionSpeech='',taskSpeech='task',modelSegmentCue=null,taskSegmentCue=null;"+block+'\n({speakQuestion,speakTask,repeatTask,solve:()=>solved=true,clear:()=>q=null,state:()=>({questionSpeech,taskSpeech,taskSegmentCue,modelSegmentCue})})',{runPhase:(t,k,done,onStart,onSegment)=>calls.push([t,k,done,onStart,onSegment]),speak:t=>calls.push([t,'plain'])});
+ const api=runInNewContext("let q={prompt:'task'},solved=false,questionSpeech='',taskSpeech='task',modelSegmentCue=null,taskSegmentCue=null,lastManualCue=null;"+block+'\n({speakQuestion,speakTask,repeatTask,solve:()=>solved=true,clear:()=>q=null,state:()=>({questionSpeech,taskSpeech,taskSegmentCue,modelSegmentCue})})',{runPhase:(t,k,done,onStart,onSegment)=>calls.push([t,k,done,onStart,onSegment]),speak:t=>calls.push([t,'plain'])});
  api.speakQuestion('help');assert.deepEqual(calls.at(-1).slice(0,2),['help','intro']);assert.equal(api.state().questionSpeech,'help');
  assert.ok(api.repeatTask());assert.equal(calls.at(-1)[0],'task');
  const stepCue=()=>{};api.speakTask('next step',stepCue);assert.equal(calls.at(-1)[0],'next step');assert.equal(api.state().taskSpeech,'next step');assert.equal(api.state().modelSegmentCue,stepCue);
  assert.ok(api.repeatTask());assert.equal(calls.at(-1)[0],'next step');assert.equal(calls.at(-1)[4],stepCue);
  api.solve();api.speakQuestion('finished');assert.equal(calls.at(-1)[1],'plain');assert.ok(!api.repeatTask());api.clear();assert.ok(!api.repeatTask());
- assert.ok(ui.includes("if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{},null,modelSegmentCue);"));
+ assert.ok(ui.includes("if(!replayLastManualCue())runPhase(questionSpeech||q.prompt,'intro',()=>{},null,modelSegmentCue);"));
 });
 
 
@@ -1527,7 +1527,7 @@ test('Ordinary school tapped objects and models use cancellable, resumable cue n
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
  const block=ui.split('\n').find(l=>l.startsWith('function speak('));
  const calls=[];
- const api=runInNewContext("let q={prompt:'task'},solved=false,paused=false,phase=null;const exercise={hidden:false};"+block+'\n({speak,set:(state)=>{if("q" in state)q=state.q;if("solved" in state)solved=state.solved;if("paused" in state)paused=state.paused;if("phase" in state)phase=state.phase;if("hidden" in state)exercise.hidden=state.hidden;}})',{runPhase:(t,k,done)=>calls.push([t,k,done]),replayPhase:t=>calls.push([t,'success']),audio:{say:t=>calls.push([t,'plain'])}});
+ const api=runInNewContext("let q={prompt:'task'},solved=false,paused=false,phase=null;const exercise={hidden:false};"+block+'\n({speak,set:(state)=>{if("q" in state)q=state.q;if("solved" in state)solved=state.solved;if("paused" in state)paused=state.paused;if("phase" in state)phase=state.phase;if("hidden" in state)exercise.hidden=state.hidden;}})',{runPhase:(t,k,done)=>calls.push([t,k,done]),replayPhase:t=>calls.push([t,'success']),rememberSchoolCue(){},audio:{say:t=>calls.push([t,'plain'])}});
  api.speak('1');assert.deepEqual(calls.at(-1).slice(0,2),['1','intro']);
  api.set({phase:{kind:'intro'}});api.speak('2');assert.deepEqual(calls.at(-1).slice(0,2),['2','intro']);
  api.speak('M.');assert.deepEqual(calls.at(-1).slice(0,2),['M.','intro']);
@@ -1566,7 +1566,7 @@ test('Ordinary school cue motion starts with audio, replays safely and respects 
  const block=ui.split('\n').filter(l=>['function clearPhase(','function runPhase(','function replayPhase(','function speak(','function animateSchoolCue(','function speakCue(','let schoolAudioSuspended=','function suspendSchoolAudio(','function resumeSchoolAudio('].some(p=>l.startsWith(p))).join('\n');
  let start,done,timer,animations=0,cancels=0,reduced=false;
  const document={hidden:false},exercise={hidden:false,dataset:{},removeAttribute(){}},next={},finish={hidden:true};
- const ctx={document,exercise,next,finish,window:{matchMedia:()=>({matches:reduced})},unlockIntro(){},audio:{cancel(){},sayThen:(text,end,onStart)=>{done=end;start=onStart;},say(){}},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;}};
+ const ctx={document,exercise,next,finish,rememberSchoolCue(){},window:{matchMedia:()=>({matches:reduced})},unlockIntro(){},audio:{cancel(){},sayThen:(text,end,onStart)=>{done=end;start=onStart;},say(){}},setTimeout:fn=>{timer=fn;return 1;},clearTimeout:()=>{timer=null;}};
  const api=runInNewContext('let phase=null,phaseTimer=null,phaseEpoch=0,paused=false,q={prompt:"task"},solved=false;'+block+'\n({speakCue,replayPhase,clearPhase,suspendSchoolAudio,resumeSchoolAudio,phase:()=>phase})',ctx);
  const el={isConnected:true,animate:()=>{animations++;return {cancel:()=>cancels++};}};
  api.speakCue('1',el);const stale=start;assert.equal(animations,0);
@@ -2283,4 +2283,22 @@ test('Factory repeats current number, tens, ones and sum in both modes and never
  ctx.digits=[1,2];ctx.sayNumber();const obsolete=phase()[3];ctx.hear();assert.equal(phase()[0],'task');obsolete(0);assert.equal(hits.length,0);replay();assert.equal(phase()[0],'task');
  ctx.solved=true;const length=calls.length;replay();assert.equal(calls.length,length);
  assert.match(html,/\.digit-glyph\.digit-hop,#request\.request-hop/);assert.ok(!html.includes('.slot.digit-hop'));assert.equal(taskReads>=3,true);
+});
+
+
+test('Ordinary school replay repeats the selected apple, number tile or model after audio finishes and can return to the current question',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const block=ui.split('\n').filter(l=>/^function (rememberSchoolCue|replayLastManualCue|speak|speakCue|speakQuestion|speakTask|repeatTask|repeatCurrent)\(/.test(l)).join('\n');
+ const calls=[],question={prompt:'question'},repeatTaskButton={hidden:true},exercise={hidden:false};const ctx={q:question,solved:false,paused:false,phase:null,exercise,lastManualCue:null,questionSpeech:'question',taskSpeech:'question',modelSegmentCue:null,taskSegmentCue:null,$:id=>repeatTaskButton,runPhase:(...a)=>calls.push(a),replayPhase:()=>false,audio:{say:text=>calls.push([text,'plain'])},animateSchoolCue:el=>el};
+ runInNewContext(block,ctx);const last=()=>calls.at(-1),repeat=()=>ctx.repeatCurrent(),apple={id:'apple'},tile={id:'tile'};
+ ctx.speakCue('1',apple);assert.equal(last()[0],'1');assert.equal(repeatTaskButton.hidden,false);assert.equal(last()[3](),apple);repeat();assert.equal(last()[0],'1');assert.equal(last()[3](),apple);
+ ctx.speakCue('3',tile);repeat();assert.equal(last()[0],'3');assert.equal(last()[3](),tile);
+ const modelCue=()=>tile;ctx.speak('model',null,modelCue);repeat();assert.equal(last()[0],'model');assert.equal(last()[4],modelCue);
+ assert.ok(ctx.repeatTask());assert.equal(last()[0],'question');repeat();assert.equal(last()[0],'question');
+ ctx.speakCue('2',apple);ctx.speakQuestion('help',modelCue);repeat();assert.equal(last()[0],'help');assert.equal(last()[4],null); // the caller sets current model cue separately
+ ctx.speakTask('step',modelCue);ctx.speakCue('4',tile);repeat();assert.equal(last()[0],'4');ctx.repeatTask();repeat();assert.equal(last()[0],'step');assert.equal(last()[4],modelCue);
+ ctx.speakCue('1',apple);ctx.q={prompt:'new question'};ctx.questionSpeech='new question';repeat();assert.equal(last()[0],'new question');assert.equal(ctx.replayLastManualCue(),false);
+ ctx.speakCue('2',tile);ctx.paused=true;assert.equal(ctx.replayLastManualCue(),false);ctx.paused=false;ctx.exercise.hidden=true;assert.equal(ctx.replayLastManualCue(),false);ctx.exercise.hidden=false;ctx.solved=true;repeat();assert.equal(last()[1],'plain');
+ assert.match(ui,/function makeQuestion\(retry=false\)\{[\s\S]*?lastManualCue=null;/);assert.match(ui,/function showFinish\(\)\{clearPhase\(\);lastManualCue=null;/);assert.match(ui,/else if\(!replayLastManualCue\(\)\)runPhase\(questionSpeech/);
+ assert.ok(ui.includes('animateSchoolCue(button);runPhase(questionSpeech,'));
 });
