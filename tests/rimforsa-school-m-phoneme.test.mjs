@@ -719,7 +719,7 @@ test('Five adventure correction paths wait for recorded guidance without advanci
 
 
 test('Remaining adventure correction paths wait for recorded guidance on the same task',()=>{
- const cases=[['skattjakt',"playPhase(missingCoinSpeech(delta),()=>{render();music();},null,coinCorrectionCue(delta));"],['monsterraddning',"function feedback(t,spoken=t){$('feedback').textContent=t;playPhase(spoken,()=>{render();music();});}"],['bokstavsskogen',"else playPhase('Prova en annan bokstav. Sök: ... '+task().name+'.',()=>{render();music();},350,null,letterSegmentCue(letterCue('goal')));"],['parldykarna',"playPhase(missingPearlSpeech(target()-s.picked.length),()=>{render();music();});"]];
+ const cases=[['skattjakt',"playPhase(missingCoinSpeech(delta),()=>{render();music();},null,coinCorrectionCue(delta));"],['monsterraddning',"function feedback(t,spoken=t,segmentCue=null){$('feedback').textContent=t;playPhase(spoken,()=>{render();music();},350,segmentCue);}"],['bokstavsskogen',"else playPhase('Prova en annan bokstav. Sök: ... '+task().name+'.',()=>{render();music();},350,null,letterSegmentCue(letterCue('goal')));"],['parldykarna',"playPhase(missingPearlSpeech(target()-s.picked.length),()=>{render();music();});"]];
  for(const [name,call] of cases){
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');assert.ok(html.includes(call),name);
   const block=html.split('\n').filter(l=>l.startsWith('function remainingAnimation(')||l.startsWith('function playPhase(')).join('\n');
@@ -866,7 +866,7 @@ test('Meal and factory number animation ignores obsolete values, rounds, restart
  for(const name of ['monstermat','talfabriken']){
  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
  const meal=name==='monstermat',fn=html.split('\n').find(l=>l.startsWith(meal?'function numberCue(':'function digitCue('));assert.ok(fn);
- const hits=[],document={hidden:false,documentElement:{dataset:{}}},$=id=>({classList:{remove(){},add(){hits.push(id);}},offsetWidth:1});
+ const hits=[],document={hidden:false,documentElement:{dataset:{}}},$=id=>({classList:{remove(){},add(){hits.push(id);}},offsetWidth:1,isConnected:true,textContent:'2'});
  const model=meal?'let runId=0,state={index:0,count:2};const target=()=>3;':'let runId=0,round=0,mode="mission",digits=[2,3];';
  const methods=meal?"({cue:()=>numberCue('plateCount'),change:()=>state.count++,advance:()=>state.index++,restart:()=>runId++})":"({cue:()=>digitCue('left','right'),change:()=>digits[1]++,advance:()=>round++,restart:()=>runId++})";
  const api=runInNewContext(model+fn+';'+methods,{document,$});
@@ -1184,7 +1184,7 @@ test('Bridge, meal and treasure repeat live corrections through a protected phas
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith('function replayPhase()'));
   const calls=[],state={round:0,index:0,wrong:[],solved:false,served:false,opened:false,count:1,picked:[0]},node={isConnected:false,textContent:'2'};
-  const context={state,s:state,pending:null,activeGap:null,number:n=>String(n),task:()=>({missing:2}),target:()=>3,question:()=> 'question',prompt:()=> 'question',orderWords:()=> 'question',bridgeHint:()=> 'bridge hint',bridgeNumberCue:()=> 'goal',bridgeCorrectionCue:()=> 'bridge-cue',numberCue:()=> 'goal',goalSegmentCue:()=> 'goal',mealCorrectionSpeech:d=>'diff:'+d,missingCoinSpeech:d=>'diff:'+d,correctionCue:d=>'cue:'+d,coinCorrectionCue:d=>'cue:'+d,$:()=>node,playPhase:(...args)=>calls.push(args),render(){},music(){},drawPlate(){},startMusic(){},finishSpeech:'finish',finishReady(){}};
+  const context={state,s:state,pending:null,activeGap:null,manualMeasure:null,runId:0,number:n=>String(n),task:()=>({missing:2}),target:()=>3,question:()=> 'question',prompt:()=> 'question',orderWords:()=> 'question',bridgeHint:()=> 'bridge hint',bridgeNumberCue:()=> 'goal',bridgeCorrectionCue:()=> 'bridge-cue',numberCue:()=> 'goal',goalSegmentCue:()=> 'goal',mealCorrectionSpeech:d=>'diff:'+d,missingCoinSpeech:d=>'diff:'+d,correctionCue:d=>'cue:'+d,coinCorrectionCue:d=>'cue:'+d,$:()=>node,playPhase:(...args)=>calls.push(args),render(){},music(){},drawPlate(){},startMusic(){},finishSpeech:'finish',finishReady(){}};
   const replay=()=>runInNewContext('replayPhase()',context);
   runInNewContext(fn,context);replay();assert.equal(calls[0][0],'question');assert.equal(calls[0].at(-1),'goal');
   if(page==='monsterraddning'){
@@ -1334,7 +1334,7 @@ test('Restaurant repeats the current plate count without reviving an obsolete co
  const html=readFileSync(new URL('../spel/rimforsa/skola-monstermat.html',import.meta.url),'utf8');
  const block=html.split('\n').filter(l=>/^function (platePhase|plateSpeech|replayPhase)\(/.test(l)).join('\n');
  const calls=[],state={index:0,count:2,served:false},node={textContent:'2 på tallriken'},correction={isConnected:false};
- const context={state,pending:null,$:id=>id==='feedback'?node:correction,target:()=>3,numberCue:id=>id,playPhase:(...a)=>calls.push(a),drawPlate(){},startMusic(){},orderWords:()=>'goal',mealCorrectionSpeech:d=>'missing'+d,correctionCue:d=>'correction'+d};
+ const context={state,pending:null,manualMeasure:null,runId:0,$:id=>id==='feedback'?node:correction,target:()=>3,numberCue:id=>id,playPhase:(...a)=>calls.push(a),drawPlate(){},startMusic(){},orderWords:()=>'goal',mealCorrectionSpeech:d=>'missing'+d,correctionCue:d=>'correction'+d};
  runInNewContext(block,context);runInNewContext("platePhase(2,'plateCount')",context);
  assert.equal(calls.at(-1)[0],'2');assert.equal(calls.at(-1)[3],'plateCount');
  const replay=()=>runInNewContext('replayPhase()',context);
@@ -2159,4 +2159,23 @@ test('Rescue correction highlights gaps at the spoken cue without moving buttons
  const window={};runInNewContext(source,{window});const audio=window.LageSchoolAudio;
  assert.ok(audio.recordingFor('Prova igen. Räkna luckorna i bron.'));
  for(let missing=1;missing<=4;missing++){t.missing=missing;const segments=Array.from(audio.speechSegments(run('bridgeHint(task())')));assert.deepEqual(segments,['Titta på luckorna. Antal plankor som saknas:',missing+'.']);for(const words of segments)assert.ok(audio.recordingFor(words),words);}
+});
+
+test('Restaurant manual target and plate counts replay the latest selection, including zero, without moving the button',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monstermat.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (manualMeasurePhase|platePhase|plateSpeech|replayPhase|numberCue)\(/.test(l)).join('\n');
+ const state={index:0,count:0,served:false},hits=[],calls=[],document={hidden:false};
+ const make=(id,value)=>({textContent:String(value),isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits.push(id);}}});
+ const nodes={plateCountValue:make('plate numeral',0),plateCount:make('whole button',0),target:make('target numeral',4),feedback:{textContent:'Nästan! Lägg på 4 till.'},correctionCount:{textContent:'4',isConnected:true}},context={state,document,runId:0,pending:null,manualMeasure:null,target:()=>4,$:id=>nodes[id],interruptInstruction(){},playPhase:(...a)=>calls.push(a),drawPlate(){},startMusic(){},mealCorrectionSpeech:d=>'missing'+d,correctionCue:d=>'correction'+d,orderWords:()=>'order'};
+ const run=expr=>runInNewContext(expr,context);run(block);
+ run('manualMeasurePhase("target")');assert.equal(calls.at(-1)[0],'4');calls.at(-1)[3]();assert.equal(hits.at(-1),'target numeral');
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'4');calls.at(-1)[3]();assert.equal(hits.at(-1),'target numeral');
+ run('manualMeasurePhase("plateCount")');assert.equal(calls.at(-1)[0],'0');calls.at(-1)[3]();assert.equal(hits.at(-1),'plate numeral');
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'0');const oldCue=calls.at(-1)[3];oldCue();assert.equal(hits.at(-1),'plate numeral');
+ const prior=hits.length;nodes.plateCountValue.textContent='1';oldCue();assert.equal(hits.length,prior);state.count=1;nodes.feedback.textContent='1 på tallriken';nodes.correctionCount.isConnected=false;oldCue();assert.equal(hits.length,prior);
+ run('replayPhase()');assert.equal(calls.at(-1)[0],'1');calls.at(-1)[3]();assert.equal(hits.at(-1),'plate numeral');
+ run('manualMeasurePhase("target")');state.index++;nodes.feedback.textContent='';run('replayPhase()');assert.equal(calls.at(-1)[0],'order');
+ state.served=true;const length=calls.length;run('manualMeasurePhase("plateCount")');assert.equal(calls.length,length);
+ assert.ok(!hits.includes('whole button'));assert.match(html,/id="plateCountValue"/);assert.match(html,/#plateCountValue\{display:inline-block;pointer-events:none\}/);assert.doesNotMatch(html,/#plateCount\.school-number-hop/);
+ const window={};runInNewContext(source,{window});for(let n=0;n<=5;n++)assert.ok(window.LageSchoolAudio.recordingFor(String(n)));
 });

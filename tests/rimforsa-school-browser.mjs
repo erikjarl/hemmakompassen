@@ -1009,10 +1009,20 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
    assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]);
    await settleAdventure(view);
-   await view.locator('#listen').tap();
    assert.equal(await view.locator('#plate .filled').count(),0);
-   await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Lägg maten på tallriken.'));
    await view.locator('#serve').tap();assert.match(await view.locator('#feedback').textContent(),/Nästan/);
+   if(i===0){
+    await settleAdventure(view);
+    const buttonBounds=await view.locator('#plateCount').boundingBox();
+    await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#plateCount').tap();
+    await view.waitForFunction(()=>document.querySelector('#plateCountValue.school-number-hop')?.textContent==='0');
+    assert.deepEqual(await view.locator('#plateCount').boundingBox(),buttonBounds);
+    await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Noll.'));await settleAdventure(view);
+    assert.deepEqual(await view.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),['Noll.']);
+    await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#targetListen').tap();await settleAdventure(view);
+    await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();await settleAdventure(view);
+    assert.deepEqual(await view.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),[['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][target]]);
+   }
    await view.locator('#add').tap();await view.locator('#undo').tap();
    for(let j=0;j<target;j++)await view.locator('#add').tap();
    assert.equal(await view.locator('#plate .filled').count(),target);
