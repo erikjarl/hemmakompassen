@@ -91,7 +91,7 @@ $('schoolOverview').addEventListener('toggle',()=>{if($('schoolOverview').open)r
 refreshSchoolOverview();
 // A phase owns its completion callback. Replays replace it; stale callbacks cannot advance a question.
 let phase=null,phaseTimer=null,phaseEpoch=0;
-let modelSpeech='',modelSegmentCue=null,pausedPhase=null;
+let modelSpeech='',modelSegmentCue=null,taskSegmentCue=null,pausedPhase=null;
 const lockedControls=new Set();
 function lockIntro(){exercise.setAttribute('aria-busy','true');for(const b of exercise.querySelectorAll('button:not(#homeButton):not(#repeat):not(#next)')){if(!b.disabled){b.disabled=true;lockedControls.add(b);}}}
 function unlockIntro(){for(const b of lockedControls)b.disabled=false;lockedControls.clear();exercise.removeAttribute('aria-busy');}
@@ -103,8 +103,8 @@ function speak(text,onStart=null,onSegment=null){if(phase&&phase.kind==='success
 function animateSchoolCue(element){if(Array.isArray(element)){const active=element.map(animateSchoolCue).filter(Boolean);return active.length?{cancel(){for(const animation of active)animation.cancel();}}:null;}if(!element?.isConnected||typeof element.animate!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return null;return element.animate([{transform:'translateY(0)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:420});}
 function speakCue(text,element){speak(text,()=>animateSchoolCue(element));}
 function speakQuestion(text,onSegment=null){questionSpeech=text;if(q&&!solved)runPhase(text,'intro',()=>{},null,onSegment);else speak(text,null,onSegment);}
-function speakTask(text){taskSpeech=text;speakQuestion(text);}
-function repeatTask(){if(!q||solved||!taskSpeech)return false;runPhase(taskSpeech,'intro',()=>{});return true;}
+function speakTask(text,onSegment=null){taskSpeech=text;taskSegmentCue=onSegment;modelSegmentCue=onSegment;speakQuestion(text,onSegment);}
+function repeatTask(){if(!q||solved||!taskSpeech)return false;runPhase(taskSpeech,'intro',()=>{},null,taskSegmentCue);return true;}
 $('repeatTask').addEventListener('click',repeatTask);
 function showHome(){clearPhase();pausedPhase=null;paused=false;$('schoolResume').hidden=true;const last=mode;audio.cancel();mode=null;surpriseSubject=null;q=null;exercise.hidden=true;finish.hidden=true;home.hidden=false;$('audioStatus').textContent='';questionSpeech='';$(last?last+'Start':'countStart')?.focus();}
 function pauseRound(){
@@ -142,7 +142,7 @@ function cueButton(text,style,label){
 function makeQuestion(retry=false){
  clearPhase();
  if(!retry){q=LageSchoolContent.question(mode,progress.get(mode).level,Math.random,previous,text=>!!window.LageSchoolAudio?.recordingFor?.(text));previous=[...previous,q.key||q.target].slice(-2);}
- modelSpeech='';modelSegmentCue=null;transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';$('repeatTask').hidden=true;next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
+ modelSpeech='';modelSegmentCue=null;taskSegmentCue=null;transformed=false;fruitSteps=0;counted=0;countModel=false;solved=false;assisted=retry;feedback.textContent='';$('repeatTask').hidden=true;next.hidden=true;rearrange.hidden=true;recount.hidden=q.mode!=='count'||!q.count;objects.replaceChildren();choices.replaceChildren();delete objects.dataset.layout;
  const variant=Math.floor(Math.random()*3);
  $('round').textContent='Övning '+(round+1)+' av '+roundLimit;$('roundStars').textContent=roundStars(round);prompt.textContent=q.visualPrompt||q.prompt;
  const arithmetic=q.mode==='add'||q.mode==='subtract';
@@ -180,7 +180,13 @@ function makeQuestion(retry=false){
 }
 function fruitLabel(n){return n===0?'noll äpplen':n===1?'ett äpple':n+' äpplen';}
 function emptyBasket(){const empty=document.createElement('span');empty.className='empty-basket';empty.textContent='🧺';empty.setAttribute('aria-label','Tom korg');return empty;}
-function arithmeticStepSpeech(mode,remaining){return (mode==='add'?'Lägg till ett äpple i taget.':'Ta bort ett äpple i taget.')+' ... '+(mode==='add'?'Antal kvar att lägga till:':'Antal kvar att ta bort:')+' ... '+remaining+'.';}
+function arithmeticStepSpeech(mode,remaining){return (mode==='add'?'Antal kvar att lägga till:':'Antal kvar att ta bort:')+' ... '+remaining+'.';}
+function arithmeticActionCue(text,mode,complete){
+ const parts=LageSchoolAudio.speechSegments(text),changed=mode==='add'?objects.lastElementChild||objects:objects;
+ // Only highlight the action and the remaining number of steps, not the answer.
+ const nodes=complete?[objects]:[changed,$('changeFruit')];
+ return parts.length===nodes.length?modelSpeechSegmentCue(parts,nodes):null;
+}
 function renderFruitButton(){
  const remaining=q.change-fruitSteps,add=q.mode==='add',button=$('changeFruit');
  button.textContent=(add?'➕ Lägg till ett':'➖ Ta bort ett')+' äpple · '+remaining+' kvar';
@@ -199,10 +205,10 @@ $('changeFruit').addEventListener('click',()=>{
   renderFruitButton();
   const remaining=q.change-fruitSteps;
   prompt.textContent=(q.mode==='add'?'Lägg till ':'Ta bort ')+fruitLabel(remaining)+' till, ett i taget.';
-  speakTask(arithmeticStepSpeech(q.mode,remaining));return;
+  const spoken=arithmeticStepSpeech(q.mode,remaining);speakTask(spoken,arithmeticActionCue(spoken,q.mode,false));return;
  }
  $('changeFruit').hidden=true;$('changeFruit').disabled=true;choices.hidden=false;helpButton.hidden=false;
- prompt.textContent=q.mode==='add'?'Hur många äpplen finns nu tillsammans?':'Hur många äpplen är kvar?';speakTask(prompt.textContent);
+ prompt.textContent=q.mode==='add'?'Hur många äpplen finns nu tillsammans?':'Hur många äpplen är kvar?';speakTask(prompt.textContent,arithmeticActionCue(prompt.textContent,q.mode,true));
 });
 // Count labels appear only after a mistake and stay for that question.
 function showCountingModel(){
