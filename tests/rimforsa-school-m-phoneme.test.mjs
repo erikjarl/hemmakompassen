@@ -1976,3 +1976,41 @@ test('Ordinary comparison help lights both basket counts at the matching spoken 
  }
  assert.equal(directions.size,4);
 });
+
+test('Ordinary success advances after speech and sufficient visual feedback without a redundant fixed wait',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const block=ui.split('\n').filter(l=>['function clearPhase(','function runPhase(','function replayPhase(','let schoolAudioSuspended=','function suspendSchoolAudio(','function resumeSchoolAudio('].some(p=>l.startsWith(p))).join('\n');
+ let now=0,timer=null,cb,start,segment,advances=0,cancels=0;
+ const exercise={hidden:false,dataset:{},removeAttribute(){}},next={},document={hidden:false};
+ const ctx={exercise,next,document,performance:{now:()=>now},unlockIntro(){},audio:{cancel(){},sayThen:(text,end,onStart,onSegment)=>{cb=end;start=onStart;segment=onSegment;}},setTimeout:(fn,delay)=>{timer={fn,delay};return 1;},clearTimeout:()=>{timer=null;}};
+ const api=runInNewContext('let phase=null,phaseTimer=null,phaseEpoch=0,paused=false;'+block+'\n({runPhase,replayPhase,clearPhase,suspendSchoolAudio,resumeSchoolAudio,phase:()=>phase})',ctx);
+ const animate=()=>({cancel(){cancels++;}});
+ for(const [kind,result,elapsed,lastCue,want] of [
+  ['success','ended',0,null,900],
+  ['success','ended',100,null,800],
+  ['success','ended',550,null,350],
+  ['success','ended',2100,null,350],
+  ['success','ended',2100,2080,400],
+  ['success','ended',2100,2100,420],
+  ['success','ended',2100,1500,350],
+  ['success','ended',450,440,450],
+  ['success','muted',0,null,700],
+  ['intro','ended',2100,2100,0],
+  ['finish','ended',2100,null,0]
+ ]){
+  now=100;const before=advances;api.runPhase('feedback',kind,()=>advances++,null,animate);assert.equal(timer,null);
+  if(lastCue!==null){now=100+lastCue;segment(0,'cue');}
+  now=100+elapsed;cb(result);assert.equal(timer.delay,want,JSON.stringify({kind,result,elapsed,lastCue}));
+  assert.equal(advances,before);const scheduled=timer.fn;scheduled();assert.equal(advances,before+1);assert.equal(api.phase(),null);
+ }
+ now=0;api.runPhase('feedback','success',()=>advances++,animate);start();now=700;cb('ended');assert.equal(timer.delay,350);
+ // Replay resets the minimum display time and ignores the obsolete callback.
+ const obsolete=cb,oldTimer=timer.fn,before=advances;
+ now=800;api.replayPhase();obsolete('ended');oldTimer();assert.equal(advances,before);assert.equal(timer,null);
+ now=900;cb('ended');assert.equal(timer.delay,800);
+ // Leaving the page cancels that timer; restoring replays rather than advancing invisibly.
+ const hiddenTimer=timer.fn;api.suspendSchoolAudio();hiddenTimer();assert.equal(advances,before);assert.equal(timer,null);
+ now=1000;api.resumeSchoolAudio();now=2600;cb('ended');assert.equal(timer.delay,350);timer.fn();assert.equal(advances,before+1);
+ now=0;api.runPhase('feedback','success',()=>advances++);cb('failed');assert.equal(timer,null);assert.equal(next.hidden,false);
+ api.clearPhase();
+});
