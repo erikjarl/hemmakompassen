@@ -1911,3 +1911,35 @@ test('Ordinary initial math prompts highlight the visible amount and action at t
  assert.equal(cueFor({mode:'compare',prompt:'Vilken korg har flest äpplen?'},amount,action),null);
  assert.ok(ui.includes("mathQuestionSegmentCue(q,objects,$('changeFruit'))||referenceQuestionSegmentCue"));
 });
+
+test('Ordinary equality and quantity feedback speak the answer once and cue the visual model in guidance',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const ctx={};runInNewContext(source,ctx);runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),ctx);
+ const audio=ctx.LageSchoolAudio,content=ctx.LageSchoolContent;
+ const helper=ui.split('\n').find(l=>l.startsWith('function modelSpeechSegmentCue('));
+ const model=ui.slice(ui.indexOf('function modelCueSpan('),ui.indexOf('// Keep the child’s own counting order')<0?ui.indexOf("// Keep the child's own counting order"):ui.indexOf('function completeCountingModel('));
+ const hits=[],speech=[],feedback={append(node){this.model=node;}};
+ const node=()=>({children:[],dataset:{},style:{},setAttribute(){},append(...nodes){this.children.push(...nodes);},addEventListener(_,fn){this.click=fn;}});
+ const api=runInNewContext('let q,modelSpeech,modelSegmentCue;'+helper+'\n'+model+'\n({build(question){q=question;if(q.mode==="equal")showEqualityModel();else showQuantityModel();return {text:modelSpeech,cue:modelSegmentCue};}})',{LageSchoolAudio:audio,document:{createElement:node,createTextNode:text=>({textContent:text})},feedback,fruitLabel:n=>n+' äpplen',speak:(...args)=>speech.push(args),animateSchoolCue:n=>{hits.push(...(Array.isArray(n)?n:[n]));return n;}});
+ let seed=12407;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const counts={equal:new Set(),quantity:new Set()};
+ for(const mode of ['equal','quantity'])for(let level=1;level<=3;level++)for(let i=0;i<100;i++){
+  const q=content.question(mode,level,rng);counts[mode].add(q.count);
+  const built=api.build(q),[first,second]=feedback.model.children;
+  assert.equal(built.text,'','The correct-answer recording already names the amount');
+  const play=text=>{for(const [index,segment] of audio.speechSegments(text).entries())built.cue(index,segment,text);return hits.splice(0);};
+  if(mode==='equal'){
+   const [apple,,equal,,pear]=second.children;
+   assert.deepEqual(play(q.success),[apple,pear,equal,first]);
+   assert.deepEqual(play(q.guide),[apple,equal,first]);
+   feedback.model.click();const explanation=speech.at(-1)[0];assert.deepEqual(play(explanation),[apple,pear,equal,first]);assert.equal(speech.at(-1)[2],built.cue);
+  }else{
+   assert.deepEqual(play(q.success),[first,second]);
+   assert.deepEqual(play(q.guide),[first,second]);
+   feedback.model.click();const explanation=speech.at(-1)[0];assert.deepEqual(play(explanation),[first,second]);assert.equal(speech.at(-1)[2],built.cue);
+  }
+  assert.deepEqual(play(q.prompt),[]);
+  for(const segment of [q.success,q.guide,speech.at(-1)[0]].flatMap(x=>audio.speechSegments(x)))assert.ok(audio.recordingFor(segment),segment);
+ }
+ for(const values of Object.values(counts))assert.deepEqual([...values].sort((a,b)=>a-b),Array.from({length:11},(_,i)=>i));
+});
