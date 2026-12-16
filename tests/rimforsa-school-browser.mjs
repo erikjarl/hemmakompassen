@@ -432,12 +432,31 @@ async function highNumberSound(page){
   await page.evaluate(level=>localStorage.setItem('lage-school-local-v1',JSON.stringify({numberSound:{level}})),level);
   await page.reload({waitUntil:'load'});
   await page.evaluate(target=>{let i=0;Math.random=()=>i++===0?.1:target===0?0:.99;},target);
+  const checkEarCue=level===2&&target===5;
+  if(checkEarCue)await page.evaluate(()=>{
+   window.__numberPromptCues=[];
+   const animate=Element.prototype.animate;
+   Element.prototype.animate=function(...args){if(this.matches('.number-listen')){const speech=window.__schoolSpeech.at(-1);window.__numberPromptCues.push({text:speech?.text,source:speech?.source});}return animate.apply(this,args);};
+  });
   await page.locator('#numberSoundStart').tap();
   await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
+  const expectedCue=[{text:names[target]+'.',source:'recording-stub'}];
+  if(checkEarCue){
+   assert.deepEqual(await page.evaluate(()=>window.__numberPromptCues),expectedCue);
+   await page.evaluate(()=>window.__numberPromptCues.length=0);
+  }
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await page.locator('#repeat').tap();
   await page.waitForFunction(()=>window.__schoolSpeech.length>=2);
   assert.equal(await page.evaluate(()=>window.__schoolSpeech[1].text),names[target]+'.');
+  if(checkEarCue){
+   await page.waitForFunction(()=>window.__numberPromptCues.length===1);
+   assert.deepEqual(await page.evaluate(()=>window.__numberPromptCues),expectedCue);
+   await page.evaluate(()=>{window.__numberPromptCues.length=0;window.__schoolSpeech.length=0;});
+   await page.locator('.number-listen').tap();
+   await page.waitForFunction(()=>window.__numberPromptCues.length===1);
+   assert.deepEqual(await page.evaluate(()=>window.__numberPromptCues),expectedCue);
+  }
   assert.equal(await page.locator('.number-sound-model').count(),0);
   const correct=page.locator('#choices [data-option="'+target+'"]');
   await page.locator('#choices .answer:not([data-option="'+target+'"])').first().tap();
