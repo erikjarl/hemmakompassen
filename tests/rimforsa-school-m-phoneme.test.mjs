@@ -1713,3 +1713,41 @@ test('Ordinary spoken-number model links the numeral and visible amount without 
  assert.ok(ui.includes("speakQuestion(q.guide,modelSegmentCue)"));
  assert.ok(ui.includes("runPhase(questionSpeech,'success',advanceQuestion,null,modelSegmentCue)"));
 });
+
+test('Counting guide follows the child’s apple order, then shows the digit, with recorded zero and rearrangement feedback',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const audioCtx={};runInNewContext(source,audioCtx);
+ runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),audioCtx);
+ const audio=audioCtx.LageSchoolAudio,content=audioCtx.LageSchoolContent;
+ const helper=ui.split('\n').find(l=>l.startsWith('function modelSpeechSegmentCue('));
+ const complete=ui.slice(ui.indexOf('function completeCountingModel(){'),ui.indexOf('// Explain the missing number'));
+ const show=ui.slice(ui.indexOf('function showCountingModel(){'),ui.indexOf('// Link the spoken number'));
+ const hits=[],objects={children:[],querySelector(sel){return this.children.find(x=>x.classList.contains(sel.slice(1)));}};
+ const api=runInNewContext('let q,countModel=false;'+helper+'\n'+complete+'\n'+show+'\n({prepare(question){q=question;showCountingModel();return countModel;},countingModelSegmentCue,completeCountingModel})',{LageSchoolAudio:audio,objects,animateSchoolCue:n=>{hits.push(...(Array.isArray(n)?n:[n]).map(x=>x.id));return n;}});
+ const node=(id,kind,tap)=>({id,dataset:tap?{tapCount:String(tap)}:{},classList:{contains:c=>c===kind,add(){},remove(){}},setAttribute(){}});
+ let seed=1271;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const seen=new Set(),digit={id:'digit'};
+ for(let level=1;level<=3;level++)for(let i=0;i<100;i++){
+  const q=content.question('count',level,rng);seen.add(q.count);
+  objects.children=q.count===0?[node('empty','empty-basket')]:Array.from({length:q.count},(_,j)=>node('apple'+j,'count-apple',j===q.count-1?1:j===0&&q.count>1?2:null));
+  assert.equal(api.prepare(q),true);
+  const items=[...objects.children].sort((a,b)=>Number(a.dataset.countHint)-Number(b.dataset.countHint)),ids=items.map(x=>x.id);
+  if(q.count>1){assert.equal(items[0].id,'apple'+(q.count-1));assert.equal(items[1].id,'apple0');}
+  assert.deepEqual(items.map(x=>x.dataset.countHint),q.count?Array.from({length:q.count},(_,j)=>String(j+1)):['0']);
+  assert.ok(items.every(x=>!x.dataset.tapCount));
+  const help=api.countingModelSegmentCue(q.guide,'help',digit),success=api.countingModelSegmentCue(q.success,'total');
+  const rearranged='Det är lika många! ... Antal äpplen i korgen: ... '+q.count+'.',arrange=api.countingModelSegmentCue(rearranged,'total');
+  const play=(cue,text)=>{for(const [i,segment] of audio.speechSegments(text).entries())cue(i,segment,text);return hits.splice(0);};
+  assert.deepEqual(play(help,q.guide),[...ids,'digit']);
+  assert.deepEqual(play(success,q.success),ids);
+  assert.deepEqual(play(arrange,rearranged),ids);
+  assert.deepEqual(play(help,q.prompt),[]);
+  help(99,'1.',q.guide);assert.deepEqual(hits,[]);
+  for(const segment of [q.guide,q.success,rearranged].flatMap(t=>audio.speechSegments(t)))assert.ok(audio.recordingFor(segment),segment);
+ }
+ assert.deepEqual([...seen].sort((a,b)=>a-b),Array.from({length:11},(_,i)=>i));
+ assert.ok(ui.includes("countingModelSegmentCue(q.guide,'help',model)"));
+ assert.ok(ui.includes("countingModelSegmentCue(q.success,'total')"));
+ assert.ok(ui.includes("resetCount();modelSegmentCue=null;speakQuestion("));
+ assert.ok(ui.includes("speakQuestion(spoken,modelSegmentCue)"));
+});
