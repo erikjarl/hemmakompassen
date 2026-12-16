@@ -366,7 +366,11 @@ function showComparisonModel(){
   pairs.append(row);(i<matched?matchedRows:extraRows).push(row);
  }
  const caption=document.createElement('span');caption.className='comparison-caption';const leftNumber=modelCueSpan(left),rightNumber=modelCueSpan(right);caption.append(leftNumber,document.createTextNode('   |   '),rightNumber,document.createTextNode(' 🔊'));
- const cue=modelSpeechSegmentCue(parts,[null,leftNumber,null,rightNumber,null,extraRows,left>right?leftNumber:rightNumber,matchedRows]);modelSpeech=spoken;modelSegmentCue=cue;model.append(pairs,caption);model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
+ const explanationCue=modelSpeechSegmentCue(parts,[null,leftNumber,null,rightNumber,null,extraRows,left>right?leftNumber:rightNumber,matchedRows]);
+ const guideParts=LageSchoolAudio.speechSegments(q.guide||'');
+ const guideCue=guideParts.length===5?modelSpeechSegmentCue(guideParts,[null,leftNumber,null,rightNumber,[leftNumber,rightNumber]]):()=>null;
+ const cue=(index,words,text)=>explanationCue(index,words,text)||guideCue(index,words,text);
+ modelSpeech=spoken;modelSegmentCue=cue;model.append(pairs,caption);model.addEventListener('click',()=>speak(spoken,null,cue));feedback.append(model);
 }
 // Link the chosen basket back to the numeral after an independent or supported answer.
 function showQuantityModel(){
@@ -428,10 +432,12 @@ function showSequenceModel(){
  const message=parts.join(' ... ');
  const explanationCue=modelSpeechSegmentCue(parts,nodes);
  const guideCue=modelSpeechSegmentCue(['Räkna i ordning:',...values.map(n=>n+'.'),'Talet som saknas är:',q.target+'.'],[null,...digits,null,digits[q.gap]]);
- const cue=(index,words,spoken)=>explanationCue(index,words,spoken)||guideCue(index,words,spoken);
+ const successCue=modelSpeechSegmentCue(['Rätt!',...values.map(n=>n+'.')],[null,...digits]);
+ const cue=(index,words,spoken)=>explanationCue(index,words,spoken)||successCue(index,words,spoken)||guideCue(index,words,spoken);
  model.setAttribute('aria-label','Lyssna: '+message);
  const speaker=document.createElement('span');speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');
- modelSpeech=message;modelSegmentCue=cue;model.append(line,speaker);model.addEventListener('click',()=>speak(message,null,cue));feedback.append(model);
+ // The recorded success already reads the entire completed row. Keep the neighbour explanation on tap.
+ modelSpeech='';modelSegmentCue=cue;model.append(line,speaker);model.addEventListener('click',()=>speak(message,null,cue));feedback.append(model);
 }
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
