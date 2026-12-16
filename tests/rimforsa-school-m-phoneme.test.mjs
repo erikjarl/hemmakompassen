@@ -1581,7 +1581,7 @@ test('Ordinary school cue motion starts with audio, replays safely and respects 
  reduced=false;el.isConnected=false;api.speakCue('4',el);start();assert.equal(animations,4);
  el.isConnected=true;api.speakCue('5',el);done('muted');timer();assert.equal(animations,4);assert.equal(api.phase(),null);
  assert.ok(ui.includes('runPhase(saved.text,saved.kind,saved.after,saved.onStart,saved.onSegment)'));
- for(const marker of ['speakCue(String(counted),apple)','speakCue(numberTileSpeech(tile.textContent),tile)','speakCue(q.prompt,picture)','speakCue(q.prompt,ear)','speakCue(questionSpeech||q.prompt,cue)'])assert.ok(ui.includes(marker),marker);
+ for(const marker of ['speakCue(String(counted),apple)','speakCue(numberTileSpeech(tile.textContent),tile)','speakReferenceQuestion(q.prompt,picture)','speakReferenceQuestion(q.prompt,ear)','speakReferenceQuestion(questionSpeech||q.prompt,cue)'])assert.ok(ui.includes(marker),marker);
 });
 
 
@@ -1618,6 +1618,39 @@ test('Ordinary calculation segment events remain guarded on replay, pause and re
  obsolete=segment;api.suspendSchoolAudio();obsolete(1,'Plus.');assert.equal(count,3);
  document.hidden=true;api.resumeSchoolAudio();assert.equal(count,3);document.hidden=false;api.resumeSchoolAudio();segment(0,'2.');assert.equal(count,4);
  obsolete=segment;api.runPhase('new question','intro',()=>{});obsolete(1,'Plus.');segment(0,'new question');assert.equal(count,4);api.clearPhase();
+});
+
+test('Ordinary reference questions cue the heard number, picture or letter without highlighting an answer',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const audioCtx={};runInNewContext(source,audioCtx);const audio=audioCtx.LageSchoolAudio;
+ const helper=ui.slice(ui.indexOf('function modelSpeechSegmentCue('),ui.indexOf('function sequenceQuestionSegmentCue('));
+ const action=ui.slice(ui.indexOf('function speakReferenceQuestion('),ui.indexOf('function cueButton('));
+ const hits=[],speech=[],api=runInNewContext('let q;'+helper+action+'\n({cue:referenceQuestionSegmentCue,tap(question,text,el){q=question;speakReferenceQuestion(text,el);}})',{LageSchoolAudio:audio,animateSchoolCue:n=>{hits.push(n);return n;},speak:(...args)=>speech.push(args),speakCue:(...args)=>speech.push(args)});
+ const contentCtx={};runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),contentCtx);
+ const activityDescriptions=JSON.parse(ui.match(/const activityDescriptions=(\{[^\n]+\});/)[1]);
+ let seed=939;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const seen=new Set(),el={name:'reference'};
+ for(const mode of ['quantity','numberSound','initial','letter','case'])for(const level of [1,2,3,4,5])for(let i=0;i<60;i++){
+  const q=contentCtx.LageSchoolContent.question(mode,level,rng,[],text=>!!audio.recordingFor(text));
+  const cue=api.cue(q,el);assert.equal(typeof cue,'function',mode+' '+q.prompt);
+  const heard=mode==='quantity'?q.cue+'.':mode==='numberSound'?q.name+'.':mode==='initial'||(mode==='letter'&&q.picture)?q.word+'.':mode==='letter'?q.target+'.':q.prompt;
+  const target=audio.speechSegments(heard)[0];
+  seen.add(mode==='letter'?(q.picture?'picture':'ear'):mode);
+  const play=text=>{for(const [i,words] of audio.speechSegments(text).entries()){const before=hits.length;cue(i,words,text);if(hits.length>before)assert.equal(words,target);}return hits.splice(0);};
+  assert.deepEqual(play(q.prompt),[el]);
+  assert.deepEqual(play(activityDescriptions[mode]+' ... '+q.prompt),[el]);
+  assert.deepEqual(play(q.guide),[]);
+  cue(99,target,q.prompt);assert.deepEqual(hits,[]);
+  api.tap(q,q.prompt,el);const call=speech.pop();assert.equal(call[0],q.prompt);assert.equal(call[1],null);assert.equal(typeof call[2],'function');
+  for(const [j,words] of audio.speechSegments(q.prompt).entries())call[2](j,words,q.prompt);
+  assert.deepEqual(hits.splice(0),[el]);
+  api.tap(q,q.guide,el);assert.deepEqual(speech.pop(),[q.guide,el]);
+  assert.ok(audio.recordingFor(target)||target===audio.speechSegments('M.')[0],target);
+ }
+ assert.deepEqual([...seen].sort(),['case','ear','initial','numberSound','picture','quantity']);
+ assert.equal(api.cue({mode:'compare',prompt:'Vilken korg har flest äpplen?'},el),null);
+ assert.ok(ui.includes('taskSegmentCue=referenceQuestionSegmentCue(q,objects.firstElementChild);modelSegmentCue=taskSegmentCue;'));
+ assert.ok(ui.includes("runPhase(activityDescriptions[q.mode]+' ... '+q.prompt,'intro',()=>{},null,taskSegmentCue)"));
 });
 
 test('Ordinary number sequence prompts animate only the known tiles and the still-missing gap',()=>{
