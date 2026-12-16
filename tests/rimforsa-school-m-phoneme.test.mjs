@@ -2014,3 +2014,18 @@ test('Ordinary success advances after speech and sufficient visual feedback with
  now=0;api.runPhase('feedback','success',()=>advances++);cb('failed');assert.equal(timer,null);assert.equal(next.hidden,false);
  api.clearPhase();
 });
+
+test('Ordinary school button cues pulse without moving their touch hitboxes',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const fn=ui.split('\n').find(l=>l.startsWith('function animateSchoolCue('));
+ const hits=[];let reduced=false,cancels=0;
+ const cue=runInNewContext(fn+'\n animateSchoolCue',{window:{matchMedia:()=>({matches:reduced})}});
+ const node=tagName=>({tagName,isConnected:true,animate:(frames,options)=>{hits.push({tagName,frames,options});return {cancel:()=>cancels++};}});
+ const apple=node('BUTTON'),number=node('BUTTON'),model=node('SPAN');
+ const group=cue([apple,number,model]);
+ assert.equal(hits.length,3);
+ for(const e of hits.slice(0,2)){assert.equal(e.options.duration,420);assert.ok(e.frames.every(f=>!('transform' in f)));assert.ok(e.frames[1].filter.includes('brightness'));assert.ok(e.frames[1].boxShadow.includes('3px'));}
+ assert.equal(hits[2].frames[1].transform,'translateY(-7px)');
+ group.cancel();assert.equal(cancels,3);
+ reduced=true;assert.equal(cue(apple),null);reduced=false;apple.isConnected=false;assert.equal(cue(apple),null);assert.equal(hits.length,3);
+});
