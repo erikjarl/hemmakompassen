@@ -639,8 +639,9 @@ async function countTapOrder(page){
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('lage-school-local-v1')).count.rounds??0),0);
  await fruits.nth(1).tap();assert.equal(await fruits.nth(1).getAttribute('data-tap-count'),'1');
  await page.locator('#choices .answer:not([data-option="3"])').first().tap();
- assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.countHint)),['1','2','3']);
- assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),['Lyssna på talet 1','Lyssna på talet 2','Lyssna på talet 3']);
+ // Guided counting must keep the apple the child already counted as number one.
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.countHint)),['2','1','3']);
+ assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),['Lyssna på talet 2','Lyssna på talet 1','Lyssna på talet 3']);
  await fruits.nth(2).tap();assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'Tre.');
  await page.locator('#recountFruit').tap();assert.equal(await page.locator('[data-count-hint]').count(),0);
  await fruits.nth(2).tap();assert.equal(await fruits.nth(2).getAttribute('data-tap-count'),'1');
