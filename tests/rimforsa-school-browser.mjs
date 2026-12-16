@@ -1215,6 +1215,17 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    const labels=await view.locator('#pattern .symbol:not(.gap)').evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-label')));
    assert.deepEqual(labels.slice(0,labels.length/2),labels.slice(labels.length/2));
    assert.equal(await view.locator('#repeatGroup').getAttribute('aria-pressed'),'false');
+   if(i===0){
+    const symbol=view.locator('#pattern .pattern-group').nth(1).locator('.symbol').first(),label=await symbol.getAttribute('aria-label');
+    await symbol.tap();
+    await view.waitForFunction(()=>document.querySelectorAll('#pattern .pattern-group')[1]?.children[0]?.getAnimations().some(a=>a.playState==='running'));
+    const geometry=await symbol.evaluate(async el=>{const bounds=()=>{const {x,y,width,height}=el.getBoundingClientRect();return [x,y,width,height];};const before=bounds(),frames=el.getAnimations().flatMap(a=>a.effect.getKeyframes());await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {before,after:bounds(),frames};});
+    assert(geometry.frames.length&&geometry.frames.every(f=>!('transform' in f)));assert.deepEqual(geometry.before,geometry.after);
+    await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await view.evaluate(()=>window.__schoolSpeech.at(-1).text),label+'.');
+    await settleAdventure(view);
+   }
    await view.locator('#repeatGroup').tap();
    assert.equal(await view.locator('#repeatGroup').getAttribute('aria-pressed'),'true');
    assert.equal(await view.locator('#pattern.grouped .pattern-group').count(),3);
