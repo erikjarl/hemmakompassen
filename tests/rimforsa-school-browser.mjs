@@ -679,7 +679,17 @@ async function countTapOrder(page){
  const fruits=page.locator('.count-apple');assert.equal(await fruits.count(),3);
  assert.equal(await page.locator('#objects').getAttribute('aria-label'),'Räkna äpplena');
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),Array(3).fill('Räkna ett äpple'));
- await fruits.nth(2).tap();await fruits.nth(0).tap();await fruits.nth(2).tap();
+ await fruits.nth(2).tap();
+ // A spoken apple cue must not move its touch target. Inspect the active Web Animation and actual bounds.
+ await page.waitForFunction(()=>document.querySelector('.count-apple[data-tap-count="1"]')?.getAnimations().some(a=>a.playState==='running'));
+ const stableCue=await fruits.nth(2).evaluate(async el=>{
+  const bounds=()=>{const {x,y,width,height}=el.getBoundingClientRect();return [x,y,width,height];};
+  const frames=el.getAnimations().flatMap(a=>a.effect.getKeyframes());
+  const before=bounds();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return {before,after:bounds(),frames};
+ });
+ assert(stableCue.frames.length>0);assert(stableCue.frames.every(frame=>!('transform' in frame)));
+ assert.deepEqual(stableCue.after,stableCue.before);
+ await fruits.nth(0).tap();await fruits.nth(2).tap();
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.dataset.tapCount||'')),['2','','1']);
  assert.deepEqual(await fruits.evaluateAll(xs=>xs.map(x=>x.getAttribute('aria-label'))),['Lyssna på talet 2','Räkna ett äpple','Lyssna på talet 1']);
  assert.equal(await page.evaluate(()=>window.__schoolSpeech.at(-1).text),'Ett.');
