@@ -262,9 +262,11 @@ function showLetterModel(){
  const message=(q.mode==='initial'||q.mode==='letter')&&q.word?'Lyssna på ordet: ... '+q.word+'. ... Det börjar med bokstaven: ... '+q.target+'.':q.target+'.';
  const letterToken=LageSchoolAudio.speechSegments(q.target+'.')[0],wordToken=q.word?LageSchoolAudio.speechSegments(q.word+'.')[0]:null;
  const cueFor=text=>{const parts=LageSchoolAudio.speechSegments(text);return modelSpeechSegmentCue(parts,parts.map(part=>part===letterToken?shapes:wordToken&&part===wordToken?[example,glyph].filter(Boolean):null));};
- const explanationCue=cueFor(message),guideCue=cueFor(q.guide||'');
- const cue=(index,words,spoken)=>explanationCue(index,words,spoken)||guideCue(index,words,spoken);
- modelSpeech=message;modelSegmentCue=cue;model.addEventListener('click',()=>speak(message,null,cue));
+ const explanationCue=cueFor(message),guideCue=cueFor(q.guide||''),successCue=cueFor(q.success||'');
+ const cue=(index,words,spoken)=>successCue(index,words,spoken)||explanationCue(index,words,spoken)||guideCue(index,words,spoken);
+ // The correct-answer recording already names the letter and, where relevant, the word.
+ // Keep the full explanation available on the model, but do not immediately say it twice.
+ modelSpeech='';modelSegmentCue=cue;model.addEventListener('click',()=>speak(message,null,cue));
  objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstavshjälp');objects.replaceChildren(model);
 }
 function showHelp(wrong=false){
