@@ -300,11 +300,11 @@ test('letter adventures reuse recorded question and word prompts',()=>{
 });
 
 
-test('adventure menu uses existing recorded introductions for nine adventures',()=>{
+test('adventure menu uses existing recorded introductions for ten adventures',()=>{
  const window={};runInNewContext(source,{window});const {recordingFor}=window.LageSchoolAudio;
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');const descriptions=JSON.parse(ui.match(/const adventureDescriptions=Object\.freeze\((\{[^\n]+\})\);/)[1]);
  const paths={pearlDivers:'parldykarna',letterForest:'bokstavsskogen',monsterRestaurant:'monstermat',numberTrain:'taltaget',treasureHunt:'skattjakt',monsterRescue:'monsterraddning',letterMagic:'bokstavsmagi',monsterPost:'monsterpost',lightPark:'ljusparken'};
- assert.equal(Object.keys(descriptions).length,10);for(const [key,file] of Object.entries(paths)){assert.equal(recordingFor(descriptions[key]),'./school-audio/'+file+'-intro.wav');const page=readFileSync(new URL('../spel/rimforsa/skola-'+file+'.html',import.meta.url),'utf8');assert.ok(page.includes(descriptions[key]));}assert.match(descriptions.numberFactory,/väck robotar/);
+ assert.equal(Object.keys(descriptions).length,10);for(const [key,file] of Object.entries(paths)){assert.equal(recordingFor(descriptions[key]),'./school-audio/'+file+'-intro.wav');const page=readFileSync(new URL('../spel/rimforsa/skola-'+file+'.html',import.meta.url),'utf8');assert.ok(page.includes(descriptions[key]));}assert.equal(recordingFor(descriptions.numberFactory),'./school-audio/factory-rules.wav');
 });
 
 
@@ -1750,4 +1750,32 @@ test('Counting guide follows the child’s apple order, then shows the digit, wi
  assert.ok(ui.includes("countingModelSegmentCue(q.success,'total')"));
  assert.ok(ui.includes("resetCount();modelSegmentCue=null;speakQuestion("));
  assert.ok(ui.includes("speakQuestion(spoken,modelSegmentCue)"));
+});
+
+test('Actual ordinary school question, guidance and feedback paths plus menu previews match the local recording catalog',()=>{
+ const ctx={};runInNewContext(source,ctx);runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),ctx);
+ const audio=ctx.LageSchoolAudio,content=ctx.LageSchoolContent,ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const activities=JSON.parse(ui.match(/const activityDescriptions=(\{[^\n]+\});/)[1]);
+ const adventures=JSON.parse(ui.match(/const adventureDescriptions=Object\.freeze\((\{[^\n]+\})\);/)[1]);
+ const checked=new Set(),covered=new Set();
+ const hasRecording=text=>!!audio.recordingFor(text);
+ function check(text,label){
+  if(checked.has(text))return;checked.add(text);
+  if(audio.recordingFor(text)||audio.phonemeRecording(text))return;
+  for(const segment of audio.speechSegments(text))assert.ok(segment==='[[phoneme-m]]'||audio.phonemeRecording(segment)||audio.recordingFor(segment),label+': '+segment);
+ }
+ let seed=123456;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(const [mode,description] of Object.entries(activities)){
+  check(description,mode+':intro');
+  for(let level=1;level<=(['letter','case','initial'].includes(mode)?5:3);level++)for(let i=0;i<100;i++){
+   const q=content.question(mode,level,rng,[],hasRecording);covered.add(mode);
+   check(description+' ... '+q.prompt,mode+':autostart');
+   for(const key of ['prompt','guide','success'])check(q[key],mode+':'+key);
+  }
+ }
+ assert.equal(covered.size,11);assert.equal(Object.keys(adventures).length,10);
+ for(const [name,description] of Object.entries(adventures))check(description,name+':preview');
+ assert.equal(audio.recordingFor(adventures.numberFactory),'./school-audio/factory-rules.wav');
+ // Only explicit adult comparison buttons are allowed to request the fallback voice.
+ assert.ok(ui.includes("audio.say(selectedPreviewSpeech(),false)"));
 });
