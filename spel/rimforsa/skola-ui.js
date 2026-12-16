@@ -118,7 +118,7 @@ function pauseRound(){
 function resumeRound(){
  if(!paused||!q||!mode)return;
  paused=false;$('schoolResume').hidden=true;home.hidden=true;finish.hidden=true;exercise.hidden=false;
- const saved=pausedPhase;pausedPhase=null;repeat.focus();if(saved)runPhase(saved.text,saved.kind,saved.after,saved.onStart,saved.onSegment);else if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion,null,modelSegmentCue);else runPhase(questionSpeech||q.prompt,'intro',()=>{},null,q.mode==='sequence'?modelSegmentCue:null);
+ const saved=pausedPhase;pausedPhase=null;repeat.focus();if(saved)runPhase(saved.text,saved.kind,saved.after,saved.onStart,saved.onSegment);else if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion,null,modelSegmentCue);else runPhase(questionSpeech||q.prompt,'intro',()=>{},null,modelSegmentCue);
 }
 $('schoolResume').addEventListener('click',resumeRound);
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
@@ -232,15 +232,20 @@ function showLetterModel(){
  const model=document.createElement('button');model.type='button';model.className='letter-model';
  model.setAttribute('aria-label','Lyssna på bokstaven '+q.target+(q.word?', i ordet '+q.word:''));
  const shapes=document.createElement('span');shapes.className='letter-shapes';shapes.textContent=q.target+' '+q.target.toLocaleLowerCase('sv-SE');model.append(shapes);
+ let glyph=null,example=null;
  if((q.mode==='initial'||q.mode==='letter')&&q.word){
-  if(q.picture){const glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent=q.picture;glyph.setAttribute('aria-hidden','true');model.append(glyph);}
-  const example=document.createElement('span');example.className='letter-example';
+  if(q.picture){glyph=document.createElement('span');glyph.className='word-glyph';glyph.textContent=q.picture;glyph.setAttribute('aria-hidden','true');model.append(glyph);}
+  example=document.createElement('span');example.className='letter-example';
   const first=document.createElement('strong');first.textContent=q.word[0].toLocaleUpperCase('sv-SE');
   example.append(first,document.createTextNode(q.word.slice(1)));model.append(example);
  }
  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');model.append(speaker);
  const message=(q.mode==='initial'||q.mode==='letter')&&q.word?'Lyssna på ordet: ... '+q.word+'. ... Det börjar med bokstaven: ... '+q.target+'.':q.target+'.';
- modelSpeech=message;model.addEventListener('click',()=>speak(message));
+ const letterToken=LageSchoolAudio.speechSegments(q.target+'.')[0],wordToken=q.word?LageSchoolAudio.speechSegments(q.word+'.')[0]:null;
+ const cueFor=text=>{const parts=LageSchoolAudio.speechSegments(text);return modelSpeechSegmentCue(parts,parts.map(part=>part===letterToken?shapes:wordToken&&part===wordToken?[example,glyph].filter(Boolean):null));};
+ const explanationCue=cueFor(message),guideCue=cueFor(q.guide||'');
+ const cue=(index,words,spoken)=>explanationCue(index,words,spoken)||guideCue(index,words,spoken);
+ modelSpeech=message;modelSegmentCue=cue;model.addEventListener('click',()=>speak(message,null,cue));
  objects.setAttribute('role','group');objects.setAttribute('aria-label','Bokstavshjälp');objects.replaceChildren(model);
 }
 function showHelp(wrong=false){
@@ -256,7 +261,7 @@ function showHelp(wrong=false){
  retry.addEventListener('click',()=>{if(!q||solved||!assisted)return;makeQuestion(true);$('repeat').focus({preventScroll:true});});
  feedback.append(retry);
  $('repeatTask').hidden=false;
- speakQuestion(q.guide,q.mode==='sequence'?modelSegmentCue:null);
+ speakQuestion(q.guide,modelSegmentCue);
 }
 helpButton.addEventListener('click',()=>showHelp());
 // Connect the concrete change to a symbolic equation only after a correct answer.
@@ -399,7 +404,7 @@ function handleAdventurePageHide(event){if(event.persisted){stopUnclaimedAdventu
 window.addEventListener('pagehide',handleAdventurePageHide);
 document.querySelectorAll('#adventures .adventure-feature').forEach(link=>link.addEventListener('click',event=>{if((event.button!==undefined&&event.button!==0)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();launchAdventure(link.href);}));
 $('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(document.querySelectorAll('#adventures .adventure-feature'));if(links.length)launchAdventure(links[Math.floor(Math.random()*links.length)].href);});
-repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q){if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{},null,q.mode==='sequence'?modelSegmentCue:null);else audio.say(questionSpeech||q.prompt);}});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
+repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q){if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{},null,modelSegmentCue);else audio.say(questionSpeech||q.prompt);}});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
 // A deliberate task interaction may interrupt unsolved instructions, never success feedback.
 exercise.addEventListener('click',event=>{if(phase?.kind==='intro'&&event.target.closest('button:not(#homeButton):not(#repeat):not(#next):not(:disabled)')){clearPhase();audio.cancel();next.hidden=true;}},true);
 let schoolAudioSuspended=false;
