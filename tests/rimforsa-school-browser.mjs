@@ -405,6 +405,17 @@ async function highSequence(page){
   assert.equal(await model.locator('.found').textContent(),target);
   assert.equal(await model.locator('.sequence-model-arrow').count(),2);
   const stateBefore=await page.evaluate(()=>localStorage.getItem('lage-school-local-v1'));
+  if(checkPromptCues){
+   // Correct feedback reads the completed row once before advancing; neighbour teaching remains opt-in.
+   await page.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Rätt!'));
+   await waitAutomaticNext(page);
+   const heard=await page.evaluate(()=>window.__schoolSpeech.map(x=>x.text)),at=heard.lastIndexOf('Rätt!');
+   const names=['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'];
+   assert.deepEqual(heard.slice(at,at+1+values.length),['Rätt!',...values.map(v=>names[Number(v)])]);
+   assert.notEqual(heard[at+1+values.length],'Före talet:');
+   assert.notEqual(heard[at+1+values.length],'Efter talet:');
+   assert.equal(await model.count(),0);continue;
+  }
   await page.evaluate(()=>window.__schoolSpeech.length=0);
   await model.tap();
   const name=v=>['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][Number(v)];
@@ -758,11 +769,20 @@ async function comparisonAndQuantityFeedback(page){
   await page.evaluate(()=>localStorage.removeItem('lage-school-local-v1'));await page.reload({waitUntil:'load'});
   await page.evaluate(({left,right,more})=>{
    const original=window.LageSchoolContent.question;
-   window.LageSchoolContent.question=(mode,...rest)=>mode==='compare'?{mode,target:(more?left>right:left<right)?'left':'right',groups:[left,right],options:['left','right'],prompt:'Vilken korg har '+(more?'flest':'färst')+' äpplen?',guide:'Räkna äpplena.',success:'Ja!'}:original(mode,...rest);
+   window.LageSchoolContent.question=(mode,...rest)=>mode==='compare'?{mode,target:(more?left>right:left<right)?'left':'right',groups:[left,right],options:['left','right'],prompt:'Vilken korg har '+(more?'flest':'färst')+' äpplen?',guide:['Antal äpplen i vänstra korgen:',left+'.','Antal äpplen i högra korgen:',right+'.','Vilken korg har '+(more?'flest':'färst')+' äpplen?'].join(' ... '),success:'Ja!'}:original(mode,...rest);
   },{left,right,more});
   await page.locator('#compareStart').tap();
   const model=page.locator('.comparison-model');assert.equal(await model.count(),0);
   const target=(more?left>right:left<right)?'left':'right';
+  if(left===2&&right===5&&more){
+   await page.evaluate(()=>{
+    window.__comparisonGuideCues=[];
+    const animate=Element.prototype.animate;
+    Element.prototype.animate=function(...args){if(this.matches('.comparison-caption>span'))window.__comparisonGuideCues.push(this.textContent);return animate.apply(this,args);};
+   });
+   await page.locator('#questionHelp').tap();await page.waitForFunction(()=>document.getElementById('exercise').dataset.narrationPending!=='1');
+   assert.deepEqual(await page.evaluate(()=>window.__comparisonGuideCues),['2','5','2','5']);
+  }
   await page.locator('#choices [data-option="'+target+'"]').tap();
   assert.equal(await model.locator('.comparison-pair').count(),Math.max(left,right));
   assert.equal(await model.locator('.unmatched').count(),Math.abs(left-right));
