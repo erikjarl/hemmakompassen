@@ -1620,6 +1620,34 @@ test('Ordinary calculation segment events remain guarded on replay, pause and re
  obsolete=segment;api.runPhase('new question','intro',()=>{});obsolete(1,'Plus.');segment(0,'new question');assert.equal(count,4);api.clearPhase();
 });
 
+test('Ordinary number sequence prompts animate only the known tiles and the still-missing gap',()=>{
+ const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
+ const audioCtx={};runInNewContext(source,audioCtx);const audio=audioCtx.LageSchoolAudio;
+ const helper=ui.slice(ui.indexOf('function modelSpeechSegmentCue('),ui.indexOf('function modelCueSpan('));
+ const hits=[],cueFor=runInNewContext(helper+'\nsequenceQuestionSegmentCue',{LageSchoolAudio:audio,animateSchoolCue:n=>{hits.push(n.textContent);return n;}});
+ const contentCtx={};runInNewContext(readFileSync(new URL('../spel/rimforsa/skola-content.js',import.meta.url),'utf8'),contentCtx);
+ const gaps=new Set();let seed=173;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ for(const level of [1,2,3])for(let i=0;i<100;i++){
+  const q=contentCtx.LageSchoolContent.question('sequence',level,rng,[],text=>!!audio.recordingFor(text));
+  gaps.add(q.gap);
+  const tiles=Array.from(q.display,n=>({textContent:n===null?'?':n})),cue=cueFor(q,tiles),expected=[...tiles.map(n=>n.textContent),'?'];
+  const play=text=>{for(const [i,words] of audio.speechSegments(text).entries())cue(i,words,text);return hits.splice(0);};
+  assert.deepEqual(play(q.prompt),expected);
+  assert.deepEqual(play('Lyssna. ... '+q.prompt),expected);
+  assert.deepEqual(play(q.guide),[]);
+  assert.deepEqual(play('Vilket tal saknas?'),[]);
+  cue(99,q.target+'.',q.prompt);assert.deepEqual(hits,[]);
+  for(const segment of audio.speechSegments(q.prompt))assert.ok(audio.recordingFor(segment),segment);
+  assert.ok(!audio.speechSegments(q.prompt).includes(q.target+'.'));
+  tiles[q.gap].textContent=q.target;
+  assert.deepEqual(play(q.prompt),expected.filter(n=>n!=='?'));
+ }
+ assert.deepEqual([...gaps].sort(),[0,1,2]);
+ assert.ok(ui.includes('taskSegmentCue=sequenceQuestionSegmentCue(q,Array.from(line.children));modelSegmentCue=taskSegmentCue;'));
+ assert.ok(ui.includes("runPhase(activityDescriptions[q.mode]+' ... '+q.prompt,'intro',()=>{},null,taskSegmentCue)"));
+ assert.ok(ui.includes("runPhase(taskSpeech,'intro',()=>{},null,taskSegmentCue)"));
+});
+
 test('Ordinary number sequence gives spoken-position cues in the visible explanation and guide',()=>{
  const ui=readFileSync(new URL('../spel/rimforsa/skola-ui.js',import.meta.url),'utf8');
  const audioCtx={};runInNewContext(source,audioCtx);
