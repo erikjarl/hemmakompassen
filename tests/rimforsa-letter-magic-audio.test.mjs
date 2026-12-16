@@ -29,3 +29,23 @@ test('Letter magic replays the current correction through a protected interrupti
  state.solved=true;vm.runInNewContext('replayPhase()',context);assert.equal(calls.length,3);
  context.pending={text:'current phase',after:()=>{},onStart:null,segmentCue:'cue'};vm.runInNewContext('replayPhase()',context);assert.equal(calls[3][0],'current phase');assert.equal(calls[3][3],'cue');
 });
+
+test('Letter magic keeps the touch targets stationary while the glyph is animated',()=>{
+ const html=fs.readFileSync(new URL('../spel/rimforsa/skola-bokstavsmagi.html',import.meta.url),'utf8');
+ assert.match(html,/\.choices button\.narration-hop \.choice-letter\{animation:lageHop/);
+ assert.doesNotMatch(html,/\.choices button\.narration-hop\s*\{/);
+ assert.match(html,/\.listen\.narration-hop\{animation:listenGlow/);
+ assert.match(html,/@keyframes listenGlow\{[^\n]*box-shadow/);
+ assert.match(html,/\.choice-letter\{display:inline-block;pointer-events:none\}/);
+ assert.match(html,/prefers-reduced-motion:reduce\)\{\.choices button\.narration-hop \.choice-letter,\.listen\.narration-hop\{animation:none\}/);
+ assert.match(html,/glyph.className='choice-letter';glyph.textContent=letter;b.append\(glyph\)/);
+ assert.match(html,/if\(b.isConnected&&!state.solved&&task\(\)===t\)choose\(letter\)/);
+});
+test('Letter magic ignores an invalid answer without interrupting narration',()=>{
+ const html=fs.readFileSync(new URL('../spel/rimforsa/skola-bokstavsmagi.html',import.meta.url),'utf8');
+ const fn=html.split('\n').find(line=>line.startsWith('function choose('));
+ const state={round:0,solved:false,wrong:[]},calls=[];
+ const context={state,step:()=>state,interruptInstruction:()=>calls.push('interrupt'),render:()=>calls.push('render')};
+ vm.runInNewContext(fn+';choose("X")',context);
+ assert.equal(calls.length,0);
+});
