@@ -690,7 +690,7 @@ test('Factory repair guidance and finale replay are guarded audio phases',()=>{
  const line=name=>html.split('\n').find(l=>l.startsWith('function '+name+'('));
  assert.match(html,/playPhase\(repairSpeech\(digits,target\(\)\),unlock,350,repairSegmentCue\(\)\)/);
  const events=[],ctx={introSpeech:'intro',music:()=>events.push('music'),finishWords:()=> 'final',playPhase:(t,after)=>{events.push(t);after();},unlock:()=>events.push('unlock'),$:()=>({focus:()=>events.push('focus')}),mode:'free',solved:false,digits:[null,null],value:()=>ctx.digits.every(Number.isInteger)?10*ctx.digits[0]+ctx.digits[1]:null,hear:()=>events.push('task'),sayNumber:()=>events.push(ctx.value()),numberPhase:(n,id)=>events.push(n+':'+id)};
- const phase=runInNewContext('let pending=null,finished=false;'+line('restartPhase')+'\n'+line('finishReady')+';({restartPhase,finish:()=>finished=true,repair:()=>pending={text:"repair",after:()=>unlock(),minDelay:350}})',ctx);
+ const phase=runInNewContext('let pending=null,finished=false,activeRead=null;'+line('restartPhase')+'\n'+line('finishReady')+';({restartPhase,finish:()=>finished=true,repair:()=>pending={text:"repair",after:()=>unlock(),minDelay:350}})',ctx);
  phase.restartPhase();assert.deepEqual(events.splice(0),['music','intro','unlock']);
  ctx.digits=[2,null];phase.restartPhase();assert.deepEqual(events.splice(0),['music','2:left']);
  ctx.digits=[null,0];phase.restartPhase();assert.deepEqual(events.splice(0),['music','0:right']);
@@ -866,7 +866,7 @@ test('Meal and factory number animation ignores obsolete values, rounds, restart
  for(const name of ['monstermat','talfabriken']){
  const html=readFileSync(new URL('../spel/rimforsa/skola-'+name+'.html',import.meta.url),'utf8');
  const meal=name==='monstermat',fn=html.split('\n').find(l=>l.startsWith(meal?'function numberCue(':'function digitCue('));assert.ok(fn);
- const hits=[],document={hidden:false,documentElement:{dataset:{}}},$=id=>({classList:{remove(){},add(){hits.push(id);}},offsetWidth:1,isConnected:true,textContent:'2'});
+ const hits=[],document={hidden:false,documentElement:{dataset:{}}},$=id=>({classList:{remove(){},add(){hits.push(id);}},offsetWidth:1,isConnected:true,textContent:'2',querySelector(){return this;}});
  const model=meal?'let runId=0,state={index:0,count:2};const target=()=>3;':'let runId=0,round=0,mode="mission",digits=[2,3];';
  const methods=meal?"({cue:()=>numberCue('plateCount'),change:()=>state.count++,advance:()=>state.index++,restart:()=>runId++})":"({cue:()=>digitCue('left','right'),change:()=>digits[1]++,advance:()=>round++,restart:()=>runId++})";
  const api=runInNewContext(model+fn+';'+methods,{document,$});
@@ -875,7 +875,7 @@ test('Meal and factory number animation ignores obsolete values, rounds, restart
  cb=api.cue();api.advance();cb();assert.equal(hits.length,count);
  cb=api.cue();api.restart();cb();assert.equal(hits.length,count);
  cb=api.cue();document.hidden=true;cb();assert.equal(hits.length,count);
- if(!meal)assert.ok(html.includes("playPhase(placeExplanationSpeech(digits[0],digits[1]),unlock,350,placeSegmentCue('sum'))"));
+ if(!meal)assert.ok(html.includes("rememberRead(placeExplanationSpeech(digits[0],digits[1]),placeSegmentCue('sum'))"));
  }
 });
 
@@ -1349,7 +1349,7 @@ test('Factory place explanations are protected, interruptible and unavailable af
  const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
  const line=html.split('\n').find(l=>l.startsWith("$('tens').onclick"));
  const calls=[],elements={tens:{},ones:{},explainPlace:{}};
- const context={$:id=>elements[id],digits:[2,3],solved:false,finished:false,interruptInstruction:()=>calls.push('interrupt'),playPhase:(...a)=>calls.push(a),placeSpeech:(n,i)=>n+':'+i,placeExplanationSpeech:(a,b)=>a+'+'+b,placeSegmentCue:k=>k,unlock(){},value:()=>context.digits.includes(null)?null:23};
+ const context={$:id=>elements[id],digits:[2,3],solved:false,finished:false,interruptInstruction:()=>calls.push('interrupt'),rememberRead:(text,cue)=>calls.push([text,null,350,cue]),placeSpeech:(n,i)=>n+':'+i,placeExplanationSpeech:(a,b)=>a+'+'+b,placeSegmentCue:k=>k,unlock(){},value:()=>context.digits.includes(null)?null:23};
  runInNewContext(line,context);
  for(const [id,kind,phrase] of [['tens','tens','2:0'],['ones','ones','3:1'],['explainPlace','sum','2+3']]){
   elements[id].onclick();assert.equal(calls.at(-2),'interrupt');assert.equal(calls.at(-1)[0],phrase);assert.equal(calls.at(-1)[3],kind);
@@ -1362,7 +1362,7 @@ test('Factory place explanations are protected, interruptible and unavailable af
 test('Factory digit choices and complete numbers use the interruptible replay phase',()=>{
  const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
  const lines=html.split('\n'),calls=[];
- const context={solved:false,finished:false,value:()=>null,word:String,unlock(){},digitCue:(...ids)=>()=>calls.push(ids),playPhase:(...a)=>calls.push(a)};
+ const context={solved:false,finished:false,value:()=>null,word:String,unlock(){},digitCue:(...ids)=>()=>calls.push(ids),rememberRead:(text,cue)=>calls.push([text,null,350,cue])};
  runInNewContext(lines.filter(l=>l.startsWith('function numberPhase(')||l.startsWith('function sayNumber(')).join('\n'),context);
  context.numberPhase(2,'left');assert.equal(calls.at(-1)[0],'2.');
  let cue=calls.at(-1)[3];cue(1);assert.equal(calls.length,1);cue(0);assert.equal(calls.at(-1)[0],'left');
@@ -1398,7 +1398,7 @@ test('Factory target narration animates only the current unsolved mission prompt
  for(const [key,value] of [['runId',1],['round',1],['mode','free'],['solved',true],['finished',true],['t',24]]){const old=ctx[key];ctx[key]=value;cue(1);assert.equal(hits.length,0);ctx[key]=old;}
  ctx.document.hidden=true;cue(1);assert.equal(hits.length,0);ctx.document.hidden=false;
  ctx.showTask();const call=hits.pop();assert.equal(call[0],'task');assert.equal(call[2],350);call[3](1);assert.equal(hits.pop(),'request-hop');
- assert.match(html,/@media\(prefers-reduced-motion:reduce\)\{\.slot\.digit-hop,\.place-label-hop,#request\.request-hop\{animation:none\}\}/);
+ assert.match(html,/@media\(prefers-reduced-motion:reduce\)\{\.digit-glyph\.digit-hop,\.place-label-hop,#request\.request-hop\{animation:none\}\}/);
 });
 
 
@@ -2260,4 +2260,27 @@ test('Forest manual and arrival letter narration, wrong delivery and replay matc
  const window={};runInNewContext(source,{window});const {speechSegments,recordingFor}=window.LageSchoolAudio;
  for(const id of ['A','M','S','L','O']){const spoken=({A:'a',M:'em',S:'ess',L:'ell',O:'o'})[id]+'.';for(const line of [spoken,'Här är bokstaven: ... '+spoken,'Prova en annan bokstav. Sök: ... '+spoken])for(const segment of speechSegments(line))assert.ok(recordingFor(segment)||segment==='[[phoneme-m]]',segment);}
  assert.ok(!html.includes('.here .rune{animation:'));assert.ok(html.includes('prefers-reduced-motion:reduce){.letter-hop{animation:none}'));
+});
+
+
+test('Factory repeats current number, tens, ones and sum in both modes and never moves the digit button',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-talfabriken.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (digitCue|placeSegmentCue|readIsCurrent|readPhase|rememberRead|restartPhase|numberPhase|sayNumber|placeSpeech|placeExplanationSpeech|hear|showTask)\(/.test(l)).join('\n');
+ let calls=[],hits=[],taskReads=0;const document={hidden:false};
+ const glyph=id=>({isConnected:true,offsetWidth:1,classList:{remove(){},add(k){hits.push(id+':'+k);}}});
+ const left=glyph('left'),right=glyph('right'),els={left:{querySelector:()=>left},right:{querySelector:()=>right},tens:{},ones:{},explainPlace:{}};
+ const ctx={runId:0,round:0,mode:'free',digits:[2,4],solved:false,finished:false,activeRead:null,pending:null,document,$:id=>els[id],word:n=>String(n),value:()=>ctx.digits.every(Number.isInteger)?ctx.digits[0]*10+ctx.digits[1]:null,playPhase:(...a)=>calls.push(a),unlock(){},music(){},interruptInstruction(){},introSpeech:'intro',taskSpeech:()=>{taskReads++;return 'task';},taskSegmentCue:()=>null,repair:false};
+ runInNewContext(block+'\n'+html.split('\n').find(l=>l.startsWith("$('tens').onclick")),ctx);
+ const phase=()=>calls.at(-1),replay=()=>ctx.restartPhase();
+ for(const mode of ['free','mission']){
+  ctx.mode=mode;ctx.digits=[2,4];ctx.sayNumber();assert.equal(phase()[0],'24.');phase()[3](0);assert.deepEqual(hits.splice(0),['left:digit-hop','right:digit-hop']);replay();assert.equal(phase()[0],'24.');
+  els.tens.onclick();assert.equal(phase()[0],'Tiotal. ... 2. ... Värde. ... 20.');phase()[3](0);assert.equal(hits.length,0);phase()[3](1);assert.deepEqual(hits.splice(0),['left:digit-hop']);replay();assert.equal(phase()[0],'Tiotal. ... 2. ... Värde. ... 20.');
+  const stale=phase()[3];els.ones.onclick();assert.equal(phase()[0],'Ental. ... 4.');stale(1);assert.equal(hits.length,0);replay();assert.equal(phase()[0],'Ental. ... 4.');phase()[3](1);assert.deepEqual(hits.splice(0),['right:digit-hop']);
+  els.explainPlace.onclick();assert.equal(phase()[0],'20. ... Plus. ... 4. ... Blir. ... 24.');replay();assert.equal(phase()[0],'20. ... Plus. ... 4. ... Blir. ... 24.');const sum=phase()[3];sum(0);sum(2);sum(4);assert.deepEqual(hits.splice(0),['left:digit-hop','right:digit-hop','left:digit-hop','right:digit-hop']);
+  document.hidden=true;sum(4);document.hidden=false;ctx.digits[1]=0;sum(4);assert.equal(hits.length,0);replay();assert.equal(phase()[0],mode==='mission'?'task':'20.');
+ }
+ ctx.digits=[null,0];ctx.numberPhase(0,'right');replay();assert.equal(phase()[0],'0.');const zero=phase()[3];ctx.runId++;zero(0);assert.equal(hits.length,0);replay();assert.equal(phase()[0],'task');
+ ctx.digits=[1,2];ctx.sayNumber();const obsolete=phase()[3];ctx.hear();assert.equal(phase()[0],'task');obsolete(0);assert.equal(hits.length,0);replay();assert.equal(phase()[0],'task');
+ ctx.solved=true;const length=calls.length;replay();assert.equal(calls.length,length);
+ assert.match(html,/\.digit-glyph\.digit-hop,#request\.request-hop/);assert.ok(!html.includes('.slot.digit-hop'));assert.equal(taskReads>=3,true);
 });

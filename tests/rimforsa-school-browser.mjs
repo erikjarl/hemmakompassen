@@ -1413,6 +1413,14 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await view.evaluate(()=>window.__schoolSpeech.length=0);
   await view.locator('#tens').tap();
   await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.toLowerCase()==='tjugo.'));
+  await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#rules').tap();
+  await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.toLowerCase()==='tjugo.'));
+  await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#explainPlace').tap();
+  await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.toLowerCase()==='tjugofyra.'));
+  await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#rules').tap();
+  await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text.toLowerCase()==='tjugofyra.'));
+  assert((await view.evaluate(()=>window.__schoolSpeech.map(x=>x.text.toLowerCase()))).includes('plus.'));
+  assert.equal(await view.locator('#left').evaluate(e=>e.classList.contains('digit-hop')),false);
   await view.locator('#swap').tap();
   assert.equal(await view.locator('#placeTotal').textContent(),'40 + 2 = 42');
   await view.locator('#swap').tap();
