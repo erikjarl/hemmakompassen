@@ -216,14 +216,20 @@ function showCountingModel(){
 }
 // Link the spoken number to its digit and concrete quantity only after an attempt.
 function showNumberSoundModel(){
- const model=document.createElement('button');model.type='button';model.className='letter-model number-sound-model';model.setAttribute('aria-label','Lyssna på talet '+q.name);
+ const model=document.createElement('button');model.type='button';model.className='letter-model number-sound-model';model.setAttribute('aria-label','Lyssna på talet och antalet '+q.name);
  const numeral=document.createElement('span');numeral.className='letter-shapes';numeral.textContent=q.target;model.append(numeral);
  const group=document.createElement('span');group.className='number-sound-fruits';group.setAttribute('aria-hidden','true');
  for(let i=0;i<q.count;i++){const fruit=document.createElement('span');fruit.textContent='🍎';fruit.dataset.countHint=String(i+1);group.append(fruit);}
  if(q.count===0){const empty=emptyBasket();empty.dataset.countHint='0';group.append(empty);}
  model.append(group);
  const speaker=document.createElement('span');speaker.className='model-speaker';speaker.textContent='🔊';model.append(speaker);
- modelSpeech=String(q.target)+'.';model.addEventListener('click',()=>speak(String(q.target)));
+ // The answer already says the number; animate both visible representations there.
+ // On request or after a wrong answer, distinguish the numeral from the quantity.
+ const message=q.guide,guideParts=LageSchoolAudio.speechSegments(message),successParts=LageSchoolAudio.speechSegments(q.success);
+ const guideCue=modelSpeechSegmentCue(guideParts,[null,numeral,null,group]);
+ const successCue=modelSpeechSegmentCue(successParts,[null,[numeral,group]]);
+ const cue=(index,words,spoken)=>guideCue(index,words,spoken)||successCue(index,words,spoken);
+ modelSpeech='';modelSegmentCue=cue;model.addEventListener('click',()=>speak(message,null,cue));
  objects.setAttribute('role','group');objects.setAttribute('aria-label','Siffra och antal');objects.replaceChildren(model);
 }
 // A tappable model connects capital/lowercase shapes and the spoken example.
