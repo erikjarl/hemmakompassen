@@ -2120,3 +2120,23 @@ test('Rescue gaps count once, replay the last counted gap and animate only its n
  assert.match(html,/\.gap-number\{display:inline-block;pointer-events:none\}/);assert.doesNotMatch(html,/\.gap\.counted\{animation:/);assert.match(html,/numberCue\(number\)\(\)/);
  const window={};runInNewContext(source,{window});for(let i=1;i<=5;i++)assert.ok(window.LageSchoolAudio.recordingFor(i+'.'));
 });
+
+test('Rescue manual quantities replay the chosen number including zero and animate the numeral only',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterraddning.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (bridgeMeasureValue|bridgeMeasurePhase|replayPhase|numberCue)\(/.test(l)).join('\n');
+ const t={base:2,missing:3},s={round:0,wrong:[],solved:false};
+ let phase,interrupts=0;const hits=[],make=(id,value)=>({textContent:String(value),isConnected:true,offsetWidth:1,classList:{remove(){},add(){hits.push(id);}}});
+ const nodes={base:make('base',2),total:make('total',5),gapCountValue:make('count',0),listen:{}},document={hidden:false};
+ const context={s,document,runId:0,activeGap:null,countedGaps:[],task:()=>t,pending:null,interruptInstruction(){interrupts++;},playPhase:(...a)=>phase=a,$:id=>nodes[id],music(){},window:{matchMedia:()=>({matches:false})},performance:{now:()=>10}};
+ const run=expr=>runInNewContext(expr,context);run(block);
+ for(const [kind,value] of [['base',2],['total',5],['count',0]]){
+  run('bridgeMeasurePhase(task(),"'+kind+'")');assert.equal(phase[0],value+'.');const cue=phase[3],before=hits.length;cue(1);assert.equal(hits.length,before);cue(0);assert.equal(hits.at(-1),kind);
+  run('replayPhase()');assert.equal(phase[0],value+'.');cue(0);assert.equal(hits.length,before+1);phase[3](0);assert.equal(hits.length,before+2);
+ }
+ let cue=phase[3],before=hits.length;context.countedGaps.push(1);nodes.gapCountValue.textContent='1';cue(0);assert.equal(hits.length,before);
+ run('bridgeMeasurePhase(task(),"count")');assert.equal(phase[0],'1.');cue=phase[3];document.hidden=true;cue(0);document.hidden=false;s.solved=true;cue(0);s.solved=false;s.round++;cue(0);s.round--;context.runId++;cue(0);assert.equal(hits.length,before);
+ run('bridgeMeasurePhase(task(),"invalid")');assert.equal(interrupts,7);
+ assert.match(html,/#gapCountValue\{display:inline-block;pointer-events:none\}/);
+ assert.match(html,/value.id='gapCountValue';value.textContent=String\(countedGaps.length\)/);
+ const window={};runInNewContext(source,{window});for(let i=0;i<=10;i++)assert.ok(window.LageSchoolAudio.recordingFor(i+'.'));
+});
