@@ -1050,6 +1050,15 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await view.evaluate(()=>window.__schoolSpeech.at(-1).text),'Vilket tal saknas?');
    await view.locator('#train .wagon').nth(known).tap();
    assert.equal(await view.evaluate(()=>window.__schoolSpeech.at(-1).text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][Number(wagons[known])]);
+   if(i===0){
+    // Replay the selected number after its full protected phase has completed.
+    await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);
+    await view.locator('#listen').tap();
+    await view.waitForFunction(()=>window.__schoolSpeech.length>0);
+    assert.equal(await view.evaluate(()=>window.__schoolSpeech.at(-1).text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.'][Number(wagons[known])]);
+    assert.equal(await view.locator('#train .gap .wagon-number').textContent(),'?');
+    assert(await view.locator('#choices button:not(:disabled)').count()>0);
+   }
    await view.locator('#choices button:not([data-number="'+target+'"])').first().tap();
    assert.match(await view.locator('#feedback').textContent(),/Nästan/);
    assert.equal(await view.locator('#train .gap').count(),1);
