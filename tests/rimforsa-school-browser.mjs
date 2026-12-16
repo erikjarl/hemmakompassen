@@ -1171,8 +1171,10 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),'Ett.');
    await view.locator('#choices button:not([data-amount="'+missing+'"])').first().tap();
    assert.equal(await view.locator('#bridge .gap').count(),missing);
+   if(i===0){await view.waitForFunction(()=>document.querySelectorAll('#bridge .bridge-gap-cue').length===document.querySelectorAll('#bridge .gap').length);assert.equal(await view.locator('#choices .hint').count(),0);await settleAdventure(view);await view.locator('#listen').tap();await view.waitForFunction(()=>document.querySelector('#bridge .bridge-gap-cue'));await settleAdventure(view);}
    await view.locator('#choices button:not([data-amount="'+missing+'"]):not(:disabled)').tap();
    assert.equal(await view.locator('#choices .hint').getAttribute('data-amount'),String(missing));
+   if(i===0){await view.waitForFunction(()=>document.querySelector('#choices .hint strong.school-number-hop'));await settleAdventure(view);await view.locator('#listen').tap();await view.waitForFunction(()=>document.querySelector('#choices .hint strong.school-number-hop'));await settleAdventure(view);}
    await view.locator('#choices [data-amount="'+missing+'"]').tap();
    assert.equal(await view.locator('#bridge .gap').count(),0);
    assert.equal(await view.locator('#bridge .filled').count(),existing+missing);

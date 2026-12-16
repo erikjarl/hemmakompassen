@@ -1184,12 +1184,12 @@ test('Bridge, meal and treasure repeat live corrections through a protected phas
   const html=readFileSync(new URL('../spel/rimforsa/skola-'+page+'.html',import.meta.url),'utf8');
   const fn=html.split('\n').find(line=>line.startsWith('function replayPhase()'));
   const calls=[],state={round:0,index:0,wrong:[],solved:false,served:false,opened:false,count:1,picked:[0]},node={isConnected:false,textContent:'2'};
-  const context={state,s:state,pending:null,activeGap:null,number:n=>String(n),task:()=>({missing:2}),target:()=>3,question:()=> 'question',prompt:()=> 'question',orderWords:()=> 'question',bridgeHint:()=> 'bridge hint',bridgeNumberCue:()=> 'goal',numberCue:()=> 'goal',goalSegmentCue:()=> 'goal',mealCorrectionSpeech:d=>'diff:'+d,missingCoinSpeech:d=>'diff:'+d,correctionCue:d=>'cue:'+d,coinCorrectionCue:d=>'cue:'+d,$:()=>node,playPhase:(...args)=>calls.push(args),render(){},music(){},drawPlate(){},startMusic(){},finishSpeech:'finish',finishReady(){}};
+  const context={state,s:state,pending:null,activeGap:null,number:n=>String(n),task:()=>({missing:2}),target:()=>3,question:()=> 'question',prompt:()=> 'question',orderWords:()=> 'question',bridgeHint:()=> 'bridge hint',bridgeNumberCue:()=> 'goal',bridgeCorrectionCue:()=> 'bridge-cue',numberCue:()=> 'goal',goalSegmentCue:()=> 'goal',mealCorrectionSpeech:d=>'diff:'+d,missingCoinSpeech:d=>'diff:'+d,correctionCue:d=>'cue:'+d,coinCorrectionCue:d=>'cue:'+d,$:()=>node,playPhase:(...args)=>calls.push(args),render(){},music(){},drawPlate(){},startMusic(){},finishSpeech:'finish',finishReady(){}};
   const replay=()=>runInNewContext('replayPhase()',context);
   runInNewContext(fn,context);replay();assert.equal(calls[0][0],'question');assert.equal(calls[0].at(-1),'goal');
   if(page==='monsterraddning'){
-   state.wrong.push(1);replay();assert.equal(calls[1][0],'Prova igen. Räkna luckorna i bron.');assert.equal(calls[1].at(-1),null);
-   state.wrong.push(3);replay();assert.equal(calls[2][0],'bridge hint');state.solved=true;
+   state.wrong.push(1);replay();assert.equal(calls[1][0],'Prova igen. Räkna luckorna i bron.');assert.equal(calls[1].at(-1),'bridge-cue');
+   state.wrong.push(3);replay();assert.equal(calls[2][0],'bridge hint');assert.equal(calls[2].at(-1),'bridge-cue');state.solved=true;
   }else{
    node.isConnected=true;replay();assert.equal(calls[1][0],'diff:2');assert.equal(calls[1].at(-1),'cue:2');
    state.count=2;state.picked.push(1);replay();assert.equal(calls[2][0],'question');
@@ -2139,4 +2139,24 @@ test('Rescue manual quantities replay the chosen number including zero and anima
  assert.match(html,/#gapCountValue\{display:inline-block;pointer-events:none\}/);
  assert.match(html,/value.id='gapCountValue';value.textContent=String\(countedGaps.length\)/);
  const window={};runInNewContext(source,{window});for(let i=0;i<=10;i++)assert.ok(window.LageSchoolAudio.recordingFor(i+'.'));
+});
+
+test('Rescue correction highlights gaps at the spoken cue without moving buttons or revealing the answer prematurely',()=>{
+ const html=readFileSync(new URL('../spel/rimforsa/skola-monsterraddning.html',import.meta.url),'utf8');
+ const block=html.split('\n').filter(l=>/^function (bridgeCorrectionCue|bridgeHint|numberCue)\(/.test(l)).join('\n');
+ const t={base:2,missing:3},s={round:0,wrong:[1],solved:false};
+ const hits=[],make=(id,value)=>({textContent:String(value),isConnected:true,offsetWidth:1,classList:{remove(){},add(cls){hits.push(id+':'+cls);}}});
+ const gaps=[make('gap0','?'),make('gap1','1'),make('gap2','?')],answer=make('answer',3),document={hidden:false};
+ const context={s,document,runId:0,activeGap:null,task:()=>t,$:id=>id==='bridge'?{querySelectorAll:()=>gaps}:{querySelector:()=>answer}};
+ const run=expr=>runInNewContext(expr,context);run(block);
+ const cue=run('bridgeCorrectionCue(task())');cue(1);assert.deepEqual(hits,[]);cue(0);assert.deepEqual(hits,['gap0:bridge-gap-cue','gap1:bridge-gap-cue','gap2:bridge-gap-cue']);
+ s.wrong.push(2);cue(0);assert.equal(hits.length,3);
+ const second=run('bridgeCorrectionCue(task())');second(0);assert.equal(hits.length,6);second(1);assert.equal(hits.at(-1),'answer:school-number-hop');
+ answer.textContent='2';second(1);assert.equal(hits.length,7);answer.textContent='3';
+ document.hidden=true;second(0);document.hidden=false;s.solved=true;second(1);s.solved=false;s.round++;second(0);s.round--;context.activeGap={};second(0);context.activeGap=null;context.runId++;second(1);assert.equal(hits.length,7);
+ gaps[0].isConnected=false;const fresh=run('bridgeCorrectionCue(task())');fresh(0);assert.equal(hits.length,9);
+ assert.match(html,/\.plank\.gap\.bridge-gap-cue\{box-shadow:/);assert.match(html,/prefers-reduced-motion:reduce\)\{\.plank\.gap\.bridge-gap-cue\{animation:none\}/);
+ const window={};runInNewContext(source,{window});const audio=window.LageSchoolAudio;
+ assert.ok(audio.recordingFor('Prova igen. Räkna luckorna i bron.'));
+ for(let missing=1;missing<=4;missing++){t.missing=missing;const segments=Array.from(audio.speechSegments(run('bridgeHint(task())')));assert.deepEqual(segments,['Titta på luckorna. Antal plankor som saknas:',missing+'.']);for(const words of segments)assert.ok(audio.recordingFor(words),words);}
 });
