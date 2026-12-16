@@ -1162,6 +1162,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#'+id).tap();
     await view.waitForFunction(()=>window.__schoolSpeech.length>0);
     assert.equal(await view.evaluate(()=>window.__schoolSpeech[0].text),['Noll.','Ett.','Två.','Tre.','Fyra.','Fem.','Sex.','Sju.','Åtta.','Nio.','Tio.'][n]);
+    if(i===0&&id==='gapCount'){await view.waitForFunction(()=>document.querySelector('#gapCountValue.school-number-hop')?.textContent==='0');await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Noll.'));await settleAdventure(view);}
    }
    await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#bridge .gap').first().tap();
    if(i===0){await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Ett.'));await view.waitForFunction(()=>document.querySelector('#bridge .gap-number.school-number-hop')?.textContent==='1');await settleAdventure(view);await view.evaluate(()=>window.__schoolSpeech.length=0);await view.locator('#listen').tap();await view.waitForFunction(()=>window.__schoolSpeech.some(x=>x.text==='Ett.'));assert.equal(await view.locator('#bridge .gap.counted').count(),1);await settleAdventure(view);}
