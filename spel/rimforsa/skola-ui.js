@@ -102,7 +102,7 @@ function advanceQuestion(){if(!solved||!q||paused)return;if(++round>=roundLimit)
 function speak(text,onStart=null,onSegment=null){if(phase&&phase.kind==='success'){replayPhase(text,onStart,onSegment);return;}if(q&&!solved&&!paused&&!exercise.hidden){runPhase(text,'intro',()=>{},onStart,onSegment);return;}audio.say(text);}
 function animateSchoolCue(element){if(Array.isArray(element)){const active=element.map(animateSchoolCue).filter(Boolean);return active.length?{cancel(){for(const animation of active)animation.cancel();}}:null;}if(!element?.isConnected||typeof element.animate!=='function'||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return null;return element.animate([{transform:'translateY(0)'},{transform:'translateY(-7px)'},{transform:'translateY(0)'}],{duration:420});}
 function speakCue(text,element){speak(text,()=>animateSchoolCue(element));}
-function speakQuestion(text){questionSpeech=text;if(q&&!solved)runPhase(text,'intro',()=>{});else speak(text);}
+function speakQuestion(text,onSegment=null){questionSpeech=text;if(q&&!solved)runPhase(text,'intro',()=>{},null,onSegment);else speak(text,null,onSegment);}
 function speakTask(text){taskSpeech=text;speakQuestion(text);}
 function repeatTask(){if(!q||solved||!taskSpeech)return false;runPhase(taskSpeech,'intro',()=>{});return true;}
 $('repeatTask').addEventListener('click',repeatTask);
@@ -118,7 +118,7 @@ function pauseRound(){
 function resumeRound(){
  if(!paused||!q||!mode)return;
  paused=false;$('schoolResume').hidden=true;home.hidden=true;finish.hidden=true;exercise.hidden=false;
- const saved=pausedPhase;pausedPhase=null;repeat.focus();if(saved)runPhase(saved.text,saved.kind,saved.after,saved.onStart,saved.onSegment);else if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion,null,modelSegmentCue);else runPhase(questionSpeech||q.prompt,'intro',()=>{});
+ const saved=pausedPhase;pausedPhase=null;repeat.focus();if(saved)runPhase(saved.text,saved.kind,saved.after,saved.onStart,saved.onSegment);else if(solved)runPhase(questionSpeech||q.success,'success',advanceQuestion,null,modelSegmentCue);else runPhase(questionSpeech||q.prompt,'intro',()=>{},null,q.mode==='sequence'?modelSegmentCue:null);
 }
 $('schoolResume').addEventListener('click',resumeRound);
 function groupLayout(index,variant){return ['compact','rows','wide'][(index+variant)%3];}
@@ -256,7 +256,7 @@ function showHelp(wrong=false){
  retry.addEventListener('click',()=>{if(!q||solved||!assisted)return;makeQuestion(true);$('repeat').focus({preventScroll:true});});
  feedback.append(retry);
  $('repeatTask').hidden=false;
- speakQuestion(q.guide);
+ speakQuestion(q.guide,q.mode==='sequence'?modelSegmentCue:null);
 }
 helpButton.addEventListener('click',()=>showHelp());
 // Connect the concrete change to a symbolic equation only after a correct answer.
@@ -332,15 +332,23 @@ function completeCountingModel(){
 // Explain the missing number using its immediate neighbours, after the answer.
 function showSequenceModel(){
  const values=q.display.map((n,i)=>i===q.gap?q.target:String(n)),before=values[q.gap-1],after=values[q.gap+1];
- const message=(before?'Efter talet: ... '+before+'. ... kommer talet: ... '+q.target+'. ... ':'')+(after?'Före talet: ... '+after+'. ... kommer talet: ... '+q.target+'. ... ':'')+'Räkna i ordning: ... '+values.join(' ... ')+'.';
- const model=document.createElement('button');model.type='button';model.className='sequence-model';model.setAttribute('aria-label','Lyssna: '+message);
+ const parts=[],nodes=[],digits=[];
+ const model=document.createElement('button');model.type='button';model.className='sequence-model';
  const line=document.createElement('span');line.className='sequence-model-line';line.setAttribute('aria-hidden','true');
  values.forEach((value,i)=>{
   if(i){const arrow=document.createElement('span');arrow.className='sequence-model-arrow';arrow.textContent='→';line.append(arrow);}
-  const digit=document.createElement('span');digit.className='sequence-model-digit'+(i===q.gap?' found':'');digit.textContent=value;line.append(digit);
+  const digit=document.createElement('span');digit.className='sequence-model-digit'+(i===q.gap?' found':'');digit.textContent=value;digits.push(digit);line.append(digit);
  });
+ if(before){parts.push('Efter talet:',before+'.','kommer talet:',q.target+'.');nodes.push(null,digits[q.gap-1],null,digits[q.gap]);}
+ if(after){parts.push('Före talet:',after+'.','kommer talet:',q.target+'.');nodes.push(null,digits[q.gap+1],null,digits[q.gap]);}
+ parts.push('Räkna i ordning:',...values.map(n=>n+'.'));nodes.push(null,...digits);
+ const message=parts.join(' ... ');
+ const explanationCue=modelSpeechSegmentCue(parts,nodes);
+ const guideCue=modelSpeechSegmentCue(['Räkna i ordning:',...values.map(n=>n+'.'),'Talet som saknas är:',q.target+'.'],[null,...digits,null,digits[q.gap]]);
+ const cue=(index,words,spoken)=>explanationCue(index,words,spoken)||guideCue(index,words,spoken);
+ model.setAttribute('aria-label','Lyssna: '+message);
  const speaker=document.createElement('span');speaker.textContent='🔊';speaker.setAttribute('aria-hidden','true');
- modelSpeech=message;model.append(line,speaker);model.addEventListener('click',()=>speak(message));feedback.append(model);
+ modelSpeech=message;modelSegmentCue=cue;model.append(line,speaker);model.addEventListener('click',()=>speak(message,null,cue));feedback.append(model);
 }
 function answer(option,button){
  if(solved||!q||(['add','subtract'].includes(q.mode)&&!transformed))return;
@@ -391,7 +399,7 @@ function handleAdventurePageHide(event){if(event.persisted){stopUnclaimedAdventu
 window.addEventListener('pagehide',handleAdventurePageHide);
 document.querySelectorAll('#adventures .adventure-feature').forEach(link=>link.addEventListener('click',event=>{if((event.button!==undefined&&event.button!==0)||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();launchAdventure(link.href);}));
 $('adventureSurprise')?.addEventListener('click',()=>{const links=Array.from(document.querySelectorAll('#adventures .adventure-feature'));if(links.length)launchAdventure(links[Math.floor(Math.random()*links.length)].href);});
-repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q){if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{});else audio.say(questionSpeech||q.prompt);}});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
+repeat.addEventListener('click',()=>{if(!replayPhase(phase?.kind==='success'?questionSpeech:undefined)&&q){if(!solved)runPhase(questionSpeech||q.prompt,'intro',()=>{},null,q.mode==='sequence'?modelSegmentCue:null);else audio.say(questionSpeech||q.prompt);}});next.addEventListener('click',()=>{if(!phase)return;const {after}=phase;clearPhase();audio.cancel();next.hidden=true;after();});
 // A deliberate task interaction may interrupt unsolved instructions, never success feedback.
 exercise.addEventListener('click',event=>{if(phase?.kind==='intro'&&event.target.closest('button:not(#homeButton):not(#repeat):not(#next):not(:disabled)')){clearPhase();audio.cancel();next.hidden=true;}},true);
 let schoolAudioSuspended=false;
